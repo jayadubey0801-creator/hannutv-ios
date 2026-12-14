@@ -2,6 +2,10 @@
   "version": 2,
   "rewrites": [
     {
+      "source": "/play",
+      "destination": "/api/ghostflix"
+    },
+    {
       "source": "/_next/:path*",
       "destination": "/api/gf-proxy?p=/_next/:path*"
     },
@@ -12,6 +16,10 @@
     {
       "source": "/images/:path*",
       "destination": "/api/gf-proxy?p=/images/:path*"
+    },
+    {
+      "source": "/favicon.ico",
+      "destination": "/icon-192.png"
     }
   ],
   "headers": [
@@ -56,6 +64,19 @@
         {
           "key": "Cache-Control",
           "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/play",
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
         }
       ]
     },
