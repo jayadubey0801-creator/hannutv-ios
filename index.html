@@ -1164,6 +1164,206 @@
     box-shadow: 0 6px 20px rgba(255,45,85,0.36);
   }
 
+
+  /* In-App Popup-Blocked Download Frame (allow-downloads, ZERO rajabets popups!) */
+  .dl-sandbox-wrap {
+    margin-top: 10px;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid rgba(52,211,153,0.42);
+    background: #0A0810;
+    display: none;
+    flex-direction: column;
+  }
+  .dl-sandbox-wrap.open { display: flex; }
+  .dl-sandbox-head {
+    padding: 9px 12px;
+    background: #181423;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .dl-sandbox-frame {
+    width: 100%;
+    height: 330px;
+    border: 0;
+    background: #0A0810;
+  }
+
+
+  /* ==================== TRUE FULL-SCREEN INTERSTITIAL AD GATE (100vw x 100dvh EDGE-TO-EDGE!) ==================== */
+  .ad-gate {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw;
+    height: 100dvh;
+    z-index: 450;
+    background: #06050A;
+    display: none;
+    overflow: hidden;
+  }
+  .ad-gate.open { display: block; }
+
+  .ad-fs-topbar {
+    position: absolute;
+    top: calc(10px + var(--safe-top));
+    left: 12px;
+    right: 12px;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    pointer-events: none;
+  }
+  .ad-fs-chip {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    border-radius: 99px;
+    background: rgba(10, 8, 16, 0.84);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255,255,255,0.18);
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 800;
+    max-width: 58vw;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ad-fs-skip {
+    pointer-events: auto;
+    padding: 9px 18px;
+    border-radius: 99px;
+    background: rgba(10, 8, 16, 0.88);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1.5px solid rgba(255,255,255,0.28);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 900;
+    white-space: nowrap;
+    box-shadow: 0 6px 22px rgba(0,0,0,0.6);
+  }
+  .ad-fs-skip.ready {
+    background: #fff;
+    color: #0A0810;
+    border-color: var(--accent);
+    box-shadow: 0 6px 24px rgba(255,45,85,0.55);
+  }
+
+  .ad-fs-stage {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #06050A;
+  }
+  .ad-fs-iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    z-index: 5;
+    background: #fff;
+    display: none;
+  }
+  .ad-fs-iframe.loaded { display: block; }
+
+  /* Full-Screen Interstitial Backdrop Fallback (covers 100% of screen — NEVER a tiny banner box!) */
+  .ad-fs-rich {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at 50% 22%, rgba(255,45,85,0.34), rgba(124,58,237,0.22) 45%, #07050C 85%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: calc(74px + var(--safe-top)) 20px calc(28px + var(--safe-bottom));
+    text-align: center;
+  }
+  .ad-fs-hero-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.22;
+    filter: blur(16px) scale(1.08);
+    pointer-events: none;
+  }
+  .ad-fs-center {
+    position: relative;
+    z-index: 3;
+    width: 100%;
+    max-width: 420px;
+    margin: auto 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+  .ad-fs-big-cta {
+    position: relative;
+    z-index: 3;
+    width: 100%;
+    max-width: 420px;
+    height: 52px;
+    border-radius: 16px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    color: #fff;
+    font-size: 15px;
+    font-weight: 900;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 10px 30px rgba(255,45,85,0.45);
+  }
+  .ad-fs-prog {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 4px;
+    z-index: 35;
+    background: rgba(255,255,255,0.16);
+  }
+  .ad-fs-prog-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--amber));
+  }
+
+  /* Live What's New items in Settings */
+  .wn-item {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 10px 0;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  .wn-item:first-child { border-top: none; padding-top: 2px; }
+  .wn-ico {
+    width: 30px; height: 30px; border-radius: 9px;
+    background: rgba(255,45,85,0.14);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; flex-shrink: 0;
+  }
+
 </style>
 </head>
 <body>
@@ -1399,6 +1599,23 @@
       <div id="pairedTvBox" style="margin-top:11px;display:none;"></div>
     </div>
 
+    <!-- Vercel Jio / Airtel ISP Bypass Proxy Card -->
+    <div class="set-card" id="vercelCard">
+      <h3>
+        <span>Vercel Jio / Airtel Bypass</span>
+        <span class="badge green" id="vercelStatusBadge">Auto</span>
+      </h3>
+      <p class="set-sub">Routes TMDB, posters, IPTV &amp; streams through Vercel servers so Jio &amp; Airtel never block movies. Auto-active when hosted on Vercel, or paste your custom Vercel URL below:</p>
+      <div class="pair-row">
+        <input id="vercelUrlInput" type="url" placeholder="https://your-app.vercel.app" style="letter-spacing:0;text-transform:none;font-size:13px;font-weight:600;" />
+        <button onclick="saveCustomVercelUrl()">Save</button>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;font-size:11.5px;color:var(--muted);">
+        <span id="vercelActiveHint">Checking Vercel proxy...</span>
+        <button style="color:var(--accent);font-weight:700;" onclick="clearCustomVercelUrl()">Reset Auto</button>
+      </div>
+    </div>
+
     <!-- Official Support Channels (Telegram + Instagram + Website) -->
     <div class="set-card">
       <h3>Support &amp; Community</h3>
@@ -1456,6 +1673,13 @@
         </div>
         <span class="set-val" id="setPwaBadge">Checking</span>
       </div>
+      <div class="set-row" onclick="checkAppUpdateNow(true)">
+        <div class="set-row-l">
+          <b>Check for App Update</b>
+          <small id="setUpdateMeta">Connected live to HANNUTV Command Center</small>
+        </div>
+        <span class="set-val" id="setUpdateBadge">Check</span>
+      </div>
       <div class="set-row" style="cursor:default;">
         <div class="set-row-l">
           <b>Platform &amp; Version</b>
@@ -1463,6 +1687,15 @@
         </div>
         <span class="set-val" style="color:var(--muted);">v1.0.0</span>
       </div>
+    </div>
+
+    <!-- Live What's New Changelog synced from Admin Panel (/website.json) -->
+    <div class="set-card" id="whatsNewCard" style="display:none;">
+      <h3>
+        <span id="wnTitle">What&#39;s New in HANNUTV</span>
+        <span class="badge red" id="wnVerBadge">NEW</span>
+      </h3>
+      <div id="wnList"></div>
     </div>
 
     <div class="ad-banner-wrap" id="adSettings"></div>
@@ -1594,11 +1827,12 @@
     <!-- All 14 Embed-Compatible Multi-Audio Servers -->
     <div class="server-box" id="plServerBox">
       <div class="server-box-head">
-        <span>Select Server <small style="color:var(--green);font-weight:800;" id="plActiveSrv">VidLink</small></span>
+        <span>Server: <small style="color:var(--green);font-weight:800;" id="plActiveSrv">VidLink</small></span>
         <div style="display:flex;align-items:center;gap:6px;">
-          <button class="shield-pill" style="background:rgba(255,45,85,0.16);color:#ff6b86;border-color:rgba(255,45,85,0.4);" onclick="switchNextServer()">Next Server &#8594;</button>
-          <button class="shield-pill off" id="adShieldBtn" onclick="toggleAdShield()" title="Strict popup sandbox (keep OFF for full server compatibility)">
-            <span id="adShieldTxt">Sandbox: OFF</span>
+          <button class="shield-pill" style="background:rgba(255,45,85,0.16);color:#ff6b86;border-color:rgba(255,45,85,0.4);" onclick="switchNextServer()">Next &#8594;</button>
+          <button class="shield-pill" id="adShieldBtn" onclick="toggleAdShield()" title="Blocks 3rd-party popups (inkvm, rajabets, videom-din) inside player">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span id="adShieldTxt">Ad Shield: ON</span>
           </button>
         </div>
       </div>
@@ -1649,33 +1883,39 @@
   </div>
 </div>
 
-<!-- ==================== IN-APP ADSTERRA AD GATE (RESPECTS EXACT FIREBASE 5s TIMER!) ==================== -->
+<!-- ==================== TRUE FULL-SCREEN INTERSTITIAL AD GATE (100% FIREBASE CONTROLLED!) ==================== -->
 <div class="ad-gate" id="adGate">
-  <div class="ad-gate-top">
-    <div style="display:flex;align-items:center;gap:9px;min-width:0;">
-      <div class="brand-logo" style="width:30px;height:30px;border-radius:8px;">
-        <svg width="16" height="16" viewBox="0 0 108 108"><path d="M22 20H40V45H68V20H86V88H68V61H40V88H22Z" fill="#FF2D55"/><path d="M47 41V67L67 54Z" fill="#FFFFFF"/></svg>
-      </div>
-      <div style="min-width:0;">
-        <div style="font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="adGateTitle">HANNUTV Sponsored</div>
-        <div style="font-size:10.5px;color:var(--green);font-weight:700;" id="adGateSub">Your stream is ready in a moment</div>
-      </div>
+  <div class="ad-fs-topbar">
+    <div class="ad-fs-chip">
+      <span style="width:8px;height:8px;border-radius:50%;background:var(--amber);flex-shrink:0;"></span>
+      <span id="adGateTitle">HANNUTV Ad</span>
     </div>
-    <button class="ad-skip-btn" id="adSkipBtn" onclick="onSkipAdClick()">Skip in 5s</button>
+    <button class="ad-fs-skip" id="adSkipBtn" onclick="onSkipAdClick()">Skip in 5s</button>
   </div>
-  <div class="ad-gate-stage" style="padding:18px;">
-    <div class="ad-sponsor-card">
-      <div class="brand-logo" style="width:52px;height:52px;border-radius:14px;">
-        <svg width="28" height="28" viewBox="0 0 108 108"><path d="M22 20H40V45H68V20H86V88H68V61H40V88H22Z" fill="#FF2D55"/><path d="M47 41V67L67 54Z" fill="#FFFFFF"/></svg>
+
+  <div class="ad-fs-stage">
+    <!-- Full-Screen Live Adsterra Smartlink Frame (via Vercel /api/adframe — 100vw x 100dvh, ZERO sad-face!) -->
+    <iframe id="adFsIframe" class="ad-fs-iframe" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" referrerpolicy="no-referrer"></iframe>
+
+    <!-- Full-Screen Rich Interstitial Fallback (edge-to-edge, never a small banner box!) -->
+    <div class="ad-fs-rich" id="adFsRich">
+      <img class="ad-fs-hero-bg" id="adFsBackdrop" alt="" />
+      <div class="ad-fs-center">
+        <div class="brand-logo" style="width:68px;height:68px;border-radius:18px;">
+          <svg width="38" height="38" viewBox="0 0 108 108"><path d="M22 20H40V45H68V20H86V88H68V61H40V88H22Z" fill="#FF2D55"/><path d="M47 41V67L67 54Z" fill="#FFFFFF"/></svg>
+        </div>
+        <span class="badge gold" style="font-size:11px;padding:4px 12px;">FULL-SCREEN SPONSORED AD</span>
+        <div style="font-size:23px;font-weight:900;line-height:1.2;" id="adCardHeading">Preparing Your HD Stream...</div>
+        <div style="font-size:13.5px;color:rgba(248,247,252,0.8);line-height:1.5;max-width:340px;" id="adGateSub">Your video starts right after this short full-screen ad.</div>
+        <div class="spinner" id="adFsSpinner" style="margin-top:4px;"></div>
       </div>
-      <span class="badge gold">HANNUTV SPONSORED</span>
-      <div style="font-size:17px;font-weight:900;" id="adCardHeading">Unlocking HD Stream...</div>
-      <div style="font-size:12.5px;color:var(--muted);line-height:1.45;">Sponsored partner keeps HANNUTV 100% Free with zero third-party popups.</div>
-      <div class="ad-progress-track"><div class="ad-progress-fill" id="adProgressFill"></div></div>
-      <div id="adGateBannerSlot" style="width:320px;max-width:100%;height:54px;border-radius:11px;overflow:hidden;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;"></div>
-      <a class="ad-sponsor-cta" id="adSponsorCta" href="https://asiafilm.org/4/cd38115c48f65acb2f111de1cdc402e5" target="_blank" rel="noopener">Visit Sponsor &#8599;</a>
+      <a class="ad-fs-big-cta" id="adSponsorCta" href="https://asiafilm.org/4/cd38115c48f65acb2f111de1cdc402e5" target="_blank" rel="noopener">
+        Explore Sponsored Offer &#8599;
+      </a>
     </div>
   </div>
+
+  <div class="ad-fs-prog"><div class="ad-fs-prog-fill" id="adProgressFill"></div></div>
 </div>
 
 <!-- ==================== DIRECT DOWNLOAD MODAL ==================== -->
@@ -1689,9 +1929,24 @@
       <button class="icon-btn" onclick="closeDownloadModal()">&times;</button>
     </div>
     <div class="sheet-pad" style="padding-top:10px;">
+      <div style="background:rgba(52,211,153,0.12);border:1px solid rgba(52,211,153,0.34);border-radius:12px;padding:9px 12px;font-size:11.5px;color:#a7f3d0;margin-bottom:10px;display:flex;align-items:center;gap:8px;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" style="flex-shrink:0;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span><b>Popup Shield Active:</b> All download mirrors open inside our ad-blocked frame — zero betting or third-party popups.</span>
+      </div>
       <div id="dlMirrorList"></div>
-      <div style="background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.26);border-radius:12px;padding:11px 12px;font-size:12px;color:#bae6fd;line-height:1.45;margin-top:8px;">
-        <b>iPhone Safari Tip:</b> Tap any Download button above and confirm <b>Download</b>. Saved videos appear in your iPhone <b>Files app &rarr; Downloads</b>.
+      <div class="dl-sandbox-wrap" id="dlSandboxWrap">
+        <div class="dl-sandbox-head">
+          <span style="color:var(--green);" id="dlSandboxTitle">Popup-Blocked Downloader</span>
+          <button style="color:var(--muted);font-size:16px;padding:0 6px;" onclick="closeDlSandbox()">&times;</button>
+        </div>
+        <iframe id="dlSandboxFrame" class="dl-sandbox-frame" sandbox="allow-scripts allow-same-origin allow-forms allow-downloads" referrerpolicy="no-referrer"></iframe>
+      </div>
+      <div id="dlSubWrap" style="margin-top:10px;display:none;">
+        <div style="font-size:12px;font-weight:800;color:var(--muted);margin-bottom:6px;">Direct Subtitles (.SRT)</div>
+        <div id="dlSubList"></div>
+      </div>
+      <div style="background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.26);border-radius:12px;padding:11px 12px;font-size:12px;color:#bae6fd;line-height:1.45;margin-top:10px;">
+        <b>iPhone Safari Tip:</b> Saved files appear in your iPhone <b>Files app &rarr; Downloads</b>. For instant Telegram files, tap the Telegram button above.
       </div>
     </div>
   </div>
@@ -1768,6 +2023,31 @@
   </div>
 </div>
 
+<!-- ==================== REMOTE APP UPDATE MODAL (/update.json) ==================== -->
+<div class="sheet-bg" id="updateModal" onclick="if(event.target===this && !window.__updForce)closeUpdateModal()">
+  <div class="sheet">
+    <div style="padding:18px 16px 8px;display:flex;align-items:center;justify-content:space-between;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="brand-logo" style="width:40px;height:40px;">
+          <svg width="22" height="22" viewBox="0 0 108 108"><path d="M22 20H40V45H68V20H86V88H68V61H40V88H22Z" fill="#FF2D55"/><path d="M47 41V67L67 54Z" fill="#FFFFFF"/></svg>
+        </div>
+        <div>
+          <h3 style="font-size:17px;font-weight:900;" id="updModalTitle">HANNUTV Update Available</h3>
+          <div style="font-size:11.5px;color:var(--green);font-weight:700;" id="updModalVer">Latest Release</div>
+        </div>
+      </div>
+      <button class="icon-btn" id="updCloseBtn" onclick="closeUpdateModal()">&times;</button>
+    </div>
+    <div class="sheet-pad" style="padding-top:10px;">
+      <p style="font-size:13.5px;color:rgba(248,247,252,0.88);line-height:1.55;white-space:pre-line;margin-bottom:14px;" id="updModalMsg"></p>
+      <div style="display:flex;gap:9px;">
+        <a class="btn-play" style="flex:1;max-width:none;text-decoration:none;" id="updModalBtn" href="https://hannutv.blogspot.com/" target="_blank" rel="noopener">Update Now &#8599;</a>
+        <button class="btn-ghost" id="updLaterBtn" onclick="closeUpdateModal()">Later</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- ==================== MAINTENANCE LOCK ==================== -->
 <div class="maint-lock" id="maintLock">
   <div class="brand-logo" style="width:68px;height:68px;border-radius:18px;">
@@ -1790,10 +2070,12 @@ const TMDB_IMG = "https://image.tmdb.org/t/p/";
 const TMDB_TOKEN = "eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiIzZDJkOTExNmM5ZGU3MjA5ZWUyNzdiYjhjYzlhZWVkOCIsIm5iZiI6MTc5MDI2OTE4NC42MjksInN1YiI6IjZhYjU1NzAwNzZiMTg1ODU3MGFjNDM4NSIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.xZJX8fowhVhVJsgl-5wOW6Y7ZfUr9Zu_Ey1qMkhnPd0";
 const ADSTERRA_BANNER_KEY = "a39df283f6ad10c34e229e5715bceff5";
 
+const APP_VERSION_CODE = 10;
 const DEFAULT_CONFIG = {
   adsEnabled: true,
   bannersEnabled: true,
-  iptvTabAds: true,
+  iptvTabAds: false,
+  vercelProxyUrl: "",
   adDurationSec: 5,
   smartlink1: "https://asiafilm.org/4/cd38115c48f65acb2f111de1cdc402e5",
   smartlink2: "https://asiafilm.org/4/4d454525b12b624de4c11ab30df727f9",
@@ -1852,20 +2134,18 @@ const KIDS_HUBS = [
 const IOS_ICON_B64 = "iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAEnElEQVR4nO3dS24TWxSG0Yp1G0A63EHQZRZMgUEyhcyCbgaRlpUmt3EVZIgf51Tt86jttSR6yC6iT7+PHRs/fPrw+dcy2PHLt9GXQIDH56fRl7A8jAhawPdhRODdghbxfesVd9OgRcw5LeNuErSQKdEi7EP0DYqZUi1aCVtoIbNF1FqHLLSY2SqqoU0LHRnyDK9hst4sLawOeus/QMC5jepjVdBrL1bE96lnL9VBr7k4IbMsfdqpCrr2goTMOS07Kn6VQ8xEqW2jpr2iha65QSFTI7qtmwstZlqqaaakxbBffYuZtSLbuRp06TqLma1KG7rV5MWgxUxvEVFvOnKImWhbmzobdMk6i5lWStq61Oi7oL1zjr041+qqI4d1prW1jf0RtKMGM1lz9Aj/CBaMVBW0daa32uZ+B+3JIHt12m7xQltnRmny9lHYg8OyOG6wf28NFy204wajlTboyEEqgiaVg/MzWRy/fLu90M7PzCLkM4WwJ/+MvoBbRhyJ9vKoNOq4OPPPx0KTiqBJRdCkImhSETSpCJpUBE0qgiYVQZOKoElF0KQiaFIRNKkImlQETSqCJhVBk4qgSUXQpCJoUhE0qQiaVARNKoImFUGTiqBJRdCkImhSETSpCJpUBE0qgiYVQZOKoDc6vr6MvgROCDqAqOch6CDH1xdhT0DQwUQ9lqAbsNbjTP+1biNEfV3a8fVlWb5+D7ktyljo1n7++P8PXQi6F1F3IeierHVzgh5B1M0IehRr3YSgRxN1KEHPwFqHEfRMRL2ZoGdjrTcR9KxEvYqgZ2atqwl6D0RdTNB7Ya2LCHpvRH2VoPfIWl/k/dB75D3WF1novRHzVRZ6L4RcxELvgZiLWeiZCbmahZ6VmFex0LMR8iYWeiZi3sxCz0DIYSz0aGIOZaFHEXITFnoEMTdjoXsScnMWuhcxd2GhWxNyV4I+4/H5qfjvHq/dzsd/t1/MtfsO+m9/MxF0A61D5jJn6GBiHstCBxHyHCx0ADHPQ9AbiXkugiYVQZOKoElF0KQiaFIRNKkImlQETSqCJhVBk4qgSUXQpCJoUhE0qQiaVARNKoImFUGTiqBJRdCkImhSETSpCJpUBE0qgiYVQZOKoElF0KQiaFIRNKkImlQETSrTfyVFzTdS3Rs/m/csNKncDNp34TGLkhYPHrbI4vH5yZGDXARNKkVBO0czWmmDh2Xx8g/799awIwepFAft2MEoNe39Dtqxg706bbfqyGGl6a22OWdoUvkj6JJjh5Wml5LW/m521UKLmtbWNvYuaE8O2YtzrZ5daEcPRlpz1Hiz6UmhqIm2tamLQZcePURNlNKWrrV5daFFTS8RMS9L4OvQomatyHZuBl3zqoeoqVXTTEmLD58+fP4Vfceld879atVT8ZGjNlBrzSUtx7F4oddeTO0FkVePdqqDXpb16yvs+9Szl1VBL8v2I4W4cxvVx+qglyX2nCzwfZulhU1Bv/EEkAgRoxbyixXrylZRDYUs9ClrTY3oMQz/CJa1plSLVsIX+pS15pyWo9c06FPivm+9Hrm7BX1K3PdhxPFzSNB/E3gOMzx/+g+aVGgk8pNqOgAAAABJRU5ErkJggg==";
 
 const SERVERS = [
-  { id: "vidlink",    name: "VidLink",      tag: "Fast HD",      url: (t,id,s,e) => t==='tv' ? `https://vidlink.pro/tv/${id}/${s}/${e}?autoplay=true&title=true` : `https://vidlink.pro/movie/${id}?autoplay=true&title=true` },
-  { id: "vidsrcicu",  name: "VidSrc ICU",   tag: "Multi-Audio",  url: (t,id,s,e) => t==='tv' ? `https://vidsrc.icu/embed/tv/${id}/${s}/${e}` : `https://vidsrc.icu/embed/movie/${id}` },
-  { id: "vidsrccc",   name: "VidSrc CC",    tag: "Multi-Dub",    url: (t,id,s,e) => t==='tv' ? `https://vidsrc.cc/v2/embed/tv/${id}/${s}/${e}` : `https://vidsrc.cc/v2/embed/movie/${id}` },
-  { id: "vidfast",    name: "VidFast",      tag: "1080p Fast",   url: (t,id,s,e) => t==='tv' ? `https://vidfast.pro/tv/${id}/${s}/${e}?autoPlay=true` : `https://vidfast.pro/movie/${id}?autoPlay=true` },
-  { id: "videasy",    name: "Videasy",      tag: "Multi-Lang",   url: (t,id,s,e) => t==='tv' ? `https://player.videasy.net/tv/${id}/${s}/${e}` : `https://player.videasy.net/movie/${id}` },
-  { id: "vidsrcxyz",  name: "VidSrc XYZ",   tag: "Stable HD",    url: (t,id,s,e) => t==='tv' ? `https://vidsrc.xyz/embed/tv?tmdb=${id}&season=${s}&episode=${e}` : `https://vidsrc.xyz/embed/movie?tmdb=${id}` },
-  { id: "vidsrcme",   name: "VidSrc Me",    tag: "Global CDN",   url: (t,id,s,e) => t==='tv' ? `https://vidsrc.me/embed/tv?tmdb=${id}&season=${s}&episode=${e}` : `https://vidsrc.me/embed/movie?tmdb=${id}` },
-  { id: "moviesapi",  name: "MoviesAPI",    tag: "Full HD",      url: (t,id,s,e) => t==='tv' ? `https://moviesapi.club/tv/${id}-${s}-${e}` : `https://moviesapi.club/movie/${id}` },
-  { id: "embedsu",    name: "Embed.su",     tag: "Multi-Sub",    url: (t,id,s,e) => t==='tv' ? `https://embed.su/embed/tv/${id}/${s}/${e}` : `https://embed.su/embed/movie/${id}` },
-  { id: "twoembed",   name: "2Embed",       tag: "Classic HD",   url: (t,id,s,e) => t==='tv' ? `https://www.2embed.cc/embedtv/${id}&s=${s}&e=${e}` : `https://www.2embed.cc/embed/${id}` },
-  { id: "multiembed", name: "SuperEmbed",   tag: "VIP Fast",     url: (t,id,s,e) => t==='tv' ? `https://multiembed.mov/?video_id=${id}&tmdb=1&s=${s}&e=${e}` : `https://multiembed.mov/?video_id=${id}&tmdb=1` },
-  { id: "smashy",     name: "Smashy",       tag: "Hindi Dub",    url: (t,id,s,e) => t==='tv' ? `https://player.smashy.stream/tv/${id}?s=${s}&e=${e}` : `https://player.smashy.stream/movie/${id}` },
-  { id: "nontongo",   name: "Nontongo",     tag: "Hindi & Asia", url: (t,id,s,e) => t==='tv' ? `https://www.nontongo.win/embed/tv/${id}/${s}/${e}` : `https://www.nontongo.win/embed/movie/${id}` },
-  { id: "vidplus",    name: "VidPlus",      tag: "Backup HD",    url: (t,id,s,e) => t==='tv' ? `https://player.vidplus.to/embed/tv/${id}/${s}/${e}` : `https://player.vidplus.to/embed/movie/${id}` }
+  { id: "vidlink",    name: "VidLink",     tag: "Fast · Ad-Free",  sandbox: true,  url: (t,id,s,e) => t==='tv' ? `https://vidlink.pro/tv/${id}/${s}/${e}?autoplay=true&title=true` : `https://vidlink.pro/movie/${id}?autoplay=true&title=true` },
+  { id: "nontongo",   name: "Nontongo",    tag: "Hindi · Ad-Free", sandbox: true,  url: (t,id,s,e) => t==='tv' ? `https://www.nontongo.win/embed/tv/${id}/${s}/${e}` : `https://www.nontongo.win/embed/movie/${id}` },
+  { id: "vidfast",    name: "VidFast",     tag: "1080p Fast",      sandbox: true,  url: (t,id,s,e) => t==='tv' ? `https://vidfast.pro/tv/${id}/${s}/${e}?autoPlay=true` : `https://vidfast.pro/movie/${id}?autoPlay=true` },
+  { id: "vidsrcxyz",  name: "VidSrc XYZ",  tag: "Stable HD",       sandbox: true,  url: (t,id,s,e) => t==='tv' ? `https://vidsrc.xyz/embed/tv?tmdb=${id}&season=${s}&episode=${e}` : `https://vidsrc.xyz/embed/movie?tmdb=${id}` },
+  { id: "vidsrcme",   name: "VidSrc Me",   tag: "Global CDN",      sandbox: true,  url: (t,id,s,e) => t==='tv' ? `https://vidsrc.me/embed/tv?tmdb=${id}&season=${s}&episode=${e}` : `https://vidsrc.me/embed/movie?tmdb=${id}` },
+  { id: "vidsrcpro",  name: "VidSrc Pro",  tag: "Multi-Audio",     sandbox: true,  url: (t,id,s,e) => t==='tv' ? `https://vidsrc.pro/embed/tv/${id}/${s}/${e}` : `https://vidsrc.pro/embed/movie/${id}` },
+  { id: "vidsrcvip",  name: "VidSrc VIP",  tag: "HD Mirror",       sandbox: true,  url: (t,id,s,e) => t==='tv' ? `https://vidsrc.vip/embed/tv/${id}/${s}/${e}` : `https://vidsrc.vip/embed/movie/${id}` },
+  { id: "smashy",     name: "Smashy",      tag: "Hindi Dub",       sandbox: true,  url: (t,id,s,e) => t==='tv' ? `https://player.smashy.stream/tv/${id}?s=${s}&e=${e}` : `https://player.smashy.stream/movie/${id}` },
+  { id: "twoembed",   name: "2Embed",      tag: "Classic HD",      sandbox: true,  url: (t,id,s,e) => t==='tv' ? `https://www.2embed.cc/embedtv/${id}&s=${s}&e=${e}` : `https://www.2embed.cc/embed/${id}` },
+  { id: "superembed", name: "SuperEmbed",  tag: "VIP Fast",        sandbox: true,  url: (t,id,s,e) => t==='tv' ? `https://multiembed.mov/?video_id=${id}&tmdb=1&s=${s}&e=${e}` : `https://multiembed.mov/?video_id=${id}&tmdb=1` },
+  { id: "vidsrccc",   name: "VidSrc CC",   tag: "Multi-Dub",       sandbox: false, url: (t,id,s,e) => t==='tv' ? `https://vidsrc.cc/v2/embed/tv/${id}/${s}/${e}` : `https://vidsrc.cc/v2/embed/movie/${id}` },
+  { id: "videasy",    name: "Videasy",     tag: "Multi-Lang",      sandbox: false, url: (t,id,s,e) => t==='tv' ? `https://player.videasy.net/tv/${id}/${s}/${e}` : `https://player.videasy.net/movie/${id}` }
 ];
 
 const GENRES_MOVIE = [
@@ -1923,7 +2203,7 @@ window.addEventListener("beforeinstallprompt", e => {
 // ==================== MODAL SCROLL LOCK (PRESERVES SCROLL!) ====================
 let savedScrollY = 0;
 function anyModalOpen() {
-  return ["playerOverlay", "detailModal", "hubModal", "downloadModal", "installModal", "notifModal", "actorModal"]
+  return ["playerOverlay", "detailModal", "hubModal", "downloadModal", "installModal", "notifModal", "actorModal", "updateModal"]
     .some(id => document.getElementById(id)?.classList.contains("open"));
 }
 function lockBodyScroll() {
@@ -1982,35 +2262,99 @@ function onSmartInstallClick() {
 }
 
 function openAndroidApkWebsite() {
-  const url = (liveConfig.websiteUrl && liveConfig.websiteUrl.startsWith("http")) ? liveConfig.websiteUrl : DEFAULT_CONFIG.websiteUrl;
+  const url = (liveConfig.websiteUrl && liveConfig.websiteUrl.startsWith("http"))
+    ? liveConfig.websiteUrl
+    : (liveWebsite && liveWebsite.mobileApkUrl && liveWebsite.mobileApkUrl.startsWith("http") ? liveWebsite.mobileApkUrl : DEFAULT_CONFIG.websiteUrl);
   toast("Opening HANNUTV Android App Website...");
   window.open(url, "_blank", "noopener");
 }
 
-let adShieldEnabled = localStorage.getItem("htv_ad_shield") === "1";
+// ==================== VERCEL JIO / AIRTEL BYPASS ENGINE ====================
+function getVercelBase() {
+  const custom = (localStorage.getItem("htv_vercel_url") || "").trim().replace(/\/+$/, "");
+  if (custom && /^https?:\/\//i.test(custom)) return custom;
+  const fb = (liveConfig.vercelProxyUrl || "").trim().replace(/\/+$/, "");
+  if (fb && /^https?:\/\//i.test(fb)) return fb;
+  // Auto-detect when hosted on Vercel (*.vercel.app or custom domain with /api/tmdb)
+  if (location.hostname.endsWith(".vercel.app") || window.__vercelApiOk) {
+    return location.origin;
+  }
+  return "";
+}
 
-function applyAdShieldToIframe() {
+function updateVercelUi() {
+  const base = getVercelBase();
+  const badge = document.getElementById("vercelStatusBadge");
+  const hint = document.getElementById("vercelActiveHint");
+  const inp = document.getElementById("vercelUrlInput");
+  if (inp && !inp.value) inp.value = localStorage.getItem("htv_vercel_url") || "";
+  if (base) {
+    if (badge) { badge.textContent = "ACTIVE"; badge.className = "badge green"; }
+    if (hint) hint.textContent = "Jio/Airtel Bypass ON via " + base.replace(/^https?:\/\//, "");
+  } else {
+    if (badge) { badge.textContent = "DIRECT"; badge.className = "badge"; }
+    if (hint) hint.textContent = "Deploy on Vercel (or paste your Vercel URL) for 100% Jio/Airtel bypass";
+  }
+}
+
+function saveCustomVercelUrl() {
+  const raw = (document.getElementById("vercelUrlInput").value || "").trim().replace(/\/+$/, "");
+  if (!/^https?:\/\//i.test(raw)) { toast("Enter full URL like https://hannutv.vercel.app"); return; }
+  localStorage.setItem("htv_vercel_url", raw);
+  updateVercelUi();
+  toast("Vercel Jio/Airtel Proxy saved! Reloading catalog...");
+  initHome();
+}
+
+function clearCustomVercelUrl() {
+  localStorage.removeItem("htv_vercel_url");
+  const inp = document.getElementById("vercelUrlInput");
+  if (inp) inp.value = "";
+  updateVercelUi();
+  toast("Reset to Auto Vercel detection");
+}
+
+function imgProxyFallback(imgEl) {
+  if (!imgEl || imgEl.dataset.proxied === "1") { imgEl?.remove(); return; }
+  const base = getVercelBase();
+  const src = imgEl.getAttribute("src") || "";
+  const m = src.match(/image\.tmdb\.org\/t\/p(\/[^?#]+)/);
+  if (base && m) {
+    imgEl.dataset.proxied = "1";
+    imgEl.src = `${base}/api/img?path=${encodeURIComponent(m[1])}`;
+  } else {
+    imgEl.remove();
+  }
+}
+
+// ==================== PER-SERVER SMART POPUP AD SHIELD (ZERO inkvm / rajabets / videom-din!) ====================
+let adShieldEnabled = localStorage.getItem("htv_ad_shield") !== "0";
+
+function applyAdShieldToIframe(serverObj) {
   const ifr = document.getElementById("playerIframe");
   const btn = document.getElementById("adShieldBtn");
   const txt = document.getElementById("adShieldTxt");
+  // Auto-adapt: servers that strictly block sandbox (VidSrc CC, Videasy) disable sandbox ONLY for themselves;
+  // ALL other servers (VidLink, Nontongo, VidFast, VidSrc XYZ, Smashy, etc.) run with STRICT POPUP SHIELD ON!
+  const useSandbox = adShieldEnabled && (!serverObj || serverObj.sandbox !== false);
   if (ifr) {
-    if (adShieldEnabled) {
-      // Blocks 100% of 3rd-party popup ads & page hijacks (strict popup & top-nav blocking)
+    if (useSandbox) {
       ifr.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-presentation");
     } else {
       ifr.removeAttribute("sandbox");
     }
   }
-  if (btn) btn.classList.toggle("off", !adShieldEnabled);
-  if (txt) txt.textContent = adShieldEnabled ? "Sandbox: ON" : "Sandbox: OFF";
+  if (btn) btn.classList.toggle("off", !useSandbox);
+  if (txt) txt.textContent = useSandbox ? "Ad Shield: ON" : (adShieldEnabled ? "Auto Mode" : "Ad Shield: OFF");
 }
 
 function toggleAdShield() {
   adShieldEnabled = !adShieldEnabled;
   localStorage.setItem("htv_ad_shield", adShieldEnabled ? "1" : "0");
-  applyAdShieldToIframe();
+  const srv = currentPlay && currentPlay.mode === "tmdb" ? SERVERS[currentPlay.serverIdx] : null;
+  applyAdShieldToIframe(srv);
   reloadPlayerStream();
-  toast(adShieldEnabled ? "Sandbox ON — strict popup block" : "Sandbox OFF — all 14 servers compatible");
+  toast(adShieldEnabled ? "Ad Shield ON — 3rd-party popups blocked!" : "Ad Shield OFF — compatibility mode");
 }
 
 function switchNextServer() {
@@ -2026,6 +2370,13 @@ function downloadIosHomeProfile() {
   const appUrl = (location.protocol === "https:" || location.protocol === "http:")
     ? location.href.split("?")[0].split("#")[0]
     : (liveConfig.websiteUrl || DEFAULT_CONFIG.websiteUrl);
+  const vBase = getVercelBase();
+  // On Vercel HTTPS, serve REAL Apple Content-Type: application/x-apple-aspen-config so Safari pops native "Allow Profile" immediately!
+  if (vBase) {
+    location.href = `${vBase}/api/ios-profile?url=${encodeURIComponent(appUrl)}`;
+    toast("iOS Profile downloading — tap Allow -> Settings -> Install!");
+    return;
+  }
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -2116,6 +2467,13 @@ function getList(k) { try { return JSON.parse(localStorage.getItem(k) || "[]"); 
 function setList(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 
 async function tmdbGet(path) {
+  const vBase = getVercelBase();
+  if (vBase) {
+    try {
+      const vr = await fetch(`${vBase}/api/tmdb?path=${encodeURIComponent(path)}`);
+      if (vr.ok) return await vr.json();
+    } catch {}
+  }
   const res = await fetch(TMDB_API + path, {
     headers: { Authorization: "Bearer " + TMDB_TOKEN, Accept: "application/json" }
   });
@@ -2150,7 +2508,7 @@ function renderOttRails() {
       <div class="ott-box" style="border-color:${p.color}38;">
         <div class="ott-glow" style="background:radial-gradient(circle at 50% 35%, ${p.color}, transparent 75%);"></div>
         ${logo
-          ? `<img src="${esc(logo)}" alt="${esc(p.name)}" loading="lazy" onerror="this.remove()"/>`
+          ? `<img src="${esc(logo)}" alt="${esc(p.name)}" loading="lazy" onerror="imgProxyFallback(this)"/>`
           : `<span class="ott-monogram" style="color:${p.color};">${esc(p.short)}</span>`}
       </div>
       <div class="ott-name">${esc(p.name)}</div>
@@ -2321,52 +2679,186 @@ async function pingFirebaseAnalytics(isFirstOpen) {
   } catch {}
 }
 
-// ==================== FIREBASE LIVE CONFIG, DASHBOARD & ANNOUNCEMENT ====================
+// ==================== 100% ADMIN PANEL LIVE SYNC (ALL 8 FIREBASE NODES!) ====================
+let liveWebsite = null;
+let liveUpdate = null;
+let lastIptvM3uUrl = DEFAULT_CONFIG.iptvM3uUrl;
+
 async function syncFirebaseAll() {
   try {
-    const [cfgR, dashR, annR] = await Promise.all([
-      fetch(`${FIREBASE_DB}/config.json?t=${Date.now()}`, { cache: "no-store" }).catch(() => null),
-      fetch(`${FIREBASE_DB}/dashboard.json?t=${Date.now()}`, { cache: "no-store" }).catch(() => null),
-      fetch(`${FIREBASE_DB}/announcement.json?t=${Date.now()}`, { cache: "no-store" }).catch(() => null)
+    const t = Date.now();
+    const [cfgR, dashR, annR, updR, webR] = await Promise.all([
+      fetch(`${FIREBASE_DB}/config.json?t=${t}`, { cache: "no-store" }).catch(() => null),
+      fetch(`${FIREBASE_DB}/dashboard.json?t=${t}`, { cache: "no-store" }).catch(() => null),
+      fetch(`${FIREBASE_DB}/announcement.json?t=${t}`, { cache: "no-store" }).catch(() => null),
+      fetch(`${FIREBASE_DB}/update.json?t=${t}`, { cache: "no-store" }).catch(() => null),
+      fetch(`${FIREBASE_DB}/website.json?t=${t}`, { cache: "no-store" }).catch(() => null)
     ]);
 
+    // 1. /config.json (Ads, Banners, IPTV Tab Ads, Timer, Smartlinks, Support Links, IPTV M3U, Vercel Proxy, Maintenance)
     if (cfgR && cfgR.ok) {
       const c = await cfgR.json();
       if (c && typeof c === "object") {
+        const prevVercel = getVercelBase();
         liveConfig = Object.assign({}, DEFAULT_CONFIG, c);
         if (!liveConfig.smartlink1 || !liveConfig.smartlink1.startsWith("http")) liveConfig.smartlink1 = DEFAULT_CONFIG.smartlink1;
         if (!liveConfig.smartlink2 || !liveConfig.smartlink2.startsWith("http")) liveConfig.smartlink2 = DEFAULT_CONFIG.smartlink2;
         if (!liveConfig.instagramUrl || !liveConfig.instagramUrl.startsWith("http")) liveConfig.instagramUrl = DEFAULT_CONFIG.instagramUrl;
         if (!liveConfig.iptvM3uUrl || !liveConfig.iptvM3uUrl.startsWith("http")) liveConfig.iptvM3uUrl = DEFAULT_CONFIG.iptvM3uUrl;
         applySupportLinks();
+        updateVercelUi();
+        if (!prevVercel && getVercelBase()) initHome();
+
+        // Live Maintenance Lock / Unlock (turns OFF automatically if disabled in panel!)
+        const mLock = document.getElementById("maintLock");
         if (liveConfig.maintenanceEnabled) {
           document.getElementById("maintMsg").textContent = liveConfig.maintenanceMsg || DEFAULT_CONFIG.maintenanceMsg;
-          document.getElementById("maintLock").classList.add("open");
+          mLock.classList.add("open");
+        } else {
+          mLock.classList.remove("open");
+        }
+
+        // If IPTV M3U URL changed live in Admin Panel, invalidate cache so next view loads new playlist!
+        if (liveConfig.iptvM3uUrl !== lastIptvM3uUrl) {
+          lastIptvM3uUrl = liveConfig.iptvM3uUrl;
+          iptvLoaded = false;
+          if (activeTab === "iptv") loadIptvPlaylist(true);
         }
       }
     }
 
+    // 2. /website.json (Android APK Link, File Size, Release Badge, Notice Ribbon, What's New Changelog!)
+    if (webR && webR.ok) {
+      const w = await webR.json();
+      if (w && typeof w === "object") {
+        liveWebsite = w;
+        renderWebsiteSyncedUi(w);
+      }
+    }
+
+    // 3. /announcement.json (Home Announcement Banner — falls back to /website.json Notice Ribbon if announcement off!)
+    const bar = document.getElementById("annBar");
+    let annShown = false;
     if (annR && annR.ok) {
       const a = await annR.json();
-      const bar = document.getElementById("annBar");
       if (a && a.enabled && a.text) {
         bar.style.background = a.color || "#FF2D55";
         document.getElementById("annText").textContent = a.text;
         bar.onclick = () => { if (a.url && a.url.startsWith("http")) window.open(a.url, "_blank"); };
         bar.classList.add("show");
-      } else {
-        bar.classList.remove("show");
+        annShown = true;
       }
     }
+    if (!annShown && liveWebsite && liveWebsite.noticeEnabled && liveWebsite.noticeText) {
+      bar.style.background = "#FF2D55";
+      document.getElementById("annText").textContent = liveWebsite.noticeText;
+      bar.onclick = () => openAndroidApkWebsite();
+      bar.classList.add("show");
+      annShown = true;
+    }
+    if (!annShown) bar.classList.remove("show");
 
+    // 4. /dashboard.json (Trend & Top 10 rows — dynamically hides if disabled in panel!)
     if (dashR && dashR.ok) {
       let d = await dashR.json();
       if (d && d.dashboard && !d.trend && !d.top10) d = d.dashboard;
-      if (d && d.enabled !== false) renderFirebaseDashboard(d);
+      if (d && d.enabled !== false) {
+        renderFirebaseDashboard(d);
+      } else {
+        document.getElementById("fbTrendSection").style.display = "none";
+        document.getElementById("fbTop10Section").style.display = "none";
+      }
     }
 
+    // 5. /update.json (Remote App Update Popup + Settings Check)
+    if (updR && updR.ok) {
+      const u = await updR.json();
+      if (u && typeof u === "object") {
+        liveUpdate = u;
+        const meta = document.getElementById("setUpdateMeta");
+        const badge = document.getElementById("setUpdateBadge");
+        if (meta && u.version) meta.textContent = `Latest Android APK: v${u.version} · PWA v${APP_VERSION}`;
+        if (badge && u.version) badge.textContent = "v" + u.version;
+        checkAppUpdateNow(false);
+      }
+    }
+
+    // 6. Dynamically show/hide ALL banner ads live when toggled in Admin Panel!
     mountAllAdBanners();
   } catch {}
+}
+
+function renderWebsiteSyncedUi(w) {
+  // Update Android Install button subtitle/label if live APK version exists
+  const wnCard = document.getElementById("whatsNewCard");
+  const wnList = document.getElementById("wnList");
+  const wnTitle = document.getElementById("wnTitle");
+  const wnBadge = document.getElementById("wnVerBadge");
+  if (!wnCard || !wnList) return;
+  let items = [];
+  if (Array.isArray(w.whatsNew)) items = w.whatsNew.filter(Boolean);
+  else if (w.whatsNew && typeof w.whatsNew === "object") {
+    items = Object.keys(w.whatsNew).sort((a,b)=>(parseInt(a,10)||0)-(parseInt(b,10)||0)).map(k=>w.whatsNew[k]).filter(Boolean);
+  }
+  if (items.length) {
+    wnCard.style.display = "block";
+    wnTitle.textContent = w.whatsNewTitle || ("What's New in HANNUTV v" + (w.version || "1.6.0"));
+    wnBadge.textContent = w.version ? ("v" + w.version) : "NEW";
+    wnList.innerHTML = items.map(it => `
+      <div class="wn-item">
+        <div class="wn-ico">${esc(it.icon || "✨")}</div>
+        <div style="min-width:0;flex:1;">
+          <b style="font-size:13px;display:block;">${esc(it.title || "")}</b>
+          <small style="font-size:11.5px;color:var(--muted);line-height:1.45;display:block;margin-top:2px;">${esc(it.desc || "")}</small>
+        </div>
+      </div>
+    `).join("");
+  } else {
+    wnCard.style.display = "none";
+  }
+}
+
+function checkAppUpdateNow(manual) {
+  if (!liveUpdate) {
+    if (manual) toast("You are on the latest HANNUTV PWA v" + APP_VERSION);
+    return;
+  }
+  const u = liveUpdate;
+  const code = Number(u.versionCode) || 0;
+  const seenCode = parseInt(localStorage.getItem("htv_seen_upd_code") || "0", 10);
+  // Auto-popup only on Android browser (for new APK releases) once per versionCode, OR always when manually tapped in Settings!
+  const shouldAuto = !manual && DEVICE.isAndroid && !DEVICE.isStandalone && code > seenCode && u.url;
+  if (!manual && !shouldAuto) return;
+
+  window.__updForce = Boolean(u.force) && DEVICE.isAndroid && !manual;
+  document.getElementById("updModalTitle").textContent = u.title || "HANNUTV Update Available";
+  document.getElementById("updModalVer").textContent = (u.version ? "Version v" + u.version : "New Release")
+    + (liveWebsite && liveWebsite.fileSize ? " · " + liveWebsite.fileSize : "");
+  document.getElementById("updModalMsg").textContent = u.message || "A new version of HANNUTV is available!";
+  const btn = document.getElementById("updModalBtn");
+  if (DEVICE.isIOS) {
+    btn.textContent = "Refresh Latest Web App";
+    btn.removeAttribute("target");
+    btn.href = "#";
+    btn.onclick = ev => { ev.preventDefault(); location.reload(true); };
+  } else {
+    btn.textContent = "Download Latest APK ↗";
+    btn.target = "_blank";
+    btn.href = (liveWebsite && liveWebsite.mobileApkUrl && liveWebsite.mobileApkUrl.startsWith("http"))
+      ? liveWebsite.mobileApkUrl
+      : (u.url || liveConfig.websiteUrl || DEFAULT_CONFIG.websiteUrl);
+    btn.onclick = null;
+  }
+  document.getElementById("updLaterBtn").style.display = window.__updForce ? "none" : "inline-flex";
+  document.getElementById("updCloseBtn").style.display = window.__updForce ? "none" : "flex";
+  if (code > 0) localStorage.setItem("htv_seen_upd_code", String(code));
+  lockBodyScroll();
+  document.getElementById("updateModal").classList.add("open");
+}
+
+function closeUpdateModal() {
+  document.getElementById("updateModal").classList.remove("open");
+  unlockBodyScrollIfNone();
 }
 
 function applySupportLinks() {
@@ -2410,7 +2902,7 @@ function renderFbRail(elId, items, ranked) {
     card.innerHTML = `
       <div class="poster-art">
         <div class="poster-fallback">${esc((it.name || "H")[0].toUpperCase())}</div>
-        ${it.poster ? `<img src="${esc(it.poster)}" loading="lazy" onerror="this.remove()"/>` : ""}
+        ${it.poster ? `<img src="${esc(it.poster)}" loading="lazy" onerror="imgProxyFallback(this)"/>` : ""}
         ${badge ? `<span class="p-tag ${isIptv ? "live" : ""}">${esc(badge)}</span>` : ""}
         ${it.rating ? `<span class="p-rate">&#9733; ${esc(it.rating)}</span>` : ""}
         ${ranked ? `<span class="p-rank ${idx < 3 ? "top3" : ""}">#${idx + 1}</span>` : ""}
@@ -2679,7 +3171,7 @@ function buildBannerIframeHtml() {
 function mountBanner(containerId) {
   const el = document.getElementById(containerId);
   if (!el) return;
-  if (!liveConfig.bannersEnabled) { el.style.display = "none"; return; }
+  if (!liveConfig.adsEnabled || !liveConfig.bannersEnabled) { el.style.display = "none"; return; }
   el.style.display = "flex";
   if (el.dataset.mounted === "1") return;
   el.dataset.mounted = "1";
@@ -2697,7 +3189,7 @@ function mountBanner(containerId) {
 }
 
 function mountAllAdBanners() {
-  ["adHome1", "adHome2", "adExplore", "adSettings"].forEach(mountBanner);
+  ["adHome1", "adHome2", "adExplore", "adSettings", "adPlayer"].forEach(mountBanner);
 }
 
 /**
@@ -2720,27 +3212,48 @@ function runWithAdGate(itemAdsOn, label, onDone) {
   const gate = document.getElementById("adGate");
   const btn = document.getElementById("adSkipBtn");
   const bar = document.getElementById("adProgressFill");
-  document.getElementById("adGateTitle").textContent = label ? `Preparing "${label}"` : "HANNUTV Sponsored";
-  document.getElementById("adGateSub").textContent = `Ready in ${dur}s · Powered by HANNUTV`;
-  document.getElementById("adCardHeading").textContent = label ? `Unlocking "${label}"` : "Unlocking HD Stream...";
+  const ifr = document.getElementById("adFsIframe");
+  const spn = document.getElementById("adFsSpinner");
+  const bgImg = document.getElementById("adFsBackdrop");
+
+  document.getElementById("adGateTitle").textContent = label ? `Ad · ${label}` : "HANNUTV Sponsored";
+  document.getElementById("adCardHeading").textContent = label ? `Starting "${label}"` : "Unlocking HD Stream";
+  document.getElementById("adGateSub").textContent = `Full-screen sponsor ad · Skip unlocks in ${dur}s`;
   document.getElementById("adSponsorCta").href = sl;
 
-  const slot = document.getElementById("adGateBannerSlot");
-  slot.innerHTML = "";
-  const bifr = document.createElement("iframe");
-  bifr.width = "320"; bifr.height = "50";
-  bifr.style.cssText = "border:0;width:320px;height:50px;";
-  bifr.scrolling = "no";
-  bifr.srcdoc = buildBannerIframeHtml();
-  slot.appendChild(bifr);
+  // Use current hero/detail backdrop for full-screen ambient blur behind interstitial
+  const refImg = (currentDetail && (currentDetail.backdrop || currentDetail.poster))
+    || (currentPlay && (currentPlay.backdrop || currentPlay.poster))
+    || (heroList[heroIdx] && heroList[heroIdx].backdrop) || "";
+  if (bgImg) { bgImg.src = refImg; bgImg.style.display = refImg ? "block" : "none"; }
 
-  // Silent no-cors impression ping to Adsterra Smartlink (zero sad-face, zero popup hijack!)
-  try { fetch(sl, { mode: "no-cors", credentials: "omit" }).catch(() => {}); } catch {}
+  // Reset full-screen iframe
+  ifr.classList.remove("loaded");
+  ifr.onload = null;
+  ifr.src = "about:blank";
+  if (spn) spn.style.display = "block";
+
+  const vBase = getVercelBase();
+  if (vBase) {
+    // Load REAL Full-Screen Adsterra Smartlink edge-to-edge through Vercel /api/adframe (strips X-Frame-Options!)
+    ifr.onload = () => {
+      if (ifr.src && ifr.src !== "about:blank") {
+        ifr.classList.add("loaded");
+        if (spn) spn.style.display = "none";
+      }
+    };
+    ifr.src = `${vBase}/api/adframe?url=${encodeURIComponent(sl)}&t=${Date.now()}`;
+  } else {
+    // Without Vercel proxy: fire silent Smartlink impression + show full-screen rich interstitial (NEVER a small banner!)
+    try { fetch(sl, { mode: "no-cors", credentials: "omit" }).catch(() => {}); } catch {}
+    if (spn) spn.style.display = "none";
+  }
 
   bar.style.transition = "none";
   bar.style.width = "0%";
   btn.classList.remove("ready");
   btn.textContent = `Skip in ${left}s`;
+  lockBodyScroll();
   gate.classList.add("open");
   requestAnimationFrame(() => {
     bar.style.transition = `width ${dur}s linear`;
@@ -2764,7 +3277,10 @@ function runWithAdGate(itemAdsOn, label, onDone) {
 function onSkipAdClick() {
   if (!adCanSkip) return;
   clearInterval(adTimerId);
+  const ifr = document.getElementById("adFsIframe");
+  if (ifr) { ifr.classList.remove("loaded"); ifr.src = "about:blank"; }
   document.getElementById("adGate").classList.remove("open");
+  unlockBodyScrollIfNone();
   const fn = adPendingAction;
   adPendingAction = null;
   if (typeof fn === "function") fn();
@@ -2779,7 +3295,7 @@ function switchTab(name) {
   if (name === "explore" && !document.getElementById("exploreGrid").children.length) initExplore();
   if (name === "iptv" && !iptvLoaded) loadIptvPlaylist(false);
   if (name === "search") renderRecentSearches();
-  if (name === "settings") { renderPairedTv(); updateNotifStatusUi(); }
+  if (name === "settings") { renderPairedTv(); updateNotifStatusUi(); updateVercelUi(); }
 }
 
 // ==================== HOME DATA & HERO ====================
@@ -2822,12 +3338,12 @@ function showHeroSlide(idx) {
   const it = heroList[idx];
   document.getElementById("heroBg").src = it.backdrop || it.poster;
   document.getElementById("heroTitle").textContent = it.title;
-  document.getElementById("heroDesc").textContent = it.overview || "Stream free in Full HD with 14 fast servers.";
+  document.getElementById("heroDesc").textContent = it.overview || "Stream free in Full HD with 12 fast servers.";
   document.getElementById("heroTags").innerHTML = `
     <span class="badge red">${it.mediaType === "tv" ? "SERIES" : "MOVIE"}</span>
     ${it.rating ? `<span class="badge gold">&#9733; ${esc(it.rating)}</span>` : ""}
     ${it.year ? `<span class="badge">${esc(it.year)}</span>` : ""}
-    <span class="badge green">14 HD Servers</span>
+    <span class="badge green">12 HD Servers</span>
   `;
   document.getElementById("heroWatchBtn").onclick = () => runWithAdGate(true, it.title, () => openTmdbPlayer(it, 1, 1));
   document.getElementById("heroDetailBtn").onclick = () => openTitleDetail(it);
@@ -2846,7 +3362,7 @@ function createPosterCard(it) {
   card.innerHTML = `
     <div class="poster-art">
       <div class="poster-fallback">${esc((it.title || "H")[0].toUpperCase())}</div>
-      ${it.poster ? `<img src="${esc(it.poster)}" loading="lazy" onerror="this.remove()"/>` : ""}
+      ${it.poster ? `<img src="${esc(it.poster)}" loading="lazy" onerror="imgProxyFallback(this)"/>` : ""}
       <span class="p-tag">${it.mediaType === "tv" ? "TV" : "HD"}</span>
       ${it.rating ? `<span class="p-rate">&#9733; ${esc(it.rating)}</span>` : ""}
     </div>
@@ -3033,7 +3549,10 @@ async function loadIptvPlaylist(force) {
   st.textContent = "Loading Live TV channels...";
   document.getElementById("iptvGrid").innerHTML = '<div class="empty" style="grid-column:1/-1;"><div class="spinner" style="margin:0 auto 10px;"></div>Fetching Live TV playlist...</div>';
   try {
-    const res = await fetch(liveConfig.iptvM3uUrl || DEFAULT_CONFIG.iptvM3uUrl);
+    const m3u = liveConfig.iptvM3uUrl || DEFAULT_CONFIG.iptvM3uUrl;
+    const vBase = getVercelBase();
+    const fetchUrl = vBase ? `${vBase}/api/iptv?url=${encodeURIComponent(m3u)}` : m3u;
+    const res = await fetch(fetchUrl);
     if (!res.ok) throw new Error("HTTP " + res.status);
     iptvAll = parseM3uFast(await res.text());
     iptvLoaded = true;
@@ -3111,13 +3630,13 @@ function renderIptvBatch(reset) {
       </button>
       <div class="ch-logo-box">
         <b style="position:absolute;color:var(--muted);font-size:15px;">${esc((ch.name || "L")[0].toUpperCase())}</b>
-        ${ch.logo ? `<img src="${esc(ch.logo)}" loading="lazy" onerror="this.remove()"/>` : ""}
+        ${ch.logo ? `<img src="${esc(ch.logo)}" loading="lazy" onerror="imgProxyFallback(this)"/>` : ""}
       </div>
       <div class="ch-name">${esc(ch.name)}</div>
       <div class="ch-group">${esc(ch.group)}</div>
     `;
     card.querySelector(".ch-fav-btn").onclick = ev => { ev.stopPropagation(); toggleIptvFav(ch.url); filterIptv(); };
-    card.onclick = () => runWithAdGate(liveConfig.iptvTabAds !== false, ch.name, () => openIptvPlayer(ch));
+    card.onclick = () => runWithAdGate(Boolean(liveConfig.iptvTabAds), ch.name, () => openIptvPlayer(ch));
     grid.appendChild(card);
   });
   iptvShown += slice.length;
@@ -3406,12 +3925,12 @@ function loadSelectedServer() {
   const srv = SERVERS[currentPlay.serverIdx] || SERVERS[0];
   document.getElementById("plActiveSrv").textContent = srv.name;
   document.getElementById("plHeadSub").textContent = `Server: ${srv.name} (${srv.tag})`;
-  showIframeUrl(srv.url(currentPlay.mediaType, currentPlay.tmdbId, currentPlay.season, currentPlay.episode), srv.name);
+  showIframeUrl(srv.url(currentPlay.mediaType, currentPlay.tmdbId, currentPlay.season, currentPlay.episode), srv.name, srv);
 }
 
-function showIframeUrl(url, srvName) {
+function showIframeUrl(url, srvName, srvObj) {
   stopNativeVideo();
-  applyAdShieldToIframe();
+  applyAdShieldToIframe(srvObj || null);
   const vid = document.getElementById("playerVideo");
   const ifr = document.getElementById("playerIframe");
   const ldr = document.getElementById("playerLoader");
@@ -3538,32 +4057,101 @@ function openDownloadFlow() {
   showDownloadSheet(currentPlay, currentPlay.season || 1, currentPlay.episode || 1);
 }
 
+function openDlInSandbox(url, label) {
+  const wrap = document.getElementById("dlSandboxWrap");
+  const ifr = document.getElementById("dlSandboxFrame");
+  const ttl = document.getElementById("dlSandboxTitle");
+  const vBase = getVercelBase();
+  ttl.textContent = label + " (Popups Blocked)";
+  // Route through Vercel ad-stripper if available for dl.vidsrc.vip, else sandboxed directly (popups strictly blocked!)
+  ifr.src = (vBase && url.includes("dl.vidsrc.vip")) ? `${vBase}/api/proxy?url=${encodeURIComponent(url)}` : url;
+  wrap.classList.add("open");
+  wrap.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+function closeDlSandbox() {
+  document.getElementById("dlSandboxFrame").src = "about:blank";
+  document.getElementById("dlSandboxWrap").classList.remove("open");
+}
+
+async function fetchDirectSubtitles(item, s, e) {
+  const wrap = document.getElementById("dlSubWrap");
+  const box = document.getElementById("dlSubList");
+  if (!item || !item.tmdbId) { wrap.style.display = "none"; return; }
+  try {
+    const q = item.mediaType === "tv"
+      ? `https://sub.wyzie.ru/search?id=${item.tmdbId}&season=${s}&episode=${e}`
+      : `https://sub.wyzie.ru/search?id=${item.tmdbId}`;
+    const r = await fetch(q);
+    if (!r.ok) { wrap.style.display = "none"; return; }
+    const subs = (await r.json()) || [];
+    const picked = subs.filter(x => x && x.url && /en|hi/i.test(x.language || "")).slice(0, 4);
+    if (!picked.length) { wrap.style.display = "none"; return; }
+    wrap.style.display = "block";
+    box.innerHTML = picked.map(sub => `
+      <div class="dl-row" style="padding:9px 12px;">
+        <div style="min-width:0;flex:1;"><b>${esc(sub.display || sub.language || "Subtitle")}</b><small>Direct .SRT Subtitle File</small></div>
+        <a class="dl-btn" href="${esc(sub.url)}" target="_blank" rel="noopener" download>Save SRT</a>
+      </div>
+    `).join("");
+  } catch { wrap.style.display = "none"; }
+}
+
 function showDownloadSheet(item, s, e) {
+  closeDlSandbox();
   const isTv = item.mediaType === "tv";
+  const label = isTv ? `${item.title} S${s}E${e}` : item.title;
   document.getElementById("dlModalSub").textContent = isTv ? `${item.title} — Season ${s} Episode ${e}` : item.title;
   const list = document.getElementById("dlMirrorList");
   list.innerHTML = "";
-  const mirrors = [];
-  if (item.mode === "iptv" || item.mode === "direct") {
-    if (item.streamUrl) mirrors.push({ title: "Direct Video / Stream File", sub: "Save directly to your device", url: item.streamUrl, green: true });
-  } else if (item.tmdbId) {
-    mirrors.push({ title: "Direct Download — Mirror 1 (VidLink HD)", sub: "Open player & tap Download icon (480p / 720p / 1080p)", url: isTv ? `https://vidlink.pro/tv/${item.tmdbId}/${s}/${e}` : `https://vidlink.pro/movie/${item.tmdbId}`, green: true });
-    mirrors.push({ title: "Direct Download — Mirror 2 (VidSrc ICU)", sub: "Multi-quality direct mirror", url: isTv ? `https://vidsrc.icu/embed/tv/${item.tmdbId}/${s}/${e}` : `https://vidsrc.icu/embed/movie/${item.tmdbId}`, green: true });
-    mirrors.push({ title: "Direct Download — Mirror 3 (Videasy)", sub: "Alternative multi-audio download mirror", url: isTv ? `https://player.videasy.net/tv/${item.tmdbId}/${s}/${e}` : `https://player.videasy.net/movie/${item.tmdbId}`, green: false });
-    mirrors.push({ title: "Fast MP4 Mirror — Mirror 4 (VidSrc VIP)", sub: "Direct file extractor (works on released titles)", url: isTv ? `https://dl.vidsrc.vip/tv/${item.tmdbId}/${s}/${e}` : `https://dl.vidsrc.vip/movie/${item.tmdbId}`, green: false });
-  }
-  mirrors.push({ title: "Direct File Request on Telegram", sub: "Official HANNUTV Telegram Channel", url: liveConfig.telegramUrl || DEFAULT_CONFIG.telegramUrl, green: false });
+  const vBase = getVercelBase();
 
-  mirrors.forEach(m => {
-    const row = document.createElement("div");
-    row.className = "dl-row";
-    row.innerHTML = `<div style="min-width:0;flex:1;"><b>${esc(m.title)}</b><small>${esc(m.sub)}</small></div><a class="dl-btn ${m.green ? "green" : ""}" href="${esc(m.url)}" target="_blank" rel="noopener" download>Download</a>`;
-    list.appendChild(row);
-  });
+  if (item.mode === "iptv" || item.mode === "direct") {
+    if (item.streamUrl) {
+      const directHref = vBase
+        ? `${vBase}/api/proxy?dl=1&name=${encodeURIComponent(label + ".mp4")}&url=${encodeURIComponent(item.streamUrl)}`
+        : item.streamUrl;
+      const row = document.createElement("div");
+      row.className = "dl-row";
+      row.innerHTML = `<div style="min-width:0;flex:1;"><b>Direct File Download (MP4 / HLS)</b><small>Downloads directly via Vercel with zero ads</small></div><a class="dl-btn green" href="${esc(directHref)}" download>Save File</a>`;
+      list.appendChild(row);
+    }
+  } else if (item.tmdbId) {
+    const sandboxMirrors = [
+      { title: "Direct MP4 Extractor (480p / 720p / 1080p)", sub: "Opens inside popup-blocked frame — zero betting ads", url: isTv ? `https://dl.vidsrc.vip/tv/${item.tmdbId}/${s}/${e}` : `https://dl.vidsrc.vip/movie/${item.tmdbId}`, green: true },
+      { title: "VidLink HD Downloader (Ad-Blocked)", sub: "Tap download icon inside player — popups blocked", url: isTv ? `https://vidlink.pro/tv/${item.tmdbId}/${s}/${e}` : `https://vidlink.pro/movie/${item.tmdbId}`, green: true },
+      { title: "Nontongo Hindi Downloader (Ad-Blocked)", sub: "Hindi & Dual Audio mirror — popups blocked", url: isTv ? `https://www.nontongo.win/embed/tv/${item.tmdbId}/${s}/${e}` : `https://www.nontongo.win/embed/movie/${item.tmdbId}`, green: false }
+    ];
+    sandboxMirrors.forEach(m => {
+      const row = document.createElement("div");
+      row.className = "dl-row";
+      row.innerHTML = `<div style="min-width:0;flex:1;"><b>${esc(m.title)}</b><small>${esc(m.sub)}</small></div><button class="dl-btn ${m.green ? "green" : ""}">Open Here</button>`;
+      row.querySelector("button").onclick = () => openDlInSandbox(m.url, m.title);
+      list.appendChild(row);
+    });
+
+    // Copy Link for 1DM / ADM / VLC / Infuse
+    const copyRow = document.createElement("div");
+    copyRow.className = "dl-row";
+    const streamLink = isTv ? `https://vidlink.pro/tv/${item.tmdbId}/${s}/${e}` : `https://vidlink.pro/movie/${item.tmdbId}`;
+    copyRow.innerHTML = `<div style="min-width:0;flex:1;"><b>Copy Link for 1DM / VLC / Infuse</b><small>Paste in 1DM (Android) or VLC/Infuse (iPhone) for fast direct save</small></div><button class="dl-btn">Copy Link</button>`;
+    copyRow.querySelector("button").onclick = () => {
+      if (navigator.clipboard) navigator.clipboard.writeText(streamLink).then(() => toast("Stream link copied for 1DM / VLC!"));
+      else toast(streamLink);
+    };
+    list.appendChild(copyRow);
+  }
+
+  // Official Telegram Direct File Request
+  const tgRow = document.createElement("div");
+  tgRow.className = "dl-row";
+  tgRow.innerHTML = `<div style="min-width:0;flex:1;"><b>Direct File on Official Telegram</b><small>Request "${esc(label)}" — 100% ad-free direct file</small></div><a class="dl-btn" style="background:#229ED9;" href="${esc(liveConfig.telegramUrl || DEFAULT_CONFIG.telegramUrl)}" target="_blank" rel="noopener">Telegram</a>`;
+  list.appendChild(tgRow);
+
+  fetchDirectSubtitles(item, s, e);
   lockBodyScroll();
   document.getElementById("downloadModal").classList.add("open");
 }
-function closeDownloadModal() { document.getElementById("downloadModal").classList.remove("open"); unlockBodyScrollIfNone(); }
+function closeDownloadModal() { closeDlSandbox(); document.getElementById("downloadModal").classList.remove("open"); unlockBodyScrollIfNone(); }
 
 // ==================== CAST & ACTOR FILMOGRAPHY ====================
 function renderCastRail(railId, cast) {
@@ -3574,7 +4162,7 @@ function renderCastRail(railId, cast) {
     div.className = "cast-item";
     const img = c.profile_path ? TMDB_IMG + "w185" + c.profile_path : "";
     div.innerHTML = `
-      <div class="cast-avatar">${img ? `<img src="${esc(img)}" loading="lazy" onerror="this.remove()"/>` : esc((c.name || "?")[0])}</div>
+      <div class="cast-avatar">${img ? `<img src="${esc(img)}" loading="lazy" onerror="imgProxyFallback(this)"/>` : esc((c.name || "?")[0])}</div>
       <div class="cast-name">${esc(c.name)}</div>
       <div class="cast-char">${esc(c.character || "")}</div>
     `;
@@ -3743,12 +4331,19 @@ function closeInstallModal() { document.getElementById("installModal").classList
     tmdbGet(`/${dpType}/${dpId}?language=en-US`).then(d => openTitleDetail(normTmdbItem(d, dpType))).catch(() => {});
   }
 
+  updateVercelUi();
+  if (location.protocol === "https:" && !location.hostname.endsWith(".github.io")) {
+    fetch("/api/tmdb?path=%2Fconfiguration").then(r => { if (r.ok) { window.__vercelApiOk = true; updateVercelUi(); } }).catch(() => {});
+  }
   initHome();
   syncFirebaseAll();
   pollBroadcasts();
   pingFirebaseAnalytics(true);
   renderPairedTv();
 
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") { pingFirebaseAnalytics(false); pollBroadcasts(); syncFirebaseAll(); }
+  });
   setInterval(() => pingFirebaseAnalytics(false), 180000);
   setInterval(pollBroadcasts, 25000);
   setInterval(syncFirebaseAll, 60000);
