@@ -1480,6 +1480,219 @@
     white-space: nowrap;
   }
 
+
+  /* ==================== v3.8 BRAVE AUTO-LAUNCHER, INSTALL BAR & 10s SPONSOR GATE ==================== */
+  .brave-install-banner {
+    display: none;
+    margin: 10px 14px 4px;
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(22,163,74,0.22), rgba(16,185,129,0.12));
+    border: 1.5px solid rgba(52,211,153,0.48);
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 8px 26px rgba(0,0,0,0.42);
+  }
+  .brave-install-banner.show { display: flex; }
+  .brave-inst-cta {
+    flex-shrink: 0;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #16A34A, #10B981);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 900;
+    white-space: nowrap;
+    box-shadow: 0 4px 14px rgba(16,185,129,0.42);
+  }
+
+  /* Brave Redirect Gate Modal (for Chrome / Safari / In-App browsers) */
+  .brave-gate {
+    position: fixed;
+    inset: 0;
+    z-index: 520;
+    background: radial-gradient(circle at 50% 15%, rgba(251,84,43,0.28), rgba(10,8,16,0.98) 65%);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 16px;
+    overflow-y: auto;
+  }
+  .brave-gate.open { display: flex; }
+  .brave-gate-card {
+    width: 100%;
+    max-width: 410px;
+    background: linear-gradient(160deg, #1a1527 0%, #100d18 100%);
+    border: 1.5px solid rgba(251,84,43,0.45);
+    border-radius: 24px;
+    padding: 22px 18px;
+    text-align: center;
+    box-shadow: 0 22px 60px rgba(0,0,0,0.75);
+  }
+  .brave-lion-badge {
+    width: 64px; height: 64px;
+    margin: 0 auto 12px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #FB542B, #FF2D55);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 10px 28px rgba(251,84,43,0.45);
+  }
+  .brave-open-btn {
+    width: 100%;
+    height: 48px;
+    border-radius: 14px;
+    background: linear-gradient(90deg, #FB542B, #FF2D55);
+    color: #fff;
+    font-size: 14.5px;
+    font-weight: 900;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 8px 24px rgba(251,84,43,0.45);
+    margin-top: 12px;
+  }
+  .brave-open-btn:active { transform: scale(0.97); }
+  .brave-playstore-btn {
+    width: 100%;
+    height: 42px;
+    border-radius: 12px;
+    background: rgba(52,211,153,0.16);
+    border: 1px solid rgba(52,211,153,0.42);
+    color: var(--green);
+    font-size: 13px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    text-decoration: none;
+    margin-top: 9px;
+  }
+
+  /* Ad Gate Support Team Card (ABOVE Tap to Open Sponsorship!) */
+  .ad-support-card {
+    width: 100%;
+    border-radius: 18px;
+    background: rgba(24, 20, 36, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    padding: 13px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  }
+  .ad-support-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .ad-support-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .ad-sup-link {
+    height: 38px;
+    border-radius: 11px;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    text-decoration: none;
+  }
+  .ad-sup-link.tg { background: #229ED9; }
+  .ad-sup-link.ig { background: linear-gradient(135deg, #833AB4, #FD1D1D, #F77737); }
+  .ad-sup-link.web {
+    grid-column: 1 / -1;
+    height: 34px;
+    font-size: 12px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.14);
+  }
+
+  /* 10-Second Tap to Open Sponsorship Card */
+  .sponsor-gate-card {
+    width: 100%;
+    border-radius: 18px;
+    background: linear-gradient(155deg, rgba(32,22,46,0.96), rgba(16,12,24,0.98));
+    border: 1.5px solid rgba(255, 45, 85, 0.5);
+    padding: 15px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 14px 40px rgba(0,0,0,0.65);
+  }
+  .sponsor-warn-box {
+    display: none;
+    width: 100%;
+    padding: 9px 11px;
+    border-radius: 11px;
+    background: rgba(255, 45, 85, 0.18);
+    border: 1px solid rgba(255, 45, 85, 0.58);
+    color: #fecdd3;
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.42;
+    text-align: center;
+  }
+  .sponsor-warn-box.show { display: block; }
+  .sponsor-timer-track {
+    width: 100%;
+    height: 7px;
+    border-radius: 99px;
+    background: rgba(255,255,255,0.12);
+    overflow: hidden;
+  }
+  .sponsor-timer-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--amber));
+    transition: width 0.25s linear;
+  }
+  .sponsor-timer-fill.done {
+    background: linear-gradient(90deg, #10B981, #34D399);
+  }
+  .sponsor-tap-btn {
+    width: 100%;
+    height: 48px;
+    border-radius: 14px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    color: #fff;
+    font-size: 14.5px;
+    font-weight: 900;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 8px 24px rgba(255,45,85,0.46);
+  }
+  .sponsor-tap-btn.verified {
+    background: linear-gradient(90deg, #16A34A, #10B981);
+    box-shadow: 0 8px 24px rgba(16,185,129,0.46);
+  }
+  .sponsor-tap-btn:active { transform: scale(0.97); }
+  .ad-fs-rich {
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    justify-content: flex-start !important;
+    padding: calc(68px + var(--safe-top)) 16px calc(26px + var(--safe-bottom)) !important;
+  }
+  .ad-fs-center {
+    margin: 0 auto !important;
+    gap: 11px !important;
+  }
+
 </style>
 </head>
 <body>
@@ -1493,7 +1706,7 @@
         <path d="M47 41V67L67 54Z" fill="#FFFFFF"/>
       </svg>
     </div>
-    <div class="brand-text">HANNU<span>TV</span><b style="font-size:9px;font-weight:900;background:rgba(52,211,153,0.2);color:var(--green);border:1px solid rgba(52,211,153,0.45);padding:1px 5px;border-radius:5px;vertical-align:middle;margin-left:5px;">v3.7</b></div>
+    <div class="brand-text">HANNU<span>TV</span><b style="font-size:9px;font-weight:900;background:rgba(52,211,153,0.2);color:var(--green);border:1px solid rgba(52,211,153,0.45);padding:1px 5px;border-radius:5px;vertical-align:middle;margin-left:5px;">v3.8</b></div>
   </div>
   <div class="top-actions">
     <button class="install-pill" id="topInstallBtn" onclick="onSmartInstallClick()">
@@ -1531,6 +1744,15 @@
 
 <!-- ==================== TAB 1: HOME ==================== -->
 <main id="view-home" class="view active">
+  <!-- Brave 1-Tap Install HANNUTV App Banner (Shows automatically when opened inside Brave!) -->
+  <div class="brave-install-banner" id="braveInstallBanner">
+    <div style="min-width:0;text-align:left;">
+      <div style="font-size:13px;font-weight:900;color:#fff;">Brave 0-Popup Mode Active &#10003;</div>
+      <div style="font-size:11px;color:#bbf7d0;margin-top:2px;">Install HANNUTV right on your Home Screen!</div>
+    </div>
+    <button class="brave-inst-cta" onclick="installFromBraveBanner()">+ Install App</button>
+  </div>
+
   <!-- Dashboard Dual Install Strip: Install App (Android) | Install for iOS (Direct Home Screen) -->
   <div class="dash-install-bar" id="dashInstallBar">
     <button class="dash-inst-btn android" onclick="openAndroidApkWebsite()">
@@ -1683,10 +1905,10 @@
         </div>
         <div style="flex:1;min-width:0;">
           <div style="font-size:18px;font-weight:900;">HANNU<span style="color:var(--accent);">TV</span></div>
-          <div style="font-size:12px;color:var(--green);font-weight:700;">iOS &amp; Web v3.7 (No-Sandbox · Brave-Style Shield)</div>
+          <div style="font-size:12px;color:var(--green);font-weight:700;">iOS &amp; Web v3.8 (Brave Auto-Launch · 10s Sponsor Gate)</div>
           <div style="font-size:11px;color:var(--muted);margin-top:2px;" id="setDetectedOs">Detected Device: Web</div>
         </div>
-        <span class="badge green">v3.7</span>
+        <span class="badge green">v3.8</span>
       </div>
       <!-- Dual Smart Install Buttons: Android APK Website + Install for iPhone (Home Screen) -->
       <div class="dual-install-grid">
@@ -1808,7 +2030,7 @@
           <b>Platform &amp; Version</b>
           <small id="setDeviceMeta">iOS &amp; Web App</small>
         </div>
-        <span class="set-val" style="color:var(--muted);">v3.7.0</span>
+        <span class="set-val" style="color:var(--muted);">v3.8.0</span>
       </div>
     </div>
 
@@ -2010,14 +2232,14 @@
   </div>
 </div>
 
-<!-- ==================== TRUE FULL-SCREEN AD-FIRST INTERSTITIAL GATE (v2.3 DEEP FIXED) ==================== -->
+<!-- ==================== STRICT 10s SPONSORSHIP GATE + SUPPORT TEAM (v3.8) ==================== -->
 <div class="ad-gate" id="adGate">
   <div class="ad-fs-topbar">
     <div class="ad-fs-chip">
       <span style="width:8px;height:8px;border-radius:50%;background:var(--amber);flex-shrink:0;" id="adLiveDot"></span>
-      <span id="adGateTitle">HANNUTV Sponsored Ad</span>
+      <span id="adGateTitle">HANNUTV Sponsorship</span>
     </div>
-    <button class="ad-fs-skip locked" id="adSkipBtn" onclick="onSkipAdClick()">Loading Ad...</button>
+    <button class="ad-fs-skip locked" id="adSkipBtn" onclick="onSkipAdClick()">Locked · 10s</button>
   </div>
 
   <div class="ad-fs-stage">
@@ -2025,45 +2247,102 @@
       <img class="ad-fs-hero-bg" id="adFsBackdrop" alt="" />
 
       <div class="ad-fs-center">
-        <div class="brand-logo" style="width:54px;height:54px;border-radius:16px;">
-          <svg width="30" height="30" viewBox="0 0 108 108"><path d="M22 20H40V45H68V20H86V88H68V61H40V88H22Z" fill="#FF2D55"/><path d="M47 41V67L67 54Z" fill="#FFFFFF"/></svg>
+        <div class="brand-logo" style="width:48px;height:48px;border-radius:14px;">
+          <svg width="26" height="26" viewBox="0 0 108 108"><path d="M22 20H40V45H68V20H86V88H68V61H40V88H22Z" fill="#FF2D55"/><path d="M47 41V67L67 54Z" fill="#FFFFFF"/></svg>
         </div>
 
-        <span class="ad-fs-status-pill" id="adStatusPill">Waiting for Sponsor Ad...</span>
-        <div style="font-size:20px;font-weight:900;line-height:1.2;" id="adCardHeading">Starting Stream...</div>
-        <div style="font-size:12.5px;color:rgba(248,247,252,0.78);line-height:1.45;" id="adGateSub">Movie unlocks right after the sponsor ad loads.</div>
+        <span class="ad-fs-status-pill" id="adStatusPill">10s Sponsorship Required</span>
+        <div style="font-size:19px;font-weight:900;line-height:1.2;" id="adCardHeading">Unlocking HD Stream</div>
+        <div style="font-size:12px;color:rgba(248,247,252,0.8);line-height:1.45;" id="adGateSub">Support free HD streaming — open sponsor &amp; stay 10 seconds.</div>
 
-        <!-- LIVE REAL CLIENT-SIDE ADSTERRA CREATIVE STAGE (2 Real Slots + 3-CDN Fallback — Runs from User IP!) -->
-        <div class="ad-fs-live-wrap" id="adFsLiveWrap">
+        <!-- CONNECT WITH SUPPORT TEAM CARD (ALWAYS ABOVE TAP TO OPEN SPONSORSHIP!) -->
+        <div class="ad-support-card" id="adSupportBox">
+          <div class="ad-support-head">
+            <div style="text-align:left;">
+              <b style="font-size:13px;display:block;color:#fff;">Connect with Support Team</b>
+              <small style="font-size:11px;color:var(--muted);">Movie requests, updates &amp; instant help</small>
+            </div>
+            <span class="badge green">24/7</span>
+          </div>
+          <div class="ad-support-btns">
+            <a class="ad-sup-link tg" id="adSupTg" href="https://t.me/HANNUTV" target="_blank" rel="noopener" onclick="allowSupportExternal()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 3.6c-.4-.3-1-.4-1.6-.1L2.6 10.6c-.9.4-.9 1.6.1 2l4.4 1.5 1.7 5.2c.2.7 1.1.9 1.6.4l2.5-2.5 4.6 3.4c.7.5 1.7.1 1.9-.7l2.9-14.7c.1-.7-.1-1.3-.4-1.6z"/></svg>
+              Telegram
+            </a>
+            <a class="ad-sup-link ig" id="adSupIg" href="https://www.instagram.com/channel/wuriEC3Yt39mN1VG/" target="_blank" rel="noopener" onclick="allowSupportExternal()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg>
+              Instagram
+            </a>
+            <a class="ad-sup-link web" id="adSupWeb" href="https://hannutv.blogspot.com/" target="_blank" rel="noopener" onclick="allowSupportExternal()">
+              Official HANNUTV Blog &amp; Support &#8599;
+            </a>
+          </div>
+        </div>
+
+        <!-- LIVE ADSTERRA STAGE (Auto-hidden on Brave / AdBlock so clean Tap to Open Sponsorship shows!) -->
+        <div class="ad-fs-live-wrap" id="adFsLiveWrap" style="display:none;">
           <div class="ad-fs-unit-card">
             <div style="font-size:10px;font-weight:800;letter-spacing:0.8px;color:var(--muted);text-transform:uppercase;">Live Sponsor Ad</div>
             <div class="ad-fs-slot-box" id="adFsSlot1">
               <div class="spinner" id="adFsSpinner"></div>
             </div>
-            <div class="ad-fs-slot-box" id="adFsSlot2" style="min-height:76px;"></div>
+            <div class="ad-fs-slot-box" id="adFsSlot2" style="min-height:70px;"></div>
           </div>
         </div>
 
-        <!-- Shown ONLY if AdBlocker / Private DNS blocks Adsterra completely (Strict: No Ad = No Movie!) -->
-        <div class="ad-fs-blocked-box" id="adFsBlockedBox">
-          <div style="font-size:13.5px;font-weight:900;color:#fff;margin-bottom:5px;">Ad Blocker / Slow Network Detected</div>
-          <div style="font-size:12px;color:rgba(255,255,255,0.84);line-height:1.45;margin-bottom:11px;">
-            Tap below to open the full-screen sponsor offer (1 tap) to unlock your HD movie, or tap Retry Ad.
+        <!-- STRICT 10-SECOND TAP TO OPEN SPONSORSHIP CARD (ZERO BYPASS — MUST STAY FULL 10 SECONDS!) -->
+        <div class="sponsor-gate-card" id="adFsBlockedBox">
+          <div style="font-size:14.5px;font-weight:900;color:#fff;">Tap to Open Sponsorship</div>
+          <div style="font-size:12px;color:rgba(248,247,252,0.84);line-height:1.45;" id="sponsorStayMsg">
+            Sponsor website khol kar <b>poore 10 second</b> us page par ruko. 10 second se pehle wapas aane par dubara open karna padega.
           </div>
-          <div style="display:flex;gap:8px;justify-content:center;">
-            <a class="ad-fs-big-cta" style="height:44px;font-size:13.5px;flex:1;" id="adUnlockSmartlinkBtn" href="https://asiafilm.org/4/cd38115c48f65acb2f111de1cdc402e5" target="_blank" rel="noopener" onclick="onSmartlinkAdUnlockTap()">View Ad &amp; Unlock &#8599;</a>
-            <button class="btn-ghost" style="height:44px;padding:0 14px;font-size:12.5px;" onclick="retryFsAdLoad()">Retry</button>
+
+          <!-- Red Warning shown when user comes back BEFORE 10 seconds! -->
+          <div class="sponsor-warn-box" id="sponsorWarnBox"></div>
+
+          <div class="sponsor-timer-track">
+            <div class="sponsor-timer-fill" id="sponsorTimerFill"></div>
           </div>
+          <div style="font-size:11px;font-weight:800;color:var(--amber);" id="sponsorStayStat">Stay Required: 10 seconds on sponsor page</div>
+
+          <a class="sponsor-tap-btn" id="adUnlockSmartlinkBtn" href="https://asiafilm.org/4/cd38115c48f65acb2f111de1cdc402e5" target="_blank" rel="noopener" onclick="onTapOpenSponsorship(event)">
+            Tap to Open Sponsorship (10s) &#8599;
+          </a>
         </div>
       </div>
-
-      <a class="ad-fs-big-cta" id="adSponsorCta" href="https://asiafilm.org/4/cd38115c48f65acb2f111de1cdc402e5" target="_blank" rel="noopener" onclick="onSmartlinkAdUnlockTap()">
-        Open Full-Screen Sponsor Offer &#8599;
-      </a>
     </div>
   </div>
 
   <div class="ad-fs-prog"><div class="ad-fs-prog-fill" id="adProgressFill"></div></div>
+</div>
+
+<!-- ==================== BRAVE BROWSER SMART AUTO-LAUNCHER GATE ==================== -->
+<div class="brave-gate" id="braveGateModal">
+  <div class="brave-gate-card">
+    <div class="brave-lion-badge">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+    </div>
+    <span class="badge green" style="margin-bottom:8px;display:inline-block;">0-Popup Verified Mode</span>
+    <h2 style="font-size:20px;font-weight:900;line-height:1.22;margin-bottom:7px;">Open HANNUTV in Brave Browser</h2>
+    <p style="font-size:12.5px;color:var(--muted);line-height:1.48;" id="braveGateDesc">
+      Brave Browser me sabhi HD servers bina kisi popup aur sandbox error ke chalte hain. Niche tap karo — Brave hai toh link sidha open hoga, nahi hai toh Play Store / App Store khulega.
+    </p>
+
+    <button class="brave-open-btn" id="braveLaunchPrimaryBtn" onclick="launchBraveOrStore()">
+      &#9889; Open in Brave / Download Brave
+    </button>
+
+    <a class="brave-playstore-btn" id="braveStoreDirectLink" href="https://play.google.com/store/apps/details?id=com.brave.browser" target="_blank" rel="noopener" onclick="onBraveStoreTap()">
+      &#11015; Download Brave (Play Store / App Store)
+    </a>
+
+    <div style="margin-top:11px;padding:9px 11px;border-radius:12px;background:rgba(255,255,255,0.05);border:1px solid var(--border);font-size:11.5px;color:rgba(248,247,252,0.82);line-height:1.45;text-align:left;" id="braveStepTip">
+      <b>Step 1:</b> Brave download karo (link automatically copy ho jayega).<br/>
+      <b>Step 2:</b> Install hote hi wapas aake upar <b>Open in Brave</b> dabao — HANNUTV link bina type kiye sidha open hoga + Install option aa jayega!
+    </div>
+
+    <button style="margin-top:12px;font-size:12px;color:var(--muted);font-weight:700;text-decoration:underline;" onclick="dismissBraveGate()">Continue in current browser</button>
+  </div>
 </div>
 
 <!-- ==================== DIRECT DOWNLOAD MODAL ==================== -->
@@ -2211,7 +2490,7 @@
 
 <script>
 // ==================== CONSTANTS & LIVE CONFIG ====================
-const APP_VERSION = "3.7.0";
+const APP_VERSION = "3.8.0";
 const FIREBASE_DB = "https://hannutv-54545-default-rtdb.firebaseio.com";
 const TMDB_API = "https://api.themoviedb.org/3";
 const TMDB_IMG = "https://image.tmdb.org/t/p/";
@@ -2352,12 +2631,13 @@ window.addEventListener("beforeinstallprompt", e => {
   deferredInstallPrompt = e;
   const box = document.getElementById("instNativePromptBox");
   if (box) box.style.display = "block";
+  if (IS_BRAVE_BROWSER && !DEVICE.isStandalone) { const bb = document.getElementById("braveInstallBanner"); if (bb) bb.classList.add("show"); }
 });
 
 // ==================== MODAL SCROLL LOCK (PRESERVES SCROLL!) ====================
 let savedScrollY = 0;
 function anyModalOpen() {
-  return ["playerOverlay", "detailModal", "hubModal", "downloadModal", "installModal", "notifModal", "actorModal", "updateModal"]
+  return ["playerOverlay", "detailModal", "hubModal", "downloadModal", "installModal", "notifModal", "actorModal", "updateModal", "braveGateModal"]
     .some(id => document.getElementById(id)?.classList.contains("open"));
 }
 function lockBodyScroll() {
@@ -3160,12 +3440,12 @@ function closeUpdateModal() {
 }
 
 function applySupportLinks() {
-  const tg = document.getElementById("supTgLink");
-  const ig = document.getElementById("supIgLink");
-  const wb = document.getElementById("supWebLink");
-  if (tg) tg.href = liveConfig.telegramUrl || DEFAULT_CONFIG.telegramUrl;
-  if (ig) ig.href = liveConfig.instagramUrl || DEFAULT_CONFIG.instagramUrl;
-  if (wb) wb.href = liveConfig.websiteUrl || DEFAULT_CONFIG.websiteUrl;
+  const tgUrl = liveConfig.telegramUrl || DEFAULT_CONFIG.telegramUrl;
+  const igUrl = liveConfig.instagramUrl || DEFAULT_CONFIG.instagramUrl;
+  const wbUrl = liveConfig.websiteUrl || DEFAULT_CONFIG.websiteUrl;
+  ["supTgLink", "adSupTg"].forEach(id => { const el = document.getElementById(id); if (el) el.href = tgUrl; });
+  ["supIgLink", "adSupIg"].forEach(id => { const el = document.getElementById(id); if (el) el.href = igUrl; });
+  ["supWebLink", "adSupWeb"].forEach(id => { const el = document.getElementById(id); if (el) el.href = wbUrl; });
 }
 
 function normFbList(node) {
@@ -3447,7 +3727,138 @@ function closeNotifModal() {
   unlockBodyScrollIfNone();
 }
 
-// ==================== ADSTERRA IN-APP AD GATE (EXACT FIREBASE 5s TIMER, ZERO EXTERNAL POPUP!) ====================
+// ==================== BRAVE DETECTOR & DEEP AUTO-LAUNCHER (PLAY STORE / APP STORE + AUTO INSTALL) ====================
+let IS_BRAVE_BROWSER = Boolean(navigator.brave);
+
+async function detectBraveExact() {
+  try {
+    if (navigator.brave && typeof navigator.brave.isBrave === "function") {
+      IS_BRAVE_BROWSER = await navigator.brave.isBrave();
+      return IS_BRAVE_BROWSER;
+    }
+  } catch {}
+  IS_BRAVE_BROWSER = Boolean(navigator.brave) || /Brave/i.test(navigator.userAgent || "");
+  return IS_BRAVE_BROWSER;
+}
+
+function getHantuAutoInstallUrl() {
+  const u = new URL(location.href);
+  u.searchParams.set("auto_install", "1");
+  return u.toString();
+}
+
+function copyTextSilent(str) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(str).catch(() => {});
+      return;
+    }
+    const ta = document.createElement("textarea");
+    ta.value = str; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); } catch {}
+    ta.remove();
+  } catch {}
+}
+
+function launchBraveOrStore() {
+  const targetUrl = getHantuAutoInstallUrl();
+  copyTextSilent(targetUrl);
+  window.__htvAllowExternalOpen = true;
+  setTimeout(() => { window.__htvAllowExternalOpen = false; }, 1500);
+
+  if (DEVICE.isAndroid) {
+    const clean = targetUrl.replace(/^https?:\/\//i, "");
+    const playFallback = encodeURIComponent("https://play.google.com/store/apps/details?id=com.brave.browser");
+    // Android Deep Intent: Opens Brave directly to our exact HANNUTV link if installed;
+    // otherwise redirects straight to Google Play Store Brave Browser page!
+    location.href = `intent://${clean}#Intent;scheme=https;package=com.brave.browser;S.browser_fallback_url=${playFallback};end`;
+    toast("Opening Brave Browser (or Play Store if not installed)...");
+  } else if (DEVICE.isIOS) {
+    const started = Date.now();
+    // iOS Deep Scheme: Opens Brave iOS directly to our exact HANNUTV link without typing/pasting!
+    location.href = `brave://open-url?url=${encodeURIComponent(targetUrl)}`;
+    toast("Opening Brave Browser...");
+    // If Brave iOS is not installed, user stays on this page -> redirect to App Store after 1.6s!
+    setTimeout(() => {
+      if (!document.hidden && (Date.now() - started) < 2500) {
+        location.href = "https://apps.apple.com/app/brave-private-web-browser-vpn/id1052879175";
+      }
+    }, 1600);
+  } else {
+    window.open("https://brave.com/download/", "_blank", "noopener");
+    toast("Link copied! Open Brave Browser & paste link.");
+  }
+}
+
+function onBraveStoreTap() {
+  copyTextSilent(getHantuAutoInstallUrl());
+  window.__htvAllowExternalOpen = true;
+  setTimeout(() => { window.__htvAllowExternalOpen = false; }, 1200);
+  toast("HANNUTV link copied! Install Brave then tap Open in Brave.");
+}
+
+function openBraveGateIfNeeded() {
+  const storeLink = document.getElementById("braveStoreDirectLink");
+  if (storeLink) {
+    storeLink.href = DEVICE.isIOS
+      ? "https://apps.apple.com/app/brave-private-web-browser-vpn/id1052879175"
+      : "https://play.google.com/store/apps/details?id=com.brave.browser";
+    storeLink.textContent = DEVICE.isIOS
+      ? "⬇ Download Brave on App Store"
+      : "⬇ Download Brave on Google Play";
+  }
+
+  if (IS_BRAVE_BROWSER) {
+    // Inside Brave! Show prominent Install HANNUTV App banner right away!
+    if (!DEVICE.isStandalone) {
+      const bBanner = document.getElementById("braveInstallBanner");
+      if (bBanner) bBanner.classList.add("show");
+      const sp = new URLSearchParams(location.search);
+      if (sp.get("auto_install") === "1") {
+        setTimeout(() => {
+          if (deferredInstallPrompt) runNativeInstallPrompt();
+          else if (DEVICE.isIOS) openInstallModal();
+        }, 900);
+      }
+    }
+    return;
+  }
+
+  // Not Brave & on Mobile (Android/iOS) & not standalone -> show Brave Auto-Launcher Gate once per session (or if ?from=blog)
+  const sp = new URLSearchParams(location.search);
+  const dismissed = sessionStorage.getItem("htv_brave_gate_dismissed") === "1";
+  if ((DEVICE.isAndroid || DEVICE.isIOS) && !DEVICE.isStandalone && (!dismissed || sp.get("from") === "blog")) {
+    lockBodyScroll();
+    document.getElementById("braveGateModal")?.classList.add("open");
+  }
+}
+
+function dismissBraveGate() {
+  sessionStorage.setItem("htv_brave_gate_dismissed", "1");
+  document.getElementById("braveGateModal")?.classList.remove("open");
+  unlockBodyScrollIfNone();
+}
+
+function installFromBraveBanner() {
+  if (deferredInstallPrompt) {
+    runNativeInstallPrompt();
+  } else if (DEVICE.isIOS) {
+    triggerDirectIosHomeInstall();
+  } else {
+    openInstallModal();
+  }
+}
+
+function allowSupportExternal() {
+  // Support clicks NEVER falsely trigger sponsor timer and are always allowed!
+  window.__htvAllowExternalOpen = true;
+  setTimeout(() => { window.__htvAllowExternalOpen = false; }, 1200);
+}
+
+// ==================== ADSTERRA + STRICT 10-SECOND TAP TO OPEN SPONSORSHIP GATE (v3.8) ====================
+const SPONSOR_STAY_SEC = 10;
+
 function nextSmartlink() {
   const links = [liveConfig.smartlink1, liveConfig.smartlink2].filter(u => u && u.startsWith("http"));
   if (!links.length) return DEFAULT_CONFIG.smartlink1;
@@ -3458,7 +3869,6 @@ function nextSmartlink() {
 }
 
 function buildBannerIframeHtml(notifyParentId) {
-  const sl = liveConfig.smartlink1 || DEFAULT_CONFIG.smartlink1;
   const k = ADSTERRA_BANNER_KEY;
   const pingCode = notifyParentId
     ? `function __ping(){try{window.parent.postMessage({type:'HTV_FS_AD_READY',slot:'${notifyParentId}'},'*');}catch(e){}}`
@@ -3473,8 +3883,8 @@ function buildBannerIframeHtml(notifyParentId) {
     + `window.__fbStep=0;`
     + `function __hasAd(){var el=document.querySelector('#slot iframe, #slot img, #slot ins, #slot a[href], body>iframe'); if(!el)return false; var r=el.getBoundingClientRect(); return (r.width>40 && r.height>20);}`
     + `window.__fb=function(n){if(__hasAd()||window.__fbStep>=n)return;window.__fbStep=n;var s=document.createElement('script');s.type='text/javascript';s.src=(n===1)?'https://www.highperformanceformat.com/${k}/invoke.js':'https://bancadeltempoidea.org/22/${k}';if(n===1)s.onerror=function(){window.__fb(2);};(document.getElementById('slot')||document.body).appendChild(s);};`
-    + `setTimeout(function(){if(!__hasAd())window.__fb(1);},1500);`
-    + `setTimeout(function(){if(!__hasAd())window.__fb(2);},3200);`
+    + `setTimeout(function(){if(!__hasAd())window.__fb(1);},1400);`
+    + `setTimeout(function(){if(!__hasAd())window.__fb(2);},2800);`
     + pingCode
     + `<\/script>`
     + `</body></html>`;
@@ -3488,8 +3898,10 @@ function mountBanner(containerId) {
   if (el.dataset.mounted === "1") return;
   el.dataset.mounted = "1";
   const sl = nextSmartlink();
-  el.innerHTML = `<span class="ad-banner-lbl">Sponsored</span><div class="ad-banner-slot" style="position:relative;background:linear-gradient(90deg,#1d142c,#2a162d);"><a href="${esc(sl)}" target="_blank" rel="noopener" style="position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:0 12px;text-decoration:none;color:#fff;"><span style="font-size:12px;font-weight:800;">HANNUTV Partner Offer</span><span style="font-size:11px;font-weight:800;padding:4px 10px;border-radius:99px;background:#FF2D55;color:#fff;">Open &#8599;</span></a></div>`;
-  if (location.protocol === "https:" || location.protocol === "http:") {
+  // Clean "Tap to Open Sponsorship" bar underneath (visible immediately on Brave where Adsterra is blocked!)
+  el.innerHTML = `<span class="ad-banner-lbl">Sponsorship</span><div class="ad-banner-slot" style="position:relative;background:linear-gradient(90deg,#1d142c,#2d142a);"><a href="${esc(sl)}" target="_blank" rel="noopener" onclick="allowSupportExternal()" style="position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:0 12px;text-decoration:none;color:#fff;"><span style="font-size:12px;font-weight:800;">Tap to Open Sponsorship</span><span style="font-size:11px;font-weight:800;padding:4px 10px;border-radius:99px;background:#FF2D55;color:#fff;">Open &#8599;</span></a></div>`;
+  // Only mount Adsterra script iframe when NOT on Brave (prevents blank blocked overlay covering the sponsorship CTA!)
+  if (!IS_BRAVE_BROWSER && (location.protocol === "https:" || location.protocol === "http:")) {
     const slot = el.querySelector(".ad-banner-slot");
     const ifr = document.createElement("iframe");
     ifr.width = "320"; ifr.height = "50";
@@ -3504,17 +3916,21 @@ function mountAllAdBanners() {
   ["adHome1", "adHome2", "adExplore", "adSettings", "adPlayer"].forEach(mountBanner);
 }
 
-// ==================== STRICT AD-FIRST FULL-SCREEN GATE (EXACT ANDROID AdActivity PARITY!) ====================
-// Rule: Countdown NEVER starts until a REAL visible Adsterra ad renders on screen!
-// If AdBlocker/DNS blocks ads -> movie stays LOCKED until user taps "View Ad & Unlock" (opens live Smartlink)!
+// ==================== STRICT 10-SECOND SPONSORSHIP STAY VERIFICATION ENGINE ====================
 let adCountdownStarted = false;
 let adWaitWatchdog = null;
 let adCurrentDur = 5;
 
+let sponsorArmed = false;
+let sponsorAwayConfirmed = false;
+let sponsorLeftAt = 0;
+let sponsorVerified = false;
+let sponsorTickId = null;
+
 window.addEventListener("message", ev => {
   if (ev && ev.data && ev.data.type === "HTV_FS_AD_READY") {
     const gate = document.getElementById("adGate");
-    if (gate && gate.classList.contains("open") && !adCountdownStarted) {
+    if (gate && gate.classList.contains("open") && !adCountdownStarted && !sponsorArmed && !IS_BRAVE_BROWSER) {
       onRealFsAdLoaded();
     }
   }
@@ -3567,7 +3983,7 @@ function startFsAdCountdown() {
       clearInterval(adTimerId);
       adCanSkip = true;
       btn.classList.add("ready");
-      btn.textContent = "Skip Ad ▶";
+      btn.textContent = "Watch Now ▶";
     }
   }, 1000);
 }
@@ -3575,105 +3991,239 @@ function startFsAdCountdown() {
 function onRealFsAdLoaded() {
   const pill = document.getElementById("adStatusPill");
   const dot = document.getElementById("adLiveDot");
-  const blk = document.getElementById("adFsBlockedBox");
   const sub = document.getElementById("adGateSub");
-  if (pill) { pill.textContent = "Ad Loaded · Counting Down"; pill.classList.add("ok"); }
+  const liveWrap = document.getElementById("adFsLiveWrap");
+  if (liveWrap) liveWrap.style.display = "flex";
+  if (pill) { pill.textContent = "Sponsor Ad Active"; pill.classList.add("ok"); }
   if (dot) dot.style.background = "var(--green)";
-  if (blk) blk.classList.remove("show");
-  if (sub) sub.textContent = `Real sponsor ad active · Movie unlocks in ${adCurrentDur}s`;
+  if (sub) sub.textContent = `Sponsor ad loaded · Unlocking in ${adCurrentDur}s`;
   startFsAdCountdown();
 }
 
-function onSmartlinkAdUnlockTap() {
-  // User tapped the real Full-Screen Sponsor Offer Smartlink -> unlock countdown!
+function showStrictSponsorMode(reasonText) {
+  const liveWrap = document.getElementById("adFsLiveWrap");
   const pill = document.getElementById("adStatusPill");
-  const blk = document.getElementById("adFsBlockedBox");
-  if (pill) { pill.textContent = "Sponsor Verified · Unlocking"; pill.classList.add("ok"); }
-  if (blk) blk.classList.remove("show");
-  startFsAdCountdown();
+  const sub = document.getElementById("adGateSub");
+  const btn = document.getElementById("adSkipBtn");
+  if (liveWrap) liveWrap.style.display = "none";
+  if (pill) { pill.textContent = "10s Sponsorship Required"; pill.classList.remove("ok"); }
+  if (sub) sub.textContent = reasonText || "Sponsor open karo aur us website par poore 10 second ruko.";
+  if (btn) { btn.classList.remove("ready"); btn.classList.add("locked"); btn.textContent = "Locked · 10s"; }
 }
 
-function retryFsAdLoad() {
-  if (adCountdownStarted) return;
+function resetSponsorState(showEarlyWarn, stayedSec) {
+  sponsorArmed = false;
+  sponsorAwayConfirmed = false;
+  sponsorLeftAt = 0;
+  sponsorVerified = false;
+  adCanSkip = false;
+  clearInterval(sponsorTickId);
+
+  const freshUrl = nextSmartlink();
+  const tapBtn = document.getElementById("adUnlockSmartlinkBtn");
+  const fill = document.getElementById("sponsorTimerFill");
+  const topProg = document.getElementById("adProgressFill");
+  const stat = document.getElementById("sponsorStayStat");
+  const warn = document.getElementById("sponsorWarnBox");
+  const skipBtn = document.getElementById("adSkipBtn");
   const pill = document.getElementById("adStatusPill");
-  const blk = document.getElementById("adFsBlockedBox");
-  if (pill) { pill.textContent = "Retrying Sponsor Ad..."; pill.classList.remove("ok"); }
-  if (blk) blk.classList.remove("show");
-  mountFsAdSlots();
-  clearTimeout(adWaitWatchdog);
-  adWaitWatchdog = setTimeout(() => {
-    if (!adCountdownStarted) {
-      if (pill) pill.textContent = "Ad Blocked / Tap Below to Unlock";
-      if (blk) blk.classList.add("show");
+  const dot = document.getElementById("adLiveDot");
+
+  if (fill) { fill.style.width = "0%"; fill.classList.remove("done"); }
+  if (topProg) { topProg.style.transition = "none"; topProg.style.width = "0%"; }
+  if (skipBtn) { skipBtn.classList.remove("ready"); skipBtn.classList.add("locked"); skipBtn.textContent = "Locked · 10s"; }
+  if (dot) dot.style.background = "var(--amber)";
+
+  if (tapBtn) {
+    tapBtn.href = freshUrl;
+    tapBtn.target = "_blank";
+    tapBtn.classList.remove("verified");
+    tapBtn.textContent = showEarlyWarn ? "Re-Open Sponsorship (10s Required) ↗" : "Tap to Open Sponsorship (10s) ↗";
+  }
+
+  if (showEarlyWarn) {
+    const sTxt = Math.max(0, Math.floor(stayedSec || 0));
+    if (pill) { pill.textContent = "Early Return · Reset!"; pill.classList.remove("ok"); }
+    if (warn) {
+      warn.textContent = `Sirf ${sTxt} second ruke! Sponsor page par poore ${SPONSOR_STAY_SEC} second rehna zaroori hai — dubara 'Tap to Open Sponsorship' par click karo.`;
+      warn.classList.add("show");
     }
-  }, 6000);
+    if (stat) { stat.style.color = "#ff6b86"; stat.textContent = `Timer Reset (0/${SPONSOR_STAY_SEC}s) — Re-open sponsor page`; }
+    toast(`Sirf ${sTxt}s ruke! Poore 10s ruko tab unlock hoga.`);
+  } else {
+    if (warn) warn.classList.remove("show");
+    if (stat) { stat.style.color = "var(--amber)"; stat.textContent = `Stay Required: ${SPONSOR_STAY_SEC} seconds on sponsor page`; }
+  }
 }
+
+function completeSponsorVerification() {
+  sponsorVerified = true;
+  sponsorArmed = false;
+  adCanSkip = true;
+  clearInterval(sponsorTickId);
+  clearTimeout(adWaitWatchdog);
+
+  const fill = document.getElementById("sponsorTimerFill");
+  const topProg = document.getElementById("adProgressFill");
+  const stat = document.getElementById("sponsorStayStat");
+  const warn = document.getElementById("sponsorWarnBox");
+  const tapBtn = document.getElementById("adUnlockSmartlinkBtn");
+  const skipBtn = document.getElementById("adSkipBtn");
+  const pill = document.getElementById("adStatusPill");
+  const dot = document.getElementById("adLiveDot");
+  const sub = document.getElementById("adGateSub");
+
+  if (warn) warn.classList.remove("show");
+  if (fill) { fill.style.width = "100%"; fill.classList.add("done"); }
+  if (topProg) { topProg.style.transition = "width 0.3s ease"; topProg.style.width = "100%"; }
+  if (pill) { pill.textContent = "Verified (10s Complete) ✓"; pill.classList.add("ok"); }
+  if (dot) dot.style.background = "var(--green)";
+  if (sub) sub.textContent = "10 second sponsorship verified! Tap Watch Now to play.";
+  if (stat) { stat.style.color = "var(--green)"; stat.textContent = "✓ 10/10s Verified — Movie Unlocked!"; }
+  if (skipBtn) { skipBtn.classList.remove("locked"); skipBtn.classList.add("ready"); skipBtn.textContent = "Watch Now ▶"; }
+  if (tapBtn) {
+    tapBtn.href = "#";
+    tapBtn.removeAttribute("target");
+    tapBtn.classList.add("verified");
+    tapBtn.textContent = "▶ Watch Movie Now";
+  }
+  toast("10s Sponsorship Complete! Tap Watch Now ▶");
+}
+
+function onTapOpenSponsorship(ev) {
+  if (sponsorVerified && adCanSkip) {
+    if (ev) ev.preventDefault();
+    onSkipAdClick();
+    return;
+  }
+  window.__htvAllowExternalOpen = true;
+  setTimeout(() => { window.__htvAllowExternalOpen = false; }, 1500);
+
+  sponsorArmed = true;
+  sponsorAwayConfirmed = false;
+  sponsorLeftAt = Date.now();
+  sponsorVerified = false;
+
+  const warn = document.getElementById("sponsorWarnBox");
+  const stat = document.getElementById("sponsorStayStat");
+  const pill = document.getElementById("adStatusPill");
+  if (warn) warn.classList.remove("show");
+  if (pill) { pill.textContent = "Sponsor Opened · Stay 10s..."; pill.classList.remove("ok"); }
+  if (stat) { stat.style.color = "var(--amber)"; stat.textContent = `Sponsor page par poore ${SPONSOR_STAY_SEC} second ruko...`; }
+
+  clearInterval(sponsorTickId);
+  sponsorTickId = setInterval(() => {
+    if (!sponsorArmed || sponsorVerified) { clearInterval(sponsorTickId); return; }
+    if (!sponsorAwayConfirmed && document.hidden) {
+      sponsorAwayConfirmed = true;
+      sponsorLeftAt = Date.now();
+    }
+    if (sponsorAwayConfirmed) {
+      const elapsed = (Date.now() - sponsorLeftAt) / 1000;
+      const pct = Math.min(100, (elapsed / SPONSOR_STAY_SEC) * 100);
+      const fill = document.getElementById("sponsorTimerFill");
+      const topProg = document.getElementById("adProgressFill");
+      if (fill) fill.style.width = pct.toFixed(1) + "%";
+      if (topProg) topProg.style.width = pct.toFixed(1) + "%";
+    }
+  }, 250);
+}
+
+// Track exact departure & return for Strict 10-Second Sponsor Verification!
+function handleSponsorLeave() {
+  const gate = document.getElementById("adGate");
+  if (!gate || !gate.classList.contains("open")) return;
+  if (sponsorArmed && !sponsorVerified && !sponsorAwayConfirmed) {
+    sponsorAwayConfirmed = true;
+    sponsorLeftAt = Date.now();
+  }
+}
+
+function handleSponsorReturn() {
+  const gate = document.getElementById("adGate");
+  if (!gate || !gate.classList.contains("open")) return;
+  if (!sponsorArmed || sponsorVerified) return;
+  // Wait 120ms so visibilityState settles cleanly on iOS/Android
+  setTimeout(() => {
+    if (!sponsorArmed || sponsorVerified || document.hidden) return;
+    const elapsed = (Date.now() - sponsorLeftAt) / 1000;
+    if (elapsed >= SPONSOR_STAY_SEC) {
+      completeSponsorVerification();
+    } else {
+      // STRICT RULE: Came back before 10 seconds -> FULL RESET! Must re-open sponsor!
+      resetSponsorState(true, elapsed);
+    }
+  }, 120);
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") handleSponsorLeave();
+  else if (document.visibilityState === "visible") handleSponsorReturn();
+});
+window.addEventListener("blur", handleSponsorLeave);
+window.addEventListener("focus", handleSponsorReturn);
+window.addEventListener("pageshow", handleSponsorReturn);
 
 function runWithAdGate(itemAdsOn, label, onDone) {
   if (!liveConfig.adsEnabled || itemAdsOn === false) {
     onDone();
     return;
   }
-  const sl = nextSmartlink();
-  adCurrentDur = Math.max(3, Math.min(60, Number(liveConfig.adDurationSec) || 5));
+  adCurrentDur = Math.max(5, Math.min(60, Number(liveConfig.adDurationSec) || 5));
   adCanSkip = false;
   adCountdownStarted = false;
   adPendingAction = onDone;
   clearInterval(adTimerId);
   clearTimeout(adWaitWatchdog);
+  clearInterval(sponsorTickId);
 
   const gate = document.getElementById("adGate");
-  const btn = document.getElementById("adSkipBtn");
-  const bar = document.getElementById("adProgressFill");
-  const pill = document.getElementById("adStatusPill");
-  const dot = document.getElementById("adLiveDot");
-  const blk = document.getElementById("adFsBlockedBox");
   const bgImg = document.getElementById("adFsBackdrop");
+  const liveWrap = document.getElementById("adFsLiveWrap");
 
-  document.getElementById("adGateTitle").textContent = label ? `Ad · ${label}` : "HANNUTV Sponsored Ad";
+  applySupportLinks();
+  resetSponsorState(false, 0);
+
+  document.getElementById("adGateTitle").textContent = label ? `Sponsor · ${label}` : "HANNUTV Sponsorship";
   document.getElementById("adCardHeading").textContent = label ? `Unlocking "${label}"` : "Unlocking HD Stream";
-  document.getElementById("adGateSub").textContent = `Waiting for sponsor ad to appear before starting ${adCurrentDur}s timer...`;
-  document.getElementById("adSponsorCta").href = sl;
-  document.getElementById("adUnlockSmartlinkBtn").href = sl;
-
-  if (pill) { pill.textContent = "Loading Sponsor Ad..."; pill.classList.remove("ok"); }
-  if (dot) dot.style.background = "var(--amber)";
-  if (blk) blk.classList.remove("show");
 
   const refImg = (currentDetail && (currentDetail.backdrop || currentDetail.poster))
     || (currentPlay && (currentPlay.backdrop || currentPlay.poster))
     || (heroList[heroIdx] && heroList[heroIdx].backdrop) || "";
   if (bgImg) { bgImg.src = refImg; bgImg.style.display = refImg ? "block" : "none"; }
 
-  bar.style.transition = "none";
-  bar.style.width = "0%";
-  btn.classList.remove("ready");
-  btn.classList.add("locked");
-  btn.textContent = "Loading Ad...";
-
   lockBodyScroll();
   gate.classList.add("open");
 
-  // Mount LIVE client-side Adsterra creatives immediately (runs from user's real mobile IP!)
-  mountFsAdSlots();
-
-  // STRICT WATCHDOG: If NO real ad renders within 6 seconds (AdBlocker / Private DNS / offline),
-  // DO NOT unlock movie for free — require 1-tap Smartlink Sponsor Verification!
-  adWaitWatchdog = setTimeout(() => {
-    if (!adCountdownStarted) {
-      if (pill) pill.textContent = "Ad Blocked — Tap Below to Unlock";
-      if (blk) blk.classList.add("show");
-    }
-  }, 6000);
+  if (IS_BRAVE_BROWSER) {
+    // Brave blocks Adsterra -> go straight to clean 10-Second Tap to Open Sponsorship (0ms delay!)
+    showStrictSponsorMode("Brave Ad-Shield active — sponsor open karke 10 second ruko aur movie dekho.");
+  } else {
+    // Non-Brave: test Adsterra quickly (2.5s); if blocked by any adblocker -> Strict 10s Sponsorship stays mandatory!
+    if (liveWrap) liveWrap.style.display = "flex";
+    const pill = document.getElementById("adStatusPill");
+    if (pill) { pill.textContent = "Checking Sponsor Ad..."; pill.classList.remove("ok"); }
+    mountFsAdSlots();
+    adWaitWatchdog = setTimeout(() => {
+      if (!adCountdownStarted && !sponsorVerified) {
+        showStrictSponsorMode("Sponsor open karo aur us website par poore 10 second ruko.");
+      }
+    }, 2500);
+  }
 }
 
 function onSkipAdClick() {
   if (!adCanSkip) {
-    toast(adCountdownStarted ? "Wait for ad timer to finish" : "Waiting for sponsor ad to load first");
+    toast(adCountdownStarted
+      ? "Wait for ad timer to finish"
+      : `Pehle 'Tap to Open Sponsorship' khol kar ${SPONSOR_STAY_SEC}s ruko!`);
     return;
   }
   clearInterval(adTimerId);
   clearTimeout(adWaitWatchdog);
+  clearInterval(sponsorTickId);
+  sponsorArmed = false;
+  sponsorVerified = false;
   const s1 = document.getElementById("adFsSlot1");
   const s2 = document.getElementById("adFsSlot2");
   if (s1) s1.innerHTML = "";
@@ -4738,12 +5288,12 @@ function closeInstallModal() { document.getElementById("installModal").classList
   // Auto-wipe legacy PWA caches so v3.6 loads immediately!
   if ("caches" in window) {
     caches.keys().then(keys => keys.forEach(k => {
-      if (k.startsWith("hannutv-pwa-") && k !== "hannutv-pwa-v3.7.0") caches.delete(k);
+      if (k.startsWith("hannutv-pwa-") && k !== "hannutv-pwa-v3.8.0") caches.delete(k);
     })).catch(() => {});
   }
   // Register Zero-HTML-Cache Service Worker + Periodic Background Sync for Lock-Screen Notifications
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-    navigator.serviceWorker.register("./sw.js?v=37", { updateViaCache: "none" }).then(reg => {
+    navigator.serviceWorker.register("./sw.js?v=38", { updateViaCache: "none" }).then(reg => {
       swReg = reg;
       reg.update().catch(() => {});
       if (reg.periodicSync && "Notification" in window && Notification.permission === "granted") {
@@ -4774,6 +5324,11 @@ function closeInstallModal() { document.getElementById("installModal").classList
         }
       }).catch(() => { window.__embedShieldOk = false; });
   })();
+  detectBraveExact().then(() => {
+    applyAdShieldToIframe();
+    mountAllAdBanners();
+    openBraveGateIfNeeded();
+  });
   initHome();
   syncFirebaseAll();
   pollBroadcasts();
