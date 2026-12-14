@@ -14,6 +14,11 @@
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+<link rel="preconnect" href="https://vidlink.pro" crossorigin />
+<link rel="preconnect" href="https://vidstuck.cc" crossorigin />
+<link rel="preconnect" href="https://vidfast.pro" crossorigin />
+<link rel="preconnect" href="https://embed.vidrift.net" crossorigin />
+<link rel="preconnect" href="https://web.screenscape.fun" crossorigin />
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js" defer></script>
 <style>
   :root {
@@ -1838,7 +1843,7 @@
         <path d="M47 41V67L67 54Z" fill="#FFFFFF"/>
       </svg>
     </div>
-    <div class="brand-text">HANNU<span>TV</span><b style="font-size:9px;font-weight:900;background:rgba(52,211,153,0.2);color:var(--green);border:1px solid rgba(52,211,153,0.45);padding:1px 5px;border-radius:5px;vertical-align:middle;margin-left:5px;">v4.6</b></div>
+    <div class="brand-text">HANNU<span>TV</span><b style="font-size:9px;font-weight:900;background:rgba(52,211,153,0.2);color:var(--green);border:1px solid rgba(52,211,153,0.45);padding:1px 5px;border-radius:5px;vertical-align:middle;margin-left:5px;">v4.7</b></div>
   </div>
   <div class="top-actions">
     <button class="install-pill" id="topInstallBtn" onclick="onSmartInstallClick()">
@@ -2056,10 +2061,10 @@
         </div>
         <div style="flex:1;min-width:0;">
           <div style="font-size:18px;font-weight:900;">HANNU<span style="color:var(--accent);">TV</span></div>
-          <div style="font-size:12px;color:var(--green);font-weight:700;">iOS &amp; Web v4.6 (Zero Black Screen · AdShield Popup &amp; Sticker Blocker)</div>
+          <div style="font-size:12px;color:var(--green);font-weight:700;">iOS &amp; Web v4.7 (iPhone Fast VidLink Default · Zero Sandbox · Edge AdShield)</div>
           <div style="font-size:11px;color:var(--muted);margin-top:2px;" id="setDetectedOs">Detected Device: Web</div>
         </div>
-        <span class="badge green">v4.6</span>
+        <span class="badge green">v4.7</span>
       </div>
       <!-- Dual Smart Install Buttons: Android APK Website + Install for iPhone (Home Screen) -->
       <div class="dual-install-grid">
@@ -2195,7 +2200,7 @@
           <b>Platform &amp; Version</b>
           <small id="setDeviceMeta">iOS &amp; Web App</small>
         </div>
-        <span class="set-val" style="color:var(--muted);">v4.6.0</span>
+        <span class="set-val" style="color:var(--muted);">v4.7.0</span>
       </div>
     </div>
 
@@ -2478,6 +2483,45 @@
   <div class="ad-fs-prog"><div class="ad-fs-prog-fill" id="adProgressFill"></div></div>
 </div>
 
+<!-- ==================== ADSHIELD & iPHONE AD-BLOCKER SETUP MODAL (v4.7) ==================== -->
+<div class="sheet-bg" id="adShieldModal" onclick="if(event.target===this)closeAdShieldModal()">
+  <div class="sheet">
+    <div style="padding:18px 16px 8px;display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <h3 style="font-size:17px;font-weight:900;">&#128737; HANNUTV AdShield (0-Popup)</h3>
+        <div style="font-size:11.5px;color:var(--green);font-weight:700;" id="asModalStatus">Checking Edge AdShield...</div>
+      </div>
+      <button class="icon-btn" onclick="closeAdShieldModal()">&times;</button>
+    </div>
+    <div class="sheet-pad" style="padding-top:10px;">
+      <div style="background:rgba(52,211,153,0.12);border:1px solid rgba(52,211,153,0.34);border-radius:12px;padding:11px 12px;font-size:12px;color:#d1fae5;line-height:1.5;margin-bottom:12px;" id="asModalExplain">
+        <b>Zero Sandbox Error Popup Blocker:</b> Static GitHub Pages browser security ki wajah se doosre server ke popup tabs nahi rok sakta. Niche dono me se koi ek option 1 baar set karte hi sabhi servers bina popup aur bina sandbox error ke chalenge:
+      </div>
+
+      <div class="dl-row" style="flex-direction:column;align-items:stretch;gap:8px;">
+        <div>
+          <b>Option 1: iPhone Free System-Wide AdBlocker (AdGuard DNS)</b>
+          <small>1-tap Apple DNS Profile — iPhone Safari &amp; Home Screen App dono me sabhi popups (intellipopup, stake, betting ads) block karta hai, bina koi app khole!</small>
+        </div>
+        <a class="btn-play" style="width:100%;max-width:none;height:40px;font-size:13px;text-decoration:none;" href="https://adguard-dns.io/en/public-dns.html" target="_blank" rel="noopener" onclick="allowSupportExternal()">Open AdGuard DNS Setup (Free) &#8599;</a>
+      </div>
+
+      <div class="dl-row" style="flex-direction:column;align-items:stretch;gap:8px;">
+        <div>
+          <b>Option 2: Connect Vercel Edge AdShield Proxy</b>
+          <small>Vercel par deploy kiya hua apna URL paste karo (ya seedha Vercel URL par app kholo) — Brave-style Edge Scriptlet har server ke popups server-side par block karega:</small>
+        </div>
+        <div class="pair-row">
+          <input id="asVercelInput" type="url" placeholder="https://hannutv.vercel.app" style="letter-spacing:0;text-transform:none;font-size:13px;font-weight:600;" />
+          <button onclick="saveVercelFromAdShieldModal()">Activate</button>
+        </div>
+      </div>
+
+      <button class="btn-ghost" style="width:100%;height:42px;margin-top:4px;" onclick="closeAdShieldModal()">Close</button>
+    </div>
+  </div>
+</div>
+
 <!-- ==================== DIRECT DOWNLOAD MODAL ==================== -->
 <div class="sheet-bg" id="downloadModal" onclick="if(event.target===this)closeDownloadModal()">
   <div class="sheet">
@@ -2666,7 +2710,7 @@
 
 <script>
 // ==================== CONSTANTS & LIVE CONFIG ====================
-const APP_VERSION = "4.6.0";
+const APP_VERSION = "4.7.0";
 const FIREBASE_DB = "https://hannutv-54545-default-rtdb.firebaseio.com";
 const TMDB_API = "https://api.themoviedb.org/3";
 const TMDB_IMG = "https://image.tmdb.org/t/p/";
@@ -2767,20 +2811,20 @@ function buildScreenScapeUrl(t, id, s, e, imdbId) {
 }
 
 const SERVERS = [
-  { id: "vidrift",      name: "VidRift",     tag: "Fast HD",             sandbox: false, iosRank: 7, url: (t,id,s,e,title,anilistId) => {
+  { id: "vidrift",      name: "VidRift",     tag: "Android Fast HD",     sandbox: false, iosRank: 8, url: (t,id,s,e,title,anilistId) => {
     const q = title ? `?title=${encodeURIComponent(title)}` : "";
     if (anilistId || t === "anilist") return `https://embed.vidrift.net/embed/anilist/${anilistId || id}/${Math.max(1, e || 1)}${q}`;
     return t === "tv"
       ? `https://embed.vidrift.net/embed/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}${q}`
       : `https://embed.vidrift.net/embed/movie/${id}${q}`;
   }},
-  { id: "vs_andromeda", name: "Andromeda",   tag: "iOS & HD Verified",   sandbox: false, iosRank: 1, url: (t,id,s,e) => buildVidStuckUrl(t, id, s, e, "andromeda") },
-  { id: "vidfast",      name: "Alpha",       tag: "1080p Ultra Fast",    sandbox: false, iosRank: 2, url: (t,id,s,e) => t==='tv' ? `https://vidfast.pro/tv/${id}/${s}/${e}?autoPlay=true` : `https://vidfast.pro/movie/${id}?autoPlay=true` },
-  { id: "screenscape",  name: "ScreenScape", tag: "Multi-Lang · 0-Popup",sandbox: true,  iosRank: 3, url: (t,id,s,e,title,anilistId,imdbId) => buildScreenScapeUrl(t, id, s, e, imdbId) },
-  { id: "vidlink",      name: "VidLink",     tag: "Auto HD",             sandbox: false, iosRank: 4, url: (t,id,s,e) => t==='tv' ? `https://vidlink.pro/tv/${id}/${s}/${e}?autoplay=true&title=true` : `https://vidlink.pro/movie/${id}?autoplay=true&title=true` },
+  { id: "vidlink",      name: "VidLink",     tag: "iPhone Fast HD",      sandbox: false, iosRank: 1, url: (t,id,s,e) => t==='tv' ? `https://vidlink.pro/tv/${id}/${s}/${e}?autoplay=true&title=true` : `https://vidlink.pro/movie/${id}?autoplay=true&title=true` },
+  { id: "vs_andromeda", name: "Andromeda",   tag: "iOS & HD Verified",   sandbox: false, iosRank: 2, url: (t,id,s,e) => buildVidStuckUrl(t, id, s, e, "andromeda") },
+  { id: "vidfast",      name: "Alpha",       tag: "1080p Ultra Fast",    sandbox: false, iosRank: 3, url: (t,id,s,e) => t==='tv' ? `https://vidfast.pro/tv/${id}/${s}/${e}?autoPlay=true` : `https://vidfast.pro/movie/${id}?autoPlay=true` },
+  { id: "screenscape",  name: "ScreenScape", tag: "Multi-Lang · 0-Popup",sandbox: true,  iosRank: 4, url: (t,id,s,e,title,anilistId,imdbId) => buildScreenScapeUrl(t, id, s, e, imdbId) },
   { id: "nontongo",     name: "Nontongo",    tag: "Hindi · Multi-Dub",   sandbox: false, iosRank: 5, url: (t,id,s,e) => t==='tv' ? `https://www.nontongo.win/embed/tv/${id}/${s}/${e}` : `https://www.nontongo.win/embed/movie/${id}` },
   { id: "twoembed",     name: "2Embed",      tag: "Stable HD",           sandbox: false, iosRank: 6, url: (t,id,s,e) => t==='tv' ? `https://www.2embed.cc/embedtv/${id}&s=${s}&e=${e}` : `https://www.2embed.cc/embed/${id}` },
-  { id: "vs_orion",     name: "VS Orion",    tag: "Fast Backup",         sandbox: false, iosRank: 8, url: (t,id,s,e) => buildVidStuckUrl(t, id, s, e, "orion") }
+  { id: "vs_orion",     name: "VS Orion",    tag: "Fast Backup",         sandbox: false, iosRank: 7, url: (t,id,s,e) => buildVidStuckUrl(t, id, s, e, "orion") }
 ];
 
 const DEFAULT_IOS_CONTROL = {
@@ -2881,7 +2925,7 @@ window.addEventListener("beforeinstallprompt", e => {
 // ==================== MODAL SCROLL LOCK (PRESERVES SCROLL!) ====================
 let savedScrollY = 0;
 function anyModalOpen() {
-  return ["playerOverlay", "detailModal", "hubModal", "downloadModal", "installModal", "notifModal", "actorModal", "updateModal", "historyModal", "watchlistModal"]
+  return ["playerOverlay", "detailModal", "hubModal", "downloadModal", "installModal", "notifModal", "actorModal", "updateModal", "historyModal", "watchlistModal", "adShieldModal"]
     .some(id => document.getElementById(id)?.classList.contains("open"));
 }
 function lockBodyScroll() {
@@ -3121,6 +3165,7 @@ function recreatePlayerIframe(useSandbox) {
   ifr.setAttribute("allowfullscreen", "");
   ifr.setAttribute("webkitallowfullscreen", "");
   ifr.setAttribute("playsinline", "");
+  ifr.setAttribute("loading", "eager");
   ifr.setAttribute("referrerpolicy", "no-referrer");
   if (useSandbox) {
     ifr.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-presentation");
@@ -3158,7 +3203,7 @@ function toggleAdShield() {
     return;
   }
   if (srv && srv.sandbox === false) {
-    toast("Deploy Vercel AdShield ZIP (or paste Vercel URL in Settings) for 100% 0-Popup blocking on all servers!");
+    openAdShieldModal();
     return;
   }
   strictShieldEnabled = !strictShieldEnabled;
@@ -3166,6 +3211,52 @@ function toggleAdShield() {
   applyAdShieldToIframe(srv);
   reloadPlayerStream();
   toast(strictShieldEnabled ? "0-Popup Shield ON (ScreenScape)" : "0-Popup Shield OFF");
+}
+
+
+function openAdShieldModal() {
+  const st = document.getElementById("asModalStatus");
+  const inp = document.getElementById("asVercelInput");
+  if (inp) inp.value = localStorage.getItem("htv_vercel_url") || getVercelBase() || "";
+  if (st) {
+    if (window.__embedShieldOk === true) {
+      st.textContent = "Edge AdShield ACTIVE (Brave-Style Blocking ON)";
+      st.style.color = "var(--green)";
+    } else {
+      st.textContent = "Not Connected (Running on Static Host — Popups Need DNS or Vercel Shield)";
+      st.style.color = "var(--amber)";
+    }
+  }
+  lockBodyScroll();
+  document.getElementById("adShieldModal").classList.add("open");
+}
+
+function closeAdShieldModal() {
+  document.getElementById("adShieldModal").classList.remove("open");
+  unlockBodyScrollIfNone();
+}
+
+async function saveVercelFromAdShieldModal() {
+  const raw = (document.getElementById("asVercelInput").value || "").trim().replace(/\/+$/, "");
+  if (!/^https?:\/\//i.test(raw)) { toast("Enter valid Vercel URL like https://hannutv.vercel.app"); return; }
+  localStorage.setItem("htv_vercel_url", raw);
+  updateVercelUi();
+  toast("Testing Vercel Edge AdShield...");
+  try {
+    const r = await fetch(`${raw}/api/embed-shield?ping=1`, { cache: "no-store" });
+    const j = r.ok ? await r.json() : null;
+    if (j && j.ok) {
+      window.__embedShieldOk = true;
+      window.__vercelApiOk = true;
+      closeAdShieldModal();
+      const list = getActiveServers();
+      applyAdShieldToIframe((currentPlay && list[currentPlay.serverIdx]) || null);
+      reloadPlayerStream();
+      toast("Edge AdShield Activated! Reloading stream with 0-Popup Shield...");
+      return;
+    }
+  } catch {}
+  toast("Could not reach /api/embed-shield on that URL. Deploy the Vercel ZIP first!");
 }
 
 function switchNextServer() {
@@ -5414,7 +5505,7 @@ function showIframeUrl(url, srvName, srvObj) {
   document.getElementById("playerLoaderTxt").textContent = `Connecting to ${srvName}...`;
   ldr.classList.add("show");
   ifr.onload = () => ldr.classList.remove("show");
-  setTimeout(() => ldr.classList.remove("show"), 3500);
+  setTimeout(() => ldr.classList.remove("show"), 1800);
   ifr.src = url;
 }
 
@@ -5838,12 +5929,12 @@ function closeInstallModal() { document.getElementById("installModal").classList
   // Auto-wipe legacy PWA caches so v3.6 loads immediately!
   if ("caches" in window) {
     caches.keys().then(keys => keys.forEach(k => {
-      if (k.startsWith("hannutv-pwa-") && k !== "hannutv-pwa-v4.6.0") caches.delete(k);
+      if (k.startsWith("hannutv-pwa-") && k !== "hannutv-pwa-v4.7.0") caches.delete(k);
     })).catch(() => {});
   }
   // Register Zero-HTML-Cache Service Worker + Periodic Background Sync for Lock-Screen Notifications
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-    navigator.serviceWorker.register("./sw.js?v=460", { updateViaCache: "none" }).then(reg => {
+    navigator.serviceWorker.register("./sw.js?v=470", { updateViaCache: "none" }).then(reg => {
       swReg = reg;
       reg.update().catch(() => {});
       if (reg.periodicSync && "Notification" in window && Notification.permission === "granted") {
