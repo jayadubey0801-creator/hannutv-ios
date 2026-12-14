@@ -3,32 +3,72 @@ export const config = {
 };
 
 const BLOCKED_AD_DOMAINS = [
-  "savantwaxwing", "inkvm.com", "videom-din", "rajabets", "popads.net", "popcash.net",
-  "onclicka", "acscdn.com", "exoclick", "juicyads", "trafficjunky", "vidnest.fun",
-  "propellerads", "hilltopads", "admaven", "1xbet", "bet365", "doubleclick.net",
-  "googlesyndication.com", "googleadservices.com", "histats.com", "mc.yandex.ru",
-  "monetag", "omg10.com", "effectivegatecpm", "profitableratecpm", "topcreativeformat",
-  "adsterra", "highrevenueformat", "highperformanceformat", "bancadeltempoidea",
-  "chaturbate", "stripchat", "bongacams", "livejasmin", "exosrv", "tsyndicate",
-  "realsrv", "mgid.com", "adskeeper", "taboola", "outbrain", "a-ads.com",
-  "ad-maven", "popunder", "clickadu", "pushame", "alwingulla", "onclkds",
-  "pemsrv", "magsrv", "juicyads", "betway", "parimatch", "1win", "melbet",
-  "mostbet", "stake.com", "bc.game", "dafabet", "fairplay"
+  "parimatch", "parimatchs-casinos", "savantwaxwing", "inkvm.com", "videom-din", "rajabets",
+  "popads.net", "popcash.net", "onclicka", "acscdn.com", "exoclick", "juicyads",
+  "trafficjunky", "vidnest.fun", "propellerads", "hilltopads", "admaven", "1xbet",
+  "bet365", "doubleclick.net", "googlesyndication.com", "googleadservices.com",
+  "histats.com", "mc.yandex.ru", "monetag", "omg10.com", "effectivegatecpm",
+  "profitableratecpm", "topcreativeformat", "adsterra", "highrevenueformat",
+  "highperformanceformat", "bancadeltempoidea", "chaturbate", "stripchat", "bongacams",
+  "livejasmin", "exosrv", "tsyndicate", "realsrv", "mgid.com", "adskeeper",
+  "taboola", "outbrain", "a-ads.com", "ad-maven", "popunder", "clickadu",
+  "pushame", "alwingulla", "onclkds", "pemsrv", "magsrv", "betway", "1win",
+  "melbet", "mostbet", "stake.com", "bc.game", "dafabet", "fairplay", "4rabet",
+  "10cric", "lotus365", "reddyanna", "mahadevbook", "indibet", "bluechip",
+  "pin-up", "pinup", "linebet", "megapari", "22bet", "batterybet", "jungleerummy",
+  "rummycircle", "dream11", "mpl.live", "zupee", "winzo", "adcash", "evadav",
+  "richads", "galaksion", "pushground", "zeropark", "adspyglass", "tsyndicate"
 ];
 
 function buildDeepGhostflixGuard(proxyOrigin) {
-  return `<style>
-  html, body {
-    margin: 0 !important; padding: 0 !important; background: #000 !important;
-    width: 100vw !important; height: 100vh !important; overflow: hidden !important;
+  return `<style id="htv-deep-player-css">
+  html, body, #__next, main {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #000000 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    max-width: 100vw !important;
+    max-height: 100vh !important;
+    overflow: hidden !important;
+    scrollbar-width: none !important;
   }
-  /* Hide GhostFlix backup-link modal, ad banners, stickers, promo overlays, & Ads toggle */
-  [class*="ad-"], [id*="ad-"], [class*="banner"], [class*="sticker"], [class*="promo"],
-  a[href*="ghostflix.top"], a[href*="savantwaxwing"], a[href*="inkvm"], a[href*="rajabets"],
-  a[href*="1xbet"], a[href*="bet365"], a[href*="vidnest"], a[href*="1win"], a[href*="melbet"] {
-    display: none !important; pointer-events: none !important; visibility: hidden !important;
+  *::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
   }
-  iframe, video { max-width: 100vw !important; max-height: 100vh !important; border: 0 !important; }
+  /* Hide GhostFlix backup-link modal, ad banners, stickers, promo overlays, footers & Ads toggle */
+  footer, [class*="footer"], [class*="ad-"], [id*="ad-"], [class*="banner"],
+  [class*="sticker"], [class*="promo"], [class*="popup"],
+  a[href*="ghostflix.top"], a[href*="parimatch"], a[href*="savantwaxwing"],
+  a[href*="inkvm"], a[href*="rajabets"], a[href*="1xbet"], a[href*="bet365"],
+  a[href*="vidnest"], a[href*="1win"], a[href*="melbet"], a[href*="4rabet"] {
+    display: none !important;
+    pointer-events: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+  }
+  /* Keep active video iframe / HTML5 video locked edge-to-edge inside 100vw x 100vh with ZERO white bars! */
+  iframe, video {
+    max-width: 100vw !important;
+    max-height: 100vh !important;
+    border: 0 !important;
+    background: #000 !important;
+  }
+  body.htv-stage-locked iframe[data-htv-main-player="1"],
+  body.htv-stage-locked video[data-htv-main-player="1"] {
+    position: fixed !important;
+    inset: 0 !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    z-index: 9999 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #000 !important;
+  }
 </style>
 <script>
 (function(){
@@ -49,7 +89,7 @@ function buildDeepGhostflixGuard(proxyOrigin) {
     try { window.parent.postMessage({ type: type, detail: detail || "" }, "*"); } catch (e) {}
   }
 
-  // 1. PERMANENT BACKGROUND GHOSTFLIX "Ads = OFF" LOCK (Cookie + localStorage + sessionStorage + JSON-aware!)
+  // 1. PERMANENT BACKGROUND GHOSTFLIX "Ads = OFF" LOCK (Cookie + localStorage + sessionStorage + JSON scrub!)
   var ADS_OFF_KEY_RX = /(^|[_-])(ads|ad_?enabled|show_?ads|enable_?ads|popups?|ad_?mode|ad_?toggle|monetiz)/i;
   var ADS_FREE_KEY_RX = /(ad_?free|no_?ads|disable_?ads|hide_?ads)/i;
   var PRESET_OFF = [
@@ -104,7 +144,7 @@ function buildDeepGhostflixGuard(proxyOrigin) {
     };
   } catch (e) {}
 
-  // 2. 0.001s DEEP AI POPUP, POPUNDER & REDIRECT KILLER (Zero Sandbox Error!)
+  // 2. 0.000s DEEP AI POPUP, POPUNDER & REDIRECT KILLER
   var dummyWin = {
     closed: true,
     close: function(){}, focus: function(){}, blur: function(){},
@@ -124,7 +164,6 @@ function buildDeepGhostflixGuard(proxyOrigin) {
     });
   } catch (e) {}
 
-  // Block synthetic anchor.click() & form.submit() popunders
   try {
     var origAnchorClick = HTMLAnchorElement.prototype.click;
     HTMLAnchorElement.prototype.click = function() {
@@ -149,14 +188,13 @@ function buildDeepGhostflixGuard(proxyOrigin) {
     };
   } catch (e) {}
 
-  // Safe history.pushState/replaceState so GhostFlix Next.js router works cleanly on Vercel origin
   try {
     var oPush = history.pushState, oRep = history.replaceState;
     history.pushState = function(s, t, u) { try { return oPush.call(this, s, t, u); } catch (e) {} };
     history.replaceState = function(s, t, u) { try { return oRep.call(this, s, t, u); } catch (e) {} };
   } catch (e) {}
 
-  // 3. SAME-ORIGIN FETCH, XHR & BEACON RELAY FOR GHOSTFLIX API CALLS (Zero CORS + Zero Jio/Airtel Block!)
+  // 3. SAME-ORIGIN FETCH, XHR & BEACON RELAY FOR GHOSTFLIX API CALLS
   function rewriteGhostUrl(u) {
     if (!u || typeof u !== "string") return u;
     if (isBadUrl(u)) {
@@ -211,11 +249,7 @@ function buildDeepGhostflixGuard(proxyOrigin) {
     }
   } catch (e) {}
 
-  // 4. INTERCEPT DYNAMIC <script> & <iframe> CREATION:
-  //    - Block 100% of ad/popunder scripts BEFORE network request!
-  //    - Route GhostFlix /_next/ chunks via /api/gf-proxy!
-  //    - NEVER allow sandbox attribute on nested iframes (Zero "Please Disable Sandbox"!)
-  //    - Route third-party nested embed iframes through /api/embed-clean if compatible? Keep clean direct + zero sandbox!
+  // 4. INTERCEPT DYNAMIC <script> & <iframe> CREATION
   try {
     var origCreate = Document.prototype.createElement;
     Document.prototype.createElement = function(tag) {
@@ -243,7 +277,6 @@ function buildDeepGhostflixGuard(proxyOrigin) {
     };
   } catch (e) {}
 
-  // Block capture-phase clicks on external ad links, _blank targets, or GhostFlix home back button
   ["click", "auxclick"].forEach(function(evName) {
     document.addEventListener(evName, function(ev) {
       var a = ev.target && ev.target.closest ? ev.target.closest("a") : null;
@@ -258,42 +291,56 @@ function buildDeepGhostflixGuard(proxyOrigin) {
     }, true);
   });
 
-  // 5. 80ms (<0.1s!) AI DOM SENTINEL:
-  //    - Permanently forces GhostFlix "Ads" switch OFF & hides it!
-  //    - Dismisses "Never lose Ghostflix" / "Got it" popups in <0.1s!
-  //    - Destroys invisible full-screen popunder click-traps & floating stickers in <0.1s!
+  // 5. 50ms DEEP AI DOM SENTINEL:
+  //    - Forces GhostFlix "Ads" switch permanently OFF & hides it
+  //    - Dismisses backup-link modal ("Got it") instantly
+  //    - Destroys invisible click-hijack overlays & casino ad frames
+  //    - Pins the main video iframe / player edge-to-edge so ZERO white bars or cut-off controls appear!
   function cleanDom() {
     var ifrs = document.querySelectorAll("iframe");
+    var mainPlayerIfr = null;
+    var bestArea = 0;
     for (var i = 0; i < ifrs.length; i++) {
       var f = ifrs[i];
       if (f.hasAttribute("sandbox")) f.removeAttribute("sandbox");
-      if (isBadUrl(f.src)) { f.remove(); blockedCount++; notifyParent("HTV_AI_POPUP_BLOCKED", f.src); }
+      if (isBadUrl(f.src)) { f.remove(); blockedCount++; notifyParent("HTV_AI_POPUP_BLOCKED", f.src); continue; }
+      var fr = f.getBoundingClientRect();
+      var area = fr.width * fr.height;
+      if (f.src && f.src !== "about:blank" && area >= bestArea && fr.width > 120 && fr.height > 80) {
+        bestArea = area;
+        mainPlayerIfr = f;
+      }
     }
+    if (mainPlayerIfr && !mainPlayerIfr.dataset.htvMainPlayer) {
+      mainPlayerIfr.dataset.htvMainPlayer = "1";
+      mainPlayerIfr.setAttribute("scrolling", "no");
+      if (document.body) document.body.classList.add("htv-stage-locked");
+    }
+
     var scs = document.querySelectorAll("script[src]");
     for (var j = 0; j < scs.length; j++) {
       if (isBadUrl(scs[j].src)) { scs[j].remove(); blockedCount++; }
     }
-    // Kill invisible click-hijack overlays & floating corner ad stickers
+
     var nodes = document.querySelectorAll("div, a, aside, section");
     for (var o = 0; o < nodes.length; o++) {
       var node = nodes[o];
       if (node.querySelector("video, iframe")) continue;
       var cs = window.getComputedStyle(node);
       var z = parseInt(cs.zIndex, 10) || 0;
-      if ((cs.position === "fixed" || cs.position === "absolute") && z >= 50) {
+      if ((cs.position === "fixed" || cs.position === "absolute") && z >= 40) {
         var r = node.getBoundingClientRect();
-        var isFullTrap = r.width >= window.innerWidth * 0.65 && r.height >= window.innerHeight * 0.65 &&
+        var isFullTrap = r.width >= window.innerWidth * 0.6 && r.height >= window.innerHeight * 0.6 &&
           (cs.opacity === "0" || cs.backgroundColor === "rgba(0, 0, 0, 0)") &&
           !node.querySelector("button, input, select");
         if (isFullTrap) {
           node.remove();
           blockedCount++;
           notifyParent("HTV_AI_POPUP_BLOCKED", "click-trap");
-          continue;
         }
       }
     }
-    // Permanently force GhostFlix "Ads" toggle OFF & dismiss backup modal
+
     var btns = document.querySelectorAll("button, [role='switch'], label");
     for (var b = 0; b < btns.length; b++) {
       var el = btns[b];
@@ -323,7 +370,7 @@ function buildDeepGhostflixGuard(proxyOrigin) {
       mo.observe(document.documentElement, { childList: true, subtree: true });
     } catch (e) {}
   });
-  setInterval(cleanDom, 80);
+  setInterval(cleanDom, 50);
 })();
 </script>`;
 }
@@ -342,9 +389,8 @@ export default async function handler(req) {
 
   const url = new URL(req.url);
 
-  // Health ping so index.html instantly verifies v2.6 Edge API is live!
   if (url.searchParams.get("ping") === "1") {
-    return new Response(JSON.stringify({ ok: true, engine: "ghostflix-edge", version: "2.6.0" }), {
+    return new Response(JSON.stringify({ ok: true, engine: "ghostflix-edge", version: "2.7.0" }), {
       status: 200,
       headers: {
         "Content-Type": "application/json; charset=utf-8",
@@ -354,7 +400,7 @@ export default async function handler(req) {
     });
   }
 
-  // 100% BACKWARD COMPATIBILITY with user's Flutter/Android app (/play?stream=...)!
+  // 100% BACKWARD COMPATIBILITY with Flutter/Android app (/play?stream=...)
   const legacyStream = url.searchParams.get("stream");
   if (legacyStream && /^https?:\/\//i.test(legacyStream)) {
     try {
@@ -385,7 +431,7 @@ export default async function handler(req) {
   const server = (url.searchParams.get("server") || "").trim().toLowerCase();
 
   if (!id || !/^\d+$/.test(id)) {
-    return new Response("HANNUTV GhostFlix Edge Engine v2.6 is Live!", {
+    return new Response("HANNUTV GhostFlix Edge Engine v2.7 is Live!", {
       status: 200,
       headers: { "Content-Type": "text/plain; charset=utf-8", "Access-Control-Allow-Origin": "*" }
     });
@@ -410,20 +456,15 @@ export default async function handler(req) {
     const upstream = await fetch(target, { redirect: "follow", headers: reqHdrs });
     let html = await upstream.text();
 
-    // Strip frame-blocking CSP & X-Frame-Options meta tags
     html = html.replace(/<meta[^>]+http-equiv=["']?Content-Security-Policy["']?[^>]*>/gi, "");
     html = html.replace(/<meta[^>]+http-equiv=["']?X-Frame-Options["']?[^>]*>/gi, "");
 
-    // Strip known third-party ad/popunder script tags at the Edge BEFORE browser sees them
     for (const badHost of BLOCKED_AD_DOMAINS) {
       const rx = new RegExp(`<script[^>]+${badHost.replace(/\./g, "\\.")}[^>]*>[\\s\\S]*?<\\/script>`, "gi");
       html = html.replace(rx, "");
     }
 
-    // Strip sandbox attributes from any server-rendered iframes
     html = html.replace(/\s+sandbox=(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "");
-
-    // Rewrite GhostFlix root-relative static assets to full proxyOrigin so they load even when embedded cross-origin!
     html = html.replace(/(src|href)=(["'])(\/(?:_next|assets|images|static|js|css)\/[^"']+)\2/gi, (m, attr, q, p) => {
       return `${attr}=${q}${proxyOrigin}/api/gf-proxy?p=${encodeURIComponent(p)}${q}`;
     });

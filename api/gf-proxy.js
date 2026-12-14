@@ -2,7 +2,7 @@ export const config = {
   runtime: "edge",
 };
 
-const BLOCKED_AD_RX = /(savantwaxwing|inkvm\.com|videom-din|rajabets|popads|popcash|onclicka|acscdn|exoclick|juicyads|trafficjunky|propellerads|hilltopads|admaven|monetag|omg10\.com|1xbet|bet365|vidnest\.fun|doubleclick|googlesyndication|googleadservices|histats|mc\.yandex|highrevenueformat|highperformanceformat|effectivegatecpm|profitableratecpm|topcreativeformat|bancadeltempoidea|adsterra|chaturbate|stripchat|bongacams|livejasmin|exosrv|tsyndicate|realsrv|a-ads|adskeeper|mgid|taboola|outbrain|clickadu|onclkds|pemsrv|magsrv|1win|melbet|mostbet|parimatch|betway|fairplay)/i;
+const BLOCKED_AD_RX = /(savantwaxwing|inkvm\.com|videom-din|rajabets|popads|popcash|onclicka|acscdn|exoclick|juicyads|trafficjunky|propellerads|hilltopads|admaven|monetag|omg10\.com|1xbet|bet365|vidnest\.fun|doubleclick|googlesyndication|googleadservices|histats|mc\.yandex|highrevenueformat|highperformanceformat|effectivegatecpm|profitableratecpm|topcreativeformat|bancadeltempoidea|adsterra|chaturbate|stripchat|bongacams|livejasmin|exosrv|tsyndicate|realsrv|a-ads|adskeeper|mgid|taboola|outbrain|clickadu|onclkds|pemsrv|magsrv|1win|melbet|mostbet|parimatch|parimatchs-casinos|betway|fairplay|4rabet|10cric|lotus365|indibet|pinup|pin-up|linebet|megapari|22bet|adcash|evadav|galaksion|adspyglass)/i;
 
 export default async function handler(req) {
   if (req.method === "OPTIONS") {
