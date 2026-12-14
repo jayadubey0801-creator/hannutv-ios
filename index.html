@@ -1843,7 +1843,7 @@
         <path d="M47 41V67L67 54Z" fill="#FFFFFF"/>
       </svg>
     </div>
-    <div class="brand-text">HANNU<span>TV</span><b style="font-size:9px;font-weight:900;background:rgba(52,211,153,0.2);color:var(--green);border:1px solid rgba(52,211,153,0.45);padding:1px 5px;border-radius:5px;vertical-align:middle;margin-left:5px;">v5.1</b></div>
+    <div class="brand-text">HANNU<span>TV</span><b style="font-size:9px;font-weight:900;background:rgba(52,211,153,0.2);color:var(--green);border:1px solid rgba(52,211,153,0.45);padding:1px 5px;border-radius:5px;vertical-align:middle;margin-left:5px;">v5.2</b></div>
   </div>
   <div class="top-actions">
     <button class="install-pill" id="topInstallBtn" onclick="onSmartInstallClick()">
@@ -2061,10 +2061,10 @@
         </div>
         <div style="flex:1;min-width:0;">
           <div style="font-size:18px;font-weight:900;">HANNU<span style="color:var(--accent);">TV</span></div>
-          <div style="font-size:12px;color:var(--green);font-weight:700;">iOS &amp; Web v5.1 (All 16 Servers Direct Fast · Zero Proxy Block · 0-Popup ScreenScape)</div>
+          <div style="font-size:12px;color:var(--green);font-weight:700;">iOS &amp; Web v5.2 (Brave-Shield Logic · All 16 Direct Servers · Zero Black Screen)</div>
           <div style="font-size:11px;color:var(--muted);margin-top:2px;" id="setDetectedOs">Detected Device: Web</div>
         </div>
-        <span class="badge green">v5.1</span>
+        <span class="badge green">v5.2</span>
       </div>
       <!-- Dual Smart Install Buttons: Android APK Website + Install for iPhone (Home Screen) -->
       <div class="dual-install-grid">
@@ -2146,6 +2146,13 @@
         </div>
         <span class="set-val" id="setWlCount">0 Saved &#8250;</span>
       </div>
+      <div class="set-row" onclick="installIosBraveDnsProfile()">
+        <div class="set-row-l">
+          <b>&#128737; Install Brave-Style AdShield (0-Popup DNS)</b>
+          <small>1-Tap iPhone DNS Profile / Android Private DNS — blocks 3rd-party popups on all 16 servers</small>
+        </div>
+        <span class="set-val" style="color:var(--green);">Setup &#8250;</span>
+      </div>
       <div class="set-row" onclick="toggleAmbientPref()">
         <div class="set-row-l">
           <b>Dynamic Ambient Glow Player</b>
@@ -2200,7 +2207,7 @@
           <b>Platform &amp; Version</b>
           <small id="setDeviceMeta">iOS &amp; Web App</small>
         </div>
-        <span class="set-val" style="color:var(--muted);">v5.1.0</span>
+        <span class="set-val" style="color:var(--muted);">v5.2.0</span>
       </div>
     </div>
 
@@ -2483,42 +2490,43 @@
   <div class="ad-fs-prog"><div class="ad-fs-prog-fill" id="adProgressFill"></div></div>
 </div>
 
-<!-- ==================== ZERO-POPUP & DIRECT FAST SHIELD MODAL (v5.0) ==================== -->
+<!-- ==================== BRAVE-ENGINE 0-POPUP & FAST STREAM CONTROL MODAL (v5.2) ==================== -->
 <div class="sheet-bg" id="adShieldModal" onclick="if(event.target===this)closeAdShieldModal()">
   <div class="sheet">
     <div style="padding:18px 16px 8px;display:flex;align-items:center;justify-content:space-between;">
       <div>
-        <h3 style="font-size:17px;font-weight:900;">&#128737; 0-Popup &amp; Fast Stream Control</h3>
-        <div style="font-size:11.5px;color:var(--green);font-weight:700;" id="asModalStatus">Direct Fast Mode · Zero Cloudflare Blocks</div>
+        <h3 style="font-size:17px;font-weight:900;">&#128737; Brave-Style AdShield (v5.2)</h3>
+        <div style="font-size:11.5px;color:var(--green);font-weight:700;" id="asModalStatus">Direct Fast Mode · Zero Black Screen</div>
       </div>
       <button class="icon-btn" onclick="closeAdShieldModal()">&times;</button>
     </div>
     <div class="sheet-pad" style="padding-top:10px;">
       <div class="dl-row" style="flex-direction:column;align-items:stretch;gap:8px;">
         <div>
-          <b>1. Instant Built-In 0-Popup Server (Zero Ads, Zero Setup)</b>
-          <small><b>ScreenScape</b> HTML5 Sandbox Shield ke saath 100% popup-free chalta hai — Android aur iPhone dono par koi 2nd tab nahi khulega.</small>
+          <b>1. 1-Tap iPhone Brave-DNS AdShield (Blocks Popups on ALL 16 Servers!)</b>
+          <small>Apple Native Encrypted DNS Profile — <code>interlinecustomroofing</code>, betting aur popup domains ko iPhone network layer par block karta hai, bina black screen aur bina Cloudflare block ke! (Aapka Adsterra <code>/api/adframe</code> se chalta rahega.)</small>
         </div>
-        <button class="btn-play" style="width:100%;max-width:none;height:42px;font-size:13px;" onclick="switchToZeroPopupServer()">&#128737; Switch to ScreenScape (0-Popup)</button>
+        <button class="btn-play" style="width:100%;max-width:none;height:42px;font-size:13px;" onclick="installIosBraveDnsProfile()">&#128737; Install iPhone Brave-DNS Profile (1-Tap)</button>
+        <div style="font-size:11px;color:var(--muted);line-height:1.4;">Tap Allow &rarr; iPhone Settings &rarr; Profile Downloaded &rarr; Install (10 sec me done!)</div>
       </div>
 
       <div class="dl-row" style="flex-direction:column;align-items:stretch;gap:8px;">
         <div>
-          <b>2. Zero Popups on ALL 16 Servers (VidRift, VidLink, Alpha, 2Embed)</b>
-          <small><b>Android:</b> Settings &rarr; Private DNS &rarr; <code>dns.adguard-dns.com</code><br/><b>iPhone:</b> Free AdGuard DNS Profile ya Safari AdGuard ON rakho — aapka apna Adsterra ad <code>/api/adframe</code> first-party relay se fir bhi chalega!</small>
+          <b>2. Android Zero-Popup Private DNS (All 16 Servers)</b>
+          <small>Android Settings &rarr; Network &rarr; Private DNS &rarr; <code>dns.adguard-dns.com</code> paste karke Save karo.</small>
+        </div>
+        <button class="btn-ghost" style="width:100%;height:38px;font-size:12.5px;" onclick="copyTextSilent('dns.adguard-dns.com');toast('Copied: dns.adguard-dns.com')">Copy Android Private DNS</button>
+      </div>
+
+      <div class="dl-row" style="flex-direction:column;align-items:stretch;gap:8px;">
+        <div>
+          <b>3. Instant Built-In 0-Popup Server &amp; Per-Server Sandbox</b>
+          <small><b>ScreenScape</b> bina kisi DNS setup ke 100% 0-popup chalta hai. Ya current server par Sandbox test karo (auto-save hoga):</small>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-          <button class="btn-ghost" style="height:38px;font-size:12px;" onclick="copyTextSilent('dns.adguard-dns.com');toast('Copied: dns.adguard-dns.com')">Copy Android DNS</button>
-          <a class="btn-ghost" style="height:38px;font-size:12px;text-decoration:none;" href="https://adguard-dns.io/en/public-dns.html" target="_blank" rel="noopener" onclick="allowSupportExternal()">iPhone DNS &#8599;</a>
+          <button class="btn-ghost" style="height:38px;font-size:12px;border-color:rgba(52,211,153,0.45);color:var(--green);" onclick="switchToZeroPopupServer()">ScreenScape (0-Pop)</button>
+          <button class="btn-ghost" id="asForceSandboxBtn" style="height:38px;font-size:12px;" onclick="toggleForceSandboxCurrent()">Try Sandbox Here</button>
         </div>
-      </div>
-
-      <div class="dl-row" style="flex-direction:column;align-items:stretch;gap:8px;">
-        <div>
-          <b>3. Force Sandbox on Current Server (Optional Test)</b>
-          <small>Agar current server sandbox allow karta ho to 0 popups honge; agar "Sandbox Detected" aaye to wapas OFF kar dena.</small>
-        </div>
-        <button class="btn-ghost" id="asForceSandboxBtn" style="width:100%;height:38px;font-size:12.5px;" onclick="toggleForceSandboxCurrent()">Toggle Force Sandbox</button>
       </div>
 
       <button class="btn-ghost" style="width:100%;height:42px;margin-top:4px;" onclick="closeAdShieldModal()">Close</button>
@@ -2714,7 +2722,7 @@
 
 <script>
 // ==================== CONSTANTS & LIVE CONFIG ====================
-const APP_VERSION = "5.1.0";
+const APP_VERSION = "5.2.0";
 const FIREBASE_DB = "https://hannutv-54545-default-rtdb.firebaseio.com";
 const TMDB_API = "https://api.themoviedb.org/3";
 const TMDB_IMG = "https://image.tmdb.org/t/p/";
@@ -3238,33 +3246,63 @@ function recreatePlayerIframe(useSandbox) {
   return ifr;
 }
 
+// Brave-Style Per-Server Sandbox Memory + Native iOS DNS AdShield Installer (v5.2)
 let forceSandboxThisSrv = false;
+function getSavedSandboxMap() {
+  try { return JSON.parse(localStorage.getItem("htv_srv_sandbox_v52") || "{}"); } catch { return {}; }
+}
+function isSandboxActiveForServer(srvObj) {
+  if (!srvObj) return false;
+  const saved = getSavedSandboxMap();
+  if (typeof saved[srvObj.id] === "boolean") return saved[srvObj.id];
+  return Boolean((strictShieldEnabled && srvObj.sandbox === true) || forceSandboxThisSrv);
+}
+
+// Brave-Style Host Synthetic-Click & Popup-Anchor Killer (stops any host-level 2nd tab hijack during PLAYER_SHIELD!)
+document.addEventListener("click", ev => {
+  if (window.__htvShieldPhase !== "PLAYER_SHIELD" || window.__htvAllowExternalOpen) return;
+  const a = ev.target && ev.target.closest ? ev.target.closest("a") : null;
+  if (a && a.href && !isOwnAdsterraUrl(a.href)) {
+    const insidePlayer = document.getElementById("playerOverlay")?.classList.contains("open");
+    if (insidePlayer && a.target === "_blank" && !a.closest("#downloadModal, #adShieldModal, #notifModal, #updateModal")) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      botPopupsCaught++;
+      return false;
+    }
+  }
+}, true);
+
+function installIosBraveDnsProfile() {
+  if (!DEVICE.isIOS) {
+    copyTextSilent("dns.adguard-dns.com");
+    toast("Copied dns.adguard-dns.com — paste in Android Settings -> Private DNS!");
+    return;
+  }
+  const vBase = getVercelBase() || location.origin;
+  if (!/^https?:\/\//i.test(vBase)) {
+    toast("Open hannutv-iosn.vercel.app in Safari first!");
+    return;
+  }
+  window.__htvAllowExternalOpen = true;
+  setTimeout(() => { window.__htvAllowExternalOpen = false; }, 2000);
+  location.href = `${vBase}/api/ios-adblock`;
+  toast("Profile downloading — Tap Allow -> Settings -> Profile Downloaded -> Install!");
+}
 
 function applyAdShieldToIframe(srvObj) {
   const btn = document.getElementById("adShieldBtn");
   const txt = document.getElementById("adShieldTxt");
-  const canSandbox = Boolean(srvObj && srvObj.sandbox === true);
-  const activeSandbox = Boolean((strictShieldEnabled && canSandbox) || forceSandboxThisSrv);
+  const activeSandbox = isSandboxActiveForServer(srvObj);
   if (btn) btn.classList.toggle("off", !activeSandbox);
   if (txt) {
     if (activeSandbox) txt.textContent = "0-Popup Shield: ON";
-    else if (canSandbox) txt.textContent = "0-Popup Shield: OFF";
-    else txt.textContent = "Direct Fast · 0-Popup";
+    else txt.textContent = "Direct Fast · AdShield";
   }
   return activeSandbox;
 }
 
 function toggleAdShield() {
-  const list = getActiveServers();
-  const srv = (currentPlay && list[currentPlay.serverIdx]) || null;
-  if (srv && srv.sandbox === true) {
-    strictShieldEnabled = !strictShieldEnabled;
-    localStorage.setItem("htv_strict_shield_v43", strictShieldEnabled ? "1" : "0");
-    applyAdShieldToIframe(srv);
-    reloadPlayerStream();
-    toast(strictShieldEnabled ? "0-Popup Shield ON (0 Popups!)" : "0-Popup Shield OFF");
-    return;
-  }
   openAdShieldModal();
 }
 
@@ -3275,6 +3313,9 @@ function switchToZeroPopupServer() {
   if (idx >= 0) {
     forceSandboxThisSrv = false;
     strictShieldEnabled = true;
+    const saved = getSavedSandboxMap();
+    saved[list[idx].id] = true;
+    try { localStorage.setItem("htv_srv_sandbox_v52", JSON.stringify(saved)); } catch {}
     currentPlay.serverIdx = idx;
     closeAdShieldModal();
     renderServerPills();
@@ -3287,26 +3328,32 @@ function switchToZeroPopupServer() {
 }
 
 function toggleForceSandboxCurrent() {
-  forceSandboxThisSrv = !forceSandboxThisSrv;
-  closeAdShieldModal();
   const list = getActiveServers();
-  applyAdShieldToIframe((currentPlay && list[currentPlay.serverIdx]) || null);
+  const srv = (currentPlay && list[currentPlay.serverIdx]) || null;
+  if (!srv) { closeAdShieldModal(); return; }
+  const saved = getSavedSandboxMap();
+  const nextVal = !isSandboxActiveForServer(srv);
+  saved[srv.id] = nextVal;
+  try { localStorage.setItem("htv_srv_sandbox_v52", JSON.stringify(saved)); } catch {}
+  forceSandboxThisSrv = nextVal;
+  closeAdShieldModal();
+  applyAdShieldToIframe(srv);
   reloadPlayerStream();
-  toast(forceSandboxThisSrv ? "Force Sandbox ON — agar error aaye to dobara OFF kar dena" : "Direct Fast Mode restored");
+  toast(nextVal ? `${srv.name}: 0-Popup Sandbox ON (Error aaye to dubara OFF kar dena)` : `${srv.name}: Direct Fast Mode ON`);
 }
-
 
 function openAdShieldModal() {
   const st = document.getElementById("asModalStatus");
   const fb = document.getElementById("asForceSandboxBtn");
   const list = getActiveServers();
   const srv = (currentPlay && list[currentPlay.serverIdx]) || null;
+  const sbOn = isSandboxActiveForServer(srv);
   if (st) {
-    st.textContent = `Active Server: ${srv ? srv.name : "Direct"} · Direct Fast Speed (0 Proxy Block)`;
+    st.textContent = `Server: ${srv ? srv.name : "Direct"} · ${sbOn ? "0-Popup Sandbox ON" : "Direct Fast (0 Black Screen)"}`;
     st.style.color = "var(--green)";
   }
   if (fb) {
-    fb.textContent = forceSandboxThisSrv ? "Turn OFF Force Sandbox (Back to Direct)" : "Try Force Sandbox on This Server";
+    fb.textContent = sbOn ? "Turn OFF Sandbox" : "Try Sandbox Here";
   }
   lockBodyScroll();
   document.getElementById("adShieldModal").classList.add("open");
@@ -6013,12 +6060,12 @@ function closeInstallModal() { document.getElementById("installModal").classList
   // Auto-wipe legacy PWA caches so v3.6 loads immediately!
   if ("caches" in window) {
     caches.keys().then(keys => keys.forEach(k => {
-      if (k.startsWith("hannutv-pwa-") && k !== "hannutv-pwa-v5.1.0") caches.delete(k);
+      if (k.startsWith("hannutv-pwa-") && k !== "hannutv-pwa-v5.2.0") caches.delete(k);
     })).catch(() => {});
   }
   // Register Zero-HTML-Cache Service Worker + Periodic Background Sync for Lock-Screen Notifications
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-    navigator.serviceWorker.register("./sw.js?v=510", { updateViaCache: "none" }).then(reg => {
+    navigator.serviceWorker.register("./sw.js?v=520", { updateViaCache: "none" }).then(reg => {
       swReg = reg;
       reg.update().catch(() => {});
       if (reg.periodicSync && "Notification" in window && Notification.permission === "granted") {
