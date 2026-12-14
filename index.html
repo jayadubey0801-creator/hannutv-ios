@@ -1888,7 +1888,7 @@
         <path d="M47 41V67L67 54Z" fill="#FFFFFF"/>
       </svg>
     </div>
-    <div class="brand-text">HANNU<span>TV</span><b style="font-size:9px;font-weight:900;background:rgba(52,211,153,0.2);color:var(--green);border:1px solid rgba(52,211,153,0.45);padding:1px 5px;border-radius:5px;vertical-align:middle;margin-left:5px;">v4.1</b></div>
+    <div class="brand-text">HANNU<span>TV</span><b style="font-size:9px;font-weight:900;background:rgba(52,211,153,0.2);color:var(--green);border:1px solid rgba(52,211,153,0.45);padding:1px 5px;border-radius:5px;vertical-align:middle;margin-left:5px;">v4.2</b></div>
   </div>
   <div class="top-actions">
     <button class="install-pill" id="topInstallBtn" onclick="onSmartInstallClick()">
@@ -2115,10 +2115,10 @@
         </div>
         <div style="flex:1;min-width:0;">
           <div style="font-size:18px;font-weight:900;">HANNU<span style="color:var(--accent);">TV</span></div>
-          <div style="font-size:12px;color:var(--green);font-weight:700;">iOS &amp; Web v4.1 (Watchlist · History · Live TV · Firebase Pro)</div>
+          <div style="font-size:12px;color:var(--green);font-weight:700;">iOS &amp; Web v4.2 (iOS Home Screen Fix · Watchlist · History · Live TV)</div>
           <div style="font-size:11px;color:var(--muted);margin-top:2px;" id="setDetectedOs">Detected Device: Web</div>
         </div>
-        <span class="badge green">v4.1</span>
+        <span class="badge green">v4.2</span>
       </div>
       <!-- Dual Smart Install Buttons: Android APK Website + Install for iPhone (Home Screen) -->
       <div class="dual-install-grid">
@@ -2254,7 +2254,7 @@
           <b>Platform &amp; Version</b>
           <small id="setDeviceMeta">iOS &amp; Web App</small>
         </div>
-        <span class="set-val" style="color:var(--muted);">v4.1.0</span>
+        <span class="set-val" style="color:var(--muted);">v4.2.0</span>
       </div>
     </div>
 
@@ -2604,7 +2604,7 @@
   </div>
 </div>
 
-<!-- ==================== INSTALL FOR iPHONE / HOME SCREEN MODAL ==================== -->
+<!-- ==================== INSTALL FOR iPHONE / HOME SCREEN MODAL (v4.2) ==================== -->
 <div class="sheet-bg" id="installModal" onclick="if(event.target===this)closeInstallModal()">
   <div class="sheet">
     <div style="padding:18px 16px 8px;display:flex;align-items:center;justify-content:space-between;">
@@ -2613,8 +2613,8 @@
           <svg width="20" height="20" viewBox="0 0 108 108"><path d="M22 20H40V45H68V20H86V88H68V61H40V88H22Z" fill="#FF2D55"/><path d="M47 41V67L67 54Z" fill="#FFFFFF"/></svg>
         </div>
         <div>
-          <h3 style="font-size:16.5px;font-weight:900;" id="instModalTitle">Install HANNUTV for iPhone</h3>
-          <div style="font-size:11.5px;color:var(--muted);">Full-Screen App &bull; Direct on Home Screen</div>
+          <h3 style="font-size:16.5px;font-weight:900;" id="instModalTitle">Add HANNUTV to Home Screen</h3>
+          <div style="font-size:11.5px;color:var(--green);font-weight:700;" id="instModalSub">Full-Screen App &bull; 2-Step Native Install</div>
         </div>
       </div>
       <button class="icon-btn" onclick="closeInstallModal()">&times;</button>
@@ -2623,23 +2623,25 @@
       <div id="instNativePromptBox" style="display:none;margin-bottom:10px;">
         <button class="btn-play" style="width:100%;max-width:none;" onclick="runNativeInstallPrompt()">+ Add HANNUTV to Home Screen Now</button>
       </div>
-      <div style="margin-bottom:12px;" id="iosWebClipBox">
+      <div style="margin-bottom:12px;display:none;" id="iosWebClipBox">
         <button class="btn-play" style="width:100%;max-width:none;" onclick="downloadIosHomeProfile()">&#63743; 1-Tap iOS Home Screen App Profile</button>
-        <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:6px;">iPhone Safari: Tap Allow &rarr; Settings &rarr; Profile Downloaded &rarr; Install</div>
+        <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:6px;">Safari: Tap Allow &rarr; Settings &rarr; Profile Downloaded &rarr; Install</div>
       </div>
-      <div style="font-size:11.5px;color:var(--muted);font-weight:800;margin:8px 0 8px;text-transform:uppercase;letter-spacing:0.4px;">Or Add Instantly via Safari Share</div>
+      <div style="background:rgba(52,211,153,0.12);border:1px solid rgba(52,211,153,0.34);border-radius:12px;padding:10px 12px;font-size:12px;color:#d1fae5;line-height:1.45;margin-bottom:10px;" id="instBrowserHint">
+        <b>iPhone Brave / Safari:</b> Kisi file ko download karne ki zaroorat nahi hai — bas niche ke 2 steps se sidha Home Screen app icon ban jayega:
+      </div>
       <div class="step-item">
         <div class="step-num">1</div>
-        <div class="step-txt">Tap the <b>Share</b> icon at the bottom of Safari (or <b>&#8942; Menu</b> in Chrome/Brave).</div>
+        <div class="step-txt" id="instStep1Txt">Bottom bar me <b>Share (&#8593;)</b> icon ya <b>&bull;&bull;&bull; Menu</b> par tap karo.</div>
       </div>
       <div class="step-item">
         <div class="step-num">2</div>
-        <div class="step-txt">Tap <b>Add to Home Screen</b> &rarr; <b>Add</b>. HANNUTV opens full-screen directly from your Home Screen.</div>
+        <div class="step-txt">Niche scroll karke <b>Add to Home Screen</b> &rarr; <b>Add</b> dabao. HANNUTV full-screen app icon Home Screen par aa jayega!</div>
       </div>
-      <div class="safari-arrow-bounce" id="safariBounce">&#8595; Tap Safari Share Icon Below &#8595;</div>
+      <div class="safari-arrow-bounce" id="safariBounce">&#8595; Tap Share (&#8593;) or Menu (&bull;&bull;&bull;) Below &#8595;</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">
-        <button class="inst-card-btn android" onclick="openAndroidApkWebsite()">Android APK Site</button>
-        <button class="btn-ghost" style="height:44px;border-radius:12px;" onclick="closeInstallModal()">Done</button>
+        <button class="btn-ghost" style="height:44px;border-radius:12px;" onclick="copyAppUrlForBrowser()">Copy App Link</button>
+        <button class="btn-play" style="height:44px;border-radius:12px;max-width:none;" onclick="closeInstallModal()">Got It</button>
       </div>
     </div>
   </div>
@@ -2756,7 +2758,7 @@
 
 <script>
 // ==================== CONSTANTS & LIVE CONFIG ====================
-const APP_VERSION = "4.1.0";
+const APP_VERSION = "4.2.0";
 const FIREBASE_DB = "https://hannutv-54545-default-rtdb.firebaseio.com";
 const TMDB_API = "https://api.themoviedb.org/3";
 const TMDB_IMG = "https://image.tmdb.org/t/p/";
@@ -3278,74 +3280,37 @@ function switchNextServer() {
   toast("Switched to " + list[currentPlay.serverIdx].name);
 }
 
+function copyAppUrlForBrowser() {
+  const appUrl = (location.protocol === "https:" || location.protocol === "http:")
+    ? location.href.split("?")[0].split("#")[0]
+    : (liveConfig.websiteUrl || DEFAULT_CONFIG.websiteUrl);
+  copyTextSilent(appUrl);
+  toast("Link copied! Paste in Safari or Brave -> Add to Home Screen");
+}
+
 function downloadIosHomeProfile() {
   const appUrl = (location.protocol === "https:" || location.protocol === "http:")
     ? location.href.split("?")[0].split("#")[0]
     : (liveConfig.websiteUrl || DEFAULT_CONFIG.websiteUrl);
   const vBase = getVercelBase();
-  // On Vercel HTTPS, serve REAL Apple Content-Type: application/x-apple-aspen-config so Safari pops native "Allow Profile" immediately!
-  if (vBase) {
+  const isSafari = DEVICE.isIOS && /Safari/i.test(navigator.userAgent || "") && !/CriOS|FxiOS|EdgiOS|Brave/i.test(navigator.userAgent || "") && !IS_BRAVE_BROWSER;
+  // ONLY use server-delivered .mobileconfig when Vercel HTTPS proxy is active AND user is in Safari!
+  // Never generate a client-side blob: .mobileconfig (iOS saves blobs into Files app and opens raw XML text!).
+  if (vBase && isSafari) {
     location.href = `${vBase}/api/ios-profile?url=${encodeURIComponent(appUrl)}`;
     toast("iOS Profile downloading — tap Allow -> Settings -> Install!");
     return;
   }
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-  <key>PayloadContent</key>
-  <array>
-    <dict>
-      <key>FullScreen</key><true/>
-      <key>Icon</key><data>${IOS_ICON_B64}</data>
-      <key>IgnoreManifestScope</key><false/>
-      <key>IsRemovable</key><true/>
-      <key>Label</key><string>HANNUTV</string>
-      <key>PayloadDescription</key><string>Adds HANNUTV full-screen app icon directly to your iPhone Home Screen</string>
-      <key>PayloadDisplayName</key><string>HANNUTV</string>
-      <key>PayloadIdentifier</key><string>com.hannutv.ios.webclip</string>
-      <key>PayloadType</key><string>com.apple.webClip.managed</string>
-      <key>PayloadUUID</key><string>7A3F2B10-914D-4F2C-B8A1-202612140001</string>
-      <key>PayloadVersion</key><integer>1</integer>
-      <key>Precomposed</key><true/>
-      <key>URL</key><string>${appUrl}</string>
-    </dict>
-  </array>
-  <key>PayloadDescription</key><string>Official HANNUTV Full-Screen App for iPhone &amp; iPad</string>
-  <key>PayloadDisplayName</key><string>HANNUTV App</string>
-  <key>PayloadIdentifier</key><string>com.hannutv.ios.profile</string>
-  <key>PayloadOrganization</key><string>HANNUTV</string>
-  <key>PayloadRemovalDisallowed</key><false/>
-  <key>PayloadType</key><string>Configuration</string>
-  <key>PayloadUUID</key><string>7A3F2B10-914D-4F2C-B8A1-202612140002</string>
-  <key>PayloadVersion</key><integer>1</integer>
-</dict>
-</plist>`;
-  const blob = new Blob([xml], { type: "application/x-apple-aspen-config" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "HANNUTV-iOS.mobileconfig";
-  document.body.appendChild(a);
-  a.click();
-  setTimeout(() => { a.remove(); URL.revokeObjectURL(a.href); }, 1500);
-  toast("Profile ready! Tap Allow -> Settings -> Install");
+  openInstallModal();
 }
 
 function triggerDirectIosHomeInstall() {
-  // 1. If Chrome/Brave/Edge native 1-tap Add to Home Screen prompt is ready -> fire IMMEDIATELY!
+  // 1. If Chrome/Android native 1-tap Add to Home Screen prompt is ready -> fire IMMEDIATELY!
   if (deferredInstallPrompt) {
     runNativeInstallPrompt();
     return;
   }
-  // 2. If on iPhone/iPad Safari over HTTPS -> trigger Apple WebClip Profile + show sleek 2-step guide!
-  if (DEVICE.isIOS) {
-    if (location.protocol === "https:") {
-      downloadIosHomeProfile();
-    }
-    openInstallModal();
-    return;
-  }
-  // 3. Otherwise open quick Add to Home Screen modal
+  // 2. On iPhone / iPad (Brave or Safari) -> open clean Add to Home Screen guide (never download XML file to Files app!)
   openInstallModal();
 }
 
@@ -6053,6 +6018,25 @@ async function forceRefreshAppCache() {
 function openInstallModal() {
   const box = document.getElementById("instNativePromptBox");
   if (box) box.style.display = deferredInstallPrompt ? "block" : "none";
+  const vBase = getVercelBase();
+  const isSafari = DEVICE.isIOS && /Safari/i.test(navigator.userAgent || "") && !/CriOS|FxiOS|EdgiOS|Brave/i.test(navigator.userAgent || "") && !IS_BRAVE_BROWSER;
+  const clipBox = document.getElementById("iosWebClipBox");
+  if (clipBox) clipBox.style.display = (vBase && isSafari) ? "block" : "none";
+
+  const s1 = document.getElementById("instStep1Txt");
+  const sub = document.getElementById("instModalSub");
+  if (s1) {
+    if (IS_BRAVE_BROWSER && DEVICE.isIOS) {
+      s1.innerHTML = 'Brave iPhone me bottom-right <b>&bull;&bull;&bull; Menu</b> ya <b>Share (&#8593;)</b> icon par tap karo.';
+      if (sub) sub.textContent = "Brave iOS · Direct Home Screen App";
+    } else if (DEVICE.isIOS) {
+      s1.innerHTML = 'Safari ke bottom bar me beech wale <b>Share (&#8593;)</b> icon par tap karo.';
+      if (sub) sub.textContent = "iPhone Safari · Full-Screen App";
+    } else {
+      s1.innerHTML = 'Browser ke <b>&#8942; Menu</b> ya <b>Share (&#8593;)</b> icon par tap karo.';
+      if (sub) sub.textContent = "Full-Screen Web App";
+    }
+  }
   document.getElementById("safariBounce").style.display = DEVICE.isIOS ? "block" : "none";
   lockBodyScroll();
   document.getElementById("installModal").classList.add("open");
@@ -6087,12 +6071,12 @@ function closeInstallModal() { document.getElementById("installModal").classList
   // Auto-wipe legacy PWA caches so v3.6 loads immediately!
   if ("caches" in window) {
     caches.keys().then(keys => keys.forEach(k => {
-      if (k.startsWith("hannutv-pwa-") && k !== "hannutv-pwa-v4.1.0") caches.delete(k);
+      if (k.startsWith("hannutv-pwa-") && k !== "hannutv-pwa-v4.2.0") caches.delete(k);
     })).catch(() => {});
   }
   // Register Zero-HTML-Cache Service Worker + Periodic Background Sync for Lock-Screen Notifications
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-    navigator.serviceWorker.register("./sw.js?v=410", { updateViaCache: "none" }).then(reg => {
+    navigator.serviceWorker.register("./sw.js?v=420", { updateViaCache: "none" }).then(reg => {
       swReg = reg;
       reg.update().catch(() => {});
       if (reg.periodicSync && "Notification" in window && Notification.permission === "granted") {
