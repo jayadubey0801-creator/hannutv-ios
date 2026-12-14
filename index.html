@@ -1440,6 +1440,34 @@
     cursor: not-allowed;
   }
 
+
+  /* v2.4: ZERO page banner ads — ONLY Full-Screen Ads (with 15s automatic banner fallback inside Ad Gate!) */
+  .ad-banner-wrap { display: none !important; }
+
+  /* Full-Screen Ad Iframe inside #adGate (100vw x 100dvh edge-to-edge) */
+  #adFsFullFrame {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    z-index: 10;
+    background: #fff;
+    display: none;
+  }
+  #adFsFullFrame.visible { display: block; }
+
+  /* 15-Second Auto Banner Fallback Panel (hidden until 15s timeout if full-screen ad fails to load!) */
+  #adFsFallbackStage {
+    display: none;
+    width: 100%;
+    max-width: 420px;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  #adFsFallbackStage.show { display: flex; }
+
 </style>
 </head>
 <body>
@@ -1643,10 +1671,10 @@
         </div>
         <div style="flex:1;min-width:0;">
           <div style="font-size:18px;font-weight:900;">HANNU<span style="color:var(--accent);">TV</span></div>
-          <div style="font-size:12px;color:var(--green);font-weight:700;">iOS &amp; Web Version 2.3 (Deep Fixed Pro)</div>
+          <div style="font-size:12px;color:var(--green);font-weight:700;">iOS &amp; Web Version 2.4 (GhostFlix No-Ads Pro)</div>
           <div style="font-size:11px;color:var(--muted);margin-top:2px;" id="setDetectedOs">Detected Device: Web</div>
         </div>
-        <span class="badge green">v2.3</span>
+        <span class="badge green">v2.4</span>
       </div>
       <!-- Dual Smart Install Buttons: Android APK Website + Install for iPhone (Home Screen) -->
       <div class="dual-install-grid">
@@ -1768,7 +1796,7 @@
           <b>Platform &amp; Version</b>
           <small id="setDeviceMeta">iOS &amp; Web App</small>
         </div>
-        <span class="set-val" style="color:var(--muted);">v2.3.0</span>
+        <span class="set-val" style="color:var(--muted);">v2.4.0</span>
       </div>
     </div>
 
@@ -1910,13 +1938,13 @@
     <!-- All 14 Embed-Compatible Multi-Audio Servers -->
     <div class="server-box" id="plServerBox">
       <div class="server-box-head">
-        <span>Server: <small style="color:var(--green);font-weight:800;" id="plActiveSrv">VidLink</small></span>
+        <span>GhostFlix Server: <small style="color:var(--green);font-weight:800;" id="plActiveSrv">Direct</small></span>
         <div style="display:flex;align-items:center;gap:6px;">
-          <button class="shield-pill" style="background:rgba(255,45,85,0.16);color:#ff6b86;border-color:rgba(255,45,85,0.4);" onclick="switchNextServer()">Next &#8594;</button>
-          <button class="shield-pill" id="adShieldBtn" onclick="toggleAdShield()" title="Blocks 3rd-party popups (inkvm, rajabets, videom-din) inside player">
+          <span class="shield-pill" title="GhostFlix Ads toggle locked OFF permanently with zero sandbox errors">
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            <span id="adShieldTxt">Ad Shield: ON</span>
-          </button>
+            <span>GhostFlix Ads: OFF</span>
+          </span>
+          <button class="shield-pill" style="background:rgba(255,45,85,0.16);color:#ff6b86;border-color:rgba(255,45,85,0.4);" onclick="switchNextServer()">Next &#8594;</button>
         </div>
       </div>
       <div class="server-pills" id="plServerPills"></div>
@@ -1967,17 +1995,21 @@
   </div>
 </div>
 
-<!-- ==================== TRUE FULL-SCREEN AD-FIRST INTERSTITIAL GATE (v2.3 DEEP FIXED) ==================== -->
+<!-- ==================== TRUE FULL-SCREEN AD GATE + 15s AUTOMATIC BANNER FALLBACK (v2.4) ==================== -->
 <div class="ad-gate" id="adGate">
   <div class="ad-fs-topbar">
     <div class="ad-fs-chip">
       <span style="width:8px;height:8px;border-radius:50%;background:var(--amber);flex-shrink:0;" id="adLiveDot"></span>
-      <span id="adGateTitle">HANNUTV Sponsored Ad</span>
+      <span id="adGateTitle">HANNUTV Full-Screen Ad</span>
     </div>
     <button class="ad-fs-skip locked" id="adSkipBtn" onclick="onSkipAdClick()">Loading Ad...</button>
   </div>
 
   <div class="ad-fs-stage">
+    <!-- STAGE 1: TRUE 100vw x 100dvh FULL-SCREEN ADSTERRA SMARTLINK FRAME (via Vercel /api/adframe) -->
+    <iframe id="adFsFullFrame" allow="autoplay; fullscreen" referrerpolicy="no-referrer"></iframe>
+
+    <!-- Loading / 15-Second Automatic Banner Fallback Surface -->
     <div class="ad-fs-rich" id="adFsRich">
       <img class="ad-fs-hero-bg" id="adFsBackdrop" alt="" />
 
@@ -1986,29 +2018,29 @@
           <svg width="30" height="30" viewBox="0 0 108 108"><path d="M22 20H40V45H68V20H86V88H68V61H40V88H22Z" fill="#FF2D55"/><path d="M47 41V67L67 54Z" fill="#FFFFFF"/></svg>
         </div>
 
-        <span class="ad-fs-status-pill" id="adStatusPill">Waiting for Sponsor Ad...</span>
+        <span class="ad-fs-status-pill" id="adStatusPill">Loading Full-Screen Ad...</span>
         <div style="font-size:20px;font-weight:900;line-height:1.2;" id="adCardHeading">Starting Stream...</div>
-        <div style="font-size:12.5px;color:rgba(248,247,252,0.78);line-height:1.45;" id="adGateSub">Movie unlocks right after the sponsor ad loads.</div>
+        <div style="font-size:12.5px;color:rgba(248,247,252,0.8);line-height:1.45;" id="adGateSub">Movie will start only after sponsor ad loads.</div>
 
-        <!-- LIVE REAL CLIENT-SIDE ADSTERRA CREATIVE STAGE (2 Real Slots + 3-CDN Fallback — Runs from User IP!) -->
-        <div class="ad-fs-live-wrap" id="adFsLiveWrap">
+        <div class="spinner" id="adFsSpinner" style="margin:6px 0;"></div>
+
+        <!-- STAGE 2 (AUTO AT 15 SECONDS IF FULL-SCREEN AD DOES NOT LOAD): AUTOMATIC BANNER AD FALLBACK! -->
+        <div id="adFsFallbackStage">
           <div class="ad-fs-unit-card">
-            <div style="font-size:10px;font-weight:800;letter-spacing:0.8px;color:var(--muted);text-transform:uppercase;">Live Sponsor Ad</div>
-            <div class="ad-fs-slot-box" id="adFsSlot1">
-              <div class="spinner" id="adFsSpinner"></div>
-            </div>
+            <div style="font-size:10px;font-weight:800;letter-spacing:0.8px;color:var(--green);text-transform:uppercase;">Automatic Fallback Sponsor Ad</div>
+            <div class="ad-fs-slot-box" id="adFsSlot1"></div>
             <div class="ad-fs-slot-box" id="adFsSlot2" style="min-height:76px;"></div>
           </div>
         </div>
 
-        <!-- Shown ONLY if AdBlocker / Private DNS blocks Adsterra completely (Strict: No Ad = No Movie!) -->
+        <!-- Strict Anti-AdBlock Gate: shown ONLY if both Full-Screen Ad AND 15s Fallback Banner are blocked by AdBlocker -->
         <div class="ad-fs-blocked-box" id="adFsBlockedBox">
-          <div style="font-size:13.5px;font-weight:900;color:#fff;margin-bottom:5px;">Ad Blocker / Slow Network Detected</div>
+          <div style="font-size:13.5px;font-weight:900;color:#fff;margin-bottom:5px;">Ad Blocker Detected</div>
           <div style="font-size:12px;color:rgba(255,255,255,0.84);line-height:1.45;margin-bottom:11px;">
-            Tap below to open the full-screen sponsor offer (1 tap) to unlock your HD movie, or tap Retry Ad.
+            Tap below to view the full-screen sponsor ad (1 tap) and unlock your HD movie.
           </div>
           <div style="display:flex;gap:8px;justify-content:center;">
-            <a class="ad-fs-big-cta" style="height:44px;font-size:13.5px;flex:1;" id="adUnlockSmartlinkBtn" href="https://asiafilm.org/4/cd38115c48f65acb2f111de1cdc402e5" target="_blank" rel="noopener" onclick="onSmartlinkAdUnlockTap()">View Ad &amp; Unlock &#8599;</a>
+            <a class="ad-fs-big-cta" style="height:44px;font-size:13.5px;flex:1;" id="adUnlockSmartlinkBtn" href="https://asiafilm.org/4/cd38115c48f65acb2f111de1cdc402e5" target="_blank" rel="noopener" onclick="onSmartlinkAdUnlockTap()">View Sponsor Ad &amp; Unlock &#8599;</a>
             <button class="btn-ghost" style="height:44px;padding:0 14px;font-size:12.5px;" onclick="retryFsAdLoad()">Retry</button>
           </div>
         </div>
@@ -2168,7 +2200,7 @@
 
 <script>
 // ==================== CONSTANTS & LIVE CONFIG ====================
-const APP_VERSION = "2.3.0";
+const APP_VERSION = "2.4.0";
 const FIREBASE_DB = "https://hannutv-54545-default-rtdb.firebaseio.com";
 const TMDB_API = "https://api.themoviedb.org/3";
 const TMDB_IMG = "https://image.tmdb.org/t/p/";
@@ -2238,7 +2270,20 @@ const KIDS_HUBS = [
 // 14 Embed-Compatible Multi-Audio / Multi-Dub Streaming Servers
 const IOS_ICON_B64 = "iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAEnElEQVR4nO3dS24TWxSG0Yp1G0A63EHQZRZMgUEyhcyCbgaRlpUmt3EVZIgf51Tt86jttSR6yC6iT7+PHRs/fPrw+dcy2PHLt9GXQIDH56fRl7A8jAhawPdhRODdghbxfesVd9OgRcw5LeNuErSQKdEi7EP0DYqZUi1aCVtoIbNF1FqHLLSY2SqqoU0LHRnyDK9hst4sLawOeus/QMC5jepjVdBrL1bE96lnL9VBr7k4IbMsfdqpCrr2goTMOS07Kn6VQ8xEqW2jpr2iha65QSFTI7qtmwstZlqqaaakxbBffYuZtSLbuRp06TqLma1KG7rV5MWgxUxvEVFvOnKImWhbmzobdMk6i5lWStq61Oi7oL1zjr041+qqI4d1prW1jf0RtKMGM1lz9Aj/CBaMVBW0daa32uZ+B+3JIHt12m7xQltnRmny9lHYg8OyOG6wf28NFy204wajlTboyEEqgiaVg/MzWRy/fLu90M7PzCLkM4WwJ/+MvoBbRhyJ9vKoNOq4OPPPx0KTiqBJRdCkImhSETSpCJpUBE0qgiYVQZOKoElF0KQiaFIRNKkImlQETSqCJhVBk4qgSUXQpCJoUhE0qQiaVARNKoImFUGTiqBJRdCkImhSETSpCJpUBE0qgiYVQZOKoDc6vr6MvgROCDqAqOch6CDH1xdhT0DQwUQ9lqAbsNbjTP+1biNEfV3a8fVlWb5+D7ktyljo1n7++P8PXQi6F1F3IeierHVzgh5B1M0IehRr3YSgRxN1KEHPwFqHEfRMRL2ZoGdjrTcR9KxEvYqgZ2atqwl6D0RdTNB7Ya2LCHpvRH2VoPfIWl/k/dB75D3WF1novRHzVRZ6L4RcxELvgZiLWeiZCbmahZ6VmFex0LMR8iYWeiZi3sxCz0DIYSz0aGIOZaFHEXITFnoEMTdjoXsScnMWuhcxd2GhWxNyV4I+4/H5qfjvHq/dzsd/t1/MtfsO+m9/MxF0A61D5jJn6GBiHstCBxHyHCx0ADHPQ9AbiXkugiYVQZOKoElF0KQiaFIRNKkImlQETSqCJhVBk4qgSUXQpCJoUhE0qQiaVARNKoImFUGTiqBJRdCkImhSETSpCJpUBE0qgiYVQZOKoElF0KQiaFIRNKkImlQETSrTfyVFzTdS3Rs/m/csNKncDNp34TGLkhYPHrbI4vH5yZGDXARNKkVBO0czWmmDh2Xx8g/799awIwepFAft2MEoNe39Dtqxg706bbfqyGGl6a22OWdoUvkj6JJjh5Wml5LW/m521UKLmtbWNvYuaE8O2YtzrZ5daEcPRlpz1Hiz6UmhqIm2tamLQZcePURNlNKWrrV5daFFTS8RMS9L4OvQomatyHZuBl3zqoeoqVXTTEmLD58+fP4Vfceld879atVT8ZGjNlBrzSUtx7F4oddeTO0FkVePdqqDXpb16yvs+9Szl1VBL8v2I4W4cxvVx+qglyX2nCzwfZulhU1Bv/EEkAgRoxbyixXrylZRDYUs9ClrTY3oMQz/CJa1plSLVsIX+pS15pyWo9c06FPivm+9Hrm7BX1K3PdhxPFzSNB/E3gOMzx/+g+aVGgk8pNqOgAAAABJRU5ErkJggg==";
 
-// ALL 16 VERIFIED EMBED-READY HD & HINDI SERVERS (GhostFlix Upstream Engines + Direct Mirrors — ZERO Sad-Face, ZERO Sandbox Error!)
+// ALL 14 EXACT GHOSTFLIX SERVERS (User's exact URLs + Screenshots — Permanent Ads=OFF + Zero Sandbox + Auto Fallback!)
+function buildGhostflixPlayUrl(t, id, s, e, key, directFallback) {
+  const type = t === "tv" ? "tv" : "movie";
+  const base = getVercelBase();
+  if (base) {
+    let q = `${base}/api/ghostflix?id=${encodeURIComponent(id)}&type=${type}`;
+    if (type === "tv") q += `&season=${Math.max(1, s || 1)}&episode=${Math.max(1, e || 1)}`;
+    if (key) q += `&server=${encodeURIComponent(key)}`;
+    return q;
+  }
+  // If opened without Vercel proxy (e.g. GitHub Pages before setting Vercel URL), use matching direct embed (NO sad-face, NO sandbox!)
+  return directFallback;
+}
+
 function buildDirectGhostflixCastUrl(t, id, s, e, key) {
   const type = t === "tv" ? "tv" : "movie";
   let u = `https://ghostflix.st/play?id=${encodeURIComponent(id)}&type=${type}`;
@@ -2247,26 +2292,21 @@ function buildDirectGhostflixCastUrl(t, id, s, e, key) {
   return u;
 }
 
-// Smart Per-Server Sandbox Policy:
-// - sandbox: true  -> Strict Popup Shield ON (Zero popups; server supports sandbox!)
-// - sandbox: false -> Direct Embed Mode (Prevents "Please Disable Sandbox" error on VidLink, Videasy, VidFast, VidSrc CC, Nontongo!)
 const SERVERS = [
-  { id: "vidlink",    ghostKey: "vidrift",     name: "VidLink",     tag: "Fast · Clean HD",    sandbox: false, url: (t,id,s,e) => t==='tv' ? `https://vidlink.pro/tv/${id}/${s}/${e}?autoplay=true&title=true` : `https://vidlink.pro/movie/${id}?autoplay=true&title=true` },
-  { id: "videasy",    ghostKey: "videasy",     name: "Mega",        tag: "Hindi · Multi-Dub",  sandbox: false, url: (t,id,s,e) => t==='tv' ? `https://player.videasy.net/tv/${id}/${s}/${e}` : `https://player.videasy.net/movie/${id}` },
-  { id: "vidfast",    ghostKey: "vidfast",     name: "Alpha",       tag: "1080p Ultra Fast",   sandbox: false, url: (t,id,s,e) => t==='tv' ? `https://vidfast.pro/tv/${id}/${s}/${e}?autoPlay=true` : `https://vidfast.pro/movie/${id}?autoPlay=true` },
-  { id: "autoembed",  ghostKey: "screenscape", name: "AutoEmbed",   tag: "Hindi & India OTT",  sandbox: false, url: (t,id,s,e) => t==='tv' ? `https://player.autoembed.cc/embed/tv/${id}/${s}/${e}` : `https://player.autoembed.cc/embed/movie/${id}` },
-  { id: "vidsrcxyz",  ghostKey: "nflix",       name: "VidSrc XYZ",  tag: "Zero-Popup HD",      sandbox: true,  url: (t,id,s,e) => t==='tv' ? `https://vidsrc.xyz/embed/tv?tmdb=${id}&season=${s}&episode=${e}` : `https://vidsrc.xyz/embed/movie?tmdb=${id}` },
-  { id: "vidsrcme",   ghostKey: "vidup",       name: "VidSrc Me",   tag: "Zero-Popup CDN",     sandbox: true,  url: (t,id,s,e) => t==='tv' ? `https://vidsrc.me/embed/tv?tmdb=${id}&season=${s}&episode=${e}` : `https://vidsrc.me/embed/movie?tmdb=${id}` },
-  { id: "vidsrccc",   ghostKey: "cinezo",      name: "VidSrc CC",   tag: "Multi-Audio HD",     sandbox: false, url: (t,id,s,e) => t==='tv' ? `https://vidsrc.cc/v2/embed/tv/${id}/${s}/${e}` : `https://vidsrc.cc/v2/embed/movie/${id}` },
-  { id: "vidcore",    ghostKey: "vidcore",     name: "Orion",       tag: "Fast Stream",        sandbox: false, url: (t,id,s,e) => t==='tv' ? `https://vidcore.net/tv/${id}/${s}/${e}` : `https://vidcore.net/movie/${id}` },
-  { id: "vidplus",    ghostKey: "flix",        name: "VidPlus",     tag: "HD Mirror",          sandbox: false, url: (t,id,s,e) => t==='tv' ? `https://player.vidplus.to/embed/tv/${id}/${s}/${e}` : `https://player.vidplus.to/embed/movie/${id}` },
-  { id: "vidsrcpro",  ghostKey: "vidly",       name: "VidSrc Pro",  tag: "Multi-Sub HD",       sandbox: false, url: (t,id,s,e) => t==='tv' ? `https://vidsrc.pro/embed/tv/${id}/${s}/${e}` : `https://vidsrc.pro/embed/movie/${id}` },
-  { id: "vidsrcvip",  ghostKey: "vidqueen",    name: "VidSrc VIP",  tag: "Zero-Popup VIP",     sandbox: true,  url: (t,id,s,e) => t==='tv' ? `https://vidsrc.vip/embed/tv/${id}/${s}/${e}` : `https://vidsrc.vip/embed/movie/${id}` },
-  { id: "smashy",     ghostKey: "playapi",     name: "Smashy",      tag: "Hindi Dub",          sandbox: false, url: (t,id,s,e) => t==='tv' ? `https://player.smashy.stream/tv/${id}?s=${s}&e=${e}` : `https://player.smashy.stream/movie/${id}` },
-  { id: "nontongo",   ghostKey: "screenscape", name: "Nontongo",    tag: "Hindi & Indian",     sandbox: false, url: (t,id,s,e) => t==='tv' ? `https://www.nontongo.win/embed/tv/${id}/${s}/${e}` : `https://www.nontongo.win/embed/movie/${id}` },
-  { id: "moviesapi",  ghostKey: "vidstuck",    name: "MoviesAPI",   tag: "Zero-Popup HD",      sandbox: true,  url: (t,id,s,e) => t==='tv' ? `https://moviesapi.club/tv/${id}-${s}-${e}` : `https://moviesapi.club/movie/${id}` },
-  { id: "twoembed",   ghostKey: "",            name: "2Embed",      tag: "Zero-Popup Backup",  sandbox: true,  url: (t,id,s,e) => t==='tv' ? `https://www.2embed.cc/embedtv/${id}&s=${s}&e=${e}` : `https://www.2embed.cc/embed/${id}` },
-  { id: "superembed", ghostKey: "",            name: "SuperEmbed",  tag: "Zero-Popup VIP",     sandbox: true,  url: (t,id,s,e) => t==='tv' ? `https://multiembed.mov/?video_id=${id}&tmdb=1&s=${s}&e=${e}` : `https://multiembed.mov/?video_id=${id}&tmdb=1` }
+  { id: "gf_direct",      ghostKey: "",            name: "Direct",   tag: "Bolt · 1080p",    url: (t,id,s,e) => buildGhostflixPlayUrl(t,id,s,e,"",            t==='tv' ? `https://vidlink.pro/tv/${id}/${s}/${e}?autoplay=true&title=true` : `https://vidlink.pro/movie/${id}?autoplay=true&title=true`) },
+  { id: "gf_flix",        ghostKey: "flix",        name: "Flix",     tag: "GhostFlix HD",    url: (t,id,s,e) => buildGhostflixPlayUrl(t,id,s,e,"flix",        t==='tv' ? `https://player.vidplus.to/embed/tv/${id}/${s}/${e}` : `https://player.vidplus.to/embed/movie/${id}`) },
+  { id: "gf_nflix",       ghostKey: "nflix",       name: "Nflix",    tag: "GhostFlix HD",    url: (t,id,s,e) => buildGhostflixPlayUrl(t,id,s,e,"nflix",       t==='tv' ? `https://vidsrc.xyz/embed/tv?tmdb=${id}&season=${s}&episode=${e}` : `https://vidsrc.xyz/embed/movie?tmdb=${id}`) },
+  { id: "gf_vidup",       ghostKey: "vidup",       name: "Premium",  tag: "GhostFlix VIP",   url: (t,id,s,e) => buildGhostflixPlayUrl(t,id,s,e,"vidup",       t==='tv' ? `https://vidlink.pro/tv/${id}/${s}/${e}?autoplay=true` : `https://vidlink.pro/movie/${id}?autoplay=true`) },
+  { id: "gf_videasy",     ghostKey: "videasy",     name: "Mega",     tag: "Multi-Audio HD",  url: (t,id,s,e) => buildGhostflixPlayUrl(t,id,s,e,"videasy",     t==='tv' ? `https://player.videasy.net/tv/${id}/${s}/${e}` : `https://player.videasy.net/movie/${id}`) },
+  { id: "gf_vidfast",     ghostKey: "vidfast",     name: "Alpha",    tag: "1080p Fast",      url: (t,id,s,e) => buildGhostflixPlayUrl(t,id,s,e,"vidfast",     t==='tv' ? `https://vidfast.pro/tv/${id}/${s}/${e}?autoPlay=true` : `https://vidfast.pro/movie/${id}?autoPlay=true`) },
+  { id: "gf_vidrift",     ghostKey: "vidrift",     name: "VidRift",  tag: "Auto · Orion",    url: (t,id,s,e) => buildGhostflixPlayUrl(t,id,s,e,"vidrift",     t==='tv' ? `https://vidlink.pro/tv/${id}/${s}/${e}?autoplay=true` : `https://vidlink.pro/movie/${id}?autoplay=true`) },
+  { id: "gf_screenscape", ghostKey: "screenscape", name: "Hindi",    tag: "Hindi Dub",       url: (t,id,s,e) => buildGhostflixPlayUrl(t,id,s,e,"screenscape", t==='tv' ? `https://www.nontongo.win/embed/tv/${id}/${s}/${e}` : `https://www.nontongo.win/embed/movie/${id}`) },
+  { id: "gf_playapi",     ghostKey: "playapi",     name: "Hindi 2",  tag: "Hindi & India",   url: (t,id,s,e) => buildGhostflixPlayUrl(t,id,s,e,"playapi",     t==='tv' ? `https://player.smashy.stream/tv/${id}?s=${s}&e=${e}` : `https://player.smashy.stream/movie/${id}`) },
+  { id: "gf_vidcore",     ghostKey: "vidcore",     name: "Orion",    tag: "GhostFlix HD",    url: (t,id,s,e) => buildGhostflixPlayUrl(t,id,s,e,"vidcore",     t==='tv' ? `https://vidcore.net/tv/${id}/${s}/${e}` : `https://vidcore.net/movie/${id}`) },
+  { id: "gf_cinezo",      ghostKey: "cinezo",      name: "Cinezo",   tag: "4K Auto",         url: (t,id,s,e) => buildGhostflixPlayUrl(t,id,s,e,"cinezo",      t==='tv' ? `https://vidsrc.cc/v2/embed/tv/${id}/${s}/${e}` : `https://vidsrc.cc/v2/embed/movie/${id}`) },
+  { id: "gf_vidstuck",    ghostKey: "vidstuck",    name: "VidStuck", tag: "Centaurus 4K",    url: (t,id,s,e) => buildGhostflixPlayUrl(t,id,s,e,"vidstuck",    t==='tv' ? `https://vidsrc.me/embed/tv?tmdb=${id}&season=${s}&episode=${e}` : `https://vidsrc.me/embed/movie?tmdb=${id}`) },
+  { id: "gf_vidqueen",    ghostKey: "vidqueen",    name: "VidQueen", tag: "GhostFlix HD",    url: (t,id,s,e) => buildGhostflixPlayUrl(t,id,s,e,"vidqueen",    t==='tv' ? `https://vidsrc.vip/embed/tv/${id}/${s}/${e}` : `https://vidsrc.vip/embed/movie/${id}`) },
+  { id: "gf_vidly",       ghostKey: "vidly",       name: "Vidly",    tag: "GhostFlix HD",    url: (t,id,s,e) => buildGhostflixPlayUrl(t,id,s,e,"vidly",       t==='tv' ? `https://vidsrc.pro/embed/tv/${id}/${s}/${e}` : `https://vidsrc.pro/embed/movie/${id}`) }
 ];
 
 const GENRES_MOVIE = [
@@ -2448,51 +2488,18 @@ function imgProxyFallback(imgEl) {
   }
 }
 
-// ==================== SMART PER-SERVER AD SHIELD (ZERO "Please Disable Sandbox" ERRORS!) ====================
-// Modes: "auto" (Smart per-server — default!), "on" (Force Sandbox), "off" (Force Direct)
-let adShieldMode = localStorage.getItem("htv_ad_shield_v23") || "auto";
-
-function applyAdShieldToIframe(serverObj) {
+// ==================== ZERO-SANDBOX POLICY (Popups & GhostFlix Ads=OFF Handled at Proxy Layer!) ====================
+function applyAdShieldToIframe() {
   const ifr = document.getElementById("playerIframe");
-  const btn = document.getElementById("adShieldBtn");
-  const txt = document.getElementById("adShieldTxt");
-  let useSandbox = false;
-  if (adShieldMode === "on") useSandbox = true;
-  else if (adShieldMode === "off") useSandbox = false;
-  else useSandbox = Boolean(serverObj && serverObj.sandbox === true);
-
-  if (ifr) {
-    if (useSandbox) {
-      ifr.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-presentation");
-    } else {
-      ifr.removeAttribute("sandbox");
-    }
+  if (ifr && ifr.hasAttribute("sandbox")) {
+    ifr.removeAttribute("sandbox");
   }
-  if (btn) btn.classList.toggle("off", !useSandbox);
-  if (txt) {
-    txt.textContent = adShieldMode === "auto"
-      ? (useSandbox ? "Shield: ON" : "Shield: Auto")
-      : (useSandbox ? "Shield: STRICT" : "Shield: OFF");
-  }
-}
-
-function toggleAdShield() {
-  adShieldMode = adShieldMode === "auto" ? "on" : (adShieldMode === "on" ? "off" : "auto");
-  localStorage.setItem("htv_ad_shield_v23", adShieldMode);
-  const srv = currentPlay && currentPlay.mode === "tmdb" ? SERVERS[currentPlay.serverIdx] : null;
-  applyAdShieldToIframe(srv);
-  reloadPlayerStream();
-  toast(
-    adShieldMode === "auto" ? "Shield: Auto (Best compatibility + zero sandbox error)"
-    : adShieldMode === "on" ? "Shield: STRICT ON (Blocks popups; some servers may block sandbox)"
-    : "Shield: OFF (Direct mode)"
-  );
 }
 
 function switchNextServer() {
   if (!currentPlay || currentPlay.mode !== "tmdb") return;
   currentPlay.serverIdx = (currentPlay.serverIdx + 1) % SERVERS.length;
-  localStorage.setItem("htv_pref_srv_v23", String(currentPlay.serverIdx));
+  localStorage.setItem("htv_pref_srv_v24", String(currentPlay.serverIdx));
   renderServerPills();
   loadSelectedServer();
   toast("Switched to " + SERVERS[currentPlay.serverIdx].name);
@@ -3292,10 +3299,9 @@ function nextSmartlink() {
 }
 
 function buildBannerIframeHtml(notifyParentId) {
-  const sl = liveConfig.smartlink1 || DEFAULT_CONFIG.smartlink1;
   const k = ADSTERRA_BANNER_KEY;
   const pingCode = notifyParentId
-    ? `function __ping(){try{window.parent.postMessage({type:'HTV_FS_AD_READY',slot:'${notifyParentId}'},'*');}catch(e){}}`
+    ? `function __ping(){try{window.parent.postMessage({type:'HTV_BANNER_AD_LOADED',slot:'${notifyParentId}'},'*');}catch(e){}}`
       + `var __chk=setInterval(function(){if(__hasAd()){clearInterval(__chk);__ping();}},250);`
     : ``;
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=320,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"><style>html,body{margin:0;padding:0;width:320px;height:50px;background:#120e1b;overflow:hidden;text-align:center;}#slot{width:320px;height:50px;margin:0 auto;overflow:hidden;}iframe,img,ins,a{max-width:320px!important;max-height:50px!important;border:0!important;}</style></head><body>`
@@ -3314,69 +3320,106 @@ function buildBannerIframeHtml(notifyParentId) {
     + `</body></html>`;
 }
 
+// v2.4: NO static page banner ads anywhere on Home / Explore / Player / Settings!
 function mountBanner(containerId) {
   const el = document.getElementById(containerId);
-  if (!el) return;
-  if (!liveConfig.adsEnabled || !liveConfig.bannersEnabled) { el.style.display = "none"; return; }
-  el.style.display = "flex";
-  if (el.dataset.mounted === "1") return;
-  el.dataset.mounted = "1";
-  const sl = nextSmartlink();
-  el.innerHTML = `<span class="ad-banner-lbl">Sponsored</span><div class="ad-banner-slot" style="position:relative;background:linear-gradient(90deg,#1d142c,#2a162d);"><a href="${esc(sl)}" target="_blank" rel="noopener" style="position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:0 12px;text-decoration:none;color:#fff;"><span style="font-size:12px;font-weight:800;">HANNUTV Partner Offer</span><span style="font-size:11px;font-weight:800;padding:4px 10px;border-radius:99px;background:#FF2D55;color:#fff;">Open &#8599;</span></a></div>`;
-  if (location.protocol === "https:" || location.protocol === "http:") {
-    const slot = el.querySelector(".ad-banner-slot");
-    const ifr = document.createElement("iframe");
-    ifr.width = "320"; ifr.height = "50";
-    ifr.style.cssText = "position:relative;z-index:2;border:0;width:320px;height:50px;overflow:hidden;background:transparent;";
-    ifr.scrolling = "no";
-    ifr.srcdoc = buildBannerIframeHtml("");
-    slot.appendChild(ifr);
-  }
+  if (el) el.style.display = "none";
 }
-
 function mountAllAdBanners() {
   ["adHome1", "adHome2", "adExplore", "adSettings", "adPlayer"].forEach(mountBanner);
 }
 
-// ==================== STRICT AD-FIRST FULL-SCREEN GATE (EXACT ANDROID AdActivity PARITY!) ====================
-// Rule: Countdown NEVER starts until a REAL visible Adsterra ad renders on screen!
-// If AdBlocker/DNS blocks ads -> movie stays LOCKED until user taps "View Ad & Unlock" (opens live Smartlink)!
+// ==================== STRICT FULL-SCREEN AD GATE + 15s AUTOMATIC BANNER FALLBACK (v2.4) ====================
+// - Stage 1 (0s -> 15s): Loads REAL Full-Screen Adsterra Smartlink edge-to-edge via /api/adframe.
+// - Movie NEVER unlocks until a real ad confirms loaded!
+// - Stage 2 (15s exact): If full-screen ad fails to load within 15 seconds, AUTOMATICALLY switches to Banner Ad!
 let adCountdownStarted = false;
-let adWaitWatchdog = null;
+let adFallbackTriggered = false;
+let adFallbackTicker = null;
+let adBlockWatchdog = null;
 let adCurrentDur = 5;
+let adCurrentSmartlink = DEFAULT_CONFIG.smartlink1;
 
 window.addEventListener("message", ev => {
-  if (ev && ev.data && ev.data.type === "HTV_FS_AD_READY") {
-    const gate = document.getElementById("adGate");
-    if (gate && gate.classList.contains("open") && !adCountdownStarted) {
-      onRealFsAdLoaded();
-    }
+  if (!ev || !ev.data) return;
+  const gate = document.getElementById("adGate");
+  if (!gate || !gate.classList.contains("open")) return;
+
+  if (ev.data.type === "HTV_FULL_AD_LOADED" && !adCountdownStarted && !adFallbackTriggered) {
+    // TRUE FULL-SCREEN AD CONFIRMED VISIBLE!
+    clearInterval(adFallbackTicker);
+    clearTimeout(adBlockWatchdog);
+    const fullIfr = document.getElementById("adFsFullFrame");
+    const spn = document.getElementById("adFsSpinner");
+    if (fullIfr) fullIfr.classList.add("visible");
+    if (spn) spn.style.display = "none";
+    onRealAdConfirmed("Full-Screen Ad Active");
+  } else if (ev.data.type === "HTV_BANNER_AD_LOADED" && !adCountdownStarted) {
+    // 15s AUTOMATIC BANNER FALLBACK CONFIRMED VISIBLE!
+    clearTimeout(adBlockWatchdog);
+    const spn = document.getElementById("adFsSpinner");
+    if (spn) spn.style.display = "none";
+    onRealAdConfirmed("Fallback Banner Ad Active");
   }
 });
 
-function mountFsAdSlots() {
+function mountFallbackBannerSlots() {
   const s1 = document.getElementById("adFsSlot1");
   const s2 = document.getElementById("adFsSlot2");
   if (s1) {
     s1.innerHTML = "";
     const ifr1 = document.createElement("iframe");
     ifr1.width = "320"; ifr1.height = "50"; ifr1.scrolling = "no";
-    ifr1.srcdoc = buildBannerIframeHtml("fs1");
+    ifr1.srcdoc = buildBannerIframeHtml("fb1");
     s1.appendChild(ifr1);
   }
   if (s2) {
     s2.innerHTML = "";
     const ifr2 = document.createElement("iframe");
     ifr2.width = "320"; ifr2.height = "50"; ifr2.scrolling = "no";
-    ifr2.srcdoc = buildBannerIframeHtml("fs2");
+    ifr2.srcdoc = buildBannerIframeHtml("fb2");
     s2.appendChild(ifr2);
   }
+}
+
+function trigger15sBannerFallback() {
+  if (adCountdownStarted || adFallbackTriggered) return;
+  adFallbackTriggered = true;
+  clearInterval(adFallbackTicker);
+
+  // Stop stalled full-screen iframe & show Automatic Fallback Banner Ad Stage!
+  const fullIfr = document.getElementById("adFsFullFrame");
+  const fbStage = document.getElementById("adFsFallbackStage");
+  const pill = document.getElementById("adStatusPill");
+  const sub = document.getElementById("adGateSub");
+  const btn = document.getElementById("adSkipBtn");
+
+  if (fullIfr) { fullIfr.classList.remove("visible"); fullIfr.src = "about:blank"; }
+  if (fbStage) fbStage.classList.add("show");
+  if (pill) { pill.textContent = "15s Timeout · Loading Banner Ad..."; pill.classList.remove("ok"); }
+  if (sub) sub.textContent = "Full-screen ad unavailable — automatic backup banner ad loading...";
+  if (btn) btn.textContent = "Loading Banner...";
+
+  mountFallbackBannerSlots();
+
+  // If even the fallback banner is blocked (AdBlocker / Private DNS) for 6s -> show 1-tap Sponsor Unlock!
+  clearTimeout(adBlockWatchdog);
+  adBlockWatchdog = setTimeout(() => {
+    if (!adCountdownStarted) {
+      const spn = document.getElementById("adFsSpinner");
+      const blk = document.getElementById("adFsBlockedBox");
+      if (spn) spn.style.display = "none";
+      if (pill) pill.textContent = "Ad Blocked · Tap Below to Unlock";
+      if (blk) blk.classList.add("show");
+    }
+  }, 6000);
 }
 
 function startFsAdCountdown() {
   if (adCountdownStarted) return;
   adCountdownStarted = true;
-  clearTimeout(adWaitWatchdog);
+  clearInterval(adFallbackTicker);
+  clearTimeout(adBlockWatchdog);
 
   const btn = document.getElementById("adSkipBtn");
   const bar = document.getElementById("adProgressFill");
@@ -3406,22 +3449,23 @@ function startFsAdCountdown() {
   }, 1000);
 }
 
-function onRealFsAdLoaded() {
+function onRealAdConfirmed(statusText) {
   const pill = document.getElementById("adStatusPill");
   const dot = document.getElementById("adLiveDot");
   const blk = document.getElementById("adFsBlockedBox");
   const sub = document.getElementById("adGateSub");
-  if (pill) { pill.textContent = "Ad Loaded · Counting Down"; pill.classList.add("ok"); }
+  if (pill) { pill.textContent = statusText; pill.classList.add("ok"); }
   if (dot) dot.style.background = "var(--green)";
   if (blk) blk.classList.remove("show");
-  if (sub) sub.textContent = `Real sponsor ad active · Movie unlocks in ${adCurrentDur}s`;
+  if (sub) sub.textContent = `Sponsor ad active · Movie unlocks in ${adCurrentDur}s`;
   startFsAdCountdown();
 }
 
 function onSmartlinkAdUnlockTap() {
-  // User tapped the real Full-Screen Sponsor Offer Smartlink -> unlock countdown!
   const pill = document.getElementById("adStatusPill");
   const blk = document.getElementById("adFsBlockedBox");
+  const spn = document.getElementById("adFsSpinner");
+  if (spn) spn.style.display = "none";
   if (pill) { pill.textContent = "Sponsor Verified · Unlocking"; pill.classList.add("ok"); }
   if (blk) blk.classList.remove("show");
   startFsAdCountdown();
@@ -3429,18 +3473,37 @@ function onSmartlinkAdUnlockTap() {
 
 function retryFsAdLoad() {
   if (adCountdownStarted) return;
-  const pill = document.getElementById("adStatusPill");
   const blk = document.getElementById("adFsBlockedBox");
-  if (pill) { pill.textContent = "Retrying Sponsor Ad..."; pill.classList.remove("ok"); }
+  const spn = document.getElementById("adFsSpinner");
   if (blk) blk.classList.remove("show");
-  mountFsAdSlots();
-  clearTimeout(adWaitWatchdog);
-  adWaitWatchdog = setTimeout(() => {
-    if (!adCountdownStarted) {
-      if (pill) pill.textContent = "Ad Blocked / Tap Below to Unlock";
-      if (blk) blk.classList.add("show");
-    }
-  }, 6000);
+  if (spn) spn.style.display = "block";
+  if (adFallbackTriggered) {
+    mountFallbackBannerSlots();
+    clearTimeout(adBlockWatchdog);
+    adBlockWatchdog = setTimeout(() => {
+      if (!adCountdownStarted) {
+        if (spn) spn.style.display = "none";
+        if (blk) blk.classList.add("show");
+      }
+    }, 6000);
+  } else {
+    loadFullScreenSmartlinkAd();
+  }
+}
+
+function loadFullScreenSmartlinkAd() {
+  const fullIfr = document.getElementById("adFsFullFrame");
+  const vBase = getVercelBase();
+  fullIfr.classList.remove("visible");
+  fullIfr.src = "about:blank";
+
+  if (vBase) {
+    // Load REAL Full-Screen Adsterra Smartlink via Vercel /api/adframe (posts HTV_FULL_AD_LOADED ONLY when real ad renders!)
+    fullIfr.src = `${vBase}/api/adframe?url=${encodeURIComponent(adCurrentSmartlink)}&t=${Date.now()}`;
+  } else {
+    // Direct attempt when no Vercel proxy; if X-Frame-Options blocks it, 15s automatic banner fallback takes over cleanly!
+    fullIfr.src = adCurrentSmartlink;
+  }
 }
 
 function runWithAdGate(itemAdsOn, label, onDone) {
@@ -3448,13 +3511,15 @@ function runWithAdGate(itemAdsOn, label, onDone) {
     onDone();
     return;
   }
-  const sl = nextSmartlink();
+  adCurrentSmartlink = nextSmartlink();
   adCurrentDur = Math.max(3, Math.min(60, Number(liveConfig.adDurationSec) || 5));
   adCanSkip = false;
   adCountdownStarted = false;
+  adFallbackTriggered = false;
   adPendingAction = onDone;
   clearInterval(adTimerId);
-  clearTimeout(adWaitWatchdog);
+  clearInterval(adFallbackTicker);
+  clearTimeout(adBlockWatchdog);
 
   const gate = document.getElementById("adGate");
   const btn = document.getElementById("adSkipBtn");
@@ -3462,17 +3527,26 @@ function runWithAdGate(itemAdsOn, label, onDone) {
   const pill = document.getElementById("adStatusPill");
   const dot = document.getElementById("adLiveDot");
   const blk = document.getElementById("adFsBlockedBox");
+  const fbStage = document.getElementById("adFsFallbackStage");
+  const spn = document.getElementById("adFsSpinner");
   const bgImg = document.getElementById("adFsBackdrop");
+  const s1 = document.getElementById("adFsSlot1");
+  const s2 = document.getElementById("adFsSlot2");
 
-  document.getElementById("adGateTitle").textContent = label ? `Ad · ${label}` : "HANNUTV Sponsored Ad";
-  document.getElementById("adCardHeading").textContent = label ? `Unlocking "${label}"` : "Unlocking HD Stream";
-  document.getElementById("adGateSub").textContent = `Waiting for sponsor ad to appear before starting ${adCurrentDur}s timer...`;
-  document.getElementById("adSponsorCta").href = sl;
-  document.getElementById("adUnlockSmartlinkBtn").href = sl;
-
-  if (pill) { pill.textContent = "Loading Sponsor Ad..."; pill.classList.remove("ok"); }
-  if (dot) dot.style.background = "var(--amber)";
+  if (s1) s1.innerHTML = "";
+  if (s2) s2.innerHTML = "";
+  if (fbStage) fbStage.classList.remove("show");
   if (blk) blk.classList.remove("show");
+  if (spn) spn.style.display = "block";
+
+  document.getElementById("adGateTitle").textContent = label ? `Ad · ${label}` : "HANNUTV Full-Screen Ad";
+  document.getElementById("adCardHeading").textContent = label ? `Unlocking "${label}"` : "Unlocking HD Stream";
+  document.getElementById("adGateSub").textContent = "Loading full-screen sponsor ad (auto banner fallback in 15s)...";
+  document.getElementById("adSponsorCta").href = adCurrentSmartlink;
+  document.getElementById("adUnlockSmartlinkBtn").href = adCurrentSmartlink;
+
+  if (pill) { pill.textContent = "Loading Full-Screen Ad... 15s"; pill.classList.remove("ok"); }
+  if (dot) dot.style.background = "var(--amber)";
 
   const refImg = (currentDetail && (currentDetail.backdrop || currentDetail.poster))
     || (currentPlay && (currentPlay.backdrop || currentPlay.poster))
@@ -3488,28 +3562,35 @@ function runWithAdGate(itemAdsOn, label, onDone) {
   lockBodyScroll();
   gate.classList.add("open");
 
-  // Mount LIVE client-side Adsterra creatives immediately (runs from user's real mobile IP!)
-  mountFsAdSlots();
+  // Stage 1: Attempt TRUE Full-Screen Smartlink Ad immediately!
+  loadFullScreenSmartlinkAd();
 
-  // STRICT WATCHDOG: If NO real ad renders within 6 seconds (AdBlocker / Private DNS / offline),
-  // DO NOT unlock movie for free — require 1-tap Smartlink Sponsor Verification!
-  adWaitWatchdog = setTimeout(() => {
-    if (!adCountdownStarted) {
-      if (pill) pill.textContent = "Ad Blocked — Tap Below to Unlock";
-      if (blk) blk.classList.add("show");
+  // EXACT 15-SECOND AUTOMATIC BANNER FALLBACK WATCHDOG!
+  let waitLeft = 15;
+  adFallbackTicker = setInterval(() => {
+    if (adCountdownStarted || adFallbackTriggered) { clearInterval(adFallbackTicker); return; }
+    waitLeft--;
+    if (waitLeft > 0) {
+      if (pill) pill.textContent = `Loading Full-Screen Ad... ${waitLeft}s`;
+    } else {
+      clearInterval(adFallbackTicker);
+      trigger15sBannerFallback();
     }
-  }, 6000);
+  }, 1000);
 }
 
 function onSkipAdClick() {
   if (!adCanSkip) {
-    toast(adCountdownStarted ? "Wait for ad timer to finish" : "Waiting for sponsor ad to load first");
+    toast(adCountdownStarted ? "Please wait for ad countdown" : "Movie plays only after sponsor ad loads");
     return;
   }
   clearInterval(adTimerId);
-  clearTimeout(adWaitWatchdog);
+  clearInterval(adFallbackTicker);
+  clearTimeout(adBlockWatchdog);
+  const fullIfr = document.getElementById("adFsFullFrame");
   const s1 = document.getElementById("adFsSlot1");
   const s2 = document.getElementById("adFsSlot2");
+  if (fullIfr) { fullIfr.classList.remove("visible"); fullIfr.src = "about:blank"; }
   if (s1) s1.innerHTML = "";
   if (s2) s2.innerHTML = "";
   document.getElementById("adGate").classList.remove("open");
@@ -3571,12 +3652,12 @@ function showHeroSlide(idx) {
   const it = heroList[idx];
   document.getElementById("heroBg").src = it.backdrop || it.poster;
   document.getElementById("heroTitle").textContent = it.title;
-  document.getElementById("heroDesc").textContent = it.overview || "Stream free in Full HD with 16 HD & Hindi servers.";
+  document.getElementById("heroDesc").textContent = it.overview || "Stream free in Full HD with 14 GhostFlix No-Ads servers.";
   document.getElementById("heroTags").innerHTML = `
     <span class="badge red">${it.mediaType === "tv" ? "SERIES" : "MOVIE"}</span>
     ${it.rating ? `<span class="badge gold">&#9733; ${esc(it.rating)}</span>` : ""}
     ${it.year ? `<span class="badge">${esc(it.year)}</span>` : ""}
-    <span class="badge green">16 HD &amp; Hindi Servers</span>
+    <span class="badge green">14 GhostFlix No-Ads Servers</span>
   `;
   document.getElementById("heroWatchBtn").onclick = () => runWithAdGate(true, it.title, () => openTmdbPlayer(it, 1, 1));
   document.getElementById("heroDetailBtn").onclick = () => openTitleDetail(it);
@@ -4054,7 +4135,7 @@ async function openTmdbPlayer(item, season, episode) {
     year: item.year || "", rating: item.rating || "", poster: item.poster || "",
     backdrop: item.backdrop || "", overview: item.overview || "", genres: item.genres || [],
     season: season || 1, episode: episode || 1, totalSeasons: item.totalSeasons || 1,
-    serverIdx: parseInt(localStorage.getItem("htv_pref_srv_v23") || "0", 10) % SERVERS.length,
+    serverIdx: parseInt(localStorage.getItem("htv_pref_srv_v24") || "0", 10) % SERVERS.length,
     ads: item._adsOverride !== false
   };
   saveWatchHistory(currentPlay);
@@ -4145,7 +4226,7 @@ function renderServerPills() {
     b.innerHTML = `${esc(s.name)}<small>${esc(s.tag)}</small>`;
     b.onclick = () => {
       currentPlay.serverIdx = idx;
-      localStorage.setItem("htv_pref_srv_v23", String(idx));
+      localStorage.setItem("htv_pref_srv_v24", String(idx));
       renderServerPills();
       loadSelectedServer();
     };

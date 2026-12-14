@@ -14,8 +14,8 @@ export default async function handler(req, res) {
     let html = "";
     let ct = "text/html; charset=utf-8";
 
-    // Follow HTTP + HTML meta-refresh hops (up to 3 hops) so real full-screen Adsterra landing page renders!
-    for (let hop = 0; hop < 3; hop++) {
+    // Follow up to 4 HTTP + meta-refresh + simple JS redirect hops so REAL full-screen sponsor page loads!
+    for (let hop = 0; hop < 4; hop++) {
       upstream = await fetch(url, {
         redirect: "follow",
         headers: {
@@ -32,25 +32,51 @@ export default async function handler(req, res) {
       const metaRedir = html.match(/<meta[^>]+http-equiv=["']?refresh["']?[^>]+url=([^"'\s>]+)/i);
       if (metaRedir && metaRedir[1]) {
         const nextUrl = new URL(metaRedir[1].replace(/['"]/g, ""), url).href;
-        if (nextUrl !== url && /^https?:\/\//i.test(nextUrl)) {
-          url = nextUrl;
-          continue;
-        }
+        if (nextUrl !== url && /^https?:\/\//i.test(nextUrl)) { url = nextUrl; continue; }
+      }
+      const jsRedir = html.match(/(?:window\.location(?:\.href)?|location\.replace)\s*(?:=|\()\s*["'](https?:\/\/[^"']+)["']/i);
+      if (jsRedir && jsRedir[1] && jsRedir[1] !== url && html.length < 4000) {
+        url = jsRedir[1]; continue;
       }
       break;
     }
 
     res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
 
+    // Verifier script: ONLY sends HTV_FULL_AD_LOADED to parent if REAL visible ad content actually renders!
+    const verifierScript = `<style>html,body{margin:0;padding:0;width:100%;max-width:100vw;min-height:100dvh;overflow-x:hidden;}</style>`
+      + `<script>(function(){try{window.onbeforeunload=null;}catch(e){}
+      var sent=false;
+      function verifyRealAd(){
+        if(sent)return;
+        try{
+          var txt=((document.body&&document.body.innerText)||"").trim();
+          var low=txt.toLowerCase();
+          if(low.indexOf("information center")>=0 && low.indexOf("about this resource")>=0) return;
+          if(low.indexOf("404 not found")>=0 || low.indexOf("access denied")>=0 || low.indexOf("just a moment")>=0) return;
+          var visMedia=0;
+          var els=document.querySelectorAll("img,video,canvas,svg,button,a,iframe");
+          for(var i=0;i<els.length;i++){
+            var r=els[i].getBoundingClientRect();
+            if(r.width>40 && r.height>25){ visMedia++; break; }
+          }
+          if(txt.length>30 || visMedia>0){
+            sent=true;
+            window.parent.postMessage({type:"HTV_FULL_AD_LOADED"}, "*");
+          }
+        }catch(e){}
+      }
+      var iv=setInterval(function(){ verifyRealAd(); if(sent) clearInterval(iv); }, 350);
+      setTimeout(verifyRealAd, 600);
+      })();<\/script>`;
+
     if (ct.includes("text/html")) {
       html = html.replace(/<meta[^>]+http-equiv=["']?Content-Security-Policy["']?[^>]*>/gi, "");
       const baseTag = `<base href="${url.replace(/"/g, "&quot;")}" target="_blank">`;
-      const guard = `<style>html,body{margin:0;padding:0;width:100%;max-width:100vw;min-height:100dvh;overflow-x:hidden;}</style>`
-        + `<script>(function(){try{window.onbeforeunload=null;}catch(e){}})();<\/script>`;
       if (/<head[^>]*>/i.test(html)) {
-        html = html.replace(/<head[^>]*>/i, m => m + baseTag + guard);
+        html = html.replace(/<head[^>]*>/i, m => m + baseTag + verifierScript);
       } else {
-        html = `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${baseTag}${guard}</head><body>${html}</body></html>`;
+        html = `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${baseTag}${verifierScript}</head><body>${html}</body></html>`;
       }
       res.setHeader("Content-Type", "text/html; charset=utf-8");
       return res.status(200).send(html);
@@ -60,7 +86,7 @@ export default async function handler(req, res) {
     res.setHeader("Content-Type", ct);
     return res.status(upstream.status).send(buf);
   } catch (err) {
-    res.setHeader("Content-Type", "text/html; charset=utf-8");
-    return res.status(200).send(`<!DOCTYPE html><html><body style="margin:0;background:#08070C;color:#fff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;text-align:center;padding:24px;"><div><h2 style="margin:0 0 10px;">HANNUTV Sponsored</h2><p style="opacity:.8;font-size:14px;">Tap below to visit our sponsor offer.</p></div></body></html>`);
+    // Return 502 so parent DOES NOT falsely mark full-screen ad as loaded — 15s banner fallback will trigger cleanly!
+    return res.status(502).send("Ad upstream unavailable");
   }
 }
