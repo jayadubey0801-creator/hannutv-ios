@@ -1,5 +1,27 @@
 {
   "version": 2,
+  "rewrites": [
+    {
+      "source": "/play",
+      "destination": "/api/ghostflix"
+    },
+    {
+      "source": "/_next/:path*",
+      "destination": "/api/gf-proxy?p=/_next/:path*"
+    },
+    {
+      "source": "/assets/:path*",
+      "destination": "/api/gf-proxy?p=/assets/:path*"
+    },
+    {
+      "source": "/images/:path*",
+      "destination": "/api/gf-proxy?p=/images/:path*"
+    },
+    {
+      "source": "/favicon.ico",
+      "destination": "/icon-192.png"
+    }
+  ],
   "headers": [
     {
       "source": "/",
@@ -46,6 +68,19 @@
       ]
     },
     {
+      "source": "/play",
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
+        }
+      ]
+    },
+    {
       "source": "/api/(.*)",
       "headers": [
         {
@@ -54,11 +89,11 @@
         },
         {
           "key": "Access-Control-Allow-Methods",
-          "value": "GET, OPTIONS"
+          "value": "GET, POST, HEAD, OPTIONS"
         },
         {
           "key": "Access-Control-Allow-Headers",
-          "value": "Content-Type, Authorization"
+          "value": "Content-Type, Authorization, Range, Accept"
         }
       ]
     }
