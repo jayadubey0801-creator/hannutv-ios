@@ -1451,6 +1451,13 @@
       </div>
       <div class="set-row" style="cursor:default;">
         <div class="set-row-l">
+          <b>PWA Status</b>
+          <small id="setPwaMeta">Checking HTTPS &amp; Service Worker...</small>
+        </div>
+        <span class="set-val" id="setPwaBadge">Checking</span>
+      </div>
+      <div class="set-row" style="cursor:default;">
+        <div class="set-row-l">
           <b>Platform &amp; Version</b>
           <small id="setDeviceMeta">iOS &amp; Web App</small>
         </div>
@@ -1570,7 +1577,7 @@
 
   <div class="player-stage" id="playerStage">
     <button class="fs-exit-btn" onclick="exitPlayerFullscreen()">&#10005; Exit Fullscreen</button>
-    <iframe id="playerIframe" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="origin"></iframe>
+    <iframe id="playerIframe" allow="autoplay; fullscreen; encrypted-media; picture-in-picture; accelerometer; gyroscope" allowfullscreen referrerpolicy="no-referrer"></iframe>
     <video id="playerVideo" controls playsinline webkit-playsinline style="display:none;" crossorigin="anonymous"></video>
     <div class="player-loader" id="playerLoader">
       <div class="spinner"></div>
@@ -1587,11 +1594,13 @@
     <!-- All 14 Embed-Compatible Multi-Audio Servers -->
     <div class="server-box" id="plServerBox">
       <div class="server-box-head">
-        <span>Select Server <small style="color:var(--green);font-weight:800;" id="plActiveSrv">AutoEmbed</small></span>
-        <button class="shield-pill" id="adShieldBtn" onclick="toggleAdShield()" title="Blocks 3rd-party popups inside video player">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-          <span id="adShieldTxt">Ad Shield: ON</span>
-        </button>
+        <span>Select Server <small style="color:var(--green);font-weight:800;" id="plActiveSrv">VidLink</small></span>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button class="shield-pill" style="background:rgba(255,45,85,0.16);color:#ff6b86;border-color:rgba(255,45,85,0.4);" onclick="switchNextServer()">Next Server &#8594;</button>
+          <button class="shield-pill off" id="adShieldBtn" onclick="toggleAdShield()" title="Strict popup sandbox (keep OFF for full server compatibility)">
+            <span id="adShieldTxt">Sandbox: OFF</span>
+          </button>
+        </div>
       </div>
       <div class="server-pills" id="plServerPills"></div>
     </div>
@@ -1843,19 +1852,19 @@ const KIDS_HUBS = [
 const IOS_ICON_B64 = "iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAEnElEQVR4nO3dS24TWxSG0Yp1G0A63EHQZRZMgUEyhcyCbgaRlpUmt3EVZIgf51Tt86jttSR6yC6iT7+PHRs/fPrw+dcy2PHLt9GXQIDH56fRl7A8jAhawPdhRODdghbxfesVd9OgRcw5LeNuErSQKdEi7EP0DYqZUi1aCVtoIbNF1FqHLLSY2SqqoU0LHRnyDK9hst4sLawOeus/QMC5jepjVdBrL1bE96lnL9VBr7k4IbMsfdqpCrr2goTMOS07Kn6VQ8xEqW2jpr2iha65QSFTI7qtmwstZlqqaaakxbBffYuZtSLbuRp06TqLma1KG7rV5MWgxUxvEVFvOnKImWhbmzobdMk6i5lWStq61Oi7oL1zjr041+qqI4d1prW1jf0RtKMGM1lz9Aj/CBaMVBW0daa32uZ+B+3JIHt12m7xQltnRmny9lHYg8OyOG6wf28NFy204wajlTboyEEqgiaVg/MzWRy/fLu90M7PzCLkM4WwJ/+MvoBbRhyJ9vKoNOq4OPPPx0KTiqBJRdCkImhSETSpCJpUBE0qgiYVQZOKoElF0KQiaFIRNKkImlQETSqCJhVBk4qgSUXQpCJoUhE0qQiaVARNKoImFUGTiqBJRdCkImhSETSpCJpUBE0qgiYVQZOKoDc6vr6MvgROCDqAqOch6CDH1xdhT0DQwUQ9lqAbsNbjTP+1biNEfV3a8fVlWb5+D7ktyljo1n7++P8PXQi6F1F3IeierHVzgh5B1M0IehRr3YSgRxN1KEHPwFqHEfRMRL2ZoGdjrTcR9KxEvYqgZ2atqwl6D0RdTNB7Ya2LCHpvRH2VoPfIWl/k/dB75D3WF1novRHzVRZ6L4RcxELvgZiLWeiZCbmahZ6VmFex0LMR8iYWeiZi3sxCz0DIYSz0aGIOZaFHEXITFnoEMTdjoXsScnMWuhcxd2GhWxNyV4I+4/H5qfjvHq/dzsd/t1/MtfsO+m9/MxF0A61D5jJn6GBiHstCBxHyHCx0ADHPQ9AbiXkugiYVQZOKoElF0KQiaFIRNKkImlQETSqCJhVBk4qgSUXQpCJoUhE0qQiaVARNKoImFUGTiqBJRdCkImhSETSpCJpUBE0qgiYVQZOKoElF0KQiaFIRNKkImlQETSrTfyVFzTdS3Rs/m/csNKncDNp34TGLkhYPHrbI4vH5yZGDXARNKkVBO0czWmmDh2Xx8g/799awIwepFAft2MEoNe39Dtqxg706bbfqyGGl6a22OWdoUvkj6JJjh5Wml5LW/m521UKLmtbWNvYuaE8O2YtzrZ5daEcPRlpz1Hiz6UmhqIm2tamLQZcePURNlNKWrrV5daFFTS8RMS9L4OvQomatyHZuBl3zqoeoqVXTTEmLD58+fP4Vfceld879atVT8ZGjNlBrzSUtx7F4oddeTO0FkVePdqqDXpb16yvs+9Szl1VBL8v2I4W4cxvVx+qglyX2nCzwfZulhU1Bv/EEkAgRoxbyixXrylZRDYUs9ClrTY3oMQz/CJa1plSLVsIX+pS15pyWo9c06FPivm+9Hrm7BX1K3PdhxPFzSNB/E3gOMzx/+g+aVGgk8pNqOgAAAABJRU5ErkJggg==";
 
 const SERVERS = [
-  { id: "autoembed",  name: "AutoEmbed",    tag: "Hindi & Clean", url: (t,id,s,e) => t==='tv' ? `https://player.autoembed.cc/embed/tv/${id}/${s}/${e}` : `https://player.autoembed.cc/embed/movie/${id}` },
-  { id: "videasy",    name: "Videasy",      tag: "Multi-Lang",    url: (t,id,s,e) => t==='tv' ? `https://player.videasy.net/tv/${id}/${s}/${e}` : `https://player.videasy.net/movie/${id}` },
-  { id: "vidlink",    name: "VidLink",      tag: "Multi-Audio",   url: (t,id,s,e) => t==='tv' ? `https://vidlink.pro/tv/${id}/${s}/${e}?autoplay=true` : `https://vidlink.pro/movie/${id}?autoplay=true` },
-  { id: "vidsrccc",   name: "VidSrc CC",    tag: "Multi-Dub",     url: (t,id,s,e) => t==='tv' ? `https://vidsrc.cc/v2/embed/tv/${id}/${s}/${e}` : `https://vidsrc.cc/v2/embed/movie/${id}` },
-  { id: "vidfast",    name: "VidFast",      tag: "1080p Fast",    url: (t,id,s,e) => t==='tv' ? `https://vidfast.pro/tv/${id}/${s}/${e}?autoPlay=true` : `https://vidfast.pro/movie/${id}?autoPlay=true` },
+  { id: "vidlink",    name: "VidLink",      tag: "Fast HD",      url: (t,id,s,e) => t==='tv' ? `https://vidlink.pro/tv/${id}/${s}/${e}?autoplay=true&title=true` : `https://vidlink.pro/movie/${id}?autoplay=true&title=true` },
+  { id: "vidsrcicu",  name: "VidSrc ICU",   tag: "Multi-Audio",  url: (t,id,s,e) => t==='tv' ? `https://vidsrc.icu/embed/tv/${id}/${s}/${e}` : `https://vidsrc.icu/embed/movie/${id}` },
+  { id: "vidsrccc",   name: "VidSrc CC",    tag: "Multi-Dub",    url: (t,id,s,e) => t==='tv' ? `https://vidsrc.cc/v2/embed/tv/${id}/${s}/${e}` : `https://vidsrc.cc/v2/embed/movie/${id}` },
+  { id: "vidfast",    name: "VidFast",      tag: "1080p Fast",   url: (t,id,s,e) => t==='tv' ? `https://vidfast.pro/tv/${id}/${s}/${e}?autoPlay=true` : `https://vidfast.pro/movie/${id}?autoPlay=true` },
+  { id: "videasy",    name: "Videasy",      tag: "Multi-Lang",   url: (t,id,s,e) => t==='tv' ? `https://player.videasy.net/tv/${id}/${s}/${e}` : `https://player.videasy.net/movie/${id}` },
   { id: "vidsrcxyz",  name: "VidSrc XYZ",   tag: "Stable HD",    url: (t,id,s,e) => t==='tv' ? `https://vidsrc.xyz/embed/tv?tmdb=${id}&season=${s}&episode=${e}` : `https://vidsrc.xyz/embed/movie?tmdb=${id}` },
-  { id: "multiembed", name: "MultiEmbed",   tag: "VIP Fast",     url: (t,id,s,e) => t==='tv' ? `https://multiembed.mov/directstream.php?video_id=${id}&tmdb=1&s=${s}&e=${e}` : `https://multiembed.mov/directstream.php?video_id=${id}&tmdb=1` },
+  { id: "vidsrcme",   name: "VidSrc Me",    tag: "Global CDN",   url: (t,id,s,e) => t==='tv' ? `https://vidsrc.me/embed/tv?tmdb=${id}&season=${s}&episode=${e}` : `https://vidsrc.me/embed/movie?tmdb=${id}` },
   { id: "moviesapi",  name: "MoviesAPI",    tag: "Full HD",      url: (t,id,s,e) => t==='tv' ? `https://moviesapi.club/tv/${id}-${s}-${e}` : `https://moviesapi.club/movie/${id}` },
   { id: "embedsu",    name: "Embed.su",     tag: "Multi-Sub",    url: (t,id,s,e) => t==='tv' ? `https://embed.su/embed/tv/${id}/${s}/${e}` : `https://embed.su/embed/movie/${id}` },
   { id: "twoembed",   name: "2Embed",       tag: "Classic HD",   url: (t,id,s,e) => t==='tv' ? `https://www.2embed.cc/embedtv/${id}&s=${s}&e=${e}` : `https://www.2embed.cc/embed/${id}` },
-  { id: "vidsrcme",   name: "VidSrc Me",    tag: "Global CDN",   url: (t,id,s,e) => t==='tv' ? `https://vidsrc.me/embed/tv?tmdb=${id}&season=${s}&episode=${e}` : `https://vidsrc.me/embed/movie?tmdb=${id}` },
-  { id: "nontongo",   name: "Nontongo",     tag: "Hindi & Asia", url: (t,id,s,e) => t==='tv' ? `https://www.nontongo.win/embed/tv/${id}/${s}/${e}` : `https://www.nontongo.win/embed/movie/${id}` },
+  { id: "multiembed", name: "SuperEmbed",   tag: "VIP Fast",     url: (t,id,s,e) => t==='tv' ? `https://multiembed.mov/?video_id=${id}&tmdb=1&s=${s}&e=${e}` : `https://multiembed.mov/?video_id=${id}&tmdb=1` },
   { id: "smashy",     name: "Smashy",       tag: "Hindi Dub",    url: (t,id,s,e) => t==='tv' ? `https://player.smashy.stream/tv/${id}?s=${s}&e=${e}` : `https://player.smashy.stream/movie/${id}` },
+  { id: "nontongo",   name: "Nontongo",     tag: "Hindi & Asia", url: (t,id,s,e) => t==='tv' ? `https://www.nontongo.win/embed/tv/${id}/${s}/${e}` : `https://www.nontongo.win/embed/movie/${id}` },
   { id: "vidplus",    name: "VidPlus",      tag: "Backup HD",    url: (t,id,s,e) => t==='tv' ? `https://player.vidplus.to/embed/tv/${id}/${s}/${e}` : `https://player.vidplus.to/embed/movie/${id}` }
 ];
 
@@ -1978,7 +1987,7 @@ function openAndroidApkWebsite() {
   window.open(url, "_blank", "noopener");
 }
 
-let adShieldEnabled = localStorage.getItem("htv_ad_shield") !== "0";
+let adShieldEnabled = localStorage.getItem("htv_ad_shield") === "1";
 
 function applyAdShieldToIframe() {
   const ifr = document.getElementById("playerIframe");
@@ -1993,7 +2002,7 @@ function applyAdShieldToIframe() {
     }
   }
   if (btn) btn.classList.toggle("off", !adShieldEnabled);
-  if (txt) txt.textContent = adShieldEnabled ? "Ad Shield: ON" : "Ad Shield: OFF";
+  if (txt) txt.textContent = adShieldEnabled ? "Sandbox: ON" : "Sandbox: OFF";
 }
 
 function toggleAdShield() {
@@ -2001,7 +2010,16 @@ function toggleAdShield() {
   localStorage.setItem("htv_ad_shield", adShieldEnabled ? "1" : "0");
   applyAdShieldToIframe();
   reloadPlayerStream();
-  toast(adShieldEnabled ? "Ad Shield ON — 3rd-party popups blocked!" : "Ad Shield OFF — compatibility mode");
+  toast(adShieldEnabled ? "Sandbox ON — strict popup block" : "Sandbox OFF — all 14 servers compatible");
+}
+
+function switchNextServer() {
+  if (!currentPlay || currentPlay.mode !== "tmdb") return;
+  currentPlay.serverIdx = (currentPlay.serverIdx + 1) % SERVERS.length;
+  localStorage.setItem("htv_pref_srv", String(currentPlay.serverIdx));
+  renderServerPills();
+  loadSelectedServer();
+  toast("Switched to " + SERVERS[currentPlay.serverIdx].name);
 }
 
 function downloadIosHomeProfile() {
@@ -2503,8 +2521,12 @@ function updateNotifStatusUi() {
 }
 
 async function enableOsNotifications() {
+  if (location.protocol !== "https:" && location.hostname !== "localhost") {
+    toast("Upload ZIP to Netlify Drop / GitHub Pages (HTTPS) to enable OS Notifications!");
+    return;
+  }
   if (!("Notification" in window)) {
-    toast("Add to Home Screen on HTTPS for lock-screen notifications");
+    toast("Add to Home Screen on iPhone Safari for lock-screen alerts");
     return;
   }
   try {
@@ -2661,14 +2683,17 @@ function mountBanner(containerId) {
   el.style.display = "flex";
   if (el.dataset.mounted === "1") return;
   el.dataset.mounted = "1";
-  el.innerHTML = `<span class="ad-banner-lbl">Sponsored</span><div class="ad-banner-slot"></div>`;
-  const slot = el.querySelector(".ad-banner-slot");
-  const ifr = document.createElement("iframe");
-  ifr.width = "320"; ifr.height = "50";
-  ifr.style.cssText = "border:0;width:320px;height:50px;overflow:hidden;";
-  ifr.scrolling = "no";
-  ifr.srcdoc = buildBannerIframeHtml();
-  slot.appendChild(ifr);
+  const sl = nextSmartlink();
+  el.innerHTML = `<span class="ad-banner-lbl">Sponsored</span><div class="ad-banner-slot" style="position:relative;background:linear-gradient(90deg,#1d142c,#2a162d);"><a href="${esc(sl)}" target="_blank" rel="noopener" style="position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:0 12px;text-decoration:none;color:#fff;"><span style="font-size:12px;font-weight:800;">HANNUTV Partner Offer</span><span style="font-size:11px;font-weight:800;padding:4px 10px;border-radius:99px;background:#FF2D55;color:#fff;">Open &#8599;</span></a></div>`;
+  if (location.protocol === "https:" || location.protocol === "http:") {
+    const slot = el.querySelector(".ad-banner-slot");
+    const ifr = document.createElement("iframe");
+    ifr.width = "320"; ifr.height = "50";
+    ifr.style.cssText = "position:relative;z-index:2;border:0;width:320px;height:50px;overflow:hidden;background:transparent;";
+    ifr.scrolling = "no";
+    ifr.srcdoc = buildBannerIframeHtml();
+    slot.appendChild(ifr);
+  }
 }
 
 function mountAllAdBanners() {
@@ -3522,9 +3547,10 @@ function showDownloadSheet(item, s, e) {
   if (item.mode === "iptv" || item.mode === "direct") {
     if (item.streamUrl) mirrors.push({ title: "Direct Video / Stream File", sub: "Save directly to your device", url: item.streamUrl, green: true });
   } else if (item.tmdbId) {
-    mirrors.push({ title: "Direct HD Download — Mirror 1 (MP4 / 1080p)", sub: "Fast VidSrc VIP Direct Downloader", url: isTv ? `https://dl.vidsrc.vip/tv/${item.tmdbId}/${s}/${e}` : `https://dl.vidsrc.vip/movie/${item.tmdbId}`, green: true });
-    mirrors.push({ title: "Direct Download — Mirror 2 (Multi-Quality)", sub: "AutoEmbed Multi-Server Download Page", url: isTv ? `https://player.autoembed.cc/embed/tv/${item.tmdbId}/${s}/${e}` : `https://player.autoembed.cc/embed/movie/${item.tmdbId}`, green: true });
-    mirrors.push({ title: "Alternative Mirror — Mirror 3 (Hindi / Dual)", sub: "Videasy Download & Stream Mirror", url: isTv ? `https://player.videasy.net/tv/${item.tmdbId}/${s}/${e}` : `https://player.videasy.net/movie/${item.tmdbId}`, green: false });
+    mirrors.push({ title: "Direct Download — Mirror 1 (VidLink HD)", sub: "Open player & tap Download icon (480p / 720p / 1080p)", url: isTv ? `https://vidlink.pro/tv/${item.tmdbId}/${s}/${e}` : `https://vidlink.pro/movie/${item.tmdbId}`, green: true });
+    mirrors.push({ title: "Direct Download — Mirror 2 (VidSrc ICU)", sub: "Multi-quality direct mirror", url: isTv ? `https://vidsrc.icu/embed/tv/${item.tmdbId}/${s}/${e}` : `https://vidsrc.icu/embed/movie/${item.tmdbId}`, green: true });
+    mirrors.push({ title: "Direct Download — Mirror 3 (Videasy)", sub: "Alternative multi-audio download mirror", url: isTv ? `https://player.videasy.net/tv/${item.tmdbId}/${s}/${e}` : `https://player.videasy.net/movie/${item.tmdbId}`, green: false });
+    mirrors.push({ title: "Fast MP4 Mirror — Mirror 4 (VidSrc VIP)", sub: "Direct file extractor (works on released titles)", url: isTv ? `https://dl.vidsrc.vip/tv/${item.tmdbId}/${s}/${e}` : `https://dl.vidsrc.vip/movie/${item.tmdbId}`, green: false });
   }
   mirrors.push({ title: "Direct File Request on Telegram", sub: "Official HANNUTV Telegram Channel", url: liveConfig.telegramUrl || DEFAULT_CONFIG.telegramUrl, green: false });
 
@@ -3693,6 +3719,10 @@ function closeInstallModal() { document.getElementById("installModal").classList
 
   document.getElementById("setDetectedOs").textContent = `Detected: ${DEVICE.model} (${DEVICE.osVer})`;
   document.getElementById("setDeviceMeta").textContent = `${DEVICE.model} · ${DEVICE.osVer}`;
+  const isHttps = location.protocol === "https:" || location.hostname === "localhost";
+  document.getElementById("setPwaMeta").textContent = isHttps ? "HTTPS Active — 1-Tap Install & Lock-Screen Alerts Ready" : "Local File Mode — Upload ZIP to GitHub Pages / Netlify for PWA Install";
+  document.getElementById("setPwaBadge").textContent = isHttps ? "LIVE PWA" : "LOCAL FILE";
+  document.getElementById("setPwaBadge").style.color = isHttps ? "var(--green)" : "var(--amber)";
   document.getElementById("prefAmbientVal").textContent = ambientEnabled ? "ON" : "OFF";
   updateNotifStatusUi();
 
