@@ -1759,6 +1759,122 @@
     border-color: rgba(251,191,36,0.48);
   }
 
+
+  /* ==================== v4.1 BLINKING RED LIVE TV DOT, WATCHLIST & WATCH HISTORY ==================== */
+  .live-blink-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #FF1E3C;
+    box-shadow: 0 0 8px #FF1E3C, 0 0 14px rgba(255, 30, 60, 0.9);
+    flex-shrink: 0;
+    animation: htvLiveBlink 1s ease-in-out infinite;
+  }
+  @keyframes htvLiveBlink {
+    0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 8px #FF1E3C, 0 0 14px rgba(255, 30, 60, 0.95); }
+    50% { opacity: 0.25; transform: scale(0.72); box-shadow: 0 0 2px #FF1E3C; }
+  }
+  .nav-live-lbl {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .iptv-live-head {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 900;
+    color: #fff;
+  }
+  .ch-live-dot {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 4px;
+  }
+  .ch-live-dot .live-blink-dot {
+    width: 5px;
+    height: 5px;
+    background: #fff;
+    box-shadow: 0 0 6px #fff;
+  }
+
+  /* Saved Watchlist Button Active Highlight (Player & Detail) */
+  .act-pill.saved, .btn-ghost.saved {
+    background: rgba(52, 211, 153, 0.18) !important;
+    border-color: rgba(52, 211, 153, 0.55) !important;
+    color: var(--green) !important;
+  }
+
+  /* Home Watchlist Empty State Box (Always Visible on Home Screen) */
+  .wl-empty-card {
+    margin: 0 14px 4px;
+    padding: 14px;
+    border-radius: 15px;
+    background: rgba(24, 20, 35, 0.78);
+    border: 1px dashed rgba(255, 255, 255, 0.16);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .wl-remove-x {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    z-index: 4;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: rgba(10, 8, 16, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Watch History Modal Cards */
+  .hist-row {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 10px;
+    border-radius: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    margin-bottom: 9px;
+  }
+  .hist-thumb {
+    width: 54px;
+    height: 76px;
+    border-radius: 9px;
+    overflow: hidden;
+    background: var(--surface-hi);
+    flex-shrink: 0;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: var(--muted);
+  }
+  .hist-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .hist-info { flex: 1; min-width: 0; }
+  .hist-title { font-size: 13.5px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hist-meta { font-size: 11px; color: var(--muted); margin-top: 3px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .hist-prog { width: 100%; height: 4px; border-radius: 99px; background: rgba(255,255,255,0.1); margin-top: 7px; overflow: hidden; }
+  .hist-prog > div { height: 100%; background: var(--accent); border-radius: 99px; }
+  .hist-acts { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+
 </style>
 </head>
 <body>
@@ -1772,12 +1888,16 @@
         <path d="M47 41V67L67 54Z" fill="#FFFFFF"/>
       </svg>
     </div>
-    <div class="brand-text">HANNU<span>TV</span><b style="font-size:9px;font-weight:900;background:rgba(52,211,153,0.2);color:var(--green);border:1px solid rgba(52,211,153,0.45);padding:1px 5px;border-radius:5px;vertical-align:middle;margin-left:5px;">v4.0</b></div>
+    <div class="brand-text">HANNU<span>TV</span><b style="font-size:9px;font-weight:900;background:rgba(52,211,153,0.2);color:var(--green);border:1px solid rgba(52,211,153,0.45);padding:1px 5px;border-radius:5px;vertical-align:middle;margin-left:5px;">v4.1</b></div>
   </div>
   <div class="top-actions">
     <button class="install-pill" id="topInstallBtn" onclick="onSmartInstallClick()">
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
       <span id="topInstallTxt">Install App</span>
+    </button>
+    <button class="icon-btn" title="My Watchlist" onclick="openWatchlistModal()">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+      <span class="dot-badge" id="wlBadge">0</span>
     </button>
     <button class="icon-btn" title="Notifications" onclick="openNotifModal()">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
@@ -1861,8 +1981,24 @@
 
   <!-- Continue Watching -->
   <div id="cwSection" style="display:none;">
-    <div class="sec-head"><h2>Continue Watching</h2><button class="see-all" onclick="clearHistory()">Clear</button></div>
+    <div class="sec-head"><h2>Continue Watching</h2><button class="see-all" onclick="openWatchHistoryModal()">View History &#8250;</button></div>
     <div class="rail" id="cwRail"></div>
+  </div>
+
+  <!-- My Watchlist (Always visible on Home Screen!) -->
+  <div id="homeListSection">
+    <div class="sec-head">
+      <h2>&#128278; My Watchlist <span class="badge" id="homeWlCount">0</span></h2>
+      <button class="see-all" onclick="openWatchlistModal()">See All &#8250;</button>
+    </div>
+    <div class="rail" id="homeListRail"></div>
+    <div class="wl-empty-card" id="homeWlEmpty">
+      <div style="min-width:0;">
+        <div style="font-size:13px;font-weight:800;color:#fff;">Save Movies &amp; Series to Watch Later</div>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">Player ya Details me <b>+ Save Watchlist</b> dabao, sab yaha dikhega.</div>
+      </div>
+      <button class="btn-ghost" style="height:34px;padding:0 12px;font-size:11.5px;flex-shrink:0;" onclick="openExploreWith('movie','')">Browse</button>
+    </div>
   </div>
 
   <!-- Firebase Live Dashboard: HANNUTV Trend & Top 10 -->
@@ -1882,11 +2018,7 @@
   <!-- Adsterra Banner 1 -->
   <div class="ad-banner-wrap" id="adHome1"></div>
 
-  <!-- My Watchlist -->
-  <div id="homeListSection" style="display:none;">
-    <div class="sec-head"><h2>My Watchlist</h2></div>
-    <div class="rail" id="homeListRail"></div>
-  </div>
+
 
   <!-- TMDB Live Rows -->
   <div class="sec-head"><h2>Trending in India</h2><button class="see-all" onclick="openExploreWith('movie','IN')">See All &#8250;</button></div>
@@ -1942,7 +2074,7 @@
   </div>
   <div class="chip-rail" id="iptvCatChips" style="padding-top:4px;"></div>
   <div style="padding:2px 14px 8px;display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--muted);">
-    <span id="iptvStatusTxt">Loading Live TV channels...</span>
+    <span class="iptv-live-head"><span class="live-blink-dot"></span>Live TV &middot; <small id="iptvStatusTxt" style="font-weight:600;color:var(--muted);">Loading Live TV channels...</small></span>
     <button style="color:var(--accent);font-weight:700;" onclick="loadIptvPlaylist(true)">&#8635; Refresh</button>
   </div>
   <div class="iptv-grid" id="iptvGrid"></div>
@@ -1983,10 +2115,10 @@
         </div>
         <div style="flex:1;min-width:0;">
           <div style="font-size:18px;font-weight:900;">HANNU<span style="color:var(--accent);">TV</span></div>
-          <div style="font-size:12px;color:var(--green);font-weight:700;">iOS &amp; Web v4.0 (VidRift · VidStuck · ScreenScape · Firebase Control)</div>
+          <div style="font-size:12px;color:var(--green);font-weight:700;">iOS &amp; Web v4.1 (Watchlist · History · Live TV · Firebase Pro)</div>
           <div style="font-size:11px;color:var(--muted);margin-top:2px;" id="setDetectedOs">Detected Device: Web</div>
         </div>
-        <span class="badge green">v4.0</span>
+        <span class="badge green">v4.1</span>
       </div>
       <!-- Dual Smart Install Buttons: Android APK Website + Install for iPhone (Home Screen) -->
       <div class="dual-install-grid">
@@ -2054,6 +2186,20 @@
     <!-- Preferences -->
     <div class="set-card">
       <h3>App Preferences</h3>
+      <div class="set-row" onclick="openWatchHistoryModal()">
+        <div class="set-row-l">
+          <b>&#128339; View Watch History</b>
+          <small>See all Movies &amp; Web Series you watched with date, episode &amp; resume</small>
+        </div>
+        <span class="set-val" id="setHistCount">0 Watched &#8250;</span>
+      </div>
+      <div class="set-row" onclick="openWatchlistModal()">
+        <div class="set-row-l">
+          <b>&#128278; My Saved Watchlist</b>
+          <small>View &amp; play all Movies and Series saved to your Watchlist</small>
+        </div>
+        <span class="set-val" id="setWlCount">0 Saved &#8250;</span>
+      </div>
       <div class="set-row" onclick="toggleAmbientPref()">
         <div class="set-row-l">
           <b>Dynamic Ambient Glow Player</b>
@@ -2108,7 +2254,7 @@
           <b>Platform &amp; Version</b>
           <small id="setDeviceMeta">iOS &amp; Web App</small>
         </div>
-        <span class="set-val" style="color:var(--muted);">v4.0.0</span>
+        <span class="set-val" style="color:var(--muted);">v4.1.0</span>
       </div>
     </div>
 
@@ -2137,7 +2283,7 @@
   </button>
   <button class="nav-btn" data-tab="iptv" onclick="switchTab('iptv')">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="3"/><path d="M8 21h8M12 6l4-3M12 6 8 3"/></svg>
-    Live TV
+    <span class="nav-live-lbl"><span class="live-blink-dot"></span>Live TV</span>
   </button>
   <button class="nav-btn" data-tab="search" onclick="switchTab('search')">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7.5"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -2268,10 +2414,11 @@
 
     <!-- Player Action Pills -->
     <div class="act-pills" id="plActionPills">
-      <button class="act-pill primary" id="plCastBtn" onclick="castCurrentToTv()">Cast TV</button>
+      <button class="act-pill" id="plWatchlistBtn" onclick="togglePlayerWatchlist()">+ Save Watchlist</button>
       <button class="act-pill dl" id="plDownloadBtn" onclick="openDownloadFlow()">Download</button>
+      <button class="act-pill primary" id="plCastBtn" onclick="castCurrentToTv()">Cast TV</button>
       <button class="act-pill" id="plNextEpBtn" style="display:none;" onclick="playNextEpisode()">Next Ep</button>
-      <button class="act-pill" id="plWatchlistBtn" onclick="togglePlayerWatchlist()">+ Watchlist</button>
+      <button class="act-pill" onclick="openWatchlistModal()">My Watchlist</button>
       <button class="act-pill" onclick="shareCurrent()">Share</button>
       <button class="act-pill" onclick="togglePlayerFullscreen()">Fullscreen</button>
       <button class="act-pill" onclick="reloadPlayerStream()">Reload</button>
@@ -2553,6 +2700,42 @@
   </div>
 </div>
 
+<!-- ==================== VIEW WATCH HISTORY MODAL (SETTINGS -> VIEW HISTORY) ==================== -->
+<div class="sheet-bg" id="historyModal" onclick="if(event.target===this)closeWatchHistoryModal()">
+  <div class="sheet">
+    <div style="padding:18px 16px 8px;display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <h3 style="font-size:17px;font-weight:900;">&#128339; Watch History</h3>
+        <div style="font-size:11.5px;color:var(--muted);" id="histModalSub">All movies &amp; web series you watched</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:7px;">
+        <button class="dl-btn" style="background:rgba(255,45,85,0.2);color:var(--accent);" onclick="clearHistory();renderWatchHistoryModal()">Clear All</button>
+        <button class="icon-btn" onclick="closeWatchHistoryModal()">&times;</button>
+      </div>
+    </div>
+    <div class="chip-rail" id="histFilterChips" style="padding:6px 16px 8px;">
+      <button class="chip accent-on" data-hf="all" onclick="setHistoryFilter('all')">All</button>
+      <button class="chip" data-hf="movie" onclick="setHistoryFilter('movie')">Movies</button>
+      <button class="chip" data-hf="tv" onclick="setHistoryFilter('tv')">Web Series</button>
+    </div>
+    <div class="sheet-pad" style="padding-top:4px;" id="histModalList"></div>
+  </div>
+</div>
+
+<!-- ==================== MY WATCHLIST MODAL (HOME + TOPBAR + PLAYER ACCESS) ==================== -->
+<div class="sheet-bg" id="watchlistModal" onclick="if(event.target===this)closeWatchlistModal()">
+  <div class="sheet">
+    <div style="padding:18px 16px 8px;display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <h3 style="font-size:17px;font-weight:900;">&#128278; My Watchlist</h3>
+        <div style="font-size:11.5px;color:var(--muted);" id="wlModalSub">Your saved movies &amp; series</div>
+      </div>
+      <button class="icon-btn" onclick="closeWatchlistModal()">&times;</button>
+    </div>
+    <div class="grid-3" id="wlModalGrid" style="padding:8px 16px 16px;"></div>
+  </div>
+</div>
+
 <!-- ==================== FULL REMOTE iOS / WEB LOCK OVERLAY (MAINTENANCE / UPDATE / CUSTOM MSG) ==================== -->
 <div class="maint-lock" id="maintLock">
   <div class="maint-card">
@@ -2573,7 +2756,7 @@
 
 <script>
 // ==================== CONSTANTS & LIVE CONFIG ====================
-const APP_VERSION = "4.0.0";
+const APP_VERSION = "4.1.0";
 const FIREBASE_DB = "https://hannutv-54545-default-rtdb.firebaseio.com";
 const TMDB_API = "https://api.themoviedb.org/3";
 const TMDB_IMG = "https://image.tmdb.org/t/p/";
@@ -2788,7 +2971,7 @@ window.addEventListener("beforeinstallprompt", e => {
 // ==================== MODAL SCROLL LOCK (PRESERVES SCROLL!) ====================
 let savedScrollY = 0;
 function anyModalOpen() {
-  return ["playerOverlay", "detailModal", "hubModal", "downloadModal", "installModal", "notifModal", "actorModal", "updateModal", "braveGateModal"]
+  return ["playerOverlay", "detailModal", "hubModal", "downloadModal", "installModal", "notifModal", "actorModal", "updateModal", "braveGateModal", "historyModal", "watchlistModal"]
     .some(id => document.getElementById(id)?.classList.contains("open"));
 }
 function lockBodyScroll() {
@@ -4583,7 +4766,7 @@ function switchTab(name) {
   if (name === "explore" && !document.getElementById("exploreGrid").children.length) initExplore();
   if (name === "iptv" && !iptvLoaded) loadIptvPlaylist(false);
   if (name === "search") renderRecentSearches();
-  if (name === "settings") { renderPairedTv(); updateNotifStatusUi(); updateVercelUi(); }
+  if (name === "settings") { renderPairedTv(); updateNotifStatusUi(); updateVercelUi(); updateHistoryAndWatchlistCounts(); }
 }
 
 // ==================== HOME DATA & HERO ====================
@@ -4667,19 +4850,59 @@ function renderPosterRail(elId, list) {
   list.slice(0, 18).forEach(it => el.appendChild(createPosterCard(it)));
 }
 
-// ==================== CONTINUE WATCHING & WATCHLIST ====================
+// ==================== CONTINUE WATCHING, VIEW WATCH HISTORY & SAVED WATCHLIST (v4.1) ====================
+let histFilter = "all";
+
+function formatWatchedTime(ts) {
+  if (!ts) return "Recently";
+  try {
+    const d = new Date(Number(ts));
+    const now = new Date();
+    const sameDay = d.toDateString() === now.toDateString();
+    const timeStr = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    if (sameDay) return "Today, " + timeStr;
+    return d.toLocaleDateString([], { day: "numeric", month: "short" }) + ", " + timeStr;
+  } catch { return "Recently"; }
+}
+
 function saveWatchHistory(item) {
   if (!item || !item.tmdbId) return;
-  let list = getList("htv_history").filter(x => !(x.tmdbId == item.tmdbId && x.mediaType === item.mediaType));
+  const oldList = getList("htv_history");
+  const prev = oldList.find(x => String(x.tmdbId) === String(item.tmdbId) && x.mediaType === item.mediaType);
+  let list = oldList.filter(x => !(String(x.tmdbId) === String(item.tmdbId) && x.mediaType === item.mediaType));
   list.unshift({
-    tmdbId: item.tmdbId, mediaType: item.mediaType, title: item.title,
-    poster: item.poster, backdrop: item.backdrop, year: item.year, rating: item.rating,
-    season: item.season || 1, episode: item.episode || 1, ts: Date.now()
+    tmdbId: item.tmdbId,
+    mediaType: item.mediaType === "tv" ? "tv" : "movie",
+    title: item.title || "Untitled",
+    poster: item.poster || (prev && prev.poster) || "",
+    backdrop: item.backdrop || (prev && prev.backdrop) || "",
+    year: item.year || (prev && prev.year) || "",
+    rating: item.rating || (prev && prev.rating) || "",
+    season: item.season || 1,
+    episode: item.episode || 1,
+    progressPct: Number(item.progressPct || (prev && prev.progressPct) || 0),
+    ts: Date.now()
   });
-  setList("htv_history", list.slice(0, 18));
+  setList("htv_history", list.slice(0, 60));
   renderContinueWatching();
+  updateHistoryAndWatchlistCounts();
 }
-function clearHistory() { setList("htv_history", []); renderContinueWatching(); toast("Watch history cleared"); }
+
+function clearHistory() {
+  setList("htv_history", []);
+  renderContinueWatching();
+  updateHistoryAndWatchlistCounts();
+  toast("Watch history cleared");
+}
+
+function removeHistoryItem(tmdbId, mediaType) {
+  const list = getList("htv_history").filter(x => !(String(x.tmdbId) === String(tmdbId) && x.mediaType === mediaType));
+  setList("htv_history", list);
+  renderContinueWatching();
+  renderWatchHistoryModal();
+  updateHistoryAndWatchlistCounts();
+}
+
 function renderContinueWatching() {
   const list = getList("htv_history");
   const sec = document.getElementById("cwSection");
@@ -4687,7 +4910,7 @@ function renderContinueWatching() {
   if (!list.length) { sec.style.display = "none"; return; }
   sec.style.display = "block";
   rail.innerHTML = "";
-  list.forEach(it => {
+  list.slice(0, 18).forEach(it => {
     const c = document.createElement("div");
     c.className = "cw-card";
     c.innerHTML = `
@@ -4696,9 +4919,9 @@ function renderContinueWatching() {
         <div class="cw-shade"></div>
         <div class="cw-info">
           <div class="cw-name">${esc(it.title)}</div>
-          <div class="cw-sub">${it.mediaType === "tv" ? `S${it.season || 1} E${it.episode || 1}` : (it.year || "Resume")}</div>
+          <div class="cw-sub">${it.mediaType === "tv" ? `Series · S${it.season || 1} E${it.episode || 1}` : (it.year || "Movie · Resume")}</div>
         </div>
-        <div class="cw-bar"><div class="cw-bar-fill" style="width:${Math.max(12, Math.min(100, Number(it.progressPct)||42))}%"></div></div>
+        <div class="cw-bar"><div class="cw-bar-fill" style="width:${Math.max(12, Math.min(100, Number(it.progressPct)||38))}%"></div></div>
       </div>
     `;
     c.onclick = () => runWithAdGate(true, it.title, () => openTmdbPlayer(it, it.season || 1, it.episode || 1));
@@ -4706,24 +4929,184 @@ function renderContinueWatching() {
   });
 }
 
-function isInWatchlist(id, type) { return getList("htv_watchlist").some(x => x.tmdbId == id && x.mediaType === type); }
+function openWatchHistoryModal() {
+  histFilter = "all";
+  document.querySelectorAll("#histFilterChips .chip").forEach(c => c.classList.toggle("accent-on", c.dataset.hf === "all"));
+  renderWatchHistoryModal();
+  lockBodyScroll();
+  document.getElementById("historyModal").classList.add("open");
+}
+
+function closeWatchHistoryModal() {
+  document.getElementById("historyModal").classList.remove("open");
+  unlockBodyScrollIfNone();
+}
+
+function setHistoryFilter(f) {
+  histFilter = f;
+  document.querySelectorAll("#histFilterChips .chip").forEach(c => c.classList.toggle("accent-on", c.dataset.hf === f));
+  renderWatchHistoryModal();
+}
+
+function renderWatchHistoryModal() {
+  const box = document.getElementById("histModalList");
+  const sub = document.getElementById("histModalSub");
+  if (!box) return;
+  const all = getList("htv_history");
+  const filtered = all.filter(it => histFilter === "all" || it.mediaType === histFilter);
+  if (sub) sub.textContent = `${all.length} watched (${all.filter(x => x.mediaType === "movie").length} Movies · ${all.filter(x => x.mediaType === "tv").length} Series)`;
+  if (!filtered.length) {
+    box.innerHTML = '<div class="empty">Abhi tak koi movie ya series watch history me nahi hai. Koi bhi movie/series play karo, yaha date &amp; episode ke saath save ho jayegi!</div>';
+    return;
+  }
+  box.innerHTML = "";
+  filtered.forEach(it => {
+    const row = document.createElement("div");
+    row.className = "hist-row";
+    const img = it.poster || it.backdrop || "";
+    const isTv = it.mediaType === "tv";
+    const pct = Math.max(10, Math.min(100, Number(it.progressPct) || 35));
+    row.innerHTML = `
+      <div class="hist-thumb">
+        ${img ? `<img src="${esc(img)}" loading="lazy" onerror="imgProxyFallback(this)"/>` : esc((it.title || "H")[0].toUpperCase())}
+      </div>
+      <div class="hist-info">
+        <div class="hist-title">${esc(it.title)}</div>
+        <div class="hist-meta">
+          <span class="badge ${isTv ? "red" : "green"}">${isTv ? `SERIES · S${it.season || 1} E${it.episode || 1}` : "MOVIE"}</span>
+          ${it.year ? `<span>${esc(it.year)}</span>` : ""}
+          <span>${esc(formatWatchedTime(it.ts))}</span>
+        </div>
+        <div class="hist-prog"><div style="width:${pct}%;"></div></div>
+      </div>
+      <div class="hist-acts">
+        <button class="dl-btn green" style="padding:7px 11px;font-size:11.5px;">&#9654; Play</button>
+        <button class="dl-btn" style="padding:5px 11px;font-size:11px;background:rgba(255,255,255,0.08);color:var(--muted);">Remove</button>
+      </div>
+    `;
+    const btns = row.querySelectorAll("button");
+    btns[0].onclick = () => {
+      closeWatchHistoryModal();
+      runWithAdGate(true, it.title, () => openTmdbPlayer(it, it.season || 1, it.episode || 1));
+    };
+    btns[1].onclick = () => removeHistoryItem(it.tmdbId, it.mediaType);
+    box.appendChild(row);
+  });
+}
+
+function isInWatchlist(id, type) {
+  if (!id) return false;
+  const mt = type === "tv" || type === "series" ? "tv" : "movie";
+  return getList("htv_watchlist").some(x => String(x.tmdbId) === String(id) && (x.mediaType === mt || (!x.mediaType && mt === "movie")));
+}
+
 function toggleWatchlist(it) {
   if (!it || !it.tmdbId) return false;
+  const mt = (it.mediaType === "tv" || it.mediaType === "series") ? "tv" : "movie";
   let list = getList("htv_watchlist");
-  const exists = list.some(x => x.tmdbId == it.tmdbId && x.mediaType === it.mediaType);
-  if (exists) { list = list.filter(x => !(x.tmdbId == it.tmdbId && x.mediaType === it.mediaType)); toast("Removed from Watchlist"); }
-  else { list.unshift({ tmdbId: it.tmdbId, mediaType: it.mediaType, title: it.title, poster: it.poster, backdrop: it.backdrop, year: it.year, rating: it.rating }); toast("Added to Watchlist"); }
-  setList("htv_watchlist", list.slice(0, 60));
+  const exists = list.some(x => String(x.tmdbId) === String(it.tmdbId) && x.mediaType === mt);
+  if (exists) {
+    list = list.filter(x => !(String(x.tmdbId) === String(it.tmdbId) && x.mediaType === mt));
+    toast("Removed from Watchlist");
+  } else {
+    list.unshift({
+      tmdbId: it.tmdbId,
+      mediaType: mt,
+      title: it.title || "Untitled",
+      poster: it.poster || "",
+      backdrop: it.backdrop || "",
+      year: it.year || "",
+      rating: it.rating || "",
+      overview: it.overview || "",
+      savedAt: Date.now()
+    });
+    toast("Saved to My Watchlist ✓");
+  }
+  setList("htv_watchlist", list.slice(0, 80));
   renderHomeWatchlist();
+  updateHistoryAndWatchlistCounts();
+  updatePlayerWatchlistBtn();
   if (expType === "mylist") renderExploreWatchlist();
+  if (document.getElementById("watchlistModal")?.classList.contains("open")) renderWatchlistModal();
   return !exists;
 }
+
+function updateHistoryAndWatchlistCounts() {
+  const wlLen = getList("htv_watchlist").length;
+  const histLen = getList("htv_history").length;
+  const wlBadge = document.getElementById("wlBadge");
+  if (wlBadge) {
+    wlBadge.textContent = wlLen > 9 ? "9+" : String(wlLen);
+    wlBadge.classList.toggle("show", wlLen > 0);
+  }
+  const homeWlCount = document.getElementById("homeWlCount");
+  if (homeWlCount) homeWlCount.textContent = String(wlLen);
+  const setWl = document.getElementById("setWlCount");
+  if (setWl) setWl.innerHTML = `${wlLen} Saved &#8250;`;
+  const setHist = document.getElementById("setHistCount");
+  if (setHist) setHist.innerHTML = `${histLen} Watched &#8250;`;
+}
+
 function renderHomeWatchlist() {
   const list = getList("htv_watchlist");
-  const sec = document.getElementById("homeListSection");
-  if (!list.length) { sec.style.display = "none"; return; }
-  sec.style.display = "block";
-  renderPosterRail("homeListRail", list);
+  const rail = document.getElementById("homeListRail");
+  const empty = document.getElementById("homeWlEmpty");
+  updateHistoryAndWatchlistCounts();
+  if (!rail) return;
+  if (!list.length) {
+    rail.innerHTML = "";
+    rail.style.display = "none";
+    if (empty) empty.style.display = "flex";
+    return;
+  }
+  if (empty) empty.style.display = "none";
+  rail.style.display = "flex";
+  rail.innerHTML = "";
+  list.slice(0, 20).forEach(it => {
+    const card = createPosterCard(it);
+    const rm = document.createElement("button");
+    rm.className = "wl-remove-x";
+    rm.title = "Remove from Watchlist";
+    rm.innerHTML = "&times;";
+    rm.onclick = ev => { ev.stopPropagation(); toggleWatchlist(it); };
+    card.querySelector(".poster-art")?.appendChild(rm);
+    rail.appendChild(card);
+  });
+}
+
+function openWatchlistModal() {
+  renderWatchlistModal();
+  lockBodyScroll();
+  document.getElementById("watchlistModal").classList.add("open");
+}
+
+function closeWatchlistModal() {
+  document.getElementById("watchlistModal").classList.remove("open");
+  unlockBodyScrollIfNone();
+}
+
+function renderWatchlistModal() {
+  const grid = document.getElementById("wlModalGrid");
+  const sub = document.getElementById("wlModalSub");
+  const list = getList("htv_watchlist");
+  if (sub) sub.textContent = `${list.length} saved title${list.length === 1 ? "" : "s"}`;
+  if (!grid) return;
+  grid.innerHTML = "";
+  if (!list.length) {
+    grid.innerHTML = '<div class="empty" style="grid-column:1/-1;">Watchlist khali hai. Player ya Movie Details par <b>+ Save Watchlist</b> dabao!</div>';
+    return;
+  }
+  list.forEach(it => {
+    const card = createPosterCard(it);
+    const rm = document.createElement("button");
+    rm.className = "wl-remove-x";
+    rm.title = "Remove";
+    rm.innerHTML = "&times;";
+    rm.onclick = ev => { ev.stopPropagation(); toggleWatchlist(it); };
+    card.querySelector(".poster-art")?.appendChild(rm);
+    card.onclick = () => { closeWatchlistModal(); openTitleDetail(it); };
+    grid.appendChild(card);
+  });
 }
 
 // ==================== EXPLORE ====================
@@ -4912,7 +5295,7 @@ function renderIptvBatch(reset) {
     card.className = "ch-card";
     const isFav = favs.has(ch.url);
     card.innerHTML = `
-      <span class="ch-live-dot">LIVE</span>
+      <span class="ch-live-dot"><span class="live-blink-dot"></span>LIVE</span>
       <button class="ch-fav-btn ${isFav ? "on" : ""}" title="Favorite">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="${isFav ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2.2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
       </button>
@@ -4959,7 +5342,10 @@ async function openTitleDetail(baseItem) {
     showDownloadSheet(currentDetail, 1, 1);
   };
   const updateListBtn = () => {
-    document.getElementById("dtListBtn").textContent = isInWatchlist(currentDetail.tmdbId, currentDetail.mediaType) ? "✓ In List" : "+ My List";
+    const b = document.getElementById("dtListBtn");
+    const saved = isInWatchlist(currentDetail.tmdbId, currentDetail.mediaType);
+    b.textContent = saved ? "✓ Saved" : "+ Save Watchlist";
+    b.classList.toggle("saved", saved);
   };
   updateListBtn();
   document.getElementById("dtListBtn").onclick = () => { toggleWatchlist(currentDetail); updateListBtn(); };
@@ -5158,7 +5544,7 @@ function openIptvPlayer(ch) {
   document.getElementById("plEpisodesWrap").style.display = "none";
   document.getElementById("plCastWrap").style.display = "none";
   document.getElementById("plRelatedWrap").style.display = "none";
-  document.getElementById("plHeadSub").textContent = "LIVE TV · HLS Native Player";
+  document.getElementById("plHeadSub").innerHTML = '<span class="live-blink-dot" style="margin-right:5px;vertical-align:middle;"></span>LIVE TV · HLS Native Player';
   document.getElementById("plMeta").textContent = `LIVE  ·  ${ch.group || "IPTV"}`;
   playNativeHlsOrVideo(ch.url);
   startAmbientEngine(currentPlay, true);
@@ -5402,10 +5788,17 @@ function togglePlayerDesc() {
   document.getElementById("plDescArrow").innerHTML = clamped ? "&#9660;" : "&#9650;";
 }
 function updatePlayerWatchlistBtn() {
-  if (!currentPlay || !currentPlay.tmdbId) return;
-  document.getElementById("plWatchlistBtn").textContent = isInWatchlist(currentPlay.tmdbId, currentPlay.mediaType) ? "✓ Saved" : "+ Watchlist";
+  const btn = document.getElementById("plWatchlistBtn");
+  if (!btn || !currentPlay || !currentPlay.tmdbId) return;
+  const saved = isInWatchlist(currentPlay.tmdbId, currentPlay.mediaType);
+  btn.textContent = saved ? "✓ Saved in Watchlist" : "+ Save Watchlist";
+  btn.classList.toggle("saved", saved);
 }
-function togglePlayerWatchlist() { if (currentPlay) { toggleWatchlist(currentPlay); updatePlayerWatchlistBtn(); } }
+function togglePlayerWatchlist() {
+  if (!currentPlay || !currentPlay.tmdbId) { toast("Watchlist works for Movies & Web Series"); return; }
+  toggleWatchlist(currentPlay);
+  updatePlayerWatchlistBtn();
+}
 
 // ==================== DIRECT DOWNLOAD MODAL ====================
 function openDownloadFlow() {
@@ -5694,12 +6087,12 @@ function closeInstallModal() { document.getElementById("installModal").classList
   // Auto-wipe legacy PWA caches so v3.6 loads immediately!
   if ("caches" in window) {
     caches.keys().then(keys => keys.forEach(k => {
-      if (k.startsWith("hannutv-pwa-") && k !== "hannutv-pwa-v4.0.0") caches.delete(k);
+      if (k.startsWith("hannutv-pwa-") && k !== "hannutv-pwa-v4.1.0") caches.delete(k);
     })).catch(() => {});
   }
   // Register Zero-HTML-Cache Service Worker + Periodic Background Sync for Lock-Screen Notifications
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-    navigator.serviceWorker.register("./sw.js?v=400", { updateViaCache: "none" }).then(reg => {
+    navigator.serviceWorker.register("./sw.js?v=410", { updateViaCache: "none" }).then(reg => {
       swReg = reg;
       reg.update().catch(() => {});
       if (reg.periodicSync && "Notification" in window && Notification.permission === "granted") {
