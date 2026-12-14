@@ -17,7 +17,7 @@ const BLOCKED_AD_DOMAINS = [
   "10cric", "lotus365", "reddyanna", "mahadevbook", "indibet", "bluechip",
   "pin-up", "pinup", "linebet", "megapari", "22bet", "batterybet", "jungleerummy",
   "rummycircle", "dream11", "mpl.live", "zupee", "winzo", "adcash", "evadav",
-  "richads", "galaksion", "pushground", "zeropark", "adspyglass", "tsyndicate"
+  "richads", "galaksion", "pushground", "zeropark", "adspyglass", "mobox"
 ];
 
 function buildDeepGhostflixGuard(proxyOrigin) {
@@ -26,17 +26,32 @@ function buildDeepGhostflixGuard(proxyOrigin) {
     margin: 0 !important;
     padding: 0 !important;
     background: #000000 !important;
-    width: 100vw !important;
-    height: 100vh !important;
-    max-width: 100vw !important;
-    max-height: 100vh !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
     overflow: hidden !important;
+    border: 0 !important;
+    outline: 0 !important;
     scrollbar-width: none !important;
+    -webkit-overflow-scrolling: auto !important;
   }
   *::-webkit-scrollbar {
     display: none !important;
     width: 0 !important;
     height: 0 !important;
+  }
+  /* Eliminate white borders, outlines, rounded cards & padding inside GhostFlix player wrapper */
+  #__next > div, main > div {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    outline: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #000000 !important;
+    width: 100% !important;
+    height: 100% !important;
   }
   /* Hide GhostFlix backup-link modal, ad banners, stickers, promo overlays, footers & Ads toggle */
   footer, [class*="footer"], [class*="ad-"], [id*="ad-"], [class*="banner"],
@@ -49,12 +64,17 @@ function buildDeepGhostflixGuard(proxyOrigin) {
     visibility: hidden !important;
     opacity: 0 !important;
   }
-  /* Keep active video iframe / HTML5 video locked edge-to-edge inside 100vw x 100vh with ZERO white bars! */
+  /* Keep active video iframe / HTML5 video locked 100% x 100% edge-to-edge (iOS Safari safe!) */
   iframe, video {
-    max-width: 100vw !important;
-    max-height: 100vh !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
     border: 0 !important;
-    background: #000 !important;
+    outline: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #000000 !important;
   }
   body.htv-stage-locked iframe[data-htv-main-player="1"],
   body.htv-stage-locked video[data-htv-main-player="1"] {
@@ -62,12 +82,16 @@ function buildDeepGhostflixGuard(proxyOrigin) {
     inset: 0 !important;
     top: 0 !important;
     left: 0 !important;
-    width: 100vw !important;
-    height: 100vh !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
     z-index: 9999 !important;
     margin: 0 !important;
     padding: 0 !important;
-    background: #000 !important;
+    border: 0 !important;
+    outline: 0 !important;
+    background: #000000 !important;
   }
 </style>
 <script>
@@ -144,7 +168,7 @@ function buildDeepGhostflixGuard(proxyOrigin) {
     };
   } catch (e) {}
 
-  // 2. 0.000s DEEP AI POPUP, POPUNDER & REDIRECT KILLER
+  // 2. 0.000s DEEP AI POPUP, POPUNDER & REDIRECT KILLER (NO HTML5 SANDBOX NEEDED!)
   var dummyWin = {
     closed: true,
     close: function(){}, focus: function(){}, blur: function(){},
@@ -249,7 +273,7 @@ function buildDeepGhostflixGuard(proxyOrigin) {
     }
   } catch (e) {}
 
-  // 4. INTERCEPT DYNAMIC <script> & <iframe> CREATION
+  // 4. INTERCEPT DYNAMIC <script> & <iframe> CREATION (NEVER SET SANDBOX!)
   try {
     var origCreate = Document.prototype.createElement;
     Document.prototype.createElement = function(tag) {
@@ -295,7 +319,7 @@ function buildDeepGhostflixGuard(proxyOrigin) {
   //    - Forces GhostFlix "Ads" switch permanently OFF & hides it
   //    - Dismisses backup-link modal ("Got it") instantly
   //    - Destroys invisible click-hijack overlays & casino ad frames
-  //    - Pins the main video iframe / player edge-to-edge so ZERO white bars or cut-off controls appear!
+  //    - Pins the main video iframe / player 100% x 100% edge-to-edge with ZERO white borders!
   function cleanDom() {
     var ifrs = document.querySelectorAll("iframe");
     var mainPlayerIfr = null;
@@ -390,7 +414,7 @@ export default async function handler(req) {
   const url = new URL(req.url);
 
   if (url.searchParams.get("ping") === "1") {
-    return new Response(JSON.stringify({ ok: true, engine: "ghostflix-edge", version: "2.7.0" }), {
+    return new Response(JSON.stringify({ ok: true, engine: "ghostflix-edge", version: "2.8.0" }), {
       status: 200,
       headers: {
         "Content-Type": "application/json; charset=utf-8",
@@ -431,7 +455,7 @@ export default async function handler(req) {
   const server = (url.searchParams.get("server") || "").trim().toLowerCase();
 
   if (!id || !/^\d+$/.test(id)) {
-    return new Response("HANNUTV GhostFlix Edge Engine v2.7 is Live!", {
+    return new Response("HANNUTV GhostFlix Edge Engine v2.8 is Live!", {
       status: 200,
       headers: { "Content-Type": "text/plain; charset=utf-8", "Access-Control-Allow-Origin": "*" }
     });
@@ -445,7 +469,7 @@ export default async function handler(req) {
   try {
     const clientIp = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim();
     const reqHdrs = {
-      "User-Agent": req.headers.get("user-agent") || "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Mobile Safari/537.36",
+      "User-Agent": req.headers.get("user-agent") || "Mozilla/5.0 (iPhone; CPU iPhone OS 17_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.6 Mobile/15E148 Safari/604.1",
       "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
       "Accept-Language": "en-IN,en-US;q=0.9,en;q=0.8",
       "Referer": "https://ghostflix.st/",
@@ -473,7 +497,7 @@ export default async function handler(req) {
     if (/<head[^>]*>/i.test(html)) {
       html = html.replace(/<head[^>]*>/i, m => m + guard);
     } else {
-      html = `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${guard}</head><body>${html}</body></html>`;
+      html = `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">${guard}</head><body>${html}</body></html>`;
     }
 
     return new Response(html, {

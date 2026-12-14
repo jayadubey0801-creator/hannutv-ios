@@ -834,27 +834,33 @@
     top: calc(50px + var(--safe-top));
     z-index: 25;
     width: 100%;
-    aspect-ratio: 16 / 9;
-    min-height: 224px;
-    max-height: 50vh;
-    background: #000 !important;
+    height: 56.25vw;
+    min-height: 215px;
+    max-height: 52vh;
+    background: #000000 !important;
+    border: 0 !important;
+    outline: 0 !important;
     overflow: hidden !important;
     flex-shrink: 0;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.65);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.75);
   }
   .player-stage.css-fullscreen {
     position: fixed !important; inset: 0 !important; top: 0 !important;
     width: 100vw !important; height: 100dvh !important; min-height: 100dvh !important; max-height: 100dvh !important;
-    aspect-ratio: auto !important; z-index: 500 !important;
+    z-index: 500 !important;
   }
   .player-stage iframe, .player-stage video {
-    position: absolute;
-    inset: 0;
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
     width: 100% !important;
     height: 100% !important;
     border: 0 !important;
-    display: block;
-    background: #000 !important;
+    outline: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: block !important;
+    background: #000000 !important;
     overflow: hidden !important;
   }
   .fs-exit-btn {
@@ -1508,7 +1514,7 @@
   }
 
 
-  /* v2.7 TRUE FULL-SCREEN ADSTERRA INTERSTITIAL CANVAS (ZERO TINY BOXES!) */
+  /* v2.8 TRUE 100vw x 100dvh FULL-SCREEN ADSTERRA INTERSTITIAL (ZERO BANNER BOXES!) */
   #adFsFallbackStage {
     position: absolute !important;
     inset: 0 !important;
@@ -1516,60 +1522,37 @@
     width: 100vw !important;
     max-width: none !important;
     height: 100dvh !important;
-    background: radial-gradient(circle at 50% 18%, rgba(255,45,85,0.42), rgba(76,29,149,0.28) 46%, #050409 88%);
+    background: radial-gradient(circle at 50% 24%, rgba(255,45,85,0.48), rgba(88,28,135,0.34) 48%, #040308 90%);
     display: none;
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
-    padding: calc(68px + var(--safe-top)) 14px calc(24px + var(--safe-bottom));
+    padding: calc(74px + var(--safe-top)) 18px calc(28px + var(--safe-bottom));
     overflow: hidden;
+    text-align: center;
   }
   #adFsFallbackStage.show { display: flex !important; }
-  .ad-fs-full-wall {
+  .ad-fs-full-takeover {
+    position: relative;
+    z-index: 4;
     width: 100%;
-    max-width: 480px;
-    flex: 1;
+    max-width: 440px;
+    margin: auto 0;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: 14px;
-    position: relative;
-    z-index: 3;
+    gap: 16px;
   }
-  .ad-fs-spotlight {
-    width: 100%;
-    border-radius: 22px;
-    background: linear-gradient(160deg, rgba(24,18,38,0.96), rgba(10,8,16,0.98));
-    border: 1.5px solid rgba(255,45,85,0.48);
-    padding: 18px 10px 16px;
-    box-shadow: 0 22px 60px rgba(0,0,0,0.8);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 14px;
-  }
-  .ad-fs-big-slot {
-    width: 100%;
-    height: 98px;
-    border-radius: 14px;
-    background: #0d0a15;
-    border: 1px solid rgba(255,255,255,0.12);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    position: relative;
-  }
-  .ad-fs-big-slot iframe {
-    border: 0;
+  .ad-fs-hidden-probe {
+    position: absolute;
     width: 320px;
     height: 50px;
-    transform: scale(1.12, 1.82);
-    transform-origin: center center;
-    background: transparent;
+    opacity: 0.01;
+    pointer-events: none;
+    overflow: hidden;
+    bottom: 0;
+    left: 0;
   }
-
 </style>
 </head>
 <body>
@@ -1770,10 +1753,10 @@
         </div>
         <div style="flex:1;min-width:0;">
           <div style="font-size:18px;font-weight:900;">HANNU<span style="color:var(--accent);">TV</span></div>
-          <div style="font-size:12px;color:var(--green);font-weight:700;">iOS &amp; Web Version 2.7 (0-Popup Shield + Full-Screen Ad)</div>
+          <div style="font-size:12px;color:var(--green);font-weight:700;">iOS &amp; Web Version 2.8 (iOS Safari Pro + Full-Screen Ad)</div>
           <div style="font-size:11px;color:var(--muted);margin-top:2px;" id="setDetectedOs">Detected Device: Web</div>
         </div>
-        <span class="badge green">v2.7</span>
+        <span class="badge green">v2.8</span>
       </div>
       <!-- Dual Smart Install Buttons: Android APK Website + Install for iPhone (Home Screen) -->
       <div class="dual-install-grid">
@@ -1895,7 +1878,7 @@
           <b>Platform &amp; Version</b>
           <small id="setDeviceMeta">iOS &amp; Web App</small>
         </div>
-        <span class="set-val" style="color:var(--muted);">v2.7.0</span>
+        <span class="set-val" style="color:var(--muted);">v2.8.0</span>
       </div>
     </div>
 
@@ -2020,7 +2003,7 @@
 
   <div class="player-stage" id="playerStage">
     <button class="fs-exit-btn" onclick="exitPlayerFullscreen()">&#10005; Exit Fullscreen</button>
-    <iframe id="playerIframe" scrolling="no" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation allow-orientation-lock allow-pointer-lock" allow="autoplay; fullscreen; encrypted-media; picture-in-picture; accelerometer; gyroscope" allowfullscreen referrerpolicy="no-referrer"></iframe>
+    <iframe id="playerIframe" scrolling="no" allow="autoplay; fullscreen; encrypted-media; picture-in-picture; accelerometer; gyroscope" allowfullscreen referrerpolicy="no-referrer"></iframe>
     <video id="playerVideo" controls playsinline webkit-playsinline style="display:none;" crossorigin="anonymous"></video>
     <div class="player-loader" id="playerLoader">
       <div class="spinner"></div>
@@ -2093,40 +2076,36 @@
   </div>
 </div>
 
-<!-- ==================== TRUE FULL-SCREEN ADSTERRA INTERSTITIAL GATE (v2.7) ==================== -->
+<!-- ==================== TRUE 100vw x 100dvh FULL-SCREEN ADSTERRA GATE (v2.8) ==================== -->
 <div class="ad-gate" id="adGate">
   <div class="ad-fs-topbar">
     <div class="ad-fs-chip">
       <span style="width:8px;height:8px;border-radius:50%;background:var(--amber);flex-shrink:0;" id="adLiveDot"></span>
-      <span id="adGateTitle">HANNUTV Sponsor Ad</span>
+      <span id="adGateTitle">HANNUTV Full-Screen Ad</span>
     </div>
     <button class="ad-fs-skip locked" id="adSkipBtn" onclick="onSkipAdClick()">Loading Ad...</button>
   </div>
 
   <div class="ad-fs-stage">
-    <!-- STAGE 1: TRUE 100vw x 100dvh EDGE-TO-EDGE ADSTERRA SMARTLINK FRAME (via Vercel Edge /api/adframe) -->
+    <!-- STAGE 1: TRUE 100vw x 100dvh EDGE-TO-EDGE ADSTERRA SMARTLINK PAGE -->
     <iframe id="adFsFullFrame" allow="autoplay; fullscreen" referrerpolicy="no-referrer"></iframe>
 
-    <!-- STAGE 2: FULL-SCREEN EDGE-TO-EDGE ADSTERRA INTERSTITIAL SHOWCASE (NO TINY BANNER BOX!) -->
+    <!-- STAGE 2: TRUE FULL-SCREEN ADSTERRA SPONSOR TAKEOVER (NO BANNER STRIPS!) -->
     <div id="adFsFallbackStage">
-      <div class="ad-fs-full-wall">
-        <div style="display:flex;align-items:center;gap:10px;">
-          <div class="brand-logo" style="width:42px;height:42px;border-radius:12px;">
-            <img src="./icon-192.png" alt="HANNUTV" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;"/>
-          </div>
-          <div style="text-align:left;">
-            <div style="font-size:15px;font-weight:900;color:#fff;">HANNUTV Sponsored Offer</div>
-            <div style="font-size:11px;color:var(--green);font-weight:700;" id="adFsInterStatus">Full-Screen Adsterra Sponsor</div>
-          </div>
+      <img class="ad-fs-hero-bg" id="adFsBackdrop2" alt="" />
+      <div class="ad-fs-hidden-probe" id="adFsSlot1"></div>
+
+      <div class="ad-fs-full-takeover">
+        <div class="brand-logo" style="width:68px;height:68px;border-radius:20px;box-shadow:0 12px 34px rgba(255,45,85,0.45);">
+          <img src="./icon-192.png" alt="HANNUTV" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;"/>
+        </div>
+        <span class="ad-fs-status-pill ok" id="adFsInterStatus">Full-Screen Sponsor Active</span>
+        <div style="font-size:24px;font-weight:900;line-height:1.18;color:#fff;" id="adFsTakeoverTitle">Exclusive Sponsor Offer</div>
+        <div style="font-size:13.5px;color:rgba(248,247,252,0.84);line-height:1.5;max-width:340px;" id="adFsTakeoverSub">
+          Your Full HD movie unlocks automatically right after this sponsor screen. Tap below to open the full-screen offer.
         </div>
 
-        <div class="ad-fs-spotlight">
-          <div class="ad-fs-big-slot" id="adFsSlot1"></div>
-          <div class="ad-fs-big-slot" id="adFsSlot2"></div>
-          <div class="ad-fs-big-slot" id="adFsSlot3"></div>
-        </div>
-
-        <!-- Anti-AdBlock Gate: shown ONLY if AdBlocker blocks EVERY Adsterra unit -->
+        <!-- Anti-AdBlock Gate: shown ONLY if AdBlocker blocks Adsterra completely -->
         <div class="ad-fs-blocked-box" id="adFsBlockedBox">
           <div style="font-size:13.5px;font-weight:900;color:#fff;margin-bottom:5px;">Ad Blocker Detected</div>
           <div style="font-size:12px;color:rgba(255,255,255,0.84);line-height:1.45;margin-bottom:11px;">
@@ -2140,11 +2119,11 @@
       </div>
 
       <a class="ad-fs-big-cta" id="adSponsorCtaFull" href="https://asiafilm.org/4/cd38115c48f65acb2f111de1cdc402e5" target="_blank" rel="noopener" onclick="onSmartlinkAdUnlockTap()">
-        Explore Full-Screen Sponsor Offer &#8599;
+        Open Full-Screen Sponsor Offer &#8599;
       </a>
     </div>
 
-    <!-- Loading Surface while Stage 1 connects (max 6s) -->
+    <!-- Loading Surface while Stage 1 connects -->
     <div class="ad-fs-rich" id="adFsRich">
       <img class="ad-fs-hero-bg" id="adFsBackdrop" alt="" />
 
@@ -2155,7 +2134,7 @@
 
         <span class="ad-fs-status-pill" id="adStatusPill">Loading Full-Screen Ad...</span>
         <div style="font-size:20px;font-weight:900;line-height:1.2;" id="adCardHeading">Starting Stream...</div>
-        <div style="font-size:12.5px;color:rgba(248,247,252,0.8);line-height:1.45;" id="adGateSub">Loading your full-screen sponsor ad...</div>
+        <div style="font-size:12.5px;color:rgba(248,247,252,0.8);line-height:1.45;" id="adGateSub">Loading full-screen sponsor ad...</div>
 
         <div class="spinner" id="adFsSpinner" style="margin:6px 0;"></div>
       </div>
@@ -2314,7 +2293,7 @@
 
 <script>
 // ==================== CONSTANTS & LIVE CONFIG ====================
-const APP_VERSION = "2.7.0";
+const APP_VERSION = "2.8.0";
 const FIREBASE_DB = "https://hannutv-54545-default-rtdb.firebaseio.com";
 const TMDB_API = "https://api.themoviedb.org/3";
 const TMDB_IMG = "https://image.tmdb.org/t/p/";
@@ -2391,11 +2370,11 @@ function buildGhostflixPlayUrl(t, id, s, e, key) {
   let qs = `id=${encodeURIComponent(id)}&type=${type}`;
   if (type === "tv") qs += `&season=${Math.max(1, s || 1)}&episode=${Math.max(1, e || 1)}`;
   if (key) qs += `&server=${encodeURIComponent(key)}`;
-  // If v2.6 Edge API is live on Vercel (default): load native /play?id=... so GhostFlix Next.js pathname is LITERALLY "/play"!
+  // If v2.8 Edge API is deployed on Vercel: load native /play?id=... (GhostFlix + 50ms AI Ad/Popup Killer + Edge CSS)
   if (window.__gfEdgeReady !== false) {
     return `${base}/play?${qs}`;
   }
-  // If user is still on old single-file hannutv-proxy-1 (?stream=): relay GhostFlix through ?stream= until v2.6 is deployed to Vercel!
+  // If user is still on existing hannutv-proxy-1 (?stream=): relay GhostFlix directly through ?stream= (ZERO sandbox error!)
   return `${base}/play?stream=${encodeURIComponent("https://ghostflix.st/play?" + qs)}`;
 }
 
@@ -2568,9 +2547,9 @@ function updateVercelUi() {
   if (base) {
     if (window.__gfEdgeReady === false) {
       if (badge) { badge.textContent = "UPDATE NEEDED"; badge.className = "badge gold"; }
-      if (hint) hint.textContent = "Upload v2.7 ZIP to " + base.replace(/^https?:\/\//, "") + " for Edge GhostFlix + Smartlink";
+      if (hint) hint.textContent = "Upload v2.8 ZIP to " + base.replace(/^https?:\/\//, "") + " for Edge GhostFlix + Smartlink";
     } else {
-      if (badge) { badge.textContent = "v2.7 EDGE LIVE"; badge.className = "badge green"; }
+      if (badge) { badge.textContent = "v2.8 EDGE LIVE"; badge.className = "badge green"; }
       if (hint) hint.textContent = "GhostFlix Edge + Jio/Airtel Bypass ON via " + base.replace(/^https?:\/\//, "");
     }
   } else {
@@ -2609,9 +2588,7 @@ function imgProxyFallback(imgEl) {
   }
 }
 
-// ==================== 0-POPUP KERNEL SHIELD + AI ANTI-POPUP GUARDIAN (v2.7) ====================
-const STRICT_NO_POPUP_SANDBOX = "allow-scripts allow-same-origin allow-forms allow-presentation allow-orientation-lock allow-pointer-lock";
-let strictKernelShield = true; // ALWAYS ON BY DEFAULT — 100% physically blocks parimatch / 1xbet / ALL third-party popups!
+// ==================== ZERO-SANDBOX + AI POPUP GUARDIAN (v2.8 — ALL 14 SERVERS WORK!) ====================
 let aiBlockedPopups = 0;
 let aiGhostflixMode = "checking";
 
@@ -2619,38 +2596,30 @@ function updateAiShieldUi() {
   const b = document.getElementById("aiShieldBadge");
   const t = document.getElementById("aiShieldTxt");
   if (!b || !t) return;
-  if (!strictKernelShield) {
+  if (window.__gfEdgeReady === false) {
     b.classList.add("warn");
-    t.textContent = "Shield: Lite";
-  } else if (window.__gfEdgeReady === false) {
-    b.classList.remove("warn");
-    t.textContent = "0-Popup Shield: ON";
+    t.textContent = "Edge Update Pending";
   } else {
     b.classList.remove("warn");
     t.textContent = aiBlockedPopups > 0
-      ? `0-Popup · ${aiBlockedPopups} Blocked`
-      : "0-Popup · Ads OFF";
+      ? `AI Shield: ${aiBlockedPopups} Blocked`
+      : "GhostFlix · Ads OFF";
   }
 }
 
 function onAiShieldBadgeClick() {
   if (window.__gfEdgeReady === false) {
-    toast("0-Popup Shield is ACTIVE! Upload v2.7 ZIP to hannutv-proxy-1 on Vercel for full Edge speed.");
+    toast("Upload v2.8 ZIP to hannutv-proxy-1 on Vercel for Edge AI Ad-Blocking + Full-Screen Smartlink!");
   } else {
-    toast("0-Popup Kernel Shield LOCKED ON — 100% of third-party site ads & popups are blocked!");
+    toast(`AI Anti-Popup Guard active · GhostFlix Ads OFF (${aiBlockedPopups} popups stopped)`);
   }
 }
 
 function applyAdShieldToIframe() {
+  // CRITICAL: NEVER set sandbox on #playerIframe — all 14 GhostFlix servers block sandboxed iframes!
   const ifr = document.getElementById("playerIframe");
-  if (ifr) {
-    if (strictKernelShield) {
-      if (ifr.getAttribute("sandbox") !== STRICT_NO_POPUP_SANDBOX) {
-        ifr.setAttribute("sandbox", STRICT_NO_POPUP_SANDBOX);
-      }
-    } else if (ifr.hasAttribute("sandbox")) {
-      ifr.removeAttribute("sandbox");
-    }
+  if (ifr && ifr.hasAttribute("sandbox")) {
+    ifr.removeAttribute("sandbox");
   }
   updateAiShieldUi();
 }
@@ -2666,21 +2635,21 @@ window.addEventListener("message", ev => {
   }
 });
 
-// Parent Focus-Back AI Guardian (extra safety net)
+// Parent Focus-Lock Guardian: if an inner cross-origin player tries to jump to a popup tab on iOS/Android, pull focus right back!
 let lastPlayerTouch = 0;
 document.addEventListener("pointerdown", () => {
   if (document.getElementById("playerOverlay")?.classList.contains("open")) lastPlayerTouch = Date.now();
 }, true);
 window.addEventListener("blur", () => {
-  if (document.getElementById("playerOverlay")?.classList.contains("open") && (Date.now() - lastPlayerTouch) < 2500) {
-    setTimeout(() => { try { window.focus(); } catch {} }, 80);
+  if (document.getElementById("playerOverlay")?.classList.contains("open") && (Date.now() - lastPlayerTouch) < 3000) {
+    setTimeout(() => { try { window.focus(); } catch {} }, 60);
   }
 });
 
 function switchNextServer() {
   if (!currentPlay || currentPlay.mode !== "tmdb") return;
   currentPlay.serverIdx = (currentPlay.serverIdx + 1) % SERVERS.length;
-  localStorage.setItem("htv_pref_srv_v27", String(currentPlay.serverIdx));
+  localStorage.setItem("htv_pref_srv_v28", String(currentPlay.serverIdx));
   renderServerPills();
   loadSelectedServer();
   toast("Switched to " + SERVERS[currentPlay.serverIdx].name);
@@ -3510,10 +3479,7 @@ function mountAllAdBanners() {
   ["adHome1", "adHome2", "adExplore", "adSettings", "adPlayer"].forEach(mountBanner);
 }
 
-// ==================== TRUE FULL-SCREEN ADSTERRA INTERSTITIAL ENGINE (v2.7) ====================
-// - Stage 1 (0s -> 6s when Vercel Edge /api/adframe is live): Loads TRUE 100vw x 100dvh Smartlink Ad.
-// - Stage 2 (Auto if /api/adframe is 404 OR 6s timeout): Loads TRUE Full-Screen Adsterra Interstitial Wall (3 scaled live Adsterra units filling the screen + full-screen Smartlink CTA — ZERO tiny banner box!).
-// - Movie NEVER unlocks until a REAL Adsterra ad confirms visible!
+// ==================== TRUE 100vw x 100dvh FULL-SCREEN ADSTERRA ENGINE (v2.8) ====================
 let adCountdownStarted = false;
 let adFallbackTriggered = false;
 let adFallbackTicker = null;
@@ -3538,22 +3504,18 @@ window.addEventListener("message", ev => {
     clearTimeout(adBlockWatchdog);
     const spn = document.getElementById("adFsSpinner");
     if (spn) spn.style.display = "none";
-    const ist = document.getElementById("adFsInterStatus");
-    if (ist) ist.textContent = "Full-Screen Sponsor Active";
-    onRealAdConfirmed("Full-Screen Ad Active");
+    onRealAdConfirmed("Full-Screen Sponsor Active");
   }
 });
 
-function mountFullScreenAdsterraWall() {
-  ["adFsSlot1", "adFsSlot2", "adFsSlot3"].forEach((sid, idx) => {
-    const el = document.getElementById(sid);
-    if (!el) return;
-    el.innerHTML = "";
-    const ifr = document.createElement("iframe");
-    ifr.width = "320"; ifr.height = "50"; ifr.scrolling = "no";
-    ifr.srcdoc = buildBannerIframeHtml("fs" + (idx + 1));
-    el.appendChild(ifr);
-  });
+function mountAdsterraConnectivityProbe() {
+  const el = document.getElementById("adFsSlot1");
+  if (!el) return;
+  el.innerHTML = "";
+  const ifr = document.createElement("iframe");
+  ifr.width = "320"; ifr.height = "50"; ifr.scrolling = "no";
+  ifr.srcdoc = buildBannerIframeHtml("probe1");
+  el.appendChild(ifr);
 }
 
 function triggerFullScreenInterstitialStage() {
@@ -3568,12 +3530,12 @@ function triggerFullScreenInterstitialStage() {
 
   if (fullIfr) { fullIfr.classList.remove("visible"); fullIfr.src = "about:blank"; }
   if (fbStage) fbStage.classList.add("show");
-  if (ist) ist.textContent = "Loading Full-Screen Sponsor Ad...";
+  if (ist) ist.textContent = "Verifying Adsterra Sponsor...";
   if (btn) btn.textContent = "Loading Ad...";
 
-  mountFullScreenAdsterraWall();
+  mountAdsterraConnectivityProbe();
 
-  // If AdBlocker blocks ALL 3 Adsterra units for 6s -> show 1-tap Sponsor Unlock!
+  // If AdBlocker blocks Adsterra completely for 5s -> show 1-tap Sponsor Unlock!
   clearTimeout(adBlockWatchdog);
   adBlockWatchdog = setTimeout(() => {
     if (!adCountdownStarted) {
@@ -3583,7 +3545,7 @@ function triggerFullScreenInterstitialStage() {
       if (ist) ist.textContent = "Ad Blocked · Tap Below to Unlock";
       if (blk) blk.classList.add("show");
     }
-  }, 6000);
+  }, 5000);
 }
 
 function startFsAdCountdown() {
@@ -3622,10 +3584,12 @@ function startFsAdCountdown() {
 
 function onRealAdConfirmed(statusText) {
   const pill = document.getElementById("adStatusPill");
+  const ist = document.getElementById("adFsInterStatus");
   const dot = document.getElementById("adLiveDot");
   const blk = document.getElementById("adFsBlockedBox");
   const sub = document.getElementById("adGateSub");
   if (pill) { pill.textContent = statusText; pill.classList.add("ok"); }
+  if (ist) ist.textContent = statusText;
   if (dot) dot.style.background = "var(--green)";
   if (blk) blk.classList.remove("show");
   if (sub) sub.textContent = `Full-screen sponsor active · Movie unlocks in ${adCurrentDur}s`;
@@ -3649,14 +3613,14 @@ function retryFsAdLoad() {
   if (blk) blk.classList.remove("show");
   if (spn) spn.style.display = "block";
   if (adFallbackTriggered) {
-    mountFullScreenAdsterraWall();
+    mountAdsterraConnectivityProbe();
     clearTimeout(adBlockWatchdog);
     adBlockWatchdog = setTimeout(() => {
       if (!adCountdownStarted) {
         if (spn) spn.style.display = "none";
         if (blk) blk.classList.add("show");
       }
-    }, 6000);
+    }, 5000);
   } else {
     loadFullScreenSmartlinkAd();
   }
@@ -3669,12 +3633,24 @@ function loadFullScreenSmartlinkAd() {
   fullIfr.onload = null;
   fullIfr.src = "about:blank";
 
-  if (vBase && window.__gfEdgeReady !== false) {
-    const adUrl = `${vBase}/api/adframe?url=${encodeURIComponent(adCurrentSmartlink)}&t=${Date.now()}`;
+  if (vBase) {
+    // Use v2.8 /api/adframe if deployed, otherwise relay Smartlink full-screen through existing /play?stream= proxy!
+    const adUrl = (window.__gfEdgeReady !== false)
+      ? `${vBase}/api/adframe?url=${encodeURIComponent(adCurrentSmartlink)}&t=${Date.now()}`
+      : `${vBase}/play?stream=${encodeURIComponent(adCurrentSmartlink)}`;
+
     fullIfr.onload = () => {
       if (!fullIfr.src || fullIfr.src === "about:blank" || adCountdownStarted || adFallbackTriggered) return;
       setTimeout(() => {
         if (adCountdownStarted || adFallbackTriggered) return;
+        // For legacy /play?stream= (cross-origin) or same-origin /api/adframe: if iframe loaded without error, reveal full-screen!
+        if (window.__gfEdgeReady === false) {
+          fullIfr.classList.add("visible");
+          const spn = document.getElementById("adFsSpinner");
+          if (spn) spn.style.display = "none";
+          onRealAdConfirmed("Full-Screen Ad Active");
+          return;
+        }
         try {
           const doc = fullIfr.contentDocument;
           if (doc && doc.body) {
@@ -3691,7 +3667,6 @@ function loadFullScreenSmartlinkAd() {
     };
     fullIfr.src = adUrl;
   } else {
-    // Edge /api/adframe not live on Vercel yet -> go INSTANTLY to Full-Screen Adsterra Interstitial Wall (0s wasted!)
     triggerFullScreenInterstitialStage();
   }
 }
@@ -3720,16 +3695,15 @@ function runWithAdGate(itemAdsOn, label, onDone) {
   const fbStage = document.getElementById("adFsFallbackStage");
   const spn = document.getElementById("adFsSpinner");
   const bgImg = document.getElementById("adFsBackdrop");
+  const bgImg2 = document.getElementById("adFsBackdrop2");
 
-  ["adFsSlot1", "adFsSlot2", "adFsSlot3"].forEach(sid => {
-    const el = document.getElementById(sid);
-    if (el) el.innerHTML = "";
-  });
+  const s1 = document.getElementById("adFsSlot1");
+  if (s1) s1.innerHTML = "";
   if (fbStage) fbStage.classList.remove("show");
   if (blk) blk.classList.remove("show");
   if (spn) spn.style.display = "block";
 
-  document.getElementById("adGateTitle").textContent = label ? `Ad · ${label}` : "HANNUTV Sponsor Ad";
+  document.getElementById("adGateTitle").textContent = label ? `Ad · ${label}` : "HANNUTV Full-Screen Ad";
   document.getElementById("adCardHeading").textContent = label ? `Unlocking "${label}"` : "Unlocking HD Stream";
   document.getElementById("adGateSub").textContent = "Loading full-screen Adsterra sponsor ad...";
   document.getElementById("adSponsorCta").href = adCurrentSmartlink;
@@ -3743,6 +3717,7 @@ function runWithAdGate(itemAdsOn, label, onDone) {
     || (currentPlay && (currentPlay.backdrop || currentPlay.poster))
     || (heroList[heroIdx] && heroList[heroIdx].backdrop) || "";
   if (bgImg) { bgImg.src = refImg; bgImg.style.display = refImg ? "block" : "none"; }
+  if (bgImg2) { bgImg2.src = refImg; bgImg2.style.display = refImg ? "block" : "none"; }
 
   bar.style.transition = "none";
   bar.style.width = "0%";
@@ -3753,15 +3728,14 @@ function runWithAdGate(itemAdsOn, label, onDone) {
   lockBodyScroll();
   gate.classList.add("open");
 
-  // Stage 1: Try Edge Full-Screen Smartlink (fast 6s window, Smartlink #2 retry at 3s -> instant Full-Screen Adsterra Wall!)
   loadFullScreenSmartlinkAd();
 
   if (!adFallbackTriggered) {
-    let waitLeft = 6;
+    let waitLeft = 7;
     adFallbackTicker = setInterval(() => {
       if (adCountdownStarted || adFallbackTriggered) { clearInterval(adFallbackTicker); return; }
       waitLeft--;
-      if (waitLeft === 3 && !adCountdownStarted) {
+      if (waitLeft === 4 && !adCountdownStarted) {
         adCurrentSmartlink = nextSmartlink();
         document.getElementById("adSponsorCta").href = adCurrentSmartlink;
         document.getElementById("adSponsorCtaFull").href = adCurrentSmartlink;
@@ -3788,10 +3762,8 @@ function onSkipAdClick() {
   clearTimeout(adBlockWatchdog);
   const fullIfr = document.getElementById("adFsFullFrame");
   if (fullIfr) { fullIfr.classList.remove("visible"); fullIfr.src = "about:blank"; }
-  ["adFsSlot1", "adFsSlot2", "adFsSlot3"].forEach(sid => {
-    const el = document.getElementById(sid);
-    if (el) el.innerHTML = "";
-  });
+  const s1 = document.getElementById("adFsSlot1");
+  if (s1) s1.innerHTML = "";
   document.getElementById("adGate").classList.remove("open");
   unlockBodyScrollIfNone();
   const fn = adPendingAction;
@@ -4334,7 +4306,7 @@ async function openTmdbPlayer(item, season, episode) {
     year: item.year || "", rating: item.rating || "", poster: item.poster || "",
     backdrop: item.backdrop || "", overview: item.overview || "", genres: item.genres || [],
     season: season || 1, episode: episode || 1, totalSeasons: item.totalSeasons || 1,
-    serverIdx: parseInt(localStorage.getItem("htv_pref_srv_v27") || "0", 10) % SERVERS.length,
+    serverIdx: parseInt(localStorage.getItem("htv_pref_srv_v28") || "0", 10) % SERVERS.length,
     ads: item._adsOverride !== false
   };
   saveWatchHistory(currentPlay);
@@ -4425,7 +4397,7 @@ function renderServerPills() {
     b.innerHTML = `${esc(s.name)}<small>${esc(s.tag)}</small>`;
     b.onclick = () => {
       currentPlay.serverIdx = idx;
-      localStorage.setItem("htv_pref_srv_v27", String(idx));
+      localStorage.setItem("htv_pref_srv_v28", String(idx));
       renderServerPills();
       loadSelectedServer();
     };
