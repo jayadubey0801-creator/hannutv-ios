@@ -1843,7 +1843,7 @@
         <path d="M47 41V67L67 54Z" fill="#FFFFFF"/>
       </svg>
     </div>
-    <div class="brand-text">HANNU<span>TV</span><b style="font-size:9px;font-weight:900;background:rgba(52,211,153,0.2);color:var(--green);border:1px solid rgba(52,211,153,0.45);padding:1px 5px;border-radius:5px;vertical-align:middle;margin-left:5px;">v4.7</b></div>
+    <div class="brand-text">HANNU<span>TV</span><b style="font-size:9px;font-weight:900;background:rgba(52,211,153,0.2);color:var(--green);border:1px solid rgba(52,211,153,0.45);padding:1px 5px;border-radius:5px;vertical-align:middle;margin-left:5px;">v4.8</b></div>
   </div>
   <div class="top-actions">
     <button class="install-pill" id="topInstallBtn" onclick="onSmartInstallClick()">
@@ -2061,10 +2061,10 @@
         </div>
         <div style="flex:1;min-width:0;">
           <div style="font-size:18px;font-weight:900;">HANNU<span style="color:var(--accent);">TV</span></div>
-          <div style="font-size:12px;color:var(--green);font-weight:700;">iOS &amp; Web v4.7 (iPhone Fast VidLink Default · Zero Sandbox · Edge AdShield)</div>
+          <div style="font-size:12px;color:var(--green);font-weight:700;">iOS &amp; Web v4.8 (Auto-Phase: Adsterra First · Post-Ad Auto-AdShield)</div>
           <div style="font-size:11px;color:var(--muted);margin-top:2px;" id="setDetectedOs">Detected Device: Web</div>
         </div>
-        <span class="badge green">v4.7</span>
+        <span class="badge green">v4.8</span>
       </div>
       <!-- Dual Smart Install Buttons: Android APK Website + Install for iPhone (Home Screen) -->
       <div class="dual-install-grid">
@@ -2200,7 +2200,7 @@
           <b>Platform &amp; Version</b>
           <small id="setDeviceMeta">iOS &amp; Web App</small>
         </div>
-        <span class="set-val" style="color:var(--muted);">v4.7.0</span>
+        <span class="set-val" style="color:var(--muted);">v4.8.0</span>
       </div>
     </div>
 
@@ -2483,38 +2483,43 @@
   <div class="ad-fs-prog"><div class="ad-fs-prog-fill" id="adProgressFill"></div></div>
 </div>
 
-<!-- ==================== ADSHIELD & iPHONE AD-BLOCKER SETUP MODAL (v4.7) ==================== -->
+<!-- ==================== AUTO-PHASE ADSHIELD & ADSTERRA ALLOWLIST MODAL (v4.8) ==================== -->
 <div class="sheet-bg" id="adShieldModal" onclick="if(event.target===this)closeAdShieldModal()">
   <div class="sheet">
     <div style="padding:18px 16px 8px;display:flex;align-items:center;justify-content:space-between;">
       <div>
-        <h3 style="font-size:17px;font-weight:900;">&#128737; HANNUTV AdShield (0-Popup)</h3>
+        <h3 style="font-size:17px;font-weight:900;">&#128737; Auto-Phase AdShield (v4.8)</h3>
         <div style="font-size:11.5px;color:var(--green);font-weight:700;" id="asModalStatus">Checking Edge AdShield...</div>
       </div>
       <button class="icon-btn" onclick="closeAdShieldModal()">&times;</button>
     </div>
     <div class="sheet-pad" style="padding-top:10px;">
       <div style="background:rgba(52,211,153,0.12);border:1px solid rgba(52,211,153,0.34);border-radius:12px;padding:11px 12px;font-size:12px;color:#d1fae5;line-height:1.5;margin-bottom:12px;" id="asModalExplain">
-        <b>Zero Sandbox Error Popup Blocker:</b> Static GitHub Pages browser security ki wajah se doosre server ke popup tabs nahi rok sakta. Niche dono me se koi ek option 1 baar set karte hi sabhi servers bina popup aur bina sandbox error ke chalenge:
+        <b>Automatic 2-Phase Mode:</b><br/>
+        <b>1. Ad Phase:</b> Jab aapka Adsterra Ad aata hai, AdShield <b>PAUSED</b> rehta hai aur first-party relay se aapka Ad 100% chalta hai.<br/>
+        <b>2. Player Phase:</b> Ad complete hote hi <b>Auto-AdShield ON</b> ho jata hai — video servers ke popups &amp; stickers bina Sandbox error ke block!
       </div>
 
       <div class="dl-row" style="flex-direction:column;align-items:stretch;gap:8px;">
         <div>
-          <b>Option 1: iPhone Free System-Wide AdBlocker (AdGuard DNS)</b>
-          <small>1-tap Apple DNS Profile — iPhone Safari &amp; Home Screen App dono me sabhi popups (intellipopup, stake, betting ads) block karta hai, bina koi app khole!</small>
-        </div>
-        <a class="btn-play" style="width:100%;max-width:none;height:40px;font-size:13px;text-decoration:none;" href="https://adguard-dns.io/en/public-dns.html" target="_blank" rel="noopener" onclick="allowSupportExternal()">Open AdGuard DNS Setup (Free) &#8599;</a>
-      </div>
-
-      <div class="dl-row" style="flex-direction:column;align-items:stretch;gap:8px;">
-        <div>
-          <b>Option 2: Connect Vercel Edge AdShield Proxy</b>
-          <small>Vercel par deploy kiya hua apna URL paste karo (ya seedha Vercel URL par app kholo) — Brave-style Edge Scriptlet har server ke popups server-side par block karega:</small>
+          <b>Best Option: Connect Vercel Auto-AdShield (100% Automatic!)</b>
+          <small>Vercel deploy karte hi aapke Adsterra ads <code>/api/adframe</code> se bina Content Blocker error ke chalenge, aur player khulte hi <code>/api/embed-shield</code> automatic ON ho jayega:</small>
         </div>
         <div class="pair-row">
           <input id="asVercelInput" type="url" placeholder="https://hannutv.vercel.app" style="letter-spacing:0;text-transform:none;font-size:13px;font-weight:600;" />
           <button onclick="saveVercelFromAdShieldModal()">Activate</button>
         </div>
+      </div>
+
+      <div class="dl-row" style="flex-direction:column;align-items:stretch;gap:8px;">
+        <div>
+          <b>iPhone AdBlocker Whitelist (Apna Adsterra Allow Karne ke Liye)</b>
+          <small>Agar phone par Safari Content Blocker / AdGuard ON hai toh in 4 Adsterra domains ko <b>Allowlist / Whitelist</b> me add karo — aapka ad chalega, baaki popups block rahenge:</small>
+        </div>
+        <div style="font-family:monospace;font-size:11px;background:var(--bg2);padding:8px 10px;border-radius:9px;color:#a7f3d0;line-height:1.55;">
+          asiafilm.org<br/>highrevenueformat.com<br/>highperformanceformat.com<br/>bancadeltempoidea.org
+        </div>
+        <button class="btn-ghost" style="width:100%;height:38px;font-size:12.5px;" onclick="copyAdsterraWhitelist()">Copy Whitelist Domains</button>
       </div>
 
       <button class="btn-ghost" style="width:100%;height:42px;margin-top:4px;" onclick="closeAdShieldModal()">Close</button>
@@ -2710,7 +2715,7 @@
 
 <script>
 // ==================== CONSTANTS & LIVE CONFIG ====================
-const APP_VERSION = "4.7.0";
+const APP_VERSION = "4.8.0";
 const FIREBASE_DB = "https://hannutv-54545-default-rtdb.firebaseio.com";
 const TMDB_API = "https://api.themoviedb.org/3";
 const TMDB_IMG = "https://image.tmdb.org/t/p/";
@@ -3049,19 +3054,71 @@ function imgProxyFallback(imgEl) {
   }
 }
 
-// ==================== STRICT KERNEL-LEVEL POPUP SHIELD & SAFARI ANTI-REDIRECT ENGINE (v4.3) ====================
+// ==================== AUTO-PHASE ADSTERRA + POST-AD ADSHIELD ENGINE (v4.8) ====================
+// Phase 1 ("AD_GATE"):      Your Adsterra Ad is running -> AdShield PAUSED & Adsterra domains 100% whitelisted!
+// Phase 2 ("PLAYER_SHIELD"): Your Ad finished & Player opened -> AdShield AUTOMATICALLY ACTIVATES!
+// Phase 3 ("IDLE"):         Player closed -> Clean standby ready for next Ad Gate.
+window.__htvShieldPhase = "IDLE";
 let strictShieldEnabled = localStorage.getItem("htv_strict_shield_v43") !== "0";
 let botPopupsCaught = 0;
 let botLastPlayerTap = 0;
 let botHistoryLocked = false;
 let botSnapTimer = null;
 
-// Layer 1: Host-Level window.open Killer (blocks any popup call from host document while player is open)
+function isOwnAdsterraUrl(u) {
+  if (!u) return false;
+  const s = String(u).toLowerCase();
+  if (s.includes("asiafilm.org") || s.includes("highrevenueformat.com") || s.includes("highperformanceformat.com") || s.includes("bancadeltempoidea.org") || s.includes("/api/adframe")) return true;
+  try {
+    const h1 = liveConfig.smartlink1 ? new URL(liveConfig.smartlink1).hostname.toLowerCase() : "";
+    const h2 = liveConfig.smartlink2 ? new URL(liveConfig.smartlink2).hostname.toLowerCase() : "";
+    if (h1 && s.includes(h1)) return true;
+    if (h2 && s.includes(h2)) return true;
+  } catch {}
+  return false;
+}
+
+function setAdShieldPhase(phase) {
+  window.__htvShieldPhase = phase;
+  if (phase === "AD_GATE") {
+    // Pause popup blocking while YOUR Adsterra ad / Smartlink runs!
+    window.__htvAllowExternalOpen = true;
+  } else if (phase === "PLAYER_SHIELD") {
+    // Automatically arm AdShield the instant YOUR ad completes & movie player opens!
+    window.__htvAllowExternalOpen = false;
+    strictShieldEnabled = true;
+    botPopupsCaught = 0;
+    const list = (typeof getActiveServers === "function") ? getActiveServers() : [];
+    const srv = (currentPlay && list[currentPlay.serverIdx]) || null;
+    if (typeof applyAdShieldToIframe === "function") applyAdShieldToIframe(srv);
+  } else {
+    window.__htvAllowExternalOpen = false;
+  }
+}
+
+function copyAdsterraWhitelist() {
+  const hosts = ["asiafilm.org", "highrevenueformat.com", "highperformanceformat.com", "bancadeltempoidea.org"];
+  try {
+    [liveConfig.smartlink1, liveConfig.smartlink2].forEach(u => {
+      if (u && u.startsWith("http")) {
+        const h = new URL(u).hostname.toLowerCase();
+        if (h && !hosts.includes(h)) hosts.unshift(h);
+      }
+    });
+  } catch {}
+  copyTextSilent(hosts.join("\n"));
+  toast("Adsterra whitelist domains copied!");
+}
+
+// Layer 1: Phase-Aware Host window.open Killer (NEVER blocks during AD_GATE or your own Adsterra URLs!)
 const __origWinOpen = window.open ? window.open.bind(window) : null;
 window.__htvAllowExternalOpen = false;
 window.open = function(url, target, features) {
+  if (window.__htvShieldPhase === "AD_GATE" || isOwnAdsterraUrl(url)) {
+    return __origWinOpen ? __origWinOpen(url, target, features) : null;
+  }
   const playerOpen = document.getElementById("playerOverlay")?.classList.contains("open");
-  if (playerOpen && !window.__htvAllowExternalOpen) {
+  if (playerOpen && window.__htvShieldPhase === "PLAYER_SHIELD" && !window.__htvAllowExternalOpen) {
     botPopupsCaught++;
     return { closed: true, close(){}, focus(){}, blur(){}, location: { href: "about:blank" } };
   }
@@ -3142,7 +3199,7 @@ window.addEventListener("beforeunload", ev => {
 
 function buildFinalPlayerUrl(rawUrl) {
   const vBase = getVercelBase();
-  if (vBase && window.__embedShieldOk === true && strictShieldEnabled) {
+  if (vBase && window.__embedShieldOk === true && strictShieldEnabled && window.__htvShieldPhase === "PLAYER_SHIELD") {
     return `${vBase}/api/embed-shield?url=${encodeURIComponent(rawUrl)}`;
   }
   return rawUrl;
@@ -3183,10 +3240,10 @@ function applyAdShieldToIframe(srvObj) {
   const edgeLive = Boolean(window.__embedShieldOk === true && strictShieldEnabled);
   if (btn) btn.classList.toggle("off", !(activeSandbox || edgeLive));
   if (txt) {
-    if (edgeLive) txt.textContent = botPopupsCaught > 0 ? `AdShield: ${botPopupsCaught} Blocked` : "AdShield: ON";
-    else if (activeSandbox) txt.textContent = "0-Popup Shield: ON";
+    if (edgeLive) txt.textContent = botPopupsCaught > 0 ? `Auto-AdShield: ${botPopupsCaught} Blocked` : "Auto-AdShield: ON";
+    else if (activeSandbox) txt.textContent = "Auto-Shield: ON (0-Popup)";
     else if (canSandbox) txt.textContent = "0-Popup Shield: OFF";
-    else txt.textContent = "Direct · Add Vercel Shield";
+    else txt.textContent = "Post-Ad Shield · Setup";
   }
   return activeSandbox;
 }
@@ -4235,8 +4292,22 @@ function nextSmartlink() {
   return u;
 }
 
+function buildSmartlinkOpenUrl(rawLink) {
+  const vBase = getVercelBase();
+  // When Vercel is connected, route YOUR Adsterra Smartlink through YOUR first-party /api/adframe!
+  // Result: Even iPhones with Safari Content Blocker / AdGuard load YOUR Adsterra ad with ZERO block error!
+  if (vBase && window.__vercelApiOk === true && rawLink && /^https?:\/\//i.test(rawLink)) {
+    return `${vBase}/api/adframe?url=${encodeURIComponent(rawLink)}`;
+  }
+  return rawLink;
+}
+
 function buildBannerIframeHtml(notifyParentId) {
   const k = ADSTERRA_BANNER_KEY;
+  const vBase = getVercelBase();
+  const primarySrc = (vBase && window.__vercelApiOk === true)
+    ? `${vBase}/api/adframe?adjs=1&k=${k}`
+    : `https://www.highrevenueformat.com/${k}/invoke.js`;
   const pingCode = notifyParentId
     ? `function __ping(){try{window.parent.postMessage({type:'HTV_FS_AD_READY',slot:'${notifyParentId}'},'*');}catch(e){}}`
       + `var __chk=setInterval(function(){if(__hasAd()){clearInterval(__chk);__ping();}},250);`
@@ -4244,7 +4315,7 @@ function buildBannerIframeHtml(notifyParentId) {
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=320,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"><style>html,body{margin:0;padding:0;width:320px;height:50px;background:#120e1b;overflow:hidden;text-align:center;}#slot{width:320px;height:50px;margin:0 auto;overflow:hidden;}iframe,img,ins,a{max-width:320px!important;max-height:50px!important;border:0!important;}</style></head><body>`
     + `<div id="slot">`
     + `<script type="text/javascript">atOptions={'key':'${k}','format':'iframe','height':50,'width':320,'params':{}};<\/script>`
-    + `<script type="text/javascript" src="https://www.highrevenueformat.com/${k}/invoke.js" onerror="window.__fb&&window.__fb(1)"><\/script>`
+    + `<script type="text/javascript" src="${primarySrc}" onerror="window.__fb&&window.__fb(1)"><\/script>`
     + `</div>`
     + `<script>`
     + `window.__fbStep=0;`
@@ -4373,7 +4444,7 @@ function resetSponsorState(showEarlyWarn, stayedSec) {
   adCanSkip = false;
   clearInterval(sponsorTickId);
 
-  const freshUrl = nextSmartlink();
+  const freshUrl = buildSmartlinkOpenUrl(nextSmartlink());
   const tapBtn = document.getElementById("adUnlockSmartlinkBtn");
   const fill = document.getElementById("sponsorTimerFill");
   const topProg = document.getElementById("adProgressFill");
@@ -4520,9 +4591,12 @@ window.addEventListener("pageshow", handleSponsorReturn);
 
 function runWithAdGate(itemAdsOn, label, onDone) {
   if (!liveConfig.adsEnabled || itemAdsOn === false) {
+    setAdShieldPhase("PLAYER_SHIELD");
     onDone();
     return;
   }
+  // PHASE 1: Pause AdShield while YOUR Adsterra Ad runs!
+  setAdShieldPhase("AD_GATE");
   adCurrentDur = Math.max(5, Math.min(60, Number(liveConfig.adDurationSec) || 5));
   adCanSkip = false;
   adCountdownStarted = false;
@@ -4578,6 +4652,9 @@ function onSkipAdClick() {
   if (s2) s2.innerHTML = "";
   document.getElementById("adGate").classList.remove("open");
   unlockBodyScrollIfNone();
+  // PHASE 2: YOUR Adsterra Ad finished -> AUTOMATICALLY ACTIVATE AdShield for the Movie Player!
+  setAdShieldPhase("PLAYER_SHIELD");
+  toast(window.__embedShieldOk ? "Ad Complete · Auto-AdShield ON!" : "Ad Complete · Post-Ad Shield ON");
   const fn = adPendingAction;
   adPendingAction = null;
   if (typeof fn === "function") fn();
@@ -5400,6 +5477,7 @@ function openDirectPlayer(name, url, poster) {
 }
 
 function openPlayerShell() {
+  setAdShieldPhase("PLAYER_SHIELD");
   lockBodyScroll();
   botPopupsCaught = 0;
   lockPlayerHistory();
@@ -5576,6 +5654,7 @@ function closePlayer() {
   stopNativeVideo();
   const __ci = document.getElementById("playerIframe"); if (__ci) __ci.src = "about:blank";
   document.getElementById("playerOverlay").classList.remove("open");
+  setAdShieldPhase("IDLE");
   unlockBodyScrollIfNone();
 }
 
@@ -5929,12 +6008,12 @@ function closeInstallModal() { document.getElementById("installModal").classList
   // Auto-wipe legacy PWA caches so v3.6 loads immediately!
   if ("caches" in window) {
     caches.keys().then(keys => keys.forEach(k => {
-      if (k.startsWith("hannutv-pwa-") && k !== "hannutv-pwa-v4.7.0") caches.delete(k);
+      if (k.startsWith("hannutv-pwa-") && k !== "hannutv-pwa-v4.8.0") caches.delete(k);
     })).catch(() => {});
   }
   // Register Zero-HTML-Cache Service Worker + Periodic Background Sync for Lock-Screen Notifications
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-    navigator.serviceWorker.register("./sw.js?v=470", { updateViaCache: "none" }).then(reg => {
+    navigator.serviceWorker.register("./sw.js?v=480", { updateViaCache: "none" }).then(reg => {
       swReg = reg;
       reg.update().catch(() => {});
       if (reg.periodicSync && "Notification" in window && Notification.permission === "granted") {

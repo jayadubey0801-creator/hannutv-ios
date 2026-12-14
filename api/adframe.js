@@ -14,14 +14,66 @@ export default async function handler(req) {
   }
 
   const reqUrl = new URL(req.url);
+
+  if (reqUrl.searchParams.get("ping") === "1") {
+    return new Response(JSON.stringify({ ok: true, relay: "htv-adsterra-firstparty-v4.8" }), {
+      status: 200,
+      headers: {
+        "Content-Type": "application/json; charset=utf-8",
+        "Access-Control-Allow-Origin": "*",
+        "Cache-Control": "no-store"
+      }
+    });
+  }
+
+  const clientIp = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim();
+  const userUa = req.headers.get("user-agent") || "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1";
+
+  // First-Party Adsterra invoke.js Relay (bypasses Safari Content Blocker blocking highrevenueformat.com)
+  if (reqUrl.searchParams.get("adjs") === "1") {
+    const key = (reqUrl.searchParams.get("k") || "").replace(/[^a-zA-Z0-9]/g, "");
+    if (!key) return new Response("", { status: 400 });
+    const sources = [
+      `https://www.highrevenueformat.com/${key}/invoke.js`,
+      `https://www.highperformanceformat.com/${key}/invoke.js`,
+      `https://bancadeltempoidea.org/22/${key}`
+    ];
+    for (const sUrl of sources) {
+      try {
+        const hdrs = {
+          "User-Agent": userUa,
+          "Accept": "*/*",
+          "Referer": "https://hannutv.blogspot.com/"
+        };
+        if (clientIp) hdrs["X-Forwarded-For"] = clientIp;
+        const r = await fetch(sUrl, { redirect: "follow", headers: hdrs });
+        if (r.ok) {
+          const jsTxt = await r.text();
+          if (jsTxt && jsTxt.length > 20) {
+            return new Response(jsTxt, {
+              status: 200,
+              headers: {
+                "Content-Type": "application/javascript; charset=utf-8",
+                "Access-Control-Allow-Origin": "*",
+                "Cache-Control": "no-store"
+              }
+            });
+          }
+        }
+      } catch {}
+    }
+    return new Response("/* adsterra fallback */", {
+      status: 200,
+      headers: { "Content-Type": "application/javascript; charset=utf-8", "Access-Control-Allow-Origin": "*" }
+    });
+  }
+
   const target = (reqUrl.searchParams.get("url") || "").trim();
   if (!/^https?:\/\//i.test(target)) {
     return new Response("Invalid ad URL", { status: 400, headers: { "Access-Control-Allow-Origin": "*" } });
   }
 
   const selfOrigin = reqUrl.origin;
-  const clientIp = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim();
-  const userUa = req.headers.get("user-agent") || "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Mobile Safari/537.36";
 
   try {
     let url = target;
@@ -29,7 +81,7 @@ export default async function handler(req) {
     let html = "";
     let ct = "text/html; charset=utf-8";
 
-    // Follow up to 6 HTTP + meta-refresh + inline JS redirect hops using the user's real mobile IP & UA!
+    // Follow redirect hops server-side so Safari Content Blocker NEVER sees asiafilm.org directly!
     for (let hop = 0; hop < 6; hop++) {
       const hdrs = {
         "User-Agent": userUa,
@@ -60,12 +112,10 @@ export default async function handler(req) {
     }
 
     if (ct.includes("text/html")) {
-      // Strip frame-busting CSP/X-Frame-Options & prevent top-level breakout
       html = html.replace(/<meta[^>]+http-equiv=["']?Content-Security-Policy["']?[^>]*>/gi, "");
       html = html.replace(/<meta[^>]+http-equiv=["']?X-Frame-Options["']?[^>]*>/gi, "");
       html = html.replace(/\b(?:top|parent)\.location\b/g, "self.location");
 
-      // Keep any remaining meta-refresh inside /api/adframe so X-Frame-Options never kills it
       html = html.replace(/(<meta[^>]+http-equiv=["']?refresh["']?[^>]+url=)(["']?)(https?:\/\/[^"'\s>]+)\2/gi, (m, pre, q, u) => {
         return `${pre}${q}${selfOrigin}/api/adframe?url=${encodeURIComponent(u)}${q}`;
       });
