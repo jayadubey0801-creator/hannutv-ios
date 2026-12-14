@@ -1,27 +1,19 @@
-export const config = {
-  runtime: "edge",
-};
+export default async function handler(req, res) {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  if (req.method === "OPTIONS") return res.status(200).end();
 
-export default async function handler(req) {
-  if (req.method === "OPTIONS") {
-    return new Response(null, { status: 204, headers: { "Access-Control-Allow-Origin": "*" } });
-  }
   try {
-    const p = (new URL(req.url)).searchParams.get("path") || "";
+    const p = String(req.query.path || "");
     if (!p || !/^\/(w\d+|original)\/[a-zA-Z0-9_.-]+$/.test(p)) {
-      return new Response("Invalid image path", { status: 400, headers: { "Access-Control-Allow-Origin": "*" } });
+      return res.status(400).send("Invalid image path");
     }
     const upstream = await fetch("https://image.tmdb.org/t/p" + p);
-    if (!upstream.ok) return new Response("Image not found", { status: upstream.status });
-    return new Response(upstream.body, {
-      status: 200,
-      headers: {
-        "Content-Type": upstream.headers.get("content-type") || "image/jpeg",
-        "Access-Control-Allow-Origin": "*",
-        "Cache-Control": "public, max-age=604800, s-maxage=604800"
-      }
-    });
+    if (!upstream.ok) return res.status(upstream.status).send("Image not found");
+    const buf = Buffer.from(await upstream.arrayBuffer());
+    res.setHeader("Content-Type", upstream.headers.get("content-type") || "image/jpeg");
+    res.setHeader("Cache-Control", "public, max-age=604800, s-maxage=604800");
+    return res.status(200).send(buf);
   } catch {
-    return new Response("Image proxy error", { status: 502 });
+    return res.status(502).send("Image proxy error");
   }
 }

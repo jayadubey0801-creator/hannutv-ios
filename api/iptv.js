@@ -1,24 +1,19 @@
-export const config = {
-  runtime: "edge",
-};
+export default async function handler(req, res) {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  if (req.method === "OPTIONS") return res.status(200).end();
 
-export default async function handler(req) {
-  if (req.method === "OPTIONS") {
-    return new Response(null, { status: 204, headers: { "Access-Control-Allow-Origin": "*" } });
-  }
-  const target = (new URL(req.url)).searchParams.get("url") || "https://iptv-org.github.io/iptv/index.m3u";
-  if (!/^https?:\/\//i.test(target)) return new Response("Invalid URL", { status: 400 });
+  const target = String(req.query.url || "https://iptv-org.github.io/iptv/index.m3u");
+  if (!/^https?:\/\//i.test(target)) return res.status(400).send("Invalid URL");
+
   try {
-    const upstream = await fetch(target, { headers: { "User-Agent": "HANNUTV-IPTV/2.6" } });
-    return new Response(upstream.body, {
-      status: upstream.status,
-      headers: {
-        "Content-Type": "text/plain; charset=utf-8",
-        "Access-Control-Allow-Origin": "*",
-        "Cache-Control": "s-maxage=1800, stale-while-revalidate=3600"
-      }
+    const upstream = await fetch(target, {
+      headers: { "User-Agent": "HANNUTV-IPTV/2.0" }
     });
+    const text = await upstream.text();
+    res.setHeader("Content-Type", "text/plain; charset=utf-8");
+    res.setHeader("Cache-Control", "s-maxage=1800, stale-while-revalidate=3600");
+    return res.status(upstream.status).send(text);
   } catch {
-    return new Response("IPTV fetch failed", { status: 502 });
+    return res.status(502).send("IPTV fetch failed");
   }
 }

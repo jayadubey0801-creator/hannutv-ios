@@ -1,11 +1,11 @@
-const CACHE = 'hannutv-pwa-v3.4.0';
-const STATIC_ASSETS = ['./manifest.json', './icon-192.webp', './icon-512.webp', './apple-touch-icon.webp'];
+const CACHE = 'hannutv-pwa-v2.3.0';
+const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 const FIREBASE_DB = 'https://hannutv-54545-default-rtdb.firebaseio.com';
 const SEEN_CACHE = 'hannutv-seen-meta';
 
 self.addEventListener('install', e => {
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(STATIC_ASSETS)).catch(() => {}));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).catch(() => {}));
 });
 
 self.addEventListener('activate', e => {
@@ -20,17 +20,10 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const u = new URL(req.url);
-  // NEVER intercept cross-origin requests, APIs, /play, or HTML documents (prevents old v2.8 cache freeze!)
-  if (u.origin !== location.origin || u.pathname.startsWith('/api/') || u.pathname.startsWith('/play') || u.pathname.startsWith('/_next/')) return;
-  const isDoc = req.mode === 'navigate' || u.pathname === '/' || u.pathname.endsWith('/') || u.pathname.endsWith('.html');
-  if (isDoc) {
-    e.respondWith(
-      fetch(new Request(req, { cache: 'no-store' })).catch(() => caches.match(req))
-    );
-    return;
-  }
+  if (u.origin !== location.origin || u.pathname.startsWith('/api/')) return;
+  const isDoc = req.mode === 'navigate' || u.pathname.endsWith('/') || u.pathname.endsWith('.html');
   e.respondWith(
-    fetch(req).then(res => {
+    fetch(isDoc ? new Request(req, { cache: 'no-store' }) : req).then(res => {
       if (res && res.ok) {
         const clone = res.clone();
         caches.open(CACHE).then(c => c.put(req, clone)).catch(() => {});
@@ -75,8 +68,8 @@ async function checkFirebaseBroadcastsInBg() {
       await setLastSeenTs(ts);
       await self.registration.showNotification(newest.title || 'HANNUTV Alert', {
         body: newest.body || 'New update on HANNUTV!',
-        icon: './icon-192.webp',
-        badge: './icon-192.webp',
+        icon: './icon-192.png',
+        badge: './icon-192.png',
         tag: 'hannutv-bc-' + ts,
         renotify: true,
         vibrate: [180, 90, 180],
@@ -87,19 +80,23 @@ async function checkFirebaseBroadcastsInBg() {
 }
 
 self.addEventListener('periodicsync', e => {
-  if (e.tag === 'hannutv-broadcast-check') e.waitUntil(checkFirebaseBroadcastsInBg());
+  if (e.tag === 'hannutv-broadcast-check') {
+    e.waitUntil(checkFirebaseBroadcastsInBg());
+  }
 });
 
 self.addEventListener('push', e => {
   let payload = { title: 'HANNUTV', body: 'New release available!', url: './index.html' };
-  try { if (e.data) payload = Object.assign(payload, e.data.json()); } catch {
+  try {
+    if (e.data) payload = Object.assign(payload, e.data.json());
+  } catch {
     try { if (e.data) payload.body = e.data.text(); } catch {}
   }
   e.waitUntil(
     self.registration.showNotification(payload.title || 'HANNUTV', {
       body: payload.body || '',
-      icon: './icon-192.webp',
-      badge: './icon-192.webp',
+      icon: './icon-192.png',
+      badge: './icon-192.png',
       vibrate: [180, 90, 180],
       tag: 'hannutv-push-' + Date.now(),
       data: { url: payload.url || './index.html' }
@@ -116,8 +113,8 @@ self.addEventListener('message', e => {
       setLastSeenTs(ts).then(() =>
         self.registration.showNotification(m.title || 'HANNUTV Alert', {
           body: m.body || '',
-          icon: './icon-192.webp',
-          badge: './icon-192.webp',
+          icon: './icon-192.png',
+          badge: './icon-192.png',
           tag: 'hannutv-bc-' + ts,
           renotify: true,
           vibrate: [180, 90, 180],
