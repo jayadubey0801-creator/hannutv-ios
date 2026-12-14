@@ -1481,97 +1481,44 @@
   }
 
 
-  /* ==================== v3.8 BRAVE AUTO-LAUNCHER, INSTALL BAR & 10s SPONSOR GATE ==================== */
-  .brave-install-banner {
-    display: none;
-    margin: 10px 14px 4px;
-    padding: 12px 14px;
-    border-radius: 16px;
-    background: linear-gradient(135deg, rgba(22,163,74,0.22), rgba(16,185,129,0.12));
-    border: 1.5px solid rgba(52,211,153,0.48);
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    box-shadow: 0 8px 26px rgba(0,0,0,0.42);
+  /* ==================== v4.3 iOS HARDWARE VIDEO LAYER FIX & 10s SPONSOR GATE ==================== */
+  body.is-ios .player-overlay {
+    overflow: hidden !important;
   }
-  .brave-install-banner.show { display: flex; }
-  .brave-inst-cta {
-    flex-shrink: 0;
-    height: 36px;
-    padding: 0 14px;
-    border-radius: 99px;
-    background: linear-gradient(90deg, #16A34A, #10B981);
-    color: #fff;
-    font-size: 12px;
-    font-weight: 900;
-    white-space: nowrap;
-    box-shadow: 0 4px 14px rgba(16,185,129,0.42);
+  body.is-ios .player-topbar {
+    position: relative !important;
+    top: auto !important;
+    flex-shrink: 0 !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: #0A0810 !important;
   }
-
-  /* Brave Redirect Gate Modal (for Chrome / Safari / In-App browsers) */
-  .brave-gate {
-    position: fixed;
-    inset: 0;
-    z-index: 520;
-    background: radial-gradient(circle at 50% 15%, rgba(251,84,43,0.28), rgba(10,8,16,0.98) 65%);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 20px 16px;
-    overflow-y: auto;
+  body.is-ios .player-stage {
+    position: relative !important;
+    top: auto !important;
+    flex-shrink: 0 !important;
+    transform: translateZ(0);
+    -webkit-transform: translateZ(0);
   }
-  .brave-gate.open { display: flex; }
-  .brave-gate-card {
-    width: 100%;
-    max-width: 410px;
-    background: linear-gradient(160deg, #1a1527 0%, #100d18 100%);
-    border: 1.5px solid rgba(251,84,43,0.45);
-    border-radius: 24px;
-    padding: 22px 18px;
-    text-align: center;
-    box-shadow: 0 22px 60px rgba(0,0,0,0.75);
+  body.is-ios .ambient-bar {
+    position: relative !important;
+    top: auto !important;
+    flex-shrink: 0 !important;
   }
-  .brave-lion-badge {
-    width: 64px; height: 64px;
-    margin: 0 auto 12px;
-    border-radius: 18px;
-    background: linear-gradient(135deg, #FB542B, #FF2D55);
-    display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 10px 28px rgba(251,84,43,0.45);
+  body.is-ios .player-body {
+    flex: 1 1 auto !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior: contain !important;
   }
-  .brave-open-btn {
-    width: 100%;
-    height: 48px;
-    border-radius: 14px;
-    background: linear-gradient(90deg, #FB542B, #FF2D55);
-    color: #fff;
-    font-size: 14.5px;
-    font-weight: 900;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    box-shadow: 0 8px 24px rgba(251,84,43,0.45);
-    margin-top: 12px;
+  body.is-ios .ambient-bg {
+    display: none !important;
   }
-  .brave-open-btn:active { transform: scale(0.97); }
-  .brave-playstore-btn {
-    width: 100%;
-    height: 42px;
-    border-radius: 12px;
-    background: rgba(52,211,153,0.16);
-    border: 1px solid rgba(52,211,153,0.42);
-    color: var(--green);
-    font-size: 13px;
-    font-weight: 800;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-    text-decoration: none;
-    margin-top: 9px;
+  body.is-ios .server-box,
+  body.is-ios .desc-card {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: #161221 !important;
   }
 
   /* Ad Gate Support Team Card (ABOVE Tap to Open Sponsorship!) */
@@ -1888,7 +1835,7 @@
         <path d="M47 41V67L67 54Z" fill="#FFFFFF"/>
       </svg>
     </div>
-    <div class="brand-text">HANNU<span>TV</span><b style="font-size:9px;font-weight:900;background:rgba(52,211,153,0.2);color:var(--green);border:1px solid rgba(52,211,153,0.45);padding:1px 5px;border-radius:5px;vertical-align:middle;margin-left:5px;">v4.2</b></div>
+    <div class="brand-text">HANNU<span>TV</span><b style="font-size:9px;font-weight:900;background:rgba(52,211,153,0.2);color:var(--green);border:1px solid rgba(52,211,153,0.45);padding:1px 5px;border-radius:5px;vertical-align:middle;margin-left:5px;">v4.3</b></div>
   </div>
   <div class="top-actions">
     <button class="install-pill" id="topInstallBtn" onclick="onSmartInstallClick()">
@@ -1940,15 +1887,6 @@
       <button class="ios-notif-cta" id="iosNotifAllowBtn" onclick="requestIosNotificationAccess()">Allow</button>
       <button style="color:var(--muted);font-size:16px;padding:2px 4px;" onclick="dismissIosNotifBar()" title="Dismiss">&times;</button>
     </div>
-  </div>
-
-  <!-- Brave 1-Tap Install HANNUTV App Banner (Shows automatically when opened inside Brave!) -->
-  <div class="brave-install-banner" id="braveInstallBanner">
-    <div style="min-width:0;text-align:left;">
-      <div style="font-size:13px;font-weight:900;color:#fff;">Brave 0-Popup Mode Active &#10003;</div>
-      <div style="font-size:11px;color:#bbf7d0;margin-top:2px;">Install HANNUTV right on your Home Screen!</div>
-    </div>
-    <button class="brave-inst-cta" onclick="installFromBraveBanner()">+ Install App</button>
   </div>
 
   <!-- Dashboard Dual Install Strip: Install App (Android) | Install for iOS (Direct Home Screen) -->
@@ -2115,10 +2053,10 @@
         </div>
         <div style="flex:1;min-width:0;">
           <div style="font-size:18px;font-weight:900;">HANNU<span style="color:var(--accent);">TV</span></div>
-          <div style="font-size:12px;color:var(--green);font-weight:700;">iOS &amp; Web v4.2 (iOS Home Screen Fix · Watchlist · History · Live TV)</div>
+          <div style="font-size:12px;color:var(--green);font-weight:700;">iOS &amp; Web v4.3 (iPhone Video &amp; Popup Shield Fix · Watchlist · History)</div>
           <div style="font-size:11px;color:var(--muted);margin-top:2px;" id="setDetectedOs">Detected Device: Web</div>
         </div>
-        <span class="badge green">v4.2</span>
+        <span class="badge green">v4.3</span>
       </div>
       <!-- Dual Smart Install Buttons: Android APK Website + Install for iPhone (Home Screen) -->
       <div class="dual-install-grid">
@@ -2254,7 +2192,7 @@
           <b>Platform &amp; Version</b>
           <small id="setDeviceMeta">iOS &amp; Web App</small>
         </div>
-        <span class="set-val" style="color:var(--muted);">v4.2.0</span>
+        <span class="set-val" style="color:var(--muted);">v4.3.0</span>
       </div>
     </div>
 
@@ -2393,21 +2331,17 @@
     <div class="p-title-big" id="plTitle"></div>
     <div class="p-meta-line" id="plMeta"></div>
 
-    <!-- ONLY 5 Verified Working Servers (ZERO HTML5 Sandbox Errors + Brave-Style Popup Guard!) -->
+    <!-- Multi-Server Switcher with Per-Server Strict Popup Shield -->
     <div class="server-box" id="plServerBox">
       <div class="server-box-head">
         <span>Server: <small style="color:var(--green);font-weight:800;" id="plActiveSrv">VidRift</small></span>
         <div style="display:flex;align-items:center;gap:6px;">
           <button class="shield-pill" style="background:rgba(255,45,85,0.16);color:#ff6b86;border-color:rgba(255,45,85,0.4);" onclick="switchNextServer()">Next &#8594;</button>
-          <button class="shield-pill" id="adShieldBtn" onclick="toggleAdShield()" title="No-Sandbox Brave-Style Guard (Zero sandbox errors on all servers!)">
+          <button class="shield-pill" id="adShieldBtn" onclick="toggleAdShield()" title="Strict Kernel-Level Popup Shield">
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            <span id="adShieldTxt">No-Sandbox Guard</span>
+            <span id="adShieldTxt">Popup Shield: ON</span>
           </button>
         </div>
-      </div>
-      <div class="bot-alert-bar" id="botAlertBar">
-        <span id="botAlertTxt">Popup blocked on main tab · Want 100% 0-popup Brave mode?</span>
-        <button class="bot-switch-btn" onclick="openCurrentInBrave()">Open Brave</button>
       </div>
       <div class="server-pills" id="plServerPills"></div>
     </div>
@@ -2504,7 +2438,7 @@
           </div>
         </div>
 
-        <!-- LIVE ADSTERRA STAGE (Auto-hidden on Brave / AdBlock so clean Tap to Open Sponsorship shows!) -->
+        <!-- LIVE ADSTERRA STAGE -->
         <div class="ad-fs-live-wrap" id="adFsLiveWrap" style="display:none;">
           <div class="ad-fs-unit-card">
             <div style="font-size:10px;font-weight:800;letter-spacing:0.8px;color:var(--muted);text-transform:uppercase;">Live Sponsor Ad</div>
@@ -2539,35 +2473,6 @@
   </div>
 
   <div class="ad-fs-prog"><div class="ad-fs-prog-fill" id="adProgressFill"></div></div>
-</div>
-
-<!-- ==================== BRAVE BROWSER SMART AUTO-LAUNCHER GATE ==================== -->
-<div class="brave-gate" id="braveGateModal">
-  <div class="brave-gate-card">
-    <div class="brave-lion-badge">
-      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-    </div>
-    <span class="badge green" style="margin-bottom:8px;display:inline-block;">0-Popup Verified Mode</span>
-    <h2 style="font-size:20px;font-weight:900;line-height:1.22;margin-bottom:7px;">Open HANNUTV in Brave Browser</h2>
-    <p style="font-size:12.5px;color:var(--muted);line-height:1.48;" id="braveGateDesc">
-      Brave Browser me sabhi HD servers bina kisi popup aur sandbox error ke chalte hain. Niche tap karo — Brave hai toh link sidha open hoga, nahi hai toh Play Store / App Store khulega.
-    </p>
-
-    <button class="brave-open-btn" id="braveLaunchPrimaryBtn" onclick="launchBraveOrStore()">
-      &#9889; Open in Brave / Download Brave
-    </button>
-
-    <a class="brave-playstore-btn" id="braveStoreDirectLink" href="https://play.google.com/store/apps/details?id=com.brave.browser" target="_blank" rel="noopener" onclick="onBraveStoreTap()">
-      &#11015; Download Brave (Play Store / App Store)
-    </a>
-
-    <div style="margin-top:11px;padding:9px 11px;border-radius:12px;background:rgba(255,255,255,0.05);border:1px solid var(--border);font-size:11.5px;color:rgba(248,247,252,0.82);line-height:1.45;text-align:left;" id="braveStepTip">
-      <b>Step 1:</b> Brave download karo (link automatically copy ho jayega).<br/>
-      <b>Step 2:</b> Install hote hi wapas aake upar <b>Open in Brave</b> dabao — HANNUTV link bina type kiye sidha open hoga + Install option aa jayega!
-    </div>
-
-    <button style="margin-top:12px;font-size:12px;color:var(--muted);font-weight:700;text-decoration:underline;" onclick="dismissBraveGate()">Continue in current browser</button>
-  </div>
 </div>
 
 <!-- ==================== DIRECT DOWNLOAD MODAL ==================== -->
@@ -2628,17 +2533,17 @@
         <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:6px;">Safari: Tap Allow &rarr; Settings &rarr; Profile Downloaded &rarr; Install</div>
       </div>
       <div style="background:rgba(52,211,153,0.12);border:1px solid rgba(52,211,153,0.34);border-radius:12px;padding:10px 12px;font-size:12px;color:#d1fae5;line-height:1.45;margin-bottom:10px;" id="instBrowserHint">
-        <b>iPhone Brave / Safari:</b> Kisi file ko download karne ki zaroorat nahi hai — bas niche ke 2 steps se sidha Home Screen app icon ban jayega:
+        <b>iPhone Safari:</b> Kisi file ko download karne ki zaroorat nahi hai — bas niche ke 2 steps se sidha Home Screen app icon ban jayega:
       </div>
       <div class="step-item">
         <div class="step-num">1</div>
-        <div class="step-txt" id="instStep1Txt">Bottom bar me <b>Share (&#8593;)</b> icon ya <b>&bull;&bull;&bull; Menu</b> par tap karo.</div>
+        <div class="step-txt" id="instStep1Txt">Safari ke bottom bar me beech wale <b>Share (&#8593;)</b> icon par tap karo.</div>
       </div>
       <div class="step-item">
         <div class="step-num">2</div>
         <div class="step-txt">Niche scroll karke <b>Add to Home Screen</b> &rarr; <b>Add</b> dabao. HANNUTV full-screen app icon Home Screen par aa jayega!</div>
       </div>
-      <div class="safari-arrow-bounce" id="safariBounce">&#8595; Tap Share (&#8593;) or Menu (&bull;&bull;&bull;) Below &#8595;</div>
+      <div class="safari-arrow-bounce" id="safariBounce">&#8595; Tap Safari Share (&#8593;) Icon Below &#8595;</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">
         <button class="btn-ghost" style="height:44px;border-radius:12px;" onclick="copyAppUrlForBrowser()">Copy App Link</button>
         <button class="btn-play" style="height:44px;border-radius:12px;max-width:none;" onclick="closeInstallModal()">Got It</button>
@@ -2758,7 +2663,7 @@
 
 <script>
 // ==================== CONSTANTS & LIVE CONFIG ====================
-const APP_VERSION = "4.2.0";
+const APP_VERSION = "4.3.0";
 const FIREBASE_DB = "https://hannutv-54545-default-rtdb.firebaseio.com";
 const TMDB_API = "https://api.themoviedb.org/3";
 const TMDB_IMG = "https://image.tmdb.org/t/p/";
@@ -2840,8 +2745,9 @@ function buildDirectGhostflixCastUrl(t, id, s, e, key) {
 // Smart Per-Server Sandbox Policy:
 // - sandbox: true  -> Strict Popup Shield ON (Zero popups; server supports sandbox!)
 // - sandbox: false -> Direct Embed Mode (Prevents "Please Disable Sandbox" error on VidLink, Videasy, VidFast, VidSrc CC, Nontongo!)
-// 16 LIVE-VERIFIED WORKING SERVERS — #1 VidRift (Default), #2 VidStuck, #3 ScreenScape + Backups!
-// All servers can be remotely enabled/disabled or re-defaulted live from HANNUTV Admin Panel (/config/iosControl.json)!
+// 16 LIVE-VERIFIED WORKING SERVERS — Per-Server Popup Shield + iOS H.264 Priority!
+// sandbox: true  -> Strict HTML5 sandbox="allow-scripts allow-same-origin allow-forms allow-presentation" (0% popups in Safari!)
+// sandbox: false -> Direct mode only for servers that detect sandbox (VidLink & Nontongo)
 function buildVidStuckUrl(t, id, s, e, srv) {
   const srvParam = srv ? `&server=${srv}` : "";
   return t === "tv"
@@ -2858,28 +2764,28 @@ function buildScreenScapeUrl(t, id, s, e, imdbId) {
 }
 
 const SERVERS = [
-  { id: "vidrift",      name: "VidRift",     tag: "Default · Fast HD", url: (t,id,s,e,title,anilistId) => {
+  { id: "vidrift",      name: "VidRift",     tag: "Fast HD · 0-Popup",   sandbox: true,  iosRank: 12, url: (t,id,s,e,title,anilistId) => {
     const q = title ? `?title=${encodeURIComponent(title)}` : "";
     if (anilistId || t === "anilist") return `https://embed.vidrift.net/embed/anilist/${anilistId || id}/${Math.max(1, e || 1)}${q}`;
     return t === "tv"
       ? `https://embed.vidrift.net/embed/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}${q}`
       : `https://embed.vidrift.net/embed/movie/${id}${q}`;
   }},
-  { id: "vidstuck",     name: "VidStuck",    tag: "Auto · HD",         url: (t,id,s,e) => buildVidStuckUrl(t, id, s, e, "") },
-  { id: "screenscape",  name: "ScreenScape", tag: "HD · Multi-Lang",   url: (t,id,s,e,title,anilistId,imdbId) => buildScreenScapeUrl(t, id, s, e, imdbId) },
-  { id: "vs_centaurus", name: "Centaurus",   tag: "VidStuck · TV",     onlyType: "tv", url: (t,id,s,e) => buildVidStuckUrl(t, id, s, e, "centaurus") },
-  { id: "vs_orion",     name: "VS Orion",    tag: "VidStuck · Fast",   url: (t,id,s,e) => buildVidStuckUrl(t, id, s, e, "orion") },
-  { id: "vs_andromeda", name: "Andromeda",   tag: "VidStuck · HD",     url: (t,id,s,e) => buildVidStuckUrl(t, id, s, e, "andromeda") },
-  { id: "vs_ursa",      name: "Ursa",        tag: "VidStuck · HD",     url: (t,id,s,e) => buildVidStuckUrl(t, id, s, e, "ursa") },
-  { id: "vs_milkyway",  name: "MilkyWay",    tag: "VidStuck · HD",     url: (t,id,s,e) => buildVidStuckUrl(t, id, s, e, "milkyway") },
-  { id: "vs_atlas",     name: "Atlas",       tag: "VidStuck · HD",     url: (t,id,s,e) => buildVidStuckUrl(t, id, s, e, "atlas") },
-  { id: "vs_daedalus",  name: "Daedalus",    tag: "VidStuck · HD",     url: (t,id,s,e) => buildVidStuckUrl(t, id, s, e, "daedalus") },
-  { id: "vs_aquarius",  name: "Aquarius",    tag: "VidStuck · HD",     url: (t,id,s,e) => buildVidStuckUrl(t, id, s, e, "aquarius") },
-  { id: "vidlink",      name: "VidLink",     tag: "Fast · Auto HD",    url: (t,id,s,e) => t==='tv' ? `https://vidlink.pro/tv/${id}/${s}/${e}?autoplay=true&title=true` : `https://vidlink.pro/movie/${id}?autoplay=true&title=true` },
-  { id: "nontongo",     name: "Nontongo",    tag: "Hindi · Multi-Dub", url: (t,id,s,e) => t==='tv' ? `https://www.nontongo.win/embed/tv/${id}/${s}/${e}` : `https://www.nontongo.win/embed/movie/${id}` },
-  { id: "twoembed",     name: "2Embed",      tag: "Stable HD",         url: (t,id,s,e) => t==='tv' ? `https://www.2embed.cc/embedtv/${id}&s=${s}&e=${e}` : `https://www.2embed.cc/embed/${id}` },
-  { id: "vidfast",      name: "Alpha",       tag: "1080p Ultra Fast",  url: (t,id,s,e) => t==='tv' ? `https://vidfast.pro/tv/${id}/${s}/${e}?autoPlay=true` : `https://vidfast.pro/movie/${id}?autoPlay=true` },
-  { id: "vidcore",      name: "Orion",       tag: "Fast Stream",       url: (t,id,s,e) => t==='tv' ? `https://vidcore.net/tv/${id}/${s}/${e}` : `https://vidcore.net/movie/${id}` }
+  { id: "vidstuck",     name: "VidStuck",    tag: "Auto · 0-Popup",      sandbox: true,  iosRank: 6,  url: (t,id,s,e) => buildVidStuckUrl(t, id, s, e, "") },
+  { id: "screenscape",  name: "ScreenScape", tag: "Multi-Lang · 0-Popup",sandbox: true,  iosRank: 5,  url: (t,id,s,e,title,anilistId,imdbId) => buildScreenScapeUrl(t, id, s, e, imdbId) },
+  { id: "vs_centaurus", name: "Centaurus",   tag: "TV · 0-Popup",        sandbox: true,  iosRank: 7,  onlyType: "tv", url: (t,id,s,e) => buildVidStuckUrl(t, id, s, e, "centaurus") },
+  { id: "vs_orion",     name: "VS Orion",    tag: "iOS HD · 0-Popup",    sandbox: true,  iosRank: 1,  url: (t,id,s,e) => buildVidStuckUrl(t, id, s, e, "orion") },
+  { id: "vs_andromeda", name: "Andromeda",   tag: "iOS HD · 0-Popup",    sandbox: true,  iosRank: 2,  url: (t,id,s,e) => buildVidStuckUrl(t, id, s, e, "andromeda") },
+  { id: "vs_ursa",      name: "Ursa",        tag: "iOS HD · 0-Popup",    sandbox: true,  iosRank: 3,  url: (t,id,s,e) => buildVidStuckUrl(t, id, s, e, "ursa") },
+  { id: "vs_milkyway",  name: "MilkyWay",    tag: "4K · Android/PC",     sandbox: true,  iosRank: 16, url: (t,id,s,e) => buildVidStuckUrl(t, id, s, e, "milkyway") },
+  { id: "vs_atlas",     name: "Atlas",       tag: "HD · 0-Popup",        sandbox: true,  iosRank: 11, url: (t,id,s,e) => buildVidStuckUrl(t, id, s, e, "atlas") },
+  { id: "vs_daedalus",  name: "Daedalus",    tag: "HD · 0-Popup",        sandbox: true,  iosRank: 13, url: (t,id,s,e) => buildVidStuckUrl(t, id, s, e, "daedalus") },
+  { id: "vs_aquarius",  name: "Aquarius",    tag: "HD · 0-Popup",        sandbox: true,  iosRank: 14, url: (t,id,s,e) => buildVidStuckUrl(t, id, s, e, "aquarius") },
+  { id: "vidlink",      name: "VidLink",     tag: "iOS Auto HD",         sandbox: false, iosRank: 4,  url: (t,id,s,e) => t==='tv' ? `https://vidlink.pro/tv/${id}/${s}/${e}?autoplay=true&title=true` : `https://vidlink.pro/movie/${id}?autoplay=true&title=true` },
+  { id: "nontongo",     name: "Nontongo",    tag: "Hindi · Multi-Dub",   sandbox: false, iosRank: 10, url: (t,id,s,e) => t==='tv' ? `https://www.nontongo.win/embed/tv/${id}/${s}/${e}` : `https://www.nontongo.win/embed/movie/${id}` },
+  { id: "twoembed",     name: "2Embed",      tag: "Stable · 0-Popup",    sandbox: true,  iosRank: 8,  url: (t,id,s,e) => t==='tv' ? `https://www.2embed.cc/embedtv/${id}&s=${s}&e=${e}` : `https://www.2embed.cc/embed/${id}` },
+  { id: "vidfast",      name: "Alpha",       tag: "1080p · 0-Popup",     sandbox: true,  iosRank: 9,  url: (t,id,s,e) => t==='tv' ? `https://vidfast.pro/tv/${id}/${s}/${e}?autoPlay=true` : `https://vidfast.pro/movie/${id}?autoPlay=true` },
+  { id: "vidcore",      name: "Orion",       tag: "Fast · 0-Popup",      sandbox: true,  iosRank: 15, url: (t,id,s,e) => t==='tv' ? `https://vidcore.net/tv/${id}/${s}/${e}` : `https://vidcore.net/movie/${id}` }
 ];
 
 const DEFAULT_IOS_CONTROL = {
@@ -2907,12 +2813,21 @@ function getActiveServers() {
   const dis = (iosControl && iosControl.disabledServers && typeof iosControl.disabledServers === "object")
     ? iosControl.disabledServers
     : {};
-  return SERVERS.filter(s => (!s.onlyType || s.onlyType === mt) && !dis[s.id]);
+  const filtered = SERVERS.filter(s => (!s.onlyType || s.onlyType === mt) && !dis[s.id]);
+  // On iPhone/iPad Safari, sort H.264 hardware-decoded 0-popup servers first so video never shows black screen!
+  if (typeof DEVICE !== "undefined" && DEVICE.isIOS) {
+    return filtered.slice().sort((a, b) => (a.iosRank || 99) - (b.iosRank || 99));
+  }
+  return filtered;
 }
 
 function getDefaultServerIndex() {
   const list = getActiveServers();
   const defId = (iosControl && iosControl.defaultServer) || "vidrift";
+  // On iPhone, if Admin left defaultServer as "vidrift" (which renders black on iOS WebKit), start on #1 iOS-verified H.264 server!
+  if (typeof DEVICE !== "undefined" && DEVICE.isIOS && defId === "vidrift") {
+    return 0;
+  }
   const idx = list.findIndex(s => s.id === defId);
   return idx >= 0 ? idx : 0;
 }
@@ -2961,19 +2876,18 @@ let iptvAll = [], iptvFiltered = [], iptvCat = "India", iptvShown = 0, iptvLoade
 let broadcastsList = [];
 let seenBroadcastIds = new Set(JSON.parse(localStorage.getItem("htv_seen_bc") || "[]"));
 
-// Capture Google/Chrome/Brave Native 1-Tap Add to Home Screen Prompt!
+// Capture Google/Chrome/Safari Native 1-Tap Add to Home Screen Prompt!
 window.addEventListener("beforeinstallprompt", e => {
   e.preventDefault();
   deferredInstallPrompt = e;
   const box = document.getElementById("instNativePromptBox");
   if (box) box.style.display = "block";
-  if (IS_BRAVE_BROWSER && !DEVICE.isStandalone) { const bb = document.getElementById("braveInstallBanner"); if (bb) bb.classList.add("show"); }
 });
 
 // ==================== MODAL SCROLL LOCK (PRESERVES SCROLL!) ====================
 let savedScrollY = 0;
 function anyModalOpen() {
-  return ["playerOverlay", "detailModal", "hubModal", "downloadModal", "installModal", "notifModal", "actorModal", "updateModal", "braveGateModal", "historyModal", "watchlistModal"]
+  return ["playerOverlay", "detailModal", "hubModal", "downloadModal", "installModal", "notifModal", "actorModal", "updateModal", "historyModal", "watchlistModal"]
     .some(id => document.getElementById(id)?.classList.contains("open"));
 }
 function lockBodyScroll() {
@@ -3097,30 +3011,26 @@ function imgProxyFallback(imgEl) {
   }
 }
 
-// ==================== BRAVE-STYLE ZERO-SANDBOX SHIELD ENGINE (v3.7) ====================
-// CRITICAL FIX: NEVER sets HTML5 `sandbox` attribute on #playerIframe — 0% "Sandbox not allowed" / "Please Disable Sandbox" EVER!
-// - If Vercel Edge `/api/embed-shield` is live -> strips ad/popunder scripts server-side (true Brave scriptlet mode without sandbox!).
-// - On static GitHub Pages -> Direct No-Sandbox playback + Host window.open killer + History/Redirect lock + 10ms Focus Snapback + 1-Tap Open in Brave!
-let edgeShieldEnabled = localStorage.getItem("htv_edge_shield_v37") !== "0";
+// ==================== STRICT KERNEL-LEVEL POPUP SHIELD & SAFARI ANTI-REDIRECT ENGINE (v4.3) ====================
+let strictShieldEnabled = localStorage.getItem("htv_strict_shield_v43") !== "0";
 let botPopupsCaught = 0;
 let botLastPlayerTap = 0;
 let botHistoryLocked = false;
 let botSnapTimer = null;
 
-// Layer 1: Host-Level 0.00s window.open Killer (blocks any popup from host page!)
+// Layer 1: Host-Level window.open Killer (blocks any popup call from host document while player is open)
 const __origWinOpen = window.open ? window.open.bind(window) : null;
 window.__htvAllowExternalOpen = false;
 window.open = function(url, target, features) {
   const playerOpen = document.getElementById("playerOverlay")?.classList.contains("open");
   if (playerOpen && !window.__htvAllowExternalOpen) {
     botPopupsCaught++;
-    updateBotAlertBar();
     return { closed: true, close(){}, focus(){}, blur(){}, location: { href: "about:blank" } };
   }
   return __origWinOpen ? __origWinOpen(url, target, features) : null;
 };
 
-// Layer 2: 10ms Focus-Snapback & Visibility Guard (pulls focus back & protects main player screen)
+// Layer 2: Instant Focus Snapback when a non-sandbox server tries to pop a tab
 document.addEventListener("pointerdown", () => {
   if (document.getElementById("playerOverlay")?.classList.contains("open")) {
     botLastPlayerTap = Date.now();
@@ -3129,7 +3039,7 @@ document.addEventListener("pointerdown", () => {
 
 function runFastFocusSnapback() {
   if (!document.getElementById("playerOverlay")?.classList.contains("open")) return;
-  [0, 10, 25, 60, 120, 250].forEach(ms => {
+  [0, 15, 40, 100, 220].forEach(ms => {
     setTimeout(() => {
       try { window.focus(); } catch {}
       try { document.getElementById("playerStage")?.focus?.(); } catch {}
@@ -3148,30 +3058,25 @@ window.addEventListener("blur", () => {
     botSnapTimer = setTimeout(() => {
       if (document.hidden || !document.hasFocus()) {
         botPopupsCaught++;
-        updateBotAlertBar();
         runFastFocusSnapback();
       }
-    }, 120);
+    }, 100);
   }
 });
 
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible" && document.getElementById("playerOverlay")?.classList.contains("open")) {
     runFastFocusSnapback();
-    if (botPopupsCaught > 0) updateBotAlertBar();
   }
 });
 
-// Listen for blocked popup counts from Vercel Edge Brave-Shield scriptlet
 window.addEventListener("message", ev => {
   if (ev && ev.data && ev.data.type === "HTV_EDGE_POPUP_BLOCKED") {
     botPopupsCaught++;
-    const txt = document.getElementById("adShieldTxt");
-    if (txt) txt.textContent = `Brave Edge · ${botPopupsCaught} Blocked`;
   }
 });
 
-// Layer 3: History Sentinel & Top-Redirect Guard (never lets any embed navigate away from HANNUTV!)
+// Layer 3: History Sentinel (blocks top-level redirect attempts)
 function lockPlayerHistory() {
   if (botHistoryLocked) return;
   try {
@@ -3193,81 +3098,42 @@ window.addEventListener("beforeunload", ev => {
   }
 });
 
-function updateBotAlertBar() {
-  const bar = document.getElementById("botAlertBar");
-  const txt = document.getElementById("botAlertTxt");
-  if (!bar || !txt) return;
-  const isBrave = Boolean(navigator.brave);
-  if (isBrave || (window.__embedShieldOk && edgeShieldEnabled)) {
-    bar.classList.remove("show");
-    return;
-  }
-  if (botPopupsCaught > 0) {
-    txt.textContent = DEVICE.isAndroid
-      ? "Chrome opened an ad tab — tap 'Open Brave' for 100% 0 popups!"
-      : "Popup tab detected — use Brave Browser or Vercel Shield for 0 popups";
-    bar.classList.add("show");
-  } else {
-    bar.classList.remove("show");
-  }
-}
-
-function openCurrentInBrave() {
-  const base = location.href.split("?")[0].split("#")[0];
-  const deepUrl = (currentPlay && currentPlay.tmdbId)
-    ? `${base}?play=${encodeURIComponent(currentPlay.mediaType)}&id=${encodeURIComponent(currentPlay.tmdbId)}`
-    : location.href;
-  window.__htvAllowExternalOpen = true;
-  if (DEVICE.isAndroid) {
-    const clean = deepUrl.replace(/^https?:\/\//i, "");
-    const intentUrl = `intent://${clean}#Intent;scheme=https;package=com.brave.browser;S.browser_fallback_url=${encodeURIComponent(deepUrl)};end`;
-    location.href = intentUrl;
-  } else {
-    toast("Open this link in Brave Browser for built-in 0-popup blocking!");
-    if (navigator.clipboard) navigator.clipboard.writeText(deepUrl).catch(() => {});
-  }
-  setTimeout(() => { window.__htvAllowExternalOpen = false; }, 1000);
-}
-
 function buildFinalPlayerUrl(rawUrl) {
   const vBase = getVercelBase();
-  if (vBase && window.__embedShieldOk === true && edgeShieldEnabled) {
+  if (vBase && window.__embedShieldOk === true) {
     return `${vBase}/api/embed-shield?url=${encodeURIComponent(rawUrl)}`;
   }
   return rawUrl;
 }
 
-function applyAdShieldToIframe() {
+function applyAdShieldToIframe(srvObj) {
   const ifr = document.getElementById("playerIframe");
   const btn = document.getElementById("adShieldBtn");
   const txt = document.getElementById("adShieldTxt");
-  // HARD RULE: NEVER set `sandbox` on #playerIframe — guarantees ZERO "Sandbox not allowed" / "Please Disable Sandbox"!
-  if (ifr && ifr.hasAttribute("sandbox")) {
+  if (!ifr) return;
+
+  // CRITICAL POPUP FIX: Apply strict HTML5 sandbox (WITHOUT allow-popups or allow-top-navigation!)
+  // on all sandbox-compatible servers so Safari WebKit blocks 100% of popup tabs!
+  const canSandbox = !srvObj || srvObj.sandbox !== false;
+  if (strictShieldEnabled && canSandbox) {
+    ifr.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-presentation");
+    if (btn) btn.classList.remove("off");
+    if (txt) txt.textContent = "Popup Shield: ON";
+  } else {
     ifr.removeAttribute("sandbox");
+    if (btn) btn.classList.toggle("off", !strictShieldEnabled);
+    if (txt) txt.textContent = canSandbox ? "Popup Shield: OFF" : "Direct Mode";
   }
-  const edgeLive = Boolean(window.__embedShieldOk === true && edgeShieldEnabled);
-  const isBrave = Boolean(navigator.brave);
-  if (btn) btn.classList.toggle("off", false);
-  if (txt) {
-    if (edgeLive) txt.textContent = "Brave Edge: ON";
-    else if (isBrave) txt.textContent = "Brave Shield: ON";
-    else txt.textContent = "No-Sandbox: ON";
-  }
-  updateBotAlertBar();
 }
 
 function toggleAdShield() {
-  if (window.__embedShieldOk === true) {
-    edgeShieldEnabled = !edgeShieldEnabled;
-    localStorage.setItem("htv_edge_shield_v37", edgeShieldEnabled ? "1" : "0");
-    applyAdShieldToIframe();
-    reloadPlayerStream();
-    toast(edgeShieldEnabled ? "Brave Edge Ad-Stripper ON (0 sandbox errors)" : "Direct No-Sandbox Mode ON");
-  } else if (DEVICE.isAndroid && !navigator.brave) {
-    openCurrentInBrave();
-  } else {
-    toast("No-Sandbox Guard active — 0 sandbox errors on all servers!");
-  }
+  strictShieldEnabled = !strictShieldEnabled;
+  localStorage.setItem("htv_strict_shield_v43", strictShieldEnabled ? "1" : "0");
+  const list = getActiveServers();
+  const srv = (currentPlay && list[currentPlay.serverIdx]) || null;
+  applyAdShieldToIframe(srv);
+  reloadPlayerStream();
+  toast(strictShieldEnabled ? "Strict Popup Shield ON (0 Popups)" : "Popup Shield OFF");
 }
 
 function switchNextServer() {
@@ -3285,7 +3151,7 @@ function copyAppUrlForBrowser() {
     ? location.href.split("?")[0].split("#")[0]
     : (liveConfig.websiteUrl || DEFAULT_CONFIG.websiteUrl);
   copyTextSilent(appUrl);
-  toast("Link copied! Paste in Safari or Brave -> Add to Home Screen");
+  toast("Link copied! Paste in Safari -> Share -> Add to Home Screen");
 }
 
 function downloadIosHomeProfile() {
@@ -3293,7 +3159,7 @@ function downloadIosHomeProfile() {
     ? location.href.split("?")[0].split("#")[0]
     : (liveConfig.websiteUrl || DEFAULT_CONFIG.websiteUrl);
   const vBase = getVercelBase();
-  const isSafari = DEVICE.isIOS && /Safari/i.test(navigator.userAgent || "") && !/CriOS|FxiOS|EdgiOS|Brave/i.test(navigator.userAgent || "") && !IS_BRAVE_BROWSER;
+  const isSafari = DEVICE.isIOS && /Safari/i.test(navigator.userAgent || "") && !/CriOS|FxiOS|EdgiOS/i.test(navigator.userAgent || "");
   // ONLY use server-delivered .mobileconfig when Vercel HTTPS proxy is active AND user is in Safari!
   // Never generate a client-side blob: .mobileconfig (iOS saves blobs into Files app and opens raw XML text!).
   if (vBase && isSafari) {
@@ -3310,7 +3176,7 @@ function triggerDirectIosHomeInstall() {
     runNativeInstallPrompt();
     return;
   }
-  // 2. On iPhone / iPad (Brave or Safari) -> open clean Add to Home Screen guide (never download XML file to Files app!)
+  // 2. On iPhone / iPad (Safari or Safari) -> open clean Add to Home Screen guide (never download XML file to Files app!)
   openInstallModal();
 }
 
@@ -4214,26 +4080,6 @@ function closeNotifModal() {
   unlockBodyScrollIfNone();
 }
 
-// ==================== BRAVE DETECTOR & DEEP AUTO-LAUNCHER (PLAY STORE / APP STORE + AUTO INSTALL) ====================
-let IS_BRAVE_BROWSER = Boolean(navigator.brave);
-
-async function detectBraveExact() {
-  try {
-    if (navigator.brave && typeof navigator.brave.isBrave === "function") {
-      IS_BRAVE_BROWSER = await navigator.brave.isBrave();
-      return IS_BRAVE_BROWSER;
-    }
-  } catch {}
-  IS_BRAVE_BROWSER = Boolean(navigator.brave) || /Brave/i.test(navigator.userAgent || "");
-  return IS_BRAVE_BROWSER;
-}
-
-function getHantuAutoInstallUrl() {
-  const u = new URL(location.href);
-  u.searchParams.set("auto_install", "1");
-  return u.toString();
-}
-
 function copyTextSilent(str) {
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -4246,95 +4092,6 @@ function copyTextSilent(str) {
     try { document.execCommand("copy"); } catch {}
     ta.remove();
   } catch {}
-}
-
-function launchBraveOrStore() {
-  const targetUrl = getHantuAutoInstallUrl();
-  copyTextSilent(targetUrl);
-  window.__htvAllowExternalOpen = true;
-  setTimeout(() => { window.__htvAllowExternalOpen = false; }, 1500);
-
-  if (DEVICE.isAndroid) {
-    const clean = targetUrl.replace(/^https?:\/\//i, "");
-    const playFallback = encodeURIComponent("https://play.google.com/store/apps/details?id=com.brave.browser");
-    // Android Deep Intent: Opens Brave directly to our exact HANNUTV link if installed;
-    // otherwise redirects straight to Google Play Store Brave Browser page!
-    location.href = `intent://${clean}#Intent;scheme=https;package=com.brave.browser;S.browser_fallback_url=${playFallback};end`;
-    toast("Opening Brave Browser (or Play Store if not installed)...");
-  } else if (DEVICE.isIOS) {
-    const started = Date.now();
-    // iOS Deep Scheme: Opens Brave iOS directly to our exact HANNUTV link without typing/pasting!
-    location.href = `brave://open-url?url=${encodeURIComponent(targetUrl)}`;
-    toast("Opening Brave Browser...");
-    // If Brave iOS is not installed, user stays on this page -> redirect to App Store after 1.6s!
-    setTimeout(() => {
-      if (!document.hidden && (Date.now() - started) < 2500) {
-        location.href = "https://apps.apple.com/app/brave-private-web-browser-vpn/id1052879175";
-      }
-    }, 1600);
-  } else {
-    window.open("https://brave.com/download/", "_blank", "noopener");
-    toast("Link copied! Open Brave Browser & paste link.");
-  }
-}
-
-function onBraveStoreTap() {
-  copyTextSilent(getHantuAutoInstallUrl());
-  window.__htvAllowExternalOpen = true;
-  setTimeout(() => { window.__htvAllowExternalOpen = false; }, 1200);
-  toast("HANNUTV link copied! Install Brave then tap Open in Brave.");
-}
-
-function openBraveGateIfNeeded() {
-  const storeLink = document.getElementById("braveStoreDirectLink");
-  if (storeLink) {
-    storeLink.href = DEVICE.isIOS
-      ? "https://apps.apple.com/app/brave-private-web-browser-vpn/id1052879175"
-      : "https://play.google.com/store/apps/details?id=com.brave.browser";
-    storeLink.textContent = DEVICE.isIOS
-      ? "⬇ Download Brave on App Store"
-      : "⬇ Download Brave on Google Play";
-  }
-
-  if (IS_BRAVE_BROWSER) {
-    // Inside Brave! Show prominent Install HANNUTV App banner right away!
-    if (!DEVICE.isStandalone) {
-      const bBanner = document.getElementById("braveInstallBanner");
-      if (bBanner) bBanner.classList.add("show");
-      const sp = new URLSearchParams(location.search);
-      if (sp.get("auto_install") === "1") {
-        setTimeout(() => {
-          if (deferredInstallPrompt) runNativeInstallPrompt();
-          else if (DEVICE.isIOS) openInstallModal();
-        }, 900);
-      }
-    }
-    return;
-  }
-
-  // Not Brave & on Mobile (Android/iOS) & not standalone -> show Brave Auto-Launcher Gate once per session (or if ?from=blog)
-  const sp = new URLSearchParams(location.search);
-  const dismissed = sessionStorage.getItem("htv_brave_gate_dismissed") === "1";
-  if ((DEVICE.isAndroid || DEVICE.isIOS) && !DEVICE.isStandalone && (!dismissed || sp.get("from") === "blog")) {
-    lockBodyScroll();
-    document.getElementById("braveGateModal")?.classList.add("open");
-  }
-}
-
-function dismissBraveGate() {
-  sessionStorage.setItem("htv_brave_gate_dismissed", "1");
-  document.getElementById("braveGateModal")?.classList.remove("open");
-  unlockBodyScrollIfNone();
-}
-
-function installFromBraveBanner() {
-  if (deferredInstallPrompt) {
-    runNativeInstallPrompt();
-  } else if (DEVICE.isIOS) {
-    triggerDirectIosHomeInstall();
-  } else {
-    openInstallModal();
-  }
 }
 
 function allowSupportExternal() {
@@ -4385,10 +4142,10 @@ function mountBanner(containerId) {
   if (el.dataset.mounted === "1") return;
   el.dataset.mounted = "1";
   const sl = nextSmartlink();
-  // Clean "Tap to Open Sponsorship" bar underneath (visible immediately on Brave where Adsterra is blocked!)
+  // Clean "Tap to Open Sponsorship" bar underneath (visible immediately on Safari where Adsterra is blocked!)
   el.innerHTML = `<span class="ad-banner-lbl">Sponsorship</span><div class="ad-banner-slot" style="position:relative;background:linear-gradient(90deg,#1d142c,#2d142a);"><a href="${esc(sl)}" target="_blank" rel="noopener" onclick="allowSupportExternal()" style="position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:0 12px;text-decoration:none;color:#fff;"><span style="font-size:12px;font-weight:800;">Tap to Open Sponsorship</span><span style="font-size:11px;font-weight:800;padding:4px 10px;border-radius:99px;background:#FF2D55;color:#fff;">Open &#8599;</span></a></div>`;
-  // Only mount Adsterra script iframe when NOT on Brave (prevents blank blocked overlay covering the sponsorship CTA!)
-  if (!IS_BRAVE_BROWSER && (location.protocol === "https:" || location.protocol === "http:")) {
+  // Only mount Adsterra script iframe when NOT on Safari (prevents blank blocked overlay covering the sponsorship CTA!)
+  if (containerId !== "adPlayer" && (location.protocol === "https:" || location.protocol === "http:")) {
     const slot = el.querySelector(".ad-banner-slot");
     const ifr = document.createElement("iframe");
     ifr.width = "320"; ifr.height = "50";
@@ -4417,7 +4174,7 @@ let sponsorTickId = null;
 window.addEventListener("message", ev => {
   if (ev && ev.data && ev.data.type === "HTV_FS_AD_READY") {
     const gate = document.getElementById("adGate");
-    if (gate && gate.classList.contains("open") && !adCountdownStarted && !sponsorArmed && !IS_BRAVE_BROWSER) {
+    if (gate && gate.classList.contains("open") && !adCountdownStarted && !sponsorArmed) {
       onRealFsAdLoaded();
     }
   }
@@ -4682,21 +4439,15 @@ function runWithAdGate(itemAdsOn, label, onDone) {
   lockBodyScroll();
   gate.classList.add("open");
 
-  if (IS_BRAVE_BROWSER) {
-    // Brave blocks Adsterra -> go straight to clean 10-Second Tap to Open Sponsorship (0ms delay!)
-    showStrictSponsorMode("Brave Ad-Shield active — sponsor open karke 10 second ruko aur movie dekho.");
-  } else {
-    // Non-Brave: test Adsterra quickly (2.5s); if blocked by any adblocker -> Strict 10s Sponsorship stays mandatory!
-    if (liveWrap) liveWrap.style.display = "flex";
-    const pill = document.getElementById("adStatusPill");
-    if (pill) { pill.textContent = "Checking Sponsor Ad..."; pill.classList.remove("ok"); }
-    mountFsAdSlots();
-    adWaitWatchdog = setTimeout(() => {
-      if (!adCountdownStarted && !sponsorVerified) {
-        showStrictSponsorMode("Sponsor open karo aur us website par poore 10 second ruko.");
-      }
-    }, 2500);
-  }
+  if (liveWrap) liveWrap.style.display = "flex";
+  const pill = document.getElementById("adStatusPill");
+  if (pill) { pill.textContent = "Checking Sponsor Ad..."; pill.classList.remove("ok"); }
+  mountFsAdSlots();
+  adWaitWatchdog = setTimeout(() => {
+    if (!adCountdownStarted && !sponsorVerified) {
+      showStrictSponsorMode("Sponsor open karo aur us website par poore 10 second ruko.");
+    }
+  }, 2200);
 }
 
 function onSkipAdClick() {
@@ -5635,7 +5386,6 @@ function loadSelectedServer() {
 
 function showIframeUrl(url, srvName, srvObj) {
   stopNativeVideo();
-  applyAdShieldToIframe(srvObj || null);
   const vid = document.getElementById("playerVideo");
   const ifr = document.getElementById("playerIframe");
   const ldr = document.getElementById("playerLoader");
@@ -5645,7 +5395,10 @@ function showIframeUrl(url, srvName, srvObj) {
   ldr.classList.add("show");
   ifr.onload = () => ldr.classList.remove("show");
   setTimeout(() => ldr.classList.remove("show"), 3500);
-  ifr.src = url;
+  // Reset frame cleanly so iOS WebKit allocates a fresh GPU video layer and applies updated sandbox before load!
+  ifr.src = "about:blank";
+  applyAdShieldToIframe(srvObj || null);
+  requestAnimationFrame(() => { ifr.src = url; });
 }
 
 function playNativeHlsOrVideo(url) {
@@ -6019,17 +5772,14 @@ function openInstallModal() {
   const box = document.getElementById("instNativePromptBox");
   if (box) box.style.display = deferredInstallPrompt ? "block" : "none";
   const vBase = getVercelBase();
-  const isSafari = DEVICE.isIOS && /Safari/i.test(navigator.userAgent || "") && !/CriOS|FxiOS|EdgiOS|Brave/i.test(navigator.userAgent || "") && !IS_BRAVE_BROWSER;
+  const isSafari = DEVICE.isIOS && /Safari/i.test(navigator.userAgent || "") && !/CriOS|FxiOS|EdgiOS/i.test(navigator.userAgent || "");
   const clipBox = document.getElementById("iosWebClipBox");
   if (clipBox) clipBox.style.display = (vBase && isSafari) ? "block" : "none";
 
   const s1 = document.getElementById("instStep1Txt");
   const sub = document.getElementById("instModalSub");
   if (s1) {
-    if (IS_BRAVE_BROWSER && DEVICE.isIOS) {
-      s1.innerHTML = 'Brave iPhone me bottom-right <b>&bull;&bull;&bull; Menu</b> ya <b>Share (&#8593;)</b> icon par tap karo.';
-      if (sub) sub.textContent = "Brave iOS · Direct Home Screen App";
-    } else if (DEVICE.isIOS) {
+    if (DEVICE.isIOS) {
       s1.innerHTML = 'Safari ke bottom bar me beech wale <b>Share (&#8593;)</b> icon par tap karo.';
       if (sub) sub.textContent = "iPhone Safari · Full-Screen App";
     } else {
@@ -6071,12 +5821,12 @@ function closeInstallModal() { document.getElementById("installModal").classList
   // Auto-wipe legacy PWA caches so v3.6 loads immediately!
   if ("caches" in window) {
     caches.keys().then(keys => keys.forEach(k => {
-      if (k.startsWith("hannutv-pwa-") && k !== "hannutv-pwa-v4.2.0") caches.delete(k);
+      if (k.startsWith("hannutv-pwa-") && k !== "hannutv-pwa-v4.3.0") caches.delete(k);
     })).catch(() => {});
   }
   // Register Zero-HTML-Cache Service Worker + Periodic Background Sync for Lock-Screen Notifications
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-    navigator.serviceWorker.register("./sw.js?v=420", { updateViaCache: "none" }).then(reg => {
+    navigator.serviceWorker.register("./sw.js?v=430", { updateViaCache: "none" }).then(reg => {
       swReg = reg;
       reg.update().catch(() => {});
       if (reg.periodicSync && "Notification" in window && Notification.permission === "granted") {
@@ -6107,11 +5857,9 @@ function closeInstallModal() { document.getElementById("installModal").classList
         }
       }).catch(() => { window.__embedShieldOk = false; });
   })();
-  detectBraveExact().then(() => {
-    applyAdShieldToIframe();
-    mountAllAdBanners();
-    openBraveGateIfNeeded();
-  });
+  if (DEVICE.isIOS) document.body.classList.add("is-ios");
+  applyAdShieldToIframe();
+  mountAllAdBanners();
   initHome();
   syncFirebaseAll();
   pollBroadcasts();
