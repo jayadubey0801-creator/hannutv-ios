@@ -1,5 +1,5 @@
-const CACHE = 'hannutv-pwa-v3.3.0';
-const STATIC_ASSETS = ['./manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const CACHE = 'hannutv-pwa-v3.4.0';
+const STATIC_ASSETS = ['./manifest.json', './icon-192.webp', './icon-512.webp', './apple-touch-icon.webp'];
 const FIREBASE_DB = 'https://hannutv-54545-default-rtdb.firebaseio.com';
 const SEEN_CACHE = 'hannutv-seen-meta';
 
@@ -75,8 +75,8 @@ async function checkFirebaseBroadcastsInBg() {
       await setLastSeenTs(ts);
       await self.registration.showNotification(newest.title || 'HANNUTV Alert', {
         body: newest.body || 'New update on HANNUTV!',
-        icon: './icon-192.png',
-        badge: './icon-192.png',
+        icon: './icon-192.webp',
+        badge: './icon-192.webp',
         tag: 'hannutv-bc-' + ts,
         renotify: true,
         vibrate: [180, 90, 180],
@@ -98,8 +98,8 @@ self.addEventListener('push', e => {
   e.waitUntil(
     self.registration.showNotification(payload.title || 'HANNUTV', {
       body: payload.body || '',
-      icon: './icon-192.png',
-      badge: './icon-192.png',
+      icon: './icon-192.webp',
+      badge: './icon-192.webp',
       vibrate: [180, 90, 180],
       tag: 'hannutv-push-' + Date.now(),
       data: { url: payload.url || './index.html' }
@@ -116,8 +116,8 @@ self.addEventListener('message', e => {
       setLastSeenTs(ts).then(() =>
         self.registration.showNotification(m.title || 'HANNUTV Alert', {
           body: m.body || '',
-          icon: './icon-192.png',
-          badge: './icon-192.png',
+          icon: './icon-192.webp',
+          badge: './icon-192.webp',
           tag: 'hannutv-bc-' + ts,
           renotify: true,
           vibrate: [180, 90, 180],

@@ -96,7 +96,7 @@ export default async function handler(req) {
         setTimeout(verifyRealAd, 350);
         })();<\/script>`;
 
-      const baseTag = `<base href="${url.replace(/"/g, "&quot;")}" target="_blank">`;
+      const baseTag = `<base href="${url.replace(/"/g, "&quot;")}" target="_self">`;
       if (/<head[^>]*>/i.test(html)) {
         html = html.replace(/<head[^>]*>/i, m => m + baseTag + verifierScript);
       } else {

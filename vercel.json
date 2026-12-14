@@ -19,7 +19,7 @@
     },
     {
       "source": "/favicon.ico",
-      "destination": "/icon-192.png"
+      "destination": "/icon-192.webp"
     }
   ],
   "headers": [
