@@ -1,10 +1,11 @@
-const CACHE = 'hannutv-pwa-v5.3.0';
+const CACHE = 'hannutv-pwa-v5.4.0';
 const STATIC_ASSETS = ['./manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 const FIREBASE_DB = 'https://hannutv-54545-default-rtdb.firebaseio.com';
 const SEEN_CACHE = 'hannutv-seen-meta';
 
-// Brave-Style EasyList Network Blocker (ONLY blocks 3rd-party popup/tracker hosts; NEVER touches /api/adframe or TMDB!)
-const BRAVE_AD_RX = /(interlinecustomroofing|intellipopup|popads\.net|popcash\.net|onclicka|acscdn\.com|savantwaxwing|inkvm\.com|videom-din|rajabets|1xbet|bet365|melbet|mostbet|parimatch|4rabet|propellerads|hilltopads|admaven|ad-maven|monetag|omg10\.com|exoclick|exosrv|juicyads|trafficjunky|clickadu|onclkds|pemsrv|magsrv|realsrv|tsyndicate|adcash|evadav|galaksion|adspyglass|vidnest\.fun|doubleclick\.net|googlesyndication|googleadservices|histats\.com|mc\.yandex\.ru|stripchat|chaturbate|bongacams|livejasmin|easysitelabs|evarthetically|lotus365|fairplay|dafabet|linebet|megapari|22bet)/i;
+// Deep EasyList Third-Party Popup / Betting / Popunder Network Sinkhole
+// NEVER touches /api/adframe (your Adsterra), TMDB, Firebase, or video streams!
+const BRAVE_AD_RX = /(interlinecustomroofing|intellipopup|popads\.net|popcash\.net|onclicka|acscdn\.com|savantwaxwing|inkvm\.com|videom-din|rajabets|1xbet|bet365|melbet|mostbet|parimatch|4rabet|propellerads|hilltopads|admaven|ad-maven|monetag|omg10\.com|exoclick|exosrv|juicyads|trafficjunky|clickadu|onclkds|pemsrv|magsrv|realsrv|tsyndicate|adcash|evadav|galaksion|adspyglass|vidnest\.fun|doubleclick\.net|googlesyndication|googleadservices|histats\.com|mc\.yandex\.ru|stripchat|chaturbate|bongacams|livejasmin|easysitelabs|evarthetically|lotus365|fairplay|dafabet|linebet|megapari|22bet|alwingulla|pushame|richads|pushground|zeropark|1win|stake\.com|bc\.game|10cric|indibet|pinup|pin-up|batterybet|reddyanna|mahadevbook|wpadmngr|dtscout|adskeeper|mgid\.com|taboola|outbrain)/i;
 
 self.addEventListener('install', e => {
   self.skipWaiting();
@@ -24,13 +25,13 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const u = new URL(req.url);
 
-  // Brave-style network sinkhole for known popup/tracker domains initiated inside app scope
+  // Sinkhole known 3rd-party popup/tracker requests inside app scope
   if (u.origin !== location.origin && BRAVE_AD_RX.test(u.href)) {
     e.respondWith(new Response('', { status: 204 }));
     return;
   }
 
-  // NEVER intercept cross-origin requests, APIs, /play, or HTML documents (prevents stale cache freeze!)
+  // Never cache HTML or API routes so updates go live instantly
   if (u.origin !== location.origin || u.pathname.startsWith('/api/') || u.pathname.startsWith('/play') || u.pathname.startsWith('/_next/')) return;
   const isDoc = req.mode === 'navigate' || u.pathname === '/' || u.pathname.endsWith('/') || u.pathname.endsWith('.html');
   if (isDoc) {

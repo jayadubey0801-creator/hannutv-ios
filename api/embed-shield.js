@@ -3,19 +3,15 @@ export const config = {
 };
 
 const ALLOWED_EMBED_HOSTS = [
-  "embed.vidrift.net", "vidrift.net",
-  "vidstuck.cc", "www.vidstuck.cc",
   "vidfast.vc", "www.vidfast.vc",
   "vidfast.pro", "www.vidfast.pro",
-  "web.screenscape.fun", "screenscape.fun",
-  "player.autoembed.cc", "autoembed.cc",
-  "vidsrc.xyz", "www.vidsrc.xyz",
-  "vidsrc.cc", "www.vidsrc.cc",
-  "moviesapi.club", "www.moviesapi.club",
+  "vidcore.net", "www.vidcore.net",
   "vidlink.pro", "www.vidlink.pro",
+  "vidstuck.cc", "www.vidstuck.cc",
+  "embed.vidrift.net", "vidrift.net",
   "www.nontongo.win", "nontongo.win",
   "www.2embed.cc", "2embed.cc",
-  "vidcore.net", "www.vidcore.net"
+  "web.screenscape.fun", "screenscape.fun"
 ];
 
 export default function handler(req) {
@@ -24,9 +20,9 @@ export default function handler(req) {
   }
   const reqUrl = new URL(req.url);
 
-  // Permanently disable legacy v4.7/v4.8 datacenter video proxy on all phones
+  // Permanently disable legacy datacenter video proxy (prevents Cloudflare block & black screen)
   if (reqUrl.searchParams.get("ping") === "1") {
-    return new Response(JSON.stringify({ ok: false, disabled: true, version: "5.3.0" }), {
+    return new Response(JSON.stringify({ ok: false, disabled: true, version: "5.4.0" }), {
       status: 200,
       headers: {
         "Content-Type": "application/json; charset=utf-8",
@@ -36,7 +32,7 @@ export default function handler(req) {
     });
   }
 
-  // Redirect any old cached iframe directly to real server (eliminates Cloudflare block & black screen)
+  // Redirect any old cached iframe directly to real server
   const target = (reqUrl.searchParams.get("url") || "").trim();
   if (/^https?:\/\//i.test(target)) {
     try {
@@ -47,7 +43,7 @@ export default function handler(req) {
     } catch {}
   }
 
-  return new Response("Direct Zero-Popup Mode Active (v5.3.0)", {
+  return new Response("HANNUTV Direct Clean Mode Active (v5.4.0)", {
     status: 200,
     headers: { "Content-Type": "text/plain; charset=utf-8", "Access-Control-Allow-Origin": "*" }
   });
