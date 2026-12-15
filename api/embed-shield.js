@@ -4,11 +4,12 @@ export const config = {
 
 const ALLOWED_EMBED_HOSTS = [
   "vidstuck.cc", "www.vidstuck.cc",
-  "embed.vidrift.net", "vidrift.net",
+  "vidbolt.pro", "www.vidbolt.pro",
   "vidfast.vc", "www.vidfast.vc",
   "vidfast.pro", "www.vidfast.pro",
   "vidcore.net", "www.vidcore.net",
   "vidlink.pro", "www.vidlink.pro",
+  "embed.vidrift.net", "vidrift.net",
   "www.nontongo.win", "nontongo.win",
   "www.2embed.cc", "2embed.cc"
 ];
@@ -20,7 +21,7 @@ export default function handler(req) {
   const reqUrl = new URL(req.url);
 
   if (reqUrl.searchParams.get("ping") === "1") {
-    return new Response(JSON.stringify({ ok: false, disabled: true, version: "5.6.0" }), {
+    return new Response(JSON.stringify({ ok: false, disabled: true, version: "5.7.0" }), {
       status: 200,
       headers: {
         "Content-Type": "application/json; charset=utf-8",
@@ -40,7 +41,7 @@ export default function handler(req) {
     } catch {}
   }
 
-  return new Response("HANNUTV Direct Clean Mode Active (v5.6.0)", {
+  return new Response("HANNUTV Direct Clean Mode Active (v5.7.0)", {
     status: 200,
     headers: { "Content-Type": "text/plain; charset=utf-8", "Access-Control-Allow-Origin": "*" }
   });

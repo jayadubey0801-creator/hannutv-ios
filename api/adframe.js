@@ -16,7 +16,7 @@ export default async function handler(req) {
   const reqUrl = new URL(req.url);
 
   if (reqUrl.searchParams.get("ping") === "1") {
-    return new Response(JSON.stringify({ ok: true, mode: "direct-adsterra-v5.6", version: "5.6.0" }), {
+    return new Response(JSON.stringify({ ok: true, mode: "direct-adsterra-v5.7", version: "5.7.0" }), {
       status: 200,
       headers: {
         "Content-Type": "application/json; charset=utf-8",
@@ -39,7 +39,7 @@ export default async function handler(req) {
     return Response.redirect(target, 302);
   }
 
-  return new Response("HANNUTV Direct Adsterra Relay v5.6", {
+  return new Response("HANNUTV Direct Adsterra Relay v5.7", {
     status: 200,
     headers: { "Content-Type": "text/plain; charset=utf-8", "Access-Control-Allow-Origin": "*" }
   });
