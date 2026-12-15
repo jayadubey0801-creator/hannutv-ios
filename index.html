@@ -2794,24 +2794,24 @@
 </div>
 
 
-<!-- ==================== STRICT PRIVATE DNS / ADGUARD / ADBLOCKER HARD LOCK (v5.7) ==================== -->
+<!-- ==================== ZERO-FALSE-POSITIVE PRIVATE DNS / ADGUARD / ADBLOCKER LOCK ==================== -->
 <div class="dns-lock-overlay" id="dnsBlockLock">
   <div class="dns-lock-card">
     <div class="brand-logo" style="width:62px;height:62px;border-radius:18px;border-color:var(--accent);box-shadow:0 0 26px rgba(255,45,85,0.5);">
       <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#FF2D55" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="9" y1="9" x2="15" y2="15"/><line x1="15" y1="9" x2="9" y2="15"/></svg>
     </div>
-    <span class="maint-badge" id="dnsLockBadge">PRIVATE DNS / ADGUARD DETECTED</span>
-    <h2 style="font-size:21px;font-weight:900;line-height:1.22;color:#fff;" id="dnsLockTitle">AdBlocker / Private DNS Band Karo</h2>
+    <span class="maint-badge" id="dnsLockBadge">PRIVATE DNS / ADBLOCKER DETECTED</span>
+    <h2 style="font-size:21px;font-weight:900;line-height:1.22;color:#fff;" id="dnsLockTitle">Disable Private DNS / AdBlocker</h2>
     <p style="font-size:13px;color:#fecdd3;line-height:1.5;" id="dnsLockReason">
-      Aapke phone me <b>Private DNS / AdGuard / AdBlocker</b> chalu hai. HANNUTV chalane ke liye ise <b>OFF</b> karna zaroori hai.
+      An active <b>Private DNS (AdGuard / NextDNS)</b> or <b>AdBlocker</b> was detected on your device. Please turn it <b>OFF</b> to continue streaming on HANNUTV.
     </p>
     <div class="dns-step-box">
-      <div style="margin-bottom:8px;"><b>&#128241; Android (Private DNS):</b><br/>Settings &rarr; Network / Connection &rarr; <b>Private DNS</b> &rarr; <b>Off</b> ya <b>Automatic</b> karo (AdGuard DNS hatao).</div>
-      <div style="margin-bottom:8px;"><b>&#63743; iPhone / iPad (DNS / AdGuard):</b><br/>Settings &rarr; General &rarr; VPN &amp; Device Management &rarr; <b>DNS</b> &rarr; <b>Automatic</b> karo aur AdGuard / Safari Content Blockers band karo.</div>
-      <div><b>&#127760; Browser (Brave / AdBlock):</b><br/>Brave Shields ya AdBlock extension is site ke liye <b>OFF</b> karo.</div>
+      <div style="margin-bottom:8px;"><b>&#128241; Android (Private DNS):</b><br/>Settings &rarr; Network &amp; Internet / Connections &rarr; <b>Private DNS</b> &rarr; set to <b>Off</b> or <b>Automatic</b> (remove AdGuard / NextDNS).</div>
+      <div style="margin-bottom:8px;"><b>&#63743; iPhone / iPad (DNS / Content Blocker):</b><br/>Settings &rarr; General &rarr; VPN &amp; Device Management &rarr; set <b>DNS</b> to <b>Automatic</b> and disable AdGuard or Safari Content Blockers.</div>
+      <div><b>&#127760; Browser (Brave / AdBlock):</b><br/>Turn <b>OFF</b> Brave Shields, uBlock Origin, or any AdBlock extension for this site.</div>
     </div>
-    <button class="btn-play" id="dnsRecheckBtn" style="width:100%;max-width:none;height:46px;" onclick="recheckAdGuardDnsLock()">&#8635; Maine Band Kar Diya — Recheck &amp; Unlock</button>
-    <div style="font-size:11px;color:var(--muted);" id="dnsLockHint">Private DNS / AdGuard OFF karte hi app aur player turant chal jayenge.</div>
+    <button class="btn-play" id="dnsRecheckBtn" style="width:100%;max-width:none;height:46px;" onclick="recheckAdGuardDnsLock()">&#8635; I Turned It Off — Recheck &amp; Unlock</button>
+    <div style="font-size:11px;color:var(--muted);" id="dnsLockHint">HANNUTV will unlock immediately once Private DNS or AdBlocker is disabled.</div>
   </div>
 </div>
 
@@ -4791,13 +4791,32 @@ window.addEventListener("focus", handleSponsorReturn);
 window.addEventListener("pageshow", handleSponsorReturn);
 
 
-// ==================== STRICT PRIVATE DNS / ADGUARD / ADBLOCKER DETECTOR & HARD LOCK (v5.7) ====================
+// ==================== DEEP ZERO-FALSE-POSITIVE PRIVATE DNS / ADGUARD / ADBLOCKER ENGINE ====================
+// Engineered to NEVER trigger on normal LTE/5G/Wi-Fi, Jio/Airtel throttling, iOS wake-up, or mid-movie buffering.
+// Triggers ONLY when a real Private DNS (AdGuard / NextDNS / Pi-hole / ControlD) or AdBlocker (Brave / uBlock / AdGuard) is active.
 window.__adBlockLocked = false;
+window.__htvLastVisibleAt = Date.now();
+window.__htvLastCleanDnsAt = 0;
 let dnsCheckInFlight = false;
 
-async function probeHostNoCors(url, timeoutMs) {
+// Passive proof: whenever a real live Adsterra sponsor ad renders, mark DNS as verified clean!
+window.addEventListener("message", ev => {
+  if (ev && ev.data && ev.data.type === "HTV_FS_AD_READY") {
+    window.__htvLastCleanDnsAt = Date.now();
+    if (window.__adBlockLocked) hideDnsBlockLock();
+  }
+});
+
+// 3-state probe: "ok" (resolved & reachable), "timeout" (slow LTE/buffering -> NEVER accuse), "blocked" (fast DNS sinkhole / ERR_BLOCKED_BY_CLIENT)
+async function probeDnsEndpoint(url, timeoutMs) {
+  const limit = timeoutMs || 4800;
   const ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
-  const tid = setTimeout(() => { try { ctrl && ctrl.abort(); } catch {} }, timeoutMs || 3500);
+  const t0 = Date.now();
+  let timedOut = false;
+  const tid = setTimeout(() => {
+    timedOut = true;
+    try { ctrl && ctrl.abort(); } catch {}
+  }, limit);
   try {
     await fetch(url + (url.includes("?") ? "&" : "?") + "_p=" + Date.now(), {
       method: "GET",
@@ -4807,37 +4826,52 @@ async function probeHostNoCors(url, timeoutMs) {
       signal: ctrl ? ctrl.signal : undefined
     });
     clearTimeout(tid);
-    return true; // DNS resolved & connection succeeded
+    return "ok";
   } catch (err) {
     clearTimeout(tid);
-    return false; // NXDOMAIN / 0.0.0.0 / ERR_BLOCKED_BY_CLIENT / AdGuard Private DNS sinkhole!
+    const elapsed = Date.now() - t0;
+    // Slow LTE, congested Wi-Fi, or iOS socket wake-up timeout is NEVER an AdBlocker!
+    if (timedOut || (err && err.name === "AbortError") || elapsed >= (limit - 500)) {
+      return "timeout";
+    }
+    return "blocked"; // Fast NXDOMAIN / 0.0.0.0 / ERR_BLOCKED_BY_CLIENT rejection
   }
 }
 
+// Dual Cosmetic Bait: ONLY flags explicit injected CSS hiding rules (display:none / visibility:hidden) on BOTH elements.
+// Never uses offscreen -9999px or offsetHeight === 0 which causes iOS WebKit false positives.
 function checkCosmeticAdBlockBait() {
   return new Promise(resolve => {
     try {
+      if (document.visibilityState !== "visible" || document.getElementById("playerOverlay")?.classList.contains("open")) {
+        resolve(false);
+        return;
+      }
       const wrap = document.createElement("div");
       wrap.setAttribute("aria-hidden", "true");
-      wrap.style.cssText = "position:fixed;left:-9999px;top:0;width:300px;height:50px;pointer-events:none;opacity:0.01;";
-      wrap.innerHTML = '<div class="adsbox ad-banner pub_300x250 textads ad-slot sponsor-ad-unit" id="google_ads_iframe_bait" style="width:300px;height:50px;display:block;">&nbsp;</div>';
+      wrap.style.cssText = "position:fixed;left:0;top:0;width:2px;height:2px;overflow:hidden;pointer-events:none;opacity:0.01;z-index:-9999;";
+      wrap.innerHTML =
+        '<div class="adsbox ad-banner pub_300x250 textads ad-slot" id="google_ads_iframe_bait" style="width:300px;height:50px;display:block;">&nbsp;</div>' +
+        '<div class="ad-unit sponsored-ad google-ads adsbygoogle" id="ad_banner_bait_2" style="width:300px;height:50px;display:block;">&nbsp;</div>';
       document.body.appendChild(wrap);
       setTimeout(() => {
         let blocked = false;
         try {
-          const bait = wrap.firstElementChild;
-          if (!bait) {
+          const b1 = wrap.children[0];
+          const b2 = wrap.children[1];
+          const isExplicitlyHidden = el => {
+            if (!el) return true;
+            const cs = window.getComputedStyle(el);
+            return cs.display === "none" || cs.visibility === "hidden";
+          };
+          // Require BOTH bait elements to be explicitly hidden by an AdBlocker stylesheet
+          if (isExplicitlyHidden(b1) && isExplicitlyHidden(b2)) {
             blocked = true;
-          } else {
-            const cs = window.getComputedStyle(bait);
-            if (cs.display === "none" || cs.visibility === "hidden" || parseFloat(cs.opacity) === 0 || bait.offsetHeight === 0 || bait.offsetWidth === 0) {
-              blocked = true;
-            }
           }
         } catch {}
         try { wrap.remove(); } catch {}
         resolve(blocked);
-      }, 140);
+      }, 180);
     } catch {
       resolve(false);
     }
@@ -4846,7 +4880,6 @@ function checkCosmeticAdBlockBait() {
 
 function showDnsBlockLock(reasonTitle, reasonDetail) {
   window.__adBlockLocked = true;
-  // Immediately kill active player & stop video stream!
   if (document.getElementById("playerOverlay")?.classList.contains("open")) {
     try { closePlayer(); } catch {}
   }
@@ -4873,7 +4906,41 @@ function hideDnsBlockLock() {
   const ov = document.getElementById("dnsBlockLock");
   if (ov) ov.classList.remove("open");
   unlockBodyScrollIfNone();
-  if (wasLocked) toast("Private DNS / AdGuard OFF verified — HANNUTV Unlocked!");
+  if (wasLocked) toast("Private DNS / AdBlocker OFF verified — HANNUTV unlocked!");
+}
+
+async function runSingleDnsVerification() {
+  // Step 1: Verify real external internet using Google static CDN (same edge network, NEVER blocked by AdGuard/NextDNS/Brave)
+  const extCtrl = await probeDnsEndpoint("https://www.gstatic.com/generate_204", 4500);
+  if (extCtrl !== "ok") {
+    return { conclusive: false, detected: false, domBlocked: false, dnsBlocked: false };
+  }
+
+  // Step 2: Check Cosmetic AdBlock CSS + 4 independent core global ad-network domains
+  // (NEVER probes rotating Adsterra CDN domains which falsely fail/rate-limit on Jio/Airtel/UAE LTE!)
+  const [domBlocked, p1, p2, p3, p4] = await Promise.all([
+    checkCosmeticAdBlockBait(),
+    probeDnsEndpoint("https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js", 4800),
+    probeDnsEndpoint("https://securepubads.g.doubleclick.net/tag/js/gpt.js", 4800),
+    probeDnsEndpoint("https://adservice.google.com/adsid/integrator.js", 4800),
+    probeDnsEndpoint("https://www.googleadservices.com/pagead/conversion.js", 4800)
+  ]);
+
+  const states = [p1, p2, p3, p4];
+  const anyTimeout = states.includes("timeout");
+  const allFourFastBlocked = states.every(s => s === "blocked");
+
+  // If any probe timed out on slow LTE/Wi-Fi and cosmetic bait was NOT hidden -> inconclusive, do NOT lock!
+  if (!domBlocked && anyTimeout) {
+    return { conclusive: false, detected: false, domBlocked: false, dnsBlocked: false };
+  }
+
+  return {
+    conclusive: true,
+    detected: domBlocked || allFourFastBlocked,
+    domBlocked,
+    dnsBlocked: allFourFastBlocked
+  };
 }
 
 async function runAdGuardDnsCheck(isManual) {
@@ -4882,49 +4949,58 @@ async function runAdGuardDnsCheck(isManual) {
     return false;
   }
   if (dnsCheckInFlight) return window.__adBlockLocked;
-  if (navigator.onLine === false) return false; // User is simply offline
+  if (navigator.onLine === false) return false;
+
+  if (!isManual) {
+    // Wait for page visibility & iOS/Android LTE sockets to settle after launch or resume
+    if (document.visibilityState !== "visible") return window.__adBlockLocked;
+    if ((Date.now() - window.__htvLastVisibleAt) < 4000) return window.__adBlockLocked;
+    // NEVER interrupt an active movie/video stream once user is already watching cleanly
+    if (!window.__adBlockLocked && document.getElementById("playerOverlay")?.classList.contains("open")) {
+      return false;
+    }
+    // 3-minute clean cache so normal users are never hammered or rate-limited
+    if (!window.__adBlockLocked && (Date.now() - window.__htvLastCleanDnsAt) < 180000) {
+      return false;
+    }
+  }
+
   dnsCheckInFlight = true;
-
   try {
-    // Control check: verify device actually has live internet before accusing of Private DNS/AdGuard
-    const onlineCtrl = await fetch("./manifest.json?ok=" + Date.now(), { cache: "no-store" })
-      .then(r => r.ok)
-      .catch(() => false);
-    if (!onlineCtrl) return false;
+    const pass1 = await runSingleDnsVerification();
+    if (!pass1.conclusive) return window.__adBlockLocked;
 
-    // Run Cosmetic DOM Bait + 4 Real Ad/DNS Probes concurrently
-    // AdGuard DNS / Private DNS / NextDNS / Brave / Safari Content Blockers sinkhole these domains!
-    const [domBlocked, adst1, adst2, gads, dblclk] = await Promise.all([
-      checkCosmeticAdBlockBait(),
-      probeHostNoCors(`https://www.highrevenueformat.com/${ADSTERRA_BANNER_KEY}/invoke.js`, 3600),
-      probeHostNoCors(`https://www.highperformanceformat.com/${ADSTERRA_BANNER_KEY}/invoke.js`, 3600),
-      probeHostNoCors("https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js", 3600),
-      probeHostNoCors("https://securepubads.g.doubleclick.net/tag/js/gpt.js", 3600)
-    ]);
-
-    const failCount = [adst1, adst2, gads, dblclk].filter(ok => !ok).length;
-    const bothAdsterraBlocked = (!adst1 && !adst2);
-    const bothGoogleDnsBlocked = (!gads && !dblclk);
-    const detected = domBlocked || bothAdsterraBlocked || bothGoogleDnsBlocked || failCount >= 2;
-
-    if (detected) {
-      let title = "Private DNS / AdGuard Detected!";
-      let detail = "Aapke phone me <b>Private DNS (AdGuard / NextDNS)</b> ya <b>AdBlocker</b> chalu hai. HANNUTV chalane ke liye ise <b>OFF</b> karna zaroori hai.";
-      if (domBlocked && failCount < 2) {
-        title = "AdBlocker / Content Blocker Detected!";
-        detail = "Aapke browser me <b>AdGuard / Brave Shields / AdBlocker</b> chalu hai. Ise band karke <b>Recheck</b> dabao.";
-      } else if (bothAdsterraBlocked && !bothGoogleDnsBlocked) {
-        title = "Sponsor Ads Blocked (DNS / AdGuard)";
-        detail = "Aapka DNS ya AdBlocker HANNUTV ke sponsor ads block kar raha hai. <b>Private DNS / AdGuard OFF</b> karo tabhi app chalega.";
-      }
-      showDnsBlockLock(title, detail);
-      return true;
-    } else {
+    if (!pass1.detected) {
+      window.__htvLastCleanDnsAt = Date.now();
       hideDnsBlockLock();
       return false;
     }
+
+    // 2-Pass Double-Confirmation for automatic checks: wait 2.2s and verify a second time before EVER locking!
+    if (!isManual && !window.__adBlockLocked) {
+      await new Promise(res => setTimeout(res, 2200));
+      if (document.visibilityState !== "visible" || navigator.onLine === false) return false;
+      if (document.getElementById("playerOverlay")?.classList.contains("open")) return false;
+      const pass2 = await runSingleDnsVerification();
+      if (!pass2.conclusive || !pass2.detected) {
+        if (pass2.conclusive && !pass2.detected) {
+          window.__htvLastCleanDnsAt = Date.now();
+          hideDnsBlockLock();
+        }
+        return false;
+      }
+    }
+
+    let title = "Private DNS / AdGuard Detected";
+    let detail = "An active <b>Private DNS (AdGuard / NextDNS)</b> or <b>AdBlocker</b> is blocking ads on your device. Please turn it <b>OFF</b> to continue using HANNUTV.";
+    if (pass1.domBlocked && !pass1.dnsBlocked) {
+      title = "Browser AdBlocker Detected";
+      detail = "An active <b>AdBlocker / Brave Shields / Safari Content Blocker</b> was detected in your browser. Please disable it for this site and tap <b>Recheck &amp; Unlock</b>.";
+    }
+    showDnsBlockLock(title, detail);
+    return true;
   } catch {
-    return false;
+    return window.__adBlockLocked;
   } finally {
     dnsCheckInFlight = false;
   }
@@ -4935,19 +5011,18 @@ async function recheckAdGuardDnsLock() {
   const hint = document.getElementById("dnsLockHint");
   if (btn) btn.textContent = "Checking DNS & AdBlocker...";
   const stillBlocked = await runAdGuardDnsCheck(true);
-  if (btn) btn.innerHTML = "&#8635; Maine Band Kar Diya — Recheck &amp; Unlock";
+  if (btn) btn.innerHTML = "&#8635; I Turned It Off — Recheck &amp; Unlock";
   if (stillBlocked) {
     if (hint) {
       hint.style.color = "#ff6b86";
-      hint.textContent = "Abhi bhi Private DNS / AdGuard ON pakda gaya! Settings me jakar OFF karo aur 3 second baad dubara dabao.";
+      hint.textContent = "Private DNS / AdBlocker is still active. Please turn it OFF in your device or browser settings, wait 3 seconds, and tap Recheck again.";
     }
-    toast("Abhi bhi Private DNS / AdGuard ON hai!");
+    toast("Private DNS / AdBlocker is still active.");
   } else if (hint) {
     hint.style.color = "var(--green)";
     hint.textContent = "Verified! Unlocking HANNUTV...";
   }
 }
-
 function runWithAdGate(itemAdsOn, label, onDone) {
   if (window.__adBlockLocked) { runAdGuardDnsCheck(false); return; }
   runAdGuardDnsCheck(false);
@@ -6790,19 +6865,24 @@ function closeInstallModal() { document.getElementById("installModal").classList
   pingFirebaseAnalytics(true);
   renderPairedTv();
 
-  // Strict Private DNS / AdGuard / AdBlocker Real-Time Guard (Immediate + Continuous!)
-  setTimeout(() => runAdGuardDnsCheck(false), 350);
-  window.addEventListener("online", () => runAdGuardDnsCheck(false));
+  // Deep Zero-False-Positive Private DNS / AdGuard Guard (waits 4.5s for LTE/iOS sockets to settle; never hammers mid-video!)
+  window.__htvLastVisibleAt = Date.now();
+  setTimeout(() => runAdGuardDnsCheck(false), 4500);
+  window.addEventListener("online", () => {
+    window.__htvLastVisibleAt = Date.now();
+    setTimeout(() => runAdGuardDnsCheck(false), 4500);
+  });
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") {
-      runAdGuardDnsCheck(false);
+      window.__htvLastVisibleAt = Date.now();
+      setTimeout(() => runAdGuardDnsCheck(false), 4500);
       pingFirebaseAnalytics(false);
       pollBroadcasts();
       syncFirebaseAll();
       if (!fbIosStream || fbIosStream.readyState === 2) startFirebaseRealtimeStreams();
     }
   });
-  setInterval(() => runAdGuardDnsCheck(false), 10000);
+  setInterval(() => runAdGuardDnsCheck(false), 180000);
   setInterval(() => pingFirebaseAnalytics(false), 180000);
   setInterval(pollBroadcasts, 15000);
   setInterval(syncFirebaseAll, 15000);
