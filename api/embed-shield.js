@@ -20,7 +20,7 @@ export default function handler(req) {
   const reqUrl = new URL(req.url);
 
   if (reqUrl.searchParams.get("ping") === "1") {
-    return new Response(JSON.stringify({ ok: false, disabled: true, version: "5.5.0" }), {
+    return new Response(JSON.stringify({ ok: false, disabled: true, version: "5.6.0" }), {
       status: 200,
       headers: {
         "Content-Type": "application/json; charset=utf-8",
@@ -40,7 +40,7 @@ export default function handler(req) {
     } catch {}
   }
 
-  return new Response("HANNUTV Direct Clean Mode Active (v5.5.0)", {
+  return new Response("HANNUTV Direct Clean Mode Active (v5.6.0)", {
     status: 200,
     headers: { "Content-Type": "text/plain; charset=utf-8", "Access-Control-Allow-Origin": "*" }
   });
