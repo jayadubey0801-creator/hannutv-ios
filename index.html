@@ -1488,15 +1488,9 @@
   }
 
 
-  /* ==================== v6.1 iOS HOME SCREEN PWA HARDWARE VIDEO LAYER FIX & 10s SPONSOR GATE ==================== */
-  body.is-ios.modal-open {
-    position: static !important;
-    overflow: hidden !important;
-    height: 100dvh !important;
-  }
+  /* ==================== v4.3 iOS HARDWARE VIDEO LAYER FIX & 10s SPONSOR GATE ==================== */
   body.is-ios .player-overlay {
     overflow: hidden !important;
-    height: 100dvh !important;
   }
   body.is-ios .player-topbar {
     position: relative !important;
@@ -1510,23 +1504,11 @@
     position: relative !important;
     top: auto !important;
     flex-shrink: 0 !important;
-    width: 100% !important;
-    height: 56.25vw !important;
-    max-height: 44dvh !important;
-    min-height: 220px !important;
-    overflow: hidden !important;
+    min-height: 215px;
     background: #000;
   }
-  body.is-ios .player-stage iframe,
-  body.is-ios .player-stage video {
-    position: absolute !important;
-    top: 0 !important;
-    left: 0 !important;
-    width: 100% !important;
-    height: 100% !important;
-    background: #000 !important;
-    transform: translateZ(0);
-    -webkit-transform: translateZ(0);
+  body.is-ios .player-stage iframe {
+    background: transparent !important;
   }
   body.is-ios .ambient-bar {
     position: relative !important;
@@ -2067,7 +2049,7 @@
     <div class="wl-empty-card" id="homeWlEmpty">
       <div style="min-width:0;">
         <div style="font-size:13px;font-weight:800;color:#fff;">Save Movies &amp; Series to Watch Later</div>
-        <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">Tap <b>+ Save Watchlist</b> in the Player or Details page to see your saved titles here.</div>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">Player ya Details me <b>+ Save Watchlist</b> dabao, sab yaha dikhega.</div>
       </div>
       <button class="btn-ghost" style="height:34px;padding:0 12px;font-size:11.5px;flex-shrink:0;" onclick="openExploreWith('movie','')">Browse</button>
     </div>
@@ -2468,7 +2450,7 @@
     <!-- Multi-Server Switcher with Per-Server Strict Popup Shield -->
     <div class="server-box" id="plServerBox">
       <div class="server-box-head">
-        <span>Server: <small style="color:var(--green);font-weight:800;" id="plActiveSrv">Alpha</small></span>
+        <span>Server: <small style="color:var(--green);font-weight:800;" id="plActiveSrv">VS Orion</small></span>
         <div style="display:flex;align-items:center;gap:6px;">
           <button class="shield-pill" style="background:rgba(255,45,85,0.16);color:#ff6b86;border-color:rgba(255,45,85,0.4);" onclick="switchNextServer()">Next &#8594;</button>
           <button class="shield-pill" id="adShieldBtn" onclick="toggleCleanFilterMode()" title="Filter Clean 0-Popup Servers vs All 16">
@@ -2479,7 +2461,7 @@
       </div>
       <div class="bot-alert-bar" id="popupGuardBar">
         <span id="popupGuardMsg">Popup blocked on backup server</span>
-        <button class="bot-switch-btn" onclick="switchToAlphaClean()">Switch to Alpha HD</button>
+        <button class="bot-switch-btn" onclick="switchToAlphaClean()">Switch to VS Orion</button>
       </div>
       <div class="server-pills" id="plServerPills"></div>
     </div>
@@ -2591,7 +2573,7 @@
         <div class="sponsor-gate-card" id="adFsBlockedBox">
           <div style="font-size:14.5px;font-weight:900;color:#fff;">Tap to Open Sponsorship</div>
           <div style="font-size:12px;color:rgba(248,247,252,0.84);line-height:1.45;" id="sponsorStayMsg">
-            Open the sponsor page and stay on it for <b>at least 10 seconds</b>. Returning early will reset the timer.
+            Sponsor website khol kar <b>poore 10 second</b> us page par ruko. 10 second se pehle wapas aane par dubara open karna padega.
           </div>
 
           <!-- Red Warning shown when user comes back BEFORE 10 seconds! -->
@@ -2686,15 +2668,15 @@
         <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:6px;">Safari: Tap Allow &rarr; Settings &rarr; Profile Downloaded &rarr; Install</div>
       </div>
       <div style="background:rgba(52,211,153,0.12);border:1px solid rgba(52,211,153,0.34);border-radius:12px;padding:10px 12px;font-size:12px;color:#d1fae5;line-height:1.45;margin-bottom:10px;" id="instBrowserHint">
-        <b>iPhone Safari:</b> No file download needed — follow these 2 quick steps to add HANNUTV to your Home Screen:
+        <b>iPhone Safari:</b> Kisi file ko download karne ki zaroorat nahi hai — bas niche ke 2 steps se sidha Home Screen app icon ban jayega:
       </div>
       <div class="step-item">
         <div class="step-num">1</div>
-        <div class="step-txt" id="instStep1Txt">Tap the <b>Share (&#8593;)</b> button in the bottom bar of Safari.</div>
+        <div class="step-txt" id="instStep1Txt">Safari ke bottom bar me beech wale <b>Share (&#8593;)</b> icon par tap karo.</div>
       </div>
       <div class="step-item">
         <div class="step-num">2</div>
-        <div class="step-txt">Scroll down and tap <b>Add to Home Screen</b> &rarr; <b>Add</b>. HANNUTV will appear as a full-screen app on your Home Screen.</div>
+        <div class="step-txt">Niche scroll karke <b>Add to Home Screen</b> &rarr; <b>Add</b> dabao. HANNUTV full-screen app icon Home Screen par aa jayega!</div>
       </div>
       <div class="safari-arrow-bounce" id="safariBounce">&#8595; Tap Safari Share (&#8593;) Icon Below &#8595;</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">
@@ -2819,17 +2801,17 @@
       <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#FF2D55" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="9" y1="9" x2="15" y2="15"/><line x1="15" y1="9" x2="9" y2="15"/></svg>
     </div>
     <span class="maint-badge" id="dnsLockBadge">PRIVATE DNS / ADGUARD DETECTED</span>
-    <h2 style="font-size:21px;font-weight:900;line-height:1.22;color:#fff;" id="dnsLockTitle">Turn Off Private DNS / AdBlocker</h2>
+    <h2 style="font-size:21px;font-weight:900;line-height:1.22;color:#fff;" id="dnsLockTitle">AdBlocker / Private DNS Band Karo</h2>
     <p style="font-size:13px;color:#fecdd3;line-height:1.5;" id="dnsLockReason">
-      A <b>Private DNS / AdGuard / AdBlocker</b> is enabled on your device. Please turn it <b>OFF</b> to continue using HANNUTV.
+      Aapke phone me <b>Private DNS / AdGuard / AdBlocker</b> chalu hai. HANNUTV chalane ke liye ise <b>OFF</b> karna zaroori hai.
     </p>
     <div class="dns-step-box">
-      <div style="margin-bottom:8px;"><b>&#128241; Android (Private DNS):</b><br/>Settings &rarr; Network &amp; Internet / Connections &rarr; <b>Private DNS</b> &rarr; select <b>Off</b> or <b>Automatic</b> (remove AdGuard DNS).</div>
-      <div style="margin-bottom:8px;"><b>&#63743; iPhone / iPad (DNS / AdGuard):</b><br/>Settings &rarr; General &rarr; VPN &amp; Device Management &rarr; <b>DNS</b> &rarr; select <b>Automatic</b>, and disable AdGuard or Safari Content Blockers.</div>
-      <div><b>&#127760; Browser (Brave / AdBlock):</b><br/>Turn <b>OFF</b> Brave Shields or any AdBlock extension for this site.</div>
+      <div style="margin-bottom:8px;"><b>&#128241; Android (Private DNS):</b><br/>Settings &rarr; Network / Connection &rarr; <b>Private DNS</b> &rarr; <b>Off</b> ya <b>Automatic</b> karo (AdGuard DNS hatao).</div>
+      <div style="margin-bottom:8px;"><b>&#63743; iPhone / iPad (DNS / AdGuard):</b><br/>Settings &rarr; General &rarr; VPN &amp; Device Management &rarr; <b>DNS</b> &rarr; <b>Automatic</b> karo aur AdGuard / Safari Content Blockers band karo.</div>
+      <div><b>&#127760; Browser (Brave / AdBlock):</b><br/>Brave Shields ya AdBlock extension is site ke liye <b>OFF</b> karo.</div>
     </div>
-    <button class="btn-play" id="dnsRecheckBtn" style="width:100%;max-width:none;height:46px;" onclick="recheckAdGuardDnsLock()">&#8635; I Turned It Off — Recheck &amp; Unlock</button>
-    <div style="font-size:11px;color:var(--muted);" id="dnsLockHint">HANNUTV and video servers will unlock immediately once Private DNS / AdGuard is disabled.</div>
+    <button class="btn-play" id="dnsRecheckBtn" style="width:100%;max-width:none;height:46px;" onclick="recheckAdGuardDnsLock()">&#8635; Maine Band Kar Diya — Recheck &amp; Unlock</button>
+    <div style="font-size:11px;color:var(--muted);" id="dnsLockHint">Private DNS / AdGuard OFF karte hi app aur player turant chal jayenge.</div>
   </div>
 </div>
 
@@ -2908,15 +2890,15 @@ const KIDS_HUBS = [
 // 14 Embed-Compatible Multi-Audio / Multi-Dub Streaming Servers
 const IOS_ICON_B64 = "iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAEnElEQVR4nO3dS24TWxSG0Yp1G0A63EHQZRZMgUEyhcyCbgaRlpUmt3EVZIgf51Tt86jttSR6yC6iT7+PHRs/fPrw+dcy2PHLt9GXQIDH56fRl7A8jAhawPdhRODdghbxfesVd9OgRcw5LeNuErSQKdEi7EP0DYqZUi1aCVtoIbNF1FqHLLSY2SqqoU0LHRnyDK9hst4sLawOeus/QMC5jepjVdBrL1bE96lnL9VBr7k4IbMsfdqpCrr2goTMOS07Kn6VQ8xEqW2jpr2iha65QSFTI7qtmwstZlqqaaakxbBffYuZtSLbuRp06TqLma1KG7rV5MWgxUxvEVFvOnKImWhbmzobdMk6i5lWStq61Oi7oL1zjr041+qqI4d1prW1jf0RtKMGM1lz9Aj/CBaMVBW0daa32uZ+B+3JIHt12m7xQltnRmny9lHYg8OyOG6wf28NFy204wajlTboyEEqgiaVg/MzWRy/fLu90M7PzCLkM4WwJ/+MvoBbRhyJ9vKoNOq4OPPPx0KTiqBJRdCkImhSETSpCJpUBE0qgiYVQZOKoElF0KQiaFIRNKkImlQETSqCJhVBk4qgSUXQpCJoUhE0qQiaVARNKoImFUGTiqBJRdCkImhSETSpCJpUBE0qgiYVQZOKoDc6vr6MvgROCDqAqOch6CDH1xdhT0DQwUQ9lqAbsNbjTP+1biNEfV3a8fVlWb5+D7ktyljo1n7++P8PXQi6F1F3IeierHVzgh5B1M0IehRr3YSgRxN1KEHPwFqHEfRMRL2ZoGdjrTcR9KxEvYqgZ2atqwl6D0RdTNB7Ya2LCHpvRH2VoPfIWl/k/dB75D3WF1novRHzVRZ6L4RcxELvgZiLWeiZCbmahZ6VmFex0LMR8iYWeiZi3sxCz0DIYSz0aGIOZaFHEXITFnoEMTdjoXsScnMWuhcxd2GhWxNyV4I+4/H5qfjvHq/dzsd/t1/MtfsO+m9/MxF0A61D5jJn6GBiHstCBxHyHCx0ADHPQ9AbiXkugiYVQZOKoElF0KQiaFIRNKkImlQETSqCJhVBk4qgSUXQpCJoUhE0qQiaVARNKoImFUGTiqBJRdCkImhSETSpCJpUBE0qgiYVQZOKoElF0KQiaFIRNKkImlQETSrTfyVFzTdS3Rs/m/csNKncDNp34TGLkhYPHrbI4vH5yZGDXARNKkVBO0czWmmDh2Xx8g/799awIwepFAft2MEoNe39Dtqxg706bbfqyGGl6a22OWdoUvkj6JJjh5Wml5LW/m521UKLmtbWNvYuaE8O2YtzrZ5daEcPRlpz1Hiz6UmhqIm2tamLQZcePURNlNKWrrV5daFFTS8RMS9L4OvQomatyHZuBl3zqoeoqVXTTEmLD58+fP4Vfceld879atVT8ZGjNlBrzSUtx7F4oddeTO0FkVePdqqDXpb16yvs+9Szl1VBL8v2I4W4cxvVx+qglyX2nCzwfZulhU1Bv/EEkAgRoxbyixXrylZRDYUs9ClrTY3oMQz/CJa1plSLVsIX+pS15pyWo9c06FPivm+9Hrm7BX1K3PdhxPFzSNB/E3gOMzx/+g+aVGgk8pNqOgAAAABJRU5ErkJggg==";
 
-// Clean VidStuck Embed Builder (zero loading=2/back=true black-screen conflicts on iOS Home Screen PWA)
+// ALL 16 DIRECT FAST WORKING HD & HINDI SERVERS (v5.7 — VS Orion #1, VidBolt #2, Alpha #3, Orion #4, VidLink #5)
 function buildVidStuckUrl(t, id, s, e, srv) {
-  const base = t === "tv"
-    ? `https://vidstuck.cc/embed/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}`
-    : `https://vidstuck.cc/embed/movie/${id}`;
-  return srv ? `${base}?server=${encodeURIComponent(srv)}` : base;
+  const srvParam = srv ? `&server=${srv}` : "";
+  return t === "tv"
+    ? `https://vidstuck.cc/embed/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}?branding=HANNUTV${srvParam}&loading=2&back=true`
+    : `https://vidstuck.cc/embed/movie/${id}?branding=HANNUTV${srvParam}&loading=2&back=true`;
 }
 
-// Clean Official VidBolt Embed Builder (bare URL for maximum iOS Home Screen & Web compatibility)
+// Official VidBolt Embed Builder (Movie / TV / Anime AniList / MAL + Hindi Audio + Native Mobile Sheets!)
 const VIDBOLT_ORIGIN = "https://vidbolt.pro";
 function buildVidBoltUrl(t, id, s, e, title, anilistId, malId, resumeSec) {
   let base = "";
@@ -2929,10 +2911,20 @@ function buildVidBoltUrl(t, id, s, e, title, anilistId, malId, resumeSec) {
   } else {
     base = `${VIDBOLT_ORIGIN}/movie/${id}`;
   }
-  if (resumeSec && resumeSec > 10) {
-    return `${base}?startAt=${Math.floor(resumeSec)}`;
+  const params = new URLSearchParams();
+  params.set("theme", "FF2D55");
+  params.set("autoPlay", "true");
+  params.set("audio", "hindi");
+  params.set("title", "false");
+  const isMobile = (typeof DEVICE !== "undefined" && (DEVICE.isIOS || DEVICE.isAndroid));
+  if (isMobile) {
+    params.set("mobileSheets", "true");
+    params.set("landscape", "true");
   }
-  return base;
+  if (resumeSec && resumeSec > 10) {
+    params.set("startAt", String(Math.floor(resumeSec)));
+  }
+  return `${base}?${params.toString()}`;
 }
 
 // Clean VidFast.vc builder with autoPlay, theme, nextButton, autoNext & startAt resume
@@ -2971,30 +2963,32 @@ function buildVidRiftUrl(t, id, s, e, title, anilistId) {
   params.set("download", "1");
   params.set("brand", "HANNUTV");
   params.set("brandColor", "#FF2D55");
+  const isMobile = (typeof DEVICE !== "undefined" && (DEVICE.isIOS || DEVICE.isAndroid));
+  if (isMobile) params.set("mobileSheets", "true");
   return `${base}?${params.toString()}`;
 }
 
-// ALL 16 WORKING SERVERS (iOS Home Screen Safe — Alpha #1, Orion #2, VidLink #3, Andromeda #4, VS Orion #5)
+// ALL 16 CLEAN WORKING SERVERS (v5.7 — VS Orion #1, VidBolt #2, Alpha #3, Orion #4, VidLink #5)
 const SERVERS = [
-  // ---- #1 DEFAULT & TOP PROVEN FAST HD SERVERS ----
-  { id: "vidfast",      name: "Alpha",       tag: "#1 1080p · Clean HD", clean: true,  sandbox: false, iosRank: 1,  pcRank: 1,  url: (t,id,s,e,title,anilistId,imdbId,resumeSec) => buildVidFastVcUrl(t, id, s, e, resumeSec) },
-  { id: "vidcore",      name: "Orion",       tag: "#2 Fast · Clean HD",  clean: true,  sandbox: false, iosRank: 2,  pcRank: 2,  url: (t,id,s,e) => t==='tv' ? `https://vidcore.net/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}?autoPlay=true` : `https://vidcore.net/movie/${id}?autoPlay=true` },
-  { id: "vidlink",      name: "VidLink",     tag: "#3 Auto HD · Clean",  clean: true,  sandbox: false, iosRank: 3,  pcRank: 3,  url: (t,id,s,e) => t==='tv' ? `https://vidlink.pro/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}?autoplay=true&title=false&primaryColor=FF2D55` : `https://vidlink.pro/movie/${id}?autoplay=true&title=false&primaryColor=FF2D55` },
-  { id: "vs_andromeda", name: "Andromeda",   tag: "#4 iOS · Fast HD",    clean: true,  sandbox: false, iosRank: 4,  pcRank: 4,  url: (t,id,s,e) => buildVidStuckUrl(t, id, s, e, "andromeda") },
-  { id: "vs_orion",     name: "VS Orion",    tag: "#5 Ultra Fast · HD",  clean: true,  sandbox: false, iosRank: 5,  pcRank: 5,  url: (t,id,s,e) => buildVidStuckUrl(t, id, s, e, "orion") },
-  { id: "vidstuck",     name: "VidStuck",    tag: "#6 Auto · Fast HD",   clean: true,  sandbox: false, iosRank: 6,  pcRank: 6,  url: (t,id,s,e) => buildVidStuckUrl(t, id, s, e, "") },
+  // ---- #1 DEFAULT & TOP CLEAN HD SERVERS ----
+  { id: "vs_orion",     name: "VS Orion",    tag: "#1 Ultra Fast · HD",  clean: true,  sandbox: false, iosRank: 1,  pcRank: 1,  url: (t,id,s,e) => buildVidStuckUrl(t, id, s, e, "orion") },
+  { id: "vidbolt",      name: "VidBolt",     tag: "#2 Hindi · Auto HD",  clean: true,  sandbox: false, iosRank: 2,  pcRank: 2,  url: (t,id,s,e,title,anilistId,imdbId,resumeSec,malId) => buildVidBoltUrl(t, id, s, e, title, anilistId, malId, resumeSec) },
+  { id: "vidfast",      name: "Alpha",       tag: "1080p · Clean HD",    clean: true,  sandbox: false, iosRank: 3,  pcRank: 3,  url: (t,id,s,e,title,anilistId,imdbId,resumeSec) => buildVidFastVcUrl(t, id, s, e, resumeSec) },
+  { id: "vidcore",      name: "Orion",       tag: "Fast · Clean HD",     clean: true,  sandbox: false, iosRank: 4,  pcRank: 4,  url: (t,id,s,e) => t==='tv' ? `https://vidcore.net/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}?autoPlay=true` : `https://vidcore.net/movie/${id}?autoPlay=true` },
+  { id: "vidlink",      name: "VidLink",     tag: "Auto HD · Clean",     clean: true,  sandbox: false, iosRank: 5,  pcRank: 5,  url: (t,id,s,e) => t==='tv' ? `https://vidlink.pro/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}?autoplay=true&title=false&primaryColor=FF2D55` : `https://vidlink.pro/movie/${id}?autoplay=true&title=false&primaryColor=FF2D55` },
+  { id: "vs_andromeda", name: "Andromeda",   tag: "iOS · Fast HD",       clean: true,  sandbox: false, iosRank: 6,  pcRank: 6,  url: (t,id,s,e) => buildVidStuckUrl(t, id, s, e, "andromeda") },
+  { id: "vidstuck",     name: "VidStuck",    tag: "Auto · Fast HD",      clean: true,  sandbox: false, iosRank: 7,  pcRank: 7,  url: (t,id,s,e) => buildVidStuckUrl(t, id, s, e, "") },
+  { id: "vidrift",      name: "VidRift",     tag: "Multi-Audio · DL",    clean: true,  sandbox: false, iosRank: 8,  pcRank: 8,  url: (t,id,s,e,title,anilistId) => buildVidRiftUrl(t, id, s, e, title, anilistId) },
 
-  // ---- HINDI MULTI-DUB & BACKUP SERVERS ----
-  { id: "nontongo",     name: "Nontongo",    tag: "Hindi · Multi-Dub",   clean: false, sandbox: false, iosRank: 7,  pcRank: 7,  url: (t,id,s,e) => t==='tv' ? `https://www.nontongo.win/embed/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}` : `https://www.nontongo.win/embed/movie/${id}` },
-  { id: "vidbolt",      name: "VidBolt",     tag: "Multi-Audio · Alt",   clean: true,  sandbox: false, iosRank: 8,  pcRank: 8,  url: (t,id,s,e,title,anilistId,imdbId,resumeSec,malId) => buildVidBoltUrl(t, id, s, e, title, anilistId, malId, resumeSec) },
-  { id: "vidrift",      name: "VidRift",     tag: "Multi-Audio · DL",    clean: true,  sandbox: false, iosRank: 9,  pcRank: 9,  url: (t,id,s,e,title,anilistId) => buildVidRiftUrl(t, id, s, e, title, anilistId) },
+  // ---- HINDI MULTI-DUB & HIGH-SPEED BACKUP SERVERS ----
+  { id: "nontongo",     name: "Nontongo",    tag: "Hindi · Multi-Dub",   clean: false, sandbox: false, iosRank: 9,  pcRank: 9,  url: (t,id,s,e) => t==='tv' ? `https://www.nontongo.win/embed/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}` : `https://www.nontongo.win/embed/movie/${id}` },
   { id: "vs_centaurus", name: "Centaurus",   tag: "Series · HD",         clean: true,  sandbox: false, iosRank: 10, pcRank: 10, onlyType: "tv", url: (t,id,s,e) => buildVidStuckUrl(t, id, s, e, "centaurus") },
   { id: "vs_ursa",      name: "Ursa",        tag: "HD Stream",           clean: true,  sandbox: false, iosRank: 11, pcRank: 11, url: (t,id,s,e) => buildVidStuckUrl(t, id, s, e, "ursa") },
   { id: "vs_milkyway",  name: "MilkyWay",    tag: "HD Stream",           clean: true,  sandbox: false, iosRank: 12, pcRank: 12, url: (t,id,s,e) => buildVidStuckUrl(t, id, s, e, "milkyway") },
   { id: "vs_atlas",     name: "Atlas",       tag: "HD Stream",           clean: true,  sandbox: false, iosRank: 13, pcRank: 13, url: (t,id,s,e) => buildVidStuckUrl(t, id, s, e, "atlas") },
   { id: "vs_daedalus",  name: "Daedalus",    tag: "HD Stream",           clean: true,  sandbox: false, iosRank: 14, pcRank: 14, url: (t,id,s,e) => buildVidStuckUrl(t, id, s, e, "daedalus") },
   { id: "vs_aquarius",  name: "Aquarius",    tag: "HD Stream",           clean: true,  sandbox: false, iosRank: 15, pcRank: 15, url: (t,id,s,e) => buildVidStuckUrl(t, id, s, e, "aquarius") },
-  { id: "twoembed",     name: "2Embed",      tag: "Backup HD",           clean: false, sandbox: false, iosRank: 16, pcRank: 16, url: (t,id,s,e) => t==='tv' ? `https://www.2embed.cc/embedtv/${id}?s=${Math.max(1, s || 1)}&e=${Math.max(1, e || 1)}` : `https://www.2embed.cc/embed/${id}` }
+  { id: "twoembed",     name: "2Embed",      tag: "Backup HD",           clean: false, sandbox: false, iosRank: 16, pcRank: 16, url: (t,id,s,e) => t==='tv' ? `https://www.2embed.cc/embedtv/${id}&s=${Math.max(1, s || 1)}&e=${Math.max(1, e || 1)}` : `https://www.2embed.cc/embed/${id}` }
 ];
 
 const DEFAULT_IOS_CONTROL = {
@@ -3010,7 +3004,7 @@ const DEFAULT_IOS_CONTROL = {
   stopAllServers: false,
   serversPausedMsg: "Video servers are temporarily paused for an update. Please check back in a few minutes.",
   disabledServers: {},
-  defaultServer: "vidfast",
+  defaultServer: "vs_orion",
   sponsorStaySec: 10,
   notifPromptEnabled: true,
   updatedAt: 0
@@ -3039,13 +3033,9 @@ function getActiveServers() {
 
 function getDefaultServerIndex() {
   const list = getActiveServers();
-  const rawDef = (iosControl && iosControl.defaultServer) || "vidfast";
-  const isIosHome = (typeof DEVICE !== "undefined" && DEVICE.isIOS && DEVICE.isStandalone);
-  let defId = (!rawDef || rawDef === "screenscape") ? "vidfast" : rawDef;
-  // On iPhone Home Screen PWA, prefer native-HLS Alpha over vs_orion/vidbolt as initial launch server to prevent black screens
-  if (isIosHome && (defId === "vs_orion" || defId === "vidbolt")) {
-    defId = "vidfast";
-  }
+  const rawDef = (iosControl && iosControl.defaultServer) || "vs_orion";
+  // Always launch VS Orion #1 (overrides legacy screenscape/vidrift/vidfast defaults)
+  const defId = (!rawDef || rawDef === "screenscape" || rawDef === "vidrift" || rawDef === "vidfast") ? "vs_orion" : rawDef;
   const idx = list.findIndex(s => s.id === defId);
   return idx >= 0 ? idx : 0;
 }
@@ -3105,25 +3095,21 @@ window.addEventListener("beforeinstallprompt", e => {
 // ==================== MODAL SCROLL LOCK (PRESERVES SCROLL!) ====================
 let savedScrollY = 0;
 function anyModalOpen() {
-  return ["playerOverlay", "detailModal", "hubModal", "downloadModal", "installModal", "notifModal", "actorModal", "updateModal", "historyModal", "watchlistModal", "vidriftSheetModal", "maintLock", "dnsBlockLock", "adGate"]
+  return ["playerOverlay", "detailModal", "hubModal", "downloadModal", "installModal", "notifModal", "actorModal", "updateModal", "historyModal", "watchlistModal", "vidriftSheetModal"]
     .some(id => document.getElementById(id)?.classList.contains("open"));
 }
 function lockBodyScroll() {
   if (document.body.classList.contains("modal-open")) return;
   savedScrollY = window.scrollY || window.pageYOffset || 0;
   document.body.classList.add("modal-open");
-  if (!document.body.classList.contains("is-ios")) {
-    document.body.style.top = (-savedScrollY) + "px";
-  }
+  document.body.style.top = (-savedScrollY) + "px";
 }
 function unlockBodyScrollIfNone() {
   if (anyModalOpen()) return;
   if (!document.body.classList.contains("modal-open")) return;
   document.body.classList.remove("modal-open");
   document.body.style.top = "";
-  if (!document.body.classList.contains("is-ios")) {
-    window.scrollTo(0, savedScrollY);
-  }
+  window.scrollTo(0, savedScrollY);
 }
 
 // ==================== SMART OS AUTO-DETECTION ====================
@@ -3293,14 +3279,13 @@ function copyAdsterraWhitelist() {
 function showPopupGuardAlert(count) {
   const bar = document.getElementById("popupGuardBar");
   const msg = document.getElementById("popupGuardMsg");
-  const btn = bar ? bar.querySelector(".bot-switch-btn") : null;
   const list = getActiveServers();
   const cur = (currentPlay && list[currentPlay.serverIdx]) || null;
-  if (!bar || !msg || !cur) return;
-  const targetName = cur.id === "vidfast" ? "Orion" : "Alpha";
-  msg.textContent = `Shield caught popup attempt on ${cur.name} (${count}) — switch to ${targetName} HD`;
-  if (btn) btn.textContent = `Switch to ${targetName}`;
-  bar.classList.add("show");
+  if (!bar || !msg) return;
+  if (cur && cur.id !== "vs_orion") {
+    msg.textContent = `Shield caught popup attempt on ${cur.name} (${count}) — switch to VS Orion`;
+    bar.classList.add("show");
+  }
 }
 
 function hidePopupGuardAlert() {
@@ -3311,13 +3296,11 @@ function switchToAlphaClean() {
   if (!currentPlay || currentPlay.mode !== "tmdb") return;
   hidePopupGuardAlert();
   const list = getActiveServers();
-  const cur = list[currentPlay.serverIdx];
-  const targetId = (cur && cur.id === "vidfast") ? "vidcore" : "vidfast";
-  const idx = list.findIndex(s => s.id === targetId);
+  const idx = list.findIndex(s => s.id === "vs_orion");
   currentPlay.serverIdx = idx >= 0 ? idx : 0;
   renderServerPills();
   loadSelectedServer();
-  toast("Switched to " + list[currentPlay.serverIdx].name + " Clean HD!");
+  toast("Switched to VS Orion (#1 Fast HD!)");
 }
 
 // Layer 1: Disguised Native window.open, Anchor.click & Form.submit Killer (100% whitelisted during AD_GATE!)
@@ -3461,14 +3444,12 @@ function recreatePlayerIframe(useSandbox) {
   }
   const ifr = document.createElement("iframe");
   ifr.id = "playerIframe";
-  ifr.setAttribute("allow", "autoplay; fullscreen; encrypted-media; picture-in-picture; accelerometer; gyroscope; clipboard-write; web-share");
-  ifr.setAttribute("allowfullscreen", "true");
-  ifr.setAttribute("webkitallowfullscreen", "true");
-  ifr.setAttribute("playsinline", "true");
-  ifr.setAttribute("webkit-playsinline", "true");
+  ifr.setAttribute("allow", "autoplay; fullscreen; encrypted-media; picture-in-picture; accelerometer; gyroscope; clipboard-write");
+  ifr.setAttribute("allowfullscreen", "");
+  ifr.setAttribute("webkitallowfullscreen", "");
+  ifr.setAttribute("playsinline", "");
   ifr.setAttribute("loading", "eager");
   ifr.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
-  ifr.style.cssText = "position:absolute;top:0;left:0;width:100%;height:100%;border:0;display:block;background:#000;";
   if (useSandbox) {
     ifr.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-presentation");
   }
@@ -3805,16 +3786,9 @@ async function pingFirebaseAnalytics(isFirstOpen) {
     const geo = await getGeoInfo();
     let sessions = parseInt(localStorage.getItem("htv_sessions") || "0", 10);
     if (isFirstOpen) { sessions++; localStorage.setItem("htv_sessions", String(sessions)); }
-    const activeSrvs = (typeof getActiveServers === "function") ? getActiveServers() : [];
-    const curSrvObj = (currentPlay && currentPlay.mode === "tmdb" && activeSrvs[currentPlay.serverIdx]) ? activeSrvs[currentPlay.serverIdx] : null;
-    const isPlayerOpen = Boolean(document.getElementById("playerOverlay")?.classList.contains("open") && currentPlay);
-    const onlineType = DEVICE.isIOS
-      ? (DEVICE.isStandalone ? "iphone_home" : "iphone_web")
-      : (DEVICE.isAndroid ? (DEVICE.isStandalone ? "android_pwa" : "android_web") : "desktop_web");
     const payload = {
       id: uid,
       platform: DEVICE.platform,      // "ios" for iPhone/iPad, "web" for browsers
-      onlineType,
       iosPwa: DEVICE.isIOS && DEVICE.isStandalone,
       notifPermission: ("Notification" in window) ? Notification.permission : "unsupported",
       model: DEVICE.model,
@@ -3824,8 +3798,6 @@ async function pingFirebaseAnalytics(isFirstOpen) {
       country: geo.country,
       countryCode: geo.cc,
       city: geo.city,
-      watchingTitle: isPlayerOpen ? (currentPlay.title || "") : "",
-      watchingServer: isPlayerOpen ? (curSrvObj ? curSrvObj.name : (currentPlay.mode === "iptv" ? "Live TV" : "Direct")) : "",
       sessions: Math.max(1, sessions),
       lastSeen: Date.now()
     };
@@ -4142,43 +4114,7 @@ async function openFbDashboardItem(it) {
 let fbIosStream = null;
 let fbBcStream = null;
 
-let __oneSignalLoadedId = "";
-function maybeBootOneSignalPush(appId) {
-  const clean = String(appId || "").trim();
-  if (!clean || __oneSignalLoadedId === clean || location.protocol !== "https:") return;
-  __oneSignalLoadedId = clean;
-  try {
-    window.OneSignalDeferred = window.OneSignalDeferred || [];
-    window.OneSignalDeferred.push(async function(OneSignal) {
-      await OneSignal.init({ appId: clean, allowLocalhostAsSecureOrigin: false });
-      try { if (OneSignal.Notifications && OneSignal.Notifications.requestPermission) OneSignal.Notifications.requestPermission(); } catch {}
-    });
-    const sc = document.createElement("script");
-    sc.src = "https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js";
-    sc.defer = true;
-    document.head.appendChild(sc);
-  } catch {}
-}
-
-function getMyBanInfo() {
-  const uid = getDeviceUid();
-  const map = (liveConfig && liveConfig.bannedUids && typeof liveConfig.bannedUids === "object") ? liveConfig.bannedUids : null;
-  return (map && map[uid]) ? map[uid] : null;
-}
-
-function isGeoBlockedCountry() {
-  const raw = (iosControl && iosControl.blockedCountries) ? String(iosControl.blockedCountries).trim() : "";
-  if (!raw) return false;
-  try {
-    const cached = JSON.parse(localStorage.getItem("htv_geo") || "null");
-    const cc = cached && cached.cc ? String(cached.cc).toUpperCase() : "";
-    if (!cc || cc === "UN") return false;
-    return raw.toUpperCase().split(/[,\s]+/).filter(Boolean).includes(cc);
-  } catch { return false; }
-}
-
 function isRemoteLockActive() {
-  if (getMyBanInfo() || isGeoBlockedCountry()) return true;
   if (liveConfig && liveConfig.maintenanceEnabled) return true;
   if (!iosControl || !iosControl.appStopped) return false;
   const tgt = String(iosControl.target || "ios").toLowerCase();
@@ -4189,7 +4125,6 @@ function isRemoteLockActive() {
 }
 
 function applyRemoteIosControl() {
-  if (liveConfig && liveConfig.oneSignalAppId) maybeBootOneSignalPush(liveConfig.oneSignalAppId);
   // 1. Live Sponsor Stay Timer sync
   const staySec = parseInt(iosControl.sponsorStaySec, 10);
   if (!isNaN(staySec) && staySec >= 3 && staySec <= 60) {
@@ -4209,18 +4144,17 @@ function applyRemoteIosControl() {
     if (document.getElementById("playerOverlay")?.classList.contains("open")) {
       closePlayer();
     }
-    const banObj = getMyBanInfo();
-    const useIos = !banObj && Boolean(iosControl && iosControl.appStopped);
-    const mode = banObj ? "maintenance" : (useIos ? String(iosControl.mode || "maintenance").toLowerCase() : "maintenance");
-    const badgeTxt = banObj ? "ACCESS RESTRICTED" : (useIos
+    const useIos = Boolean(iosControl && iosControl.appStopped);
+    const mode = useIos ? String(iosControl.mode || "maintenance").toLowerCase() : "maintenance";
+    const badgeTxt = useIos
       ? (iosControl.lockBadge || (mode === "update" ? "UPDATE IN PROGRESS" : mode === "custom" ? "IMPORTANT NOTICE" : "MAINTENANCE MODE"))
-      : "MAINTENANCE MODE");
-    const titleTxt = banObj ? "Device Restricted" : (useIos
+      : "MAINTENANCE MODE";
+    const titleTxt = useIos
       ? (iosControl.lockTitle || (mode === "update" ? "HANNUTV Updating..." : "HANNUTV Maintenance"))
-      : "HANNUTV Maintenance");
-    const msgTxt = banObj ? (banObj.reason || "Your device has been restricted by HANNUTV Admin.") : (useIos
+      : "HANNUTV Maintenance";
+    const msgTxt = useIos
       ? (iosControl.lockMessage || DEFAULT_IOS_CONTROL.lockMessage)
-      : (liveConfig.maintenanceMsg || DEFAULT_CONFIG.maintenanceMsg));
+      : (liveConfig.maintenanceMsg || DEFAULT_CONFIG.maintenanceMsg);
 
     if (mBadge) {
       mBadge.textContent = badgeTxt;
@@ -4365,18 +4299,12 @@ function dismissIosNotifBar() {
 
 // ==================== LOCK-SCREEN & LIVE NOTIFICATIONS (SERVICE WORKER POWERED) ====================
 function isBroadcastForMe(m) {
-  const uid = getDeviceUid();
-  if (m.targetUid && String(m.targetUid).trim()) {
-    return String(m.targetUid).trim() === uid;
-  }
   const t = String(m.target || "all").toLowerCase();
   if (t === "all") return true;
-  if (t === "ios_home") return DEVICE.isIOS && DEVICE.isStandalone;
-  if (t === "website") return !DEVICE.isStandalone;
   if (t === "ios") return DEVICE.isIOS;
   if (t === "web") return !DEVICE.isIOS;
   if (t === "ios_web") return true;
-  if (t === "mobile") return DEVICE.isIOS || DEVICE.isAndroid;
+  if (t === "mobile") return true;
   return false;
 }
 
@@ -4428,36 +4356,23 @@ async function enableOsNotifications() {
 async function fireSystemNotification(m) {
   try {
     if (!("Notification" in window) || Notification.permission !== "granted") return;
-    const nTitle = m.title || "HANNUTV Alert";
-    const nBody = m.body || m.message || "";
-    const nTag = "hannutv-bc-" + (m.id || Date.now());
-    const nUrl = m.url || m.link || "./index.html";
     if (swReg && swReg.showNotification) {
-      const nOpts = {
-        body: nBody,
+      await swReg.showNotification(m.title || "HANNUTV Alert", {
+        body: m.body || "",
         icon: "./icon-192.png",
         badge: "./icon-192.png",
-        tag: nTag,
+        tag: "hannutv-bc-" + (m.id || Date.now()),
         renotify: true,
-        requireInteraction: true,
-        silent: false,
-        vibrate: [200, 100, 200],
-        actions: [{ action: "open", title: m.buttonText || "Watch Now" }],
-        data: { url: nUrl }
-      };
-      if (m.image && /^https?:\/\//i.test(m.image)) nOpts.image = m.image;
-      try {
-        await swReg.showNotification(nTitle, nOpts);
-      } catch {
-        await swReg.showNotification(nTitle, { body: nBody, icon: "./icon-192.png", badge: "./icon-192.png", tag: nTag, data: { url: nUrl } });
-      }
+        vibrate: [180, 90, 180],
+        data: { url: m.url || "./index.html" }
+      });
       return;
     }
     if (navigator.serviceWorker && navigator.serviceWorker.controller) {
       navigator.serviceWorker.controller.postMessage({ type: "SHOW_NOTIF", payload: m });
       return;
     }
-    new Notification(nTitle, { body: nBody, icon: "./icon-192.png" });
+    new Notification(m.title || "HANNUTV", { body: m.body || "", icon: "./icon-192.png" });
   } catch {}
 }
 
@@ -4715,7 +4630,7 @@ function showStrictSponsorMode(reasonText) {
   const btn = document.getElementById("adSkipBtn");
   if (liveWrap) liveWrap.style.display = "none";
   if (pill) { pill.textContent = "10s Sponsorship Required"; pill.classList.remove("ok"); }
-  if (sub) sub.textContent = reasonText || "Open the sponsor page and stay on it for the full 10 seconds.";
+  if (sub) sub.textContent = reasonText || "Sponsor open karo aur us website par poore 10 second ruko.";
   if (btn) { btn.classList.remove("ready"); btn.classList.add("locked"); btn.textContent = "Locked · 10s"; }
 }
 
@@ -4754,11 +4669,11 @@ function resetSponsorState(showEarlyWarn, stayedSec) {
     const sTxt = Math.max(0, Math.floor(stayedSec || 0));
     if (pill) { pill.textContent = "Early Return · Reset!"; pill.classList.remove("ok"); }
     if (warn) {
-      warn.textContent = `You only stayed for ${sTxt}s! Please stay on the sponsor page for the full ${SPONSOR_STAY_SEC} seconds, then return to unlock.`;
+      warn.textContent = `Sirf ${sTxt} second ruke! Sponsor page par poore ${SPONSOR_STAY_SEC} second rehna zaroori hai — dubara 'Tap to Open Sponsorship' par click karo.`;
       warn.classList.add("show");
     }
     if (stat) { stat.style.color = "#ff6b86"; stat.textContent = `Timer Reset (0/${SPONSOR_STAY_SEC}s) — Re-open sponsor page`; }
-    toast(`Only stayed ${sTxt}s — please stay for the full ${SPONSOR_STAY_SEC}s to unlock.`);
+    toast(`Sirf ${sTxt}s ruke! Poore 10s ruko tab unlock hoga.`);
   } else {
     if (warn) warn.classList.remove("show");
     if (stat) { stat.style.color = "var(--amber)"; stat.textContent = `Stay Required: ${SPONSOR_STAY_SEC} seconds on sponsor page`; }
@@ -4818,7 +4733,7 @@ function onTapOpenSponsorship(ev) {
   const pill = document.getElementById("adStatusPill");
   if (warn) warn.classList.remove("show");
   if (pill) { pill.textContent = "Sponsor Opened · Stay 10s..."; pill.classList.remove("ok"); }
-  if (stat) { stat.style.color = "var(--amber)"; stat.textContent = `Please stay on the sponsor page for ${SPONSOR_STAY_SEC} seconds...`; }
+  if (stat) { stat.style.color = "var(--amber)"; stat.textContent = `Sponsor page par poore ${SPONSOR_STAY_SEC} second ruko...`; }
 
   clearInterval(sponsorTickId);
   sponsorTickId = setInterval(() => {
@@ -4876,22 +4791,13 @@ window.addEventListener("focus", handleSponsorReturn);
 window.addEventListener("pageshow", handleSponsorReturn);
 
 
-// ==================== ZERO-FALSE-POSITIVE PRIVATE DNS / ADGUARD DETECTOR (v6.1) ====================
+// ==================== STRICT PRIVATE DNS / ADGUARD / ADBLOCKER DETECTOR & HARD LOCK (v5.7) ====================
 window.__adBlockLocked = false;
-window.__htvLastVisibleAt = Date.now();
-window.__htvLastCleanDnsAt = 0;
 let dnsCheckInFlight = false;
-let dnsConsecutiveStrikes = 0;
 
-async function probeHostStatus(url, timeoutMs) {
-  const limit = timeoutMs || 4500;
+async function probeHostNoCors(url, timeoutMs) {
   const ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
-  const t0 = Date.now();
-  let timedOut = false;
-  const tid = setTimeout(() => {
-    timedOut = true;
-    try { ctrl && ctrl.abort(); } catch {}
-  }, limit);
+  const tid = setTimeout(() => { try { ctrl && ctrl.abort(); } catch {} }, timeoutMs || 3500);
   try {
     await fetch(url + (url.includes("?") ? "&" : "?") + "_p=" + Date.now(), {
       method: "GET",
@@ -4901,29 +4807,19 @@ async function probeHostStatus(url, timeoutMs) {
       signal: ctrl ? ctrl.signal : undefined
     });
     clearTimeout(tid);
-    return "ok";
+    return true; // DNS resolved & connection succeeded
   } catch (err) {
     clearTimeout(tid);
-    const elapsed = Date.now() - t0;
-    // Slow network / iOS wake-up timeout is NEVER an AdGuard block!
-    if (timedOut || (err && err.name === "AbortError") || elapsed >= limit - 500) {
-      return "timeout";
-    }
-    return "blocked"; // Fast NXDOMAIN / 0.0.0.0 / ERR_BLOCKED_BY_CLIENT sinkhole
+    return false; // NXDOMAIN / 0.0.0.0 / ERR_BLOCKED_BY_CLIENT / AdGuard Private DNS sinkhole!
   }
 }
 
 function checkCosmeticAdBlockBait() {
   return new Promise(resolve => {
     try {
-      // Never run layout bait while hidden or when player is active (prevents iOS WebKit false positives!)
-      if (document.visibilityState !== "visible" || document.getElementById("playerOverlay")?.classList.contains("open")) {
-        resolve(false);
-        return;
-      }
       const wrap = document.createElement("div");
       wrap.setAttribute("aria-hidden", "true");
-      wrap.style.cssText = "position:fixed;left:0;top:0;width:1px;height:1px;overflow:hidden;pointer-events:none;opacity:0.01;z-index:-9999;";
+      wrap.style.cssText = "position:fixed;left:-9999px;top:0;width:300px;height:50px;pointer-events:none;opacity:0.01;";
       wrap.innerHTML = '<div class="adsbox ad-banner pub_300x250 textads ad-slot sponsor-ad-unit" id="google_ads_iframe_bait" style="width:300px;height:50px;display:block;">&nbsp;</div>';
       document.body.appendChild(wrap);
       setTimeout(() => {
@@ -4934,15 +4830,14 @@ function checkCosmeticAdBlockBait() {
             blocked = true;
           } else {
             const cs = window.getComputedStyle(bait);
-            // ONLY flag explicit AdBlock/Brave/AdGuard CSS hiding rules — NEVER WebKit transient offsetHeight === 0!
-            if (cs.display === "none" || cs.visibility === "hidden") {
+            if (cs.display === "none" || cs.visibility === "hidden" || parseFloat(cs.opacity) === 0 || bait.offsetHeight === 0 || bait.offsetWidth === 0) {
               blocked = true;
             }
           }
         } catch {}
         try { wrap.remove(); } catch {}
         resolve(blocked);
-      }, 180);
+      }, 140);
     } catch {
       resolve(false);
     }
@@ -4951,6 +4846,7 @@ function checkCosmeticAdBlockBait() {
 
 function showDnsBlockLock(reasonTitle, reasonDetail) {
   window.__adBlockLocked = true;
+  // Immediately kill active player & stop video stream!
   if (document.getElementById("playerOverlay")?.classList.contains("open")) {
     try { closePlayer(); } catch {}
   }
@@ -4974,41 +4870,10 @@ function showDnsBlockLock(reasonTitle, reasonDetail) {
 function hideDnsBlockLock() {
   const wasLocked = window.__adBlockLocked;
   window.__adBlockLocked = false;
-  dnsConsecutiveStrikes = 0;
   const ov = document.getElementById("dnsBlockLock");
   if (ov) ov.classList.remove("open");
   unlockBodyScrollIfNone();
-  if (wasLocked) toast("Private DNS / AdBlocker OFF verified — HANNUTV unlocked!");
-}
-
-async function runSingleDnsProbe() {
-  // Step 1: Verify REAL external internet via Google static CDN (NEVER blocked by AdGuard/NextDNS/Brave!)
-  const extCtrl = await probeHostStatus("https://www.gstatic.com/generate_204", 4500);
-  if (extCtrl !== "ok") {
-    return { conclusive: false, detected: false, domBlocked: false };
-  }
-
-  // Step 2: Check Cosmetic AdBlock CSS rule + 3 independent ad-network DNS endpoints
-  const [domBlocked, p1, p2, p3] = await Promise.all([
-    checkCosmeticAdBlockBait(),
-    probeHostStatus("https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js", 4500),
-    probeHostStatus("https://securepubads.g.doubleclick.net/tag/js/gpt.js", 4500),
-    probeHostStatus("https://adservice.google.com/adsid/integrator.js", 4500)
-  ]);
-
-  // If ANY ad probe timed out (slow 4G/5G/iOS socket wake-up), do NOT accuse of Private DNS!
-  if (!domBlocked && (p1 === "timeout" || p2 === "timeout" || p3 === "timeout")) {
-    return { conclusive: false, detected: false, domBlocked: false };
-  }
-
-  // Require ALL 3 ad hosts to fast-fail with external control online (true Private DNS / AdGuard sinkhole)
-  const allThreeDnsBlocked = (p1 === "blocked" && p2 === "blocked" && p3 === "blocked");
-  return {
-    conclusive: true,
-    detected: domBlocked || allThreeDnsBlocked,
-    domBlocked,
-    allThreeDnsBlocked
-  };
+  if (wasLocked) toast("Private DNS / AdGuard OFF verified — HANNUTV Unlocked!");
 }
 
 async function runAdGuardDnsCheck(isManual) {
@@ -5017,52 +4882,49 @@ async function runAdGuardDnsCheck(isManual) {
     return false;
   }
   if (dnsCheckInFlight) return window.__adBlockLocked;
-  if (navigator.onLine === false) return false;
-  if (!isManual) {
-    // Grace period after iOS Home Screen launch / resume so network sockets settle cleanly
-    if (document.visibilityState !== "visible") return window.__adBlockLocked;
-    if ((Date.now() - window.__htvLastVisibleAt) < 2800) return window.__adBlockLocked;
-    // Never interrupt an active video stream once user is already verified clean
-    if (!window.__adBlockLocked && document.getElementById("playerOverlay")?.classList.contains("open")) return false;
-    // Skip redundant checks if already verified clean within the last 50s
-    if (!window.__adBlockLocked && (Date.now() - window.__htvLastCleanDnsAt) < 50000) return false;
-  }
-
+  if (navigator.onLine === false) return false; // User is simply offline
   dnsCheckInFlight = true;
-  try {
-    const r1 = await runSingleDnsProbe();
-    if (!r1.conclusive) return window.__adBlockLocked;
 
-    if (!r1.detected) {
-      window.__htvLastCleanDnsAt = Date.now();
+  try {
+    // Control check: verify device actually has live internet before accusing of Private DNS/AdGuard
+    const onlineCtrl = await fetch("./manifest.json?ok=" + Date.now(), { cache: "no-store" })
+      .then(r => r.ok)
+      .catch(() => false);
+    if (!onlineCtrl) return false;
+
+    // Run Cosmetic DOM Bait + 4 Real Ad/DNS Probes concurrently
+    // AdGuard DNS / Private DNS / NextDNS / Brave / Safari Content Blockers sinkhole these domains!
+    const [domBlocked, adst1, adst2, gads, dblclk] = await Promise.all([
+      checkCosmeticAdBlockBait(),
+      probeHostNoCors(`https://www.highrevenueformat.com/${ADSTERRA_BANNER_KEY}/invoke.js`, 3600),
+      probeHostNoCors(`https://www.highperformanceformat.com/${ADSTERRA_BANNER_KEY}/invoke.js`, 3600),
+      probeHostNoCors("https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js", 3600),
+      probeHostNoCors("https://securepubads.g.doubleclick.net/tag/js/gpt.js", 3600)
+    ]);
+
+    const failCount = [adst1, adst2, gads, dblclk].filter(ok => !ok).length;
+    const bothAdsterraBlocked = (!adst1 && !adst2);
+    const bothGoogleDnsBlocked = (!gads && !dblclk);
+    const detected = domBlocked || bothAdsterraBlocked || bothGoogleDnsBlocked || failCount >= 2;
+
+    if (detected) {
+      let title = "Private DNS / AdGuard Detected!";
+      let detail = "Aapke phone me <b>Private DNS (AdGuard / NextDNS)</b> ya <b>AdBlocker</b> chalu hai. HANNUTV chalane ke liye ise <b>OFF</b> karna zaroori hai.";
+      if (domBlocked && failCount < 2) {
+        title = "AdBlocker / Content Blocker Detected!";
+        detail = "Aapke browser me <b>AdGuard / Brave Shields / AdBlocker</b> chalu hai. Ise band karke <b>Recheck</b> dabao.";
+      } else if (bothAdsterraBlocked && !bothGoogleDnsBlocked) {
+        title = "Sponsor Ads Blocked (DNS / AdGuard)";
+        detail = "Aapka DNS ya AdBlocker HANNUTV ke sponsor ads block kar raha hai. <b>Private DNS / AdGuard OFF</b> karo tabhi app chalega.";
+      }
+      showDnsBlockLock(title, detail);
+      return true;
+    } else {
       hideDnsBlockLock();
       return false;
     }
-
-    // 2-Strike Double-Confirmation (automatic silent retry after 1.5s eliminates 100% of momentary glitches!)
-    if (!isManual && !window.__adBlockLocked) {
-      await new Promise(res => setTimeout(res, 1500));
-      if (document.visibilityState !== "visible" || navigator.onLine === false) return false;
-      const r2 = await runSingleDnsProbe();
-      if (!r2.conclusive || !r2.detected) {
-        if (r2.conclusive && !r2.detected) {
-          window.__htvLastCleanDnsAt = Date.now();
-          hideDnsBlockLock();
-        }
-        return false;
-      }
-    }
-
-    let title = "Private DNS / AdGuard Detected";
-    let detail = "A <b>Private DNS (AdGuard / NextDNS)</b> or <b>AdBlocker</b> is active on your device. Please turn it <b>OFF</b> to continue using HANNUTV.";
-    if (r1.domBlocked && !r1.allThreeDnsBlocked) {
-      title = "AdBlocker / Content Blocker Detected";
-      detail = "An <b>AdBlocker / Brave Shields / Safari Content Blocker</b> is active in your browser. Please disable it for this site and tap <b>Recheck</b>.";
-    }
-    showDnsBlockLock(title, detail);
-    return true;
   } catch {
-    return window.__adBlockLocked;
+    return false;
   } finally {
     dnsCheckInFlight = false;
   }
@@ -5073,13 +4935,13 @@ async function recheckAdGuardDnsLock() {
   const hint = document.getElementById("dnsLockHint");
   if (btn) btn.textContent = "Checking DNS & AdBlocker...";
   const stillBlocked = await runAdGuardDnsCheck(true);
-  if (btn) btn.innerHTML = "&#8635; I Turned It Off — Recheck &amp; Unlock";
+  if (btn) btn.innerHTML = "&#8635; Maine Band Kar Diya — Recheck &amp; Unlock";
   if (stillBlocked) {
     if (hint) {
       hint.style.color = "#ff6b86";
-      hint.textContent = "Private DNS / AdGuard is still detected. Please turn it OFF in device Settings, wait 3 seconds, and tap Recheck again.";
+      hint.textContent = "Abhi bhi Private DNS / AdGuard ON pakda gaya! Settings me jakar OFF karo aur 3 second baad dubara dabao.";
     }
-    toast("Private DNS / AdGuard is still active.");
+    toast("Abhi bhi Private DNS / AdGuard ON hai!");
   } else if (hint) {
     hint.style.color = "var(--green)";
     hint.textContent = "Verified! Unlocking HANNUTV...";
@@ -5128,7 +4990,7 @@ function runWithAdGate(itemAdsOn, label, onDone) {
   mountFsAdSlots();
   adWaitWatchdog = setTimeout(() => {
     if (!adCountdownStarted && !sponsorVerified) {
-      showStrictSponsorMode("Open the sponsor page and stay on it for the full 10 seconds.");
+      showStrictSponsorMode("Sponsor open karo aur us website par poore 10 second ruko.");
     }
   }, 4000);
 }
@@ -5137,7 +4999,7 @@ function onSkipAdClick() {
   if (!adCanSkip) {
     toast(adCountdownStarted
       ? "Wait for ad timer to finish"
-      : `Please tap "Tap to Open Sponsorship" and stay for ${SPONSOR_STAY_SEC}s first.`);
+      : `Pehle 'Tap to Open Sponsorship' khol kar ${SPONSOR_STAY_SEC}s ruko!`);
     return;
   }
   clearInterval(adTimerId);
@@ -5358,7 +5220,7 @@ function renderWatchHistoryModal() {
   const filtered = all.filter(it => histFilter === "all" || it.mediaType === histFilter);
   if (sub) sub.textContent = `${all.length} watched (${all.filter(x => x.mediaType === "movie").length} Movies · ${all.filter(x => x.mediaType === "tv").length} Series)`;
   if (!filtered.length) {
-    box.innerHTML = '<div class="empty">No movies or series in your Watch History yet. Start watching any title and it will be saved here with date &amp; episode resume.</div>';
+    box.innerHTML = '<div class="empty">Abhi tak koi movie ya series watch history me nahi hai. Koi bhi movie/series play karo, yaha date &amp; episode ke saath save ho jayegi!</div>';
     return;
   }
   box.innerHTML = "";
@@ -5495,7 +5357,7 @@ function renderWatchlistModal() {
   if (!grid) return;
   grid.innerHTML = "";
   if (!list.length) {
-    grid.innerHTML = '<div class="empty" style="grid-column:1/-1;">Your Watchlist is empty. Tap <b>+ Save Watchlist</b> in the Player or Details page to save titles.</div>';
+    grid.innerHTML = '<div class="empty" style="grid-column:1/-1;">Watchlist khali hai. Player ya Movie Details par <b>+ Save Watchlist</b> dabao!</div>';
     return;
   }
   list.forEach(it => {
@@ -5923,7 +5785,6 @@ async function openTmdbPlayer(item, season, episode) {
   updatePlayerWatchlistBtn();
   renderServerPills();
   loadSelectedServer();
-  pingFirebaseAnalytics(false);
   startAmbientEngine(currentPlay, false);
   mountBanner("adPlayer");
 
@@ -5946,7 +5807,6 @@ async function openTmdbPlayer(item, season, episode) {
 
 function openIptvPlayer(ch) {
   if (window.__adBlockLocked) { runAdGuardDnsCheck(false); return; }
-  if (isRemoteLockActive()) { applyRemoteIosControl(); return; }
   stopNativeVideo();
   currentPlay = { mode: "iptv", title: ch.name, year: "LIVE TV", rating: "", poster: ch.logo || "", streamUrl: ch.url, overview: `Live IPTV (${ch.group || "Live TV"})`, genres: [ch.group || "Live TV"] };
   openPlayerShell();
@@ -5959,14 +5819,12 @@ function openIptvPlayer(ch) {
   document.getElementById("plHeadSub").innerHTML = '<span class="live-blink-dot" style="margin-right:5px;vertical-align:middle;"></span>LIVE TV · HLS Native Player';
   document.getElementById("plMeta").textContent = `LIVE  ·  ${ch.group || "IPTV"}`;
   playNativeHlsOrVideo(ch.url);
-  pingFirebaseAnalytics(false);
   startAmbientEngine(currentPlay, true);
   mountBanner("adPlayer");
 }
 
 function openDirectPlayer(name, url, poster) {
   if (window.__adBlockLocked) { runAdGuardDnsCheck(false); return; }
-  if (isRemoteLockActive()) { applyRemoteIosControl(); return; }
   stopNativeVideo();
   currentPlay = { mode: "direct", title: name, streamUrl: url, poster, overview: "Direct HD Stream" };
   openPlayerShell();
@@ -5985,7 +5843,6 @@ function openDirectPlayer(name, url, poster) {
     playNativeHlsOrVideo(url);
     startAmbientEngine(currentPlay, true);
   }
-  pingFirebaseAnalytics(false);
   mountBanner("adPlayer");
 }
 
@@ -6085,8 +5942,7 @@ function getSavedResumeSeconds(tmdbId, mediaType, season, episode) {
 
 // ==================== UNIFIED VIDBOLT + VIDRIFT BIDIRECTIONAL BRIDGE (TABBED MOBILE SHEET + EVENTS + AUTO-NEXT!) ====================
 let vidriftState = null;
-let vidboltState = { paused: true, time: 0, duration: 0, ready: false };
-let vidboltWatchdog = null;
+let vidboltState = { paused: true, time: 0, duration: 0 };
 let activeSheetProvider = null; // "vidbolt" | "vidrift"
 let wasPlayingBeforeSheet = false;
 
@@ -6308,8 +6164,6 @@ window.addEventListener("message", ev => {
   if (ev.origin === VIDBOLT_ORIGIN) {
     switch (payload.type) {
       case "ready":
-        vidboltState.ready = true;
-        clearTimeout(vidboltWatchdog);
         document.getElementById("playerLoader")?.classList.remove("show");
         break;
       case "play":
@@ -6457,8 +6311,7 @@ function showIframeUrl(url, srvName, srvObj) {
   document.getElementById("playerLoaderTxt").textContent = `Connecting to ${srvName}...`;
   ldr.classList.add("show");
   vidriftState = null;
-  clearTimeout(vidboltWatchdog);
-  vidboltState = { paused: true, time: 0, duration: 0, ready: false };
+  vidboltState = { paused: true, time: 0, duration: 0 };
   ifr.onload = () => {
     ldr.classList.remove("show");
     if (srvObj && srvObj.id === "vidrift") {
@@ -6467,24 +6320,7 @@ function showIframeUrl(url, srvName, srvObj) {
     }
   };
   setTimeout(() => ldr.classList.remove("show"), 1300);
-  if (srvObj && srvObj.id === "vidbolt") {
-    vidboltWatchdog = setTimeout(() => {
-      const ovOpen = document.getElementById("playerOverlay")?.classList.contains("open");
-      const list = getActiveServers();
-      const active = currentPlay && list[currentPlay.serverIdx];
-      if (ovOpen && active && active.id === "vidbolt" && !vidboltState.ready) {
-        const altIdx = list.findIndex(s => s.id === "vidfast");
-        currentPlay.serverIdx = altIdx >= 0 ? altIdx : 0;
-        renderServerPills();
-        loadSelectedServer();
-        toast("VidBolt unavailable on this device — switched to " + list[currentPlay.serverIdx].name + " HD!");
-      }
-    }, 6000);
-  }
-  // Allocate GPU layer on iOS Home Screen PWA before navigating cross-origin iframe
-  requestAnimationFrame(() => {
-    if (ifr && ifr.isConnected) ifr.src = url;
-  });
+  ifr.src = url;
 }
 
 function playNativeHlsOrVideo(url) {
@@ -6548,7 +6384,6 @@ function exitPlayerFullscreen() {
 }
 function closePlayer() {
   closeVidRiftSheet();
-  clearTimeout(vidboltWatchdog);
   vidriftState = null;
   requestScreenScapeProgress();
   stopScreenScapeSync();
@@ -6558,7 +6393,6 @@ function closePlayer() {
   const __ci = document.getElementById("playerIframe"); if (__ci) __ci.src = "about:blank";
   document.getElementById("playerOverlay").classList.remove("open");
   setAdShieldPhase("IDLE");
-  pingFirebaseAnalytics(false);
   unlockBodyScrollIfNone();
 }
 
@@ -6869,10 +6703,10 @@ function openInstallModal() {
   const sub = document.getElementById("instModalSub");
   if (s1) {
     if (DEVICE.isIOS) {
-      s1.innerHTML = 'Tap the <b>Share (&#8593;)</b> button in the bottom bar of Safari.';
+      s1.innerHTML = 'Safari ke bottom bar me beech wale <b>Share (&#8593;)</b> icon par tap karo.';
       if (sub) sub.textContent = "iPhone Safari · Full-Screen App";
     } else {
-      s1.innerHTML = 'Tap the browser <b>&#8942; Menu</b> or <b>Share (&#8593;)</b> button.';
+      s1.innerHTML = 'Browser ke <b>&#8942; Menu</b> ya <b>Share (&#8593;)</b> icon par tap karo.';
       if (sub) sub.textContent = "Full-Screen Web App";
     }
   }
@@ -6910,12 +6744,12 @@ function closeInstallModal() { document.getElementById("installModal").classList
   // Auto-wipe legacy PWA caches so v3.6 loads immediately!
   if ("caches" in window) {
     caches.keys().then(keys => keys.forEach(k => {
-      if (k.startsWith("hannutv-pwa-") && k !== "hannutv-pwa-v6.1.0") caches.delete(k);
+      if (k.startsWith("hannutv-pwa-") && k !== "hannutv-pwa-v5.7.0") caches.delete(k);
     })).catch(() => {});
   }
   // Register Zero-HTML-Cache Service Worker + Periodic Background Sync for Lock-Screen Notifications
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-    navigator.serviceWorker.register("./sw.js?v=610", { updateViaCache: "none" }).then(reg => {
+    navigator.serviceWorker.register("./sw.js?v=570", { updateViaCache: "none" }).then(reg => {
       swReg = reg;
       reg.update().catch(() => {});
       if (reg.periodicSync && "Notification" in window && Notification.permission === "granted") {
@@ -6956,25 +6790,20 @@ function closeInstallModal() { document.getElementById("installModal").classList
   pingFirebaseAnalytics(true);
   renderPairedTv();
 
-  // Zero-False-Positive Private DNS / AdGuard Guard (waits for iOS Home Screen sockets to wake cleanly)
-  window.__htvLastVisibleAt = Date.now();
-  setTimeout(() => runAdGuardDnsCheck(false), 3500);
-  window.addEventListener("online", () => {
-    window.__htvLastVisibleAt = Date.now();
-    setTimeout(() => runAdGuardDnsCheck(false), 3200);
-  });
+  // Strict Private DNS / AdGuard / AdBlocker Real-Time Guard (Immediate + Continuous!)
+  setTimeout(() => runAdGuardDnsCheck(false), 350);
+  window.addEventListener("online", () => runAdGuardDnsCheck(false));
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") {
-      window.__htvLastVisibleAt = Date.now();
-      setTimeout(() => runAdGuardDnsCheck(false), 3500);
+      runAdGuardDnsCheck(false);
       pingFirebaseAnalytics(false);
       pollBroadcasts();
       syncFirebaseAll();
       if (!fbIosStream || fbIosStream.readyState === 2) startFirebaseRealtimeStreams();
     }
   });
-  setInterval(() => runAdGuardDnsCheck(false), 60000);
-  setInterval(() => pingFirebaseAnalytics(false), 45000);
+  setInterval(() => runAdGuardDnsCheck(false), 10000);
+  setInterval(() => pingFirebaseAnalytics(false), 180000);
   setInterval(pollBroadcasts, 15000);
   setInterval(syncFirebaseAll, 15000);
 })();

@@ -1,4 +1,4 @@
-const CACHE = 'hannutv-pwa-v6.1.0';
+const CACHE = 'hannutv-pwa-v5.7.0';
 const STATIC_ASSETS = ['./manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 const FIREBASE_DB = 'https://hannutv-54545-default-rtdb.firebaseio.com';
 const SEEN_CACHE = 'hannutv-seen-meta';
@@ -22,8 +22,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
-  let u;
-  try { u = new URL(req.url); } catch { return; }
+  const u = new URL(req.url);
 
   if (u.origin !== location.origin && POPUP_SINKHOLE_RX.test(u.href)) {
     e.respondWith(new Response('', { status: 204 }));
@@ -31,17 +30,13 @@ self.addEventListener('fetch', e => {
   }
 
   if (u.origin !== location.origin || u.pathname.startsWith('/api/') || u.pathname.startsWith('/play') || u.pathname.startsWith('/_next/')) return;
-
   const isDoc = req.mode === 'navigate' || u.pathname === '/' || u.pathname.endsWith('/') || u.pathname.endsWith('.html');
   if (isDoc) {
-    // CRITICAL FIX: Never wrap a navigate Request with new Request(req, init) — throws TypeError in WebKit/Chromium!
     e.respondWith(
-      fetch(req.url, { cache: 'no-store', credentials: 'same-origin' })
-        .catch(() => caches.match(req).then(r => r || caches.match('./index.html')))
+      fetch(new Request(req, { cache: 'no-store' })).catch(() => caches.match(req))
     );
     return;
   }
-
   e.respondWith(
     fetch(req).then(res => {
       if (res && res.ok) {
@@ -69,39 +64,6 @@ async function setLastSeenTs(ts) {
   } catch {}
 }
 
-// Safe OS Notification Shade dispatcher (auto-falls back cleanly on iOS Safari if actions/image unsupported)
-async function showSafeNotification(title, m, tagId) {
-  const safeTitle = title || 'HANNUTV Alert';
-  const safeBody = (m && (m.body || m.message)) || 'New update on HANNUTV!';
-  const safeUrl = (m && (m.url || m.link)) || './index.html';
-  const richOpts = {
-    body: safeBody,
-    icon: './icon-192.png',
-    badge: './icon-192.png',
-    tag: tagId || ('hannutv-bc-' + Date.now()),
-    renotify: true,
-    requireInteraction: true,
-    silent: false,
-    vibrate: [200, 100, 200],
-    actions: [{ action: 'open', title: (m && m.buttonText) || 'Watch Now' }],
-    data: { url: safeUrl }
-  };
-  if (m && m.image && /^https?:\/\//i.test(m.image)) richOpts.image = m.image;
-  try {
-    await self.registration.showNotification(safeTitle, richOpts);
-  } catch {
-    try {
-      await self.registration.showNotification(safeTitle, {
-        body: safeBody,
-        icon: './icon-192.png',
-        badge: './icon-192.png',
-        tag: tagId || ('hannutv-bc-' + Date.now()),
-        data: { url: safeUrl }
-      });
-    } catch {}
-  }
-}
-
 async function checkFirebaseBroadcastsInBg() {
   try {
     const res = await fetch(FIREBASE_DB + '/broadcasts.json?t=' + Date.now(), { cache: 'no-store' });
@@ -112,21 +74,22 @@ async function checkFirebaseBroadcastsInBg() {
     const cutoff = Date.now() - 48 * 3600 * 1000;
     const items = Object.keys(data)
       .map(k => Object.assign({ _k: k }, data[k]))
-      .filter(m => {
-        if (!m || (Number(m.time || m.id) || 0) < cutoff) return false;
-        // Skip private single-UID pings and Android-APK/TV-only alerts in generic SW background sync
-        if (m.targetUid && String(m.targetUid).trim()) return false;
-        const t = String(m.target || 'all').toLowerCase();
-        if (t === 'android' || t === 'tv') return false;
-        return true;
-      })
+      .filter(m => m && (Number(m.time || m.id) || 0) >= cutoff)
       .sort((a, b) => (Number(b.time || b.id) || 0) - (Number(a.time || a.id) || 0));
     if (!items.length) return;
     const newest = items[0];
     const ts = Number(newest.time || newest.id) || 0;
     if (ts > lastSeen) {
       await setLastSeenTs(ts);
-      await showSafeNotification(newest.title || 'HANNUTV Alert', newest, 'hannutv-bc-' + ts);
+      await self.registration.showNotification(newest.title || 'HANNUTV Alert', {
+        body: newest.body || 'New update on HANNUTV!',
+        icon: './icon-192.png',
+        badge: './icon-192.png',
+        tag: 'hannutv-bc-' + ts,
+        renotify: true,
+        vibrate: [180, 90, 180],
+        data: { url: newest.url || './index.html' }
+      });
     }
   } catch {}
 }
@@ -140,7 +103,16 @@ self.addEventListener('push', e => {
   try { if (e.data) payload = Object.assign(payload, e.data.json()); } catch {
     try { if (e.data) payload.body = e.data.text(); } catch {}
   }
-  e.waitUntil(showSafeNotification(payload.title || 'HANNUTV', payload, 'hannutv-push-' + Date.now()));
+  e.waitUntil(
+    self.registration.showNotification(payload.title || 'HANNUTV', {
+      body: payload.body || '',
+      icon: './icon-192.png',
+      badge: './icon-192.png',
+      vibrate: [180, 90, 180],
+      tag: 'hannutv-push-' + Date.now(),
+      data: { url: payload.url || './index.html' }
+    })
+  );
 });
 
 self.addEventListener('message', e => {
@@ -148,7 +120,19 @@ self.addEventListener('message', e => {
   if (e.data.type === 'SHOW_NOTIF') {
     const m = e.data.payload || {};
     const ts = Number(m.time || m.id) || Date.now();
-    e.waitUntil(setLastSeenTs(ts).then(() => showSafeNotification(m.title || 'HANNUTV Alert', m, 'hannutv-bc-' + ts)));
+    e.waitUntil(
+      setLastSeenTs(ts).then(() =>
+        self.registration.showNotification(m.title || 'HANNUTV Alert', {
+          body: m.body || '',
+          icon: './icon-192.png',
+          badge: './icon-192.png',
+          tag: 'hannutv-bc-' + ts,
+          renotify: true,
+          vibrate: [180, 90, 180],
+          data: { url: m.url || './index.html' }
+        })
+      )
+    );
   } else if (e.data.type === 'CHECK_BG') {
     e.waitUntil(checkFirebaseBroadcastsInBg());
   }
