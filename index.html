@@ -2451,7 +2451,10 @@
     <div class="server-box" id="plServerBox">
       <div class="server-box-head">
         <span>Server: <small style="color:var(--green);font-weight:800;" id="plActiveSrv">VS Orion</small></span>
-        <div style="display:flex;align-items:center;gap:6px;">
+        <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
+          <button class="shield-pill" id="popupLockBtn" onclick="toggleServerPopupLock()" title="Hard-blocks SFSafariViewController / 2nd page popups on this server">
+            &#128274; <span id="popupLockTxt">Popup Lock: ON</span>
+          </button>
           <button class="shield-pill" style="background:rgba(255,45,85,0.16);color:#ff6b86;border-color:rgba(255,45,85,0.4);" onclick="switchNextServer()">Next &#8594;</button>
           <button class="shield-pill" id="adShieldBtn" onclick="toggleCleanFilterMode()" title="Filter Clean 0-Popup Servers vs All 16">
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
@@ -2460,8 +2463,8 @@
         </div>
       </div>
       <div class="bot-alert-bar" id="popupGuardBar">
-        <span id="popupGuardMsg">Popup blocked on backup server</span>
-        <button class="bot-switch-btn" onclick="switchToAlphaClean()">Switch to VS Orion</button>
+        <span id="popupGuardMsg">Popup attempt detected on this server</span>
+        <button class="bot-switch-btn" id="popupGuardActionBtn" onclick="lockPopupsOnCurrentServer()">&#128274; Lock Popups</button>
       </div>
       <div class="server-pills" id="plServerPills"></div>
     </div>
@@ -2530,9 +2533,9 @@
           <svg width="26" height="26" viewBox="0 0 108 108"><path d="M22 20H40V45H68V20H86V88H68V61H40V88H22Z" fill="#FF2D55"/><path d="M47 41V67L67 54Z" fill="#FFFFFF"/></svg>
         </div>
 
-        <span class="ad-fs-status-pill" id="adStatusPill">10s Sponsorship Required</span>
+        <span class="ad-fs-status-pill" id="adStatusPill">10s Sponsor Check Required</span>
         <div style="font-size:19px;font-weight:900;line-height:1.2;" id="adCardHeading">Unlocking HD Stream</div>
-        <div style="font-size:12px;color:rgba(248,247,252,0.8);line-height:1.45;" id="adGateSub">Support free HD streaming — open sponsor &amp; stay 10 seconds.</div>
+        <div style="font-size:12px;color:rgba(248,247,252,0.8);line-height:1.45;" id="adGateSub">Click below to check our sponsor in a new tab for only 10 seconds.</div>
 
         <!-- CONNECT WITH SUPPORT TEAM CARD (ALWAYS ABOVE TAP TO OPEN SPONSORSHIP!) -->
         <div class="ad-support-card" id="adSupportBox">
@@ -2569,11 +2572,11 @@
           </div>
         </div>
 
-        <!-- STRICT 10-SECOND TAP TO OPEN SPONSORSHIP CARD (ZERO BYPASS — MUST STAY FULL 10 SECONDS!) -->
+        <!-- STRICT 10-SECOND CLICK TO CHECK SPONSOR CARD (OPENS DIRECTLY IN NEW TAB, ZERO AUTO-SKIP!) -->
         <div class="sponsor-gate-card" id="adFsBlockedBox">
-          <div style="font-size:14.5px;font-weight:900;color:#fff;">Tap to Open Sponsorship</div>
-          <div style="font-size:12px;color:rgba(248,247,252,0.84);line-height:1.45;" id="sponsorStayMsg">
-            Sponsor website khol kar <b>poore 10 second</b> us page par ruko. 10 second se pehle wapas aane par dubara open karna padega.
+          <div style="font-size:15px;font-weight:900;color:#fff;">Click to Check Sponsor</div>
+          <div style="font-size:12px;color:rgba(248,247,252,0.86);line-height:1.45;" id="sponsorStayMsg">
+            Click the button below to open the sponsor in a new tab and watch for <b>only 10 seconds</b>. Returning early will reset the timer.
           </div>
 
           <!-- Red Warning shown when user comes back BEFORE 10 seconds! -->
@@ -2582,10 +2585,10 @@
           <div class="sponsor-timer-track">
             <div class="sponsor-timer-fill" id="sponsorTimerFill"></div>
           </div>
-          <div style="font-size:11px;font-weight:800;color:var(--amber);" id="sponsorStayStat">Stay Required: 10 seconds on sponsor page</div>
+          <div style="font-size:11px;font-weight:800;color:var(--amber);" id="sponsorStayStat">Watch Sponsor: Only 10 seconds required</div>
 
-          <a class="sponsor-tap-btn" id="adUnlockSmartlinkBtn" href="https://asiafilm.org/4/cd38115c48f65acb2f111de1cdc402e5" target="_blank" rel="noopener" onclick="onTapOpenSponsorship(event)">
-            Tap to Open Sponsorship (10s) &#8599;
+          <a class="sponsor-tap-btn" id="adUnlockSmartlinkBtn" href="https://asiafilm.org/4/cd38115c48f65acb2f111de1cdc402e5" target="_blank" rel="noopener noreferrer" onclick="onTapOpenSponsorship(event)">
+            Click to Check Sponsor (10s) &#8599;
           </a>
         </div>
       </div>
@@ -2971,24 +2974,24 @@ function buildVidRiftUrl(t, id, s, e, title, anilistId) {
 // ALL 16 CLEAN WORKING SERVERS (v5.7 — VS Orion #1, VidBolt #2, Alpha #3, Orion #4, VidLink #5)
 const SERVERS = [
   // ---- #1 DEFAULT & TOP CLEAN HD SERVERS ----
-  { id: "vs_orion",     name: "VS Orion",    tag: "#1 Ultra Fast · HD",  clean: true,  sandbox: false, iosRank: 1,  pcRank: 1,  url: (t,id,s,e) => buildVidStuckUrl(t, id, s, e, "orion") },
-  { id: "vidbolt",      name: "VidBolt",     tag: "#2 Hindi · Auto HD",  clean: true,  sandbox: false, iosRank: 2,  pcRank: 2,  url: (t,id,s,e,title,anilistId,imdbId,resumeSec,malId) => buildVidBoltUrl(t, id, s, e, title, anilistId, malId, resumeSec) },
+  { id: "vs_orion",     name: "VS Orion",    tag: "#1 Ultra Fast · HD",  clean: true,  sandbox: true, iosRank: 1,  pcRank: 1,  url: (t,id,s,e) => buildVidStuckUrl(t, id, s, e, "orion") },
+  { id: "vidbolt",      name: "VidBolt",     tag: "#2 Hindi · Auto HD",  clean: true,  sandbox: true, iosRank: 2,  pcRank: 2,  url: (t,id,s,e,title,anilistId,imdbId,resumeSec,malId) => buildVidBoltUrl(t, id, s, e, title, anilistId, malId, resumeSec) },
   { id: "vidfast",      name: "Alpha",       tag: "1080p · Clean HD",    clean: true,  sandbox: false, iosRank: 3,  pcRank: 3,  url: (t,id,s,e,title,anilistId,imdbId,resumeSec) => buildVidFastVcUrl(t, id, s, e, resumeSec) },
   { id: "vidcore",      name: "Orion",       tag: "Fast · Clean HD",     clean: true,  sandbox: false, iosRank: 4,  pcRank: 4,  url: (t,id,s,e) => t==='tv' ? `https://vidcore.net/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}?autoPlay=true` : `https://vidcore.net/movie/${id}?autoPlay=true` },
   { id: "vidlink",      name: "VidLink",     tag: "Auto HD · Clean",     clean: true,  sandbox: false, iosRank: 5,  pcRank: 5,  url: (t,id,s,e) => t==='tv' ? `https://vidlink.pro/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}?autoplay=true&title=false&primaryColor=FF2D55` : `https://vidlink.pro/movie/${id}?autoplay=true&title=false&primaryColor=FF2D55` },
-  { id: "vs_andromeda", name: "Andromeda",   tag: "iOS · Fast HD",       clean: true,  sandbox: false, iosRank: 6,  pcRank: 6,  url: (t,id,s,e) => buildVidStuckUrl(t, id, s, e, "andromeda") },
-  { id: "vidstuck",     name: "VidStuck",    tag: "Auto · Fast HD",      clean: true,  sandbox: false, iosRank: 7,  pcRank: 7,  url: (t,id,s,e) => buildVidStuckUrl(t, id, s, e, "") },
+  { id: "vs_andromeda", name: "Andromeda",   tag: "iOS · Fast HD",       clean: true,  sandbox: true, iosRank: 6,  pcRank: 6,  url: (t,id,s,e) => buildVidStuckUrl(t, id, s, e, "andromeda") },
+  { id: "vidstuck",     name: "VidStuck",    tag: "Auto · Fast HD",      clean: true,  sandbox: true, iosRank: 7,  pcRank: 7,  url: (t,id,s,e) => buildVidStuckUrl(t, id, s, e, "") },
   { id: "vidrift",      name: "VidRift",     tag: "Multi-Audio · DL",    clean: true,  sandbox: false, iosRank: 8,  pcRank: 8,  url: (t,id,s,e,title,anilistId) => buildVidRiftUrl(t, id, s, e, title, anilistId) },
 
   // ---- HINDI MULTI-DUB & HIGH-SPEED BACKUP SERVERS ----
-  { id: "nontongo",     name: "Nontongo",    tag: "Hindi · Multi-Dub",   clean: false, sandbox: false, iosRank: 9,  pcRank: 9,  url: (t,id,s,e) => t==='tv' ? `https://www.nontongo.win/embed/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}` : `https://www.nontongo.win/embed/movie/${id}` },
-  { id: "vs_centaurus", name: "Centaurus",   tag: "Series · HD",         clean: true,  sandbox: false, iosRank: 10, pcRank: 10, onlyType: "tv", url: (t,id,s,e) => buildVidStuckUrl(t, id, s, e, "centaurus") },
-  { id: "vs_ursa",      name: "Ursa",        tag: "HD Stream",           clean: true,  sandbox: false, iosRank: 11, pcRank: 11, url: (t,id,s,e) => buildVidStuckUrl(t, id, s, e, "ursa") },
-  { id: "vs_milkyway",  name: "MilkyWay",    tag: "HD Stream",           clean: true,  sandbox: false, iosRank: 12, pcRank: 12, url: (t,id,s,e) => buildVidStuckUrl(t, id, s, e, "milkyway") },
-  { id: "vs_atlas",     name: "Atlas",       tag: "HD Stream",           clean: true,  sandbox: false, iosRank: 13, pcRank: 13, url: (t,id,s,e) => buildVidStuckUrl(t, id, s, e, "atlas") },
-  { id: "vs_daedalus",  name: "Daedalus",    tag: "HD Stream",           clean: true,  sandbox: false, iosRank: 14, pcRank: 14, url: (t,id,s,e) => buildVidStuckUrl(t, id, s, e, "daedalus") },
-  { id: "vs_aquarius",  name: "Aquarius",    tag: "HD Stream",           clean: true,  sandbox: false, iosRank: 15, pcRank: 15, url: (t,id,s,e) => buildVidStuckUrl(t, id, s, e, "aquarius") },
-  { id: "twoembed",     name: "2Embed",      tag: "Backup HD",           clean: false, sandbox: false, iosRank: 16, pcRank: 16, url: (t,id,s,e) => t==='tv' ? `https://www.2embed.cc/embedtv/${id}&s=${Math.max(1, s || 1)}&e=${Math.max(1, e || 1)}` : `https://www.2embed.cc/embed/${id}` }
+  { id: "nontongo",     name: "Nontongo",    tag: "Hindi · Multi-Dub",   clean: false, sandbox: true, iosRank: 9,  pcRank: 9,  url: (t,id,s,e) => t==='tv' ? `https://www.nontongo.win/embed/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}` : `https://www.nontongo.win/embed/movie/${id}` },
+  { id: "vs_centaurus", name: "Centaurus",   tag: "Series · HD",         clean: true,  sandbox: true, iosRank: 10, pcRank: 10, onlyType: "tv", url: (t,id,s,e) => buildVidStuckUrl(t, id, s, e, "centaurus") },
+  { id: "vs_ursa",      name: "Ursa",        tag: "HD Stream",           clean: true,  sandbox: true, iosRank: 11, pcRank: 11, url: (t,id,s,e) => buildVidStuckUrl(t, id, s, e, "ursa") },
+  { id: "vs_milkyway",  name: "MilkyWay",    tag: "HD Stream",           clean: true,  sandbox: true, iosRank: 12, pcRank: 12, url: (t,id,s,e) => buildVidStuckUrl(t, id, s, e, "milkyway") },
+  { id: "vs_atlas",     name: "Atlas",       tag: "HD Stream",           clean: true,  sandbox: true, iosRank: 13, pcRank: 13, url: (t,id,s,e) => buildVidStuckUrl(t, id, s, e, "atlas") },
+  { id: "vs_daedalus",  name: "Daedalus",    tag: "HD Stream",           clean: true,  sandbox: true, iosRank: 14, pcRank: 14, url: (t,id,s,e) => buildVidStuckUrl(t, id, s, e, "daedalus") },
+  { id: "vs_aquarius",  name: "Aquarius",    tag: "HD Stream",           clean: true,  sandbox: true, iosRank: 15, pcRank: 15, url: (t,id,s,e) => buildVidStuckUrl(t, id, s, e, "aquarius") },
+  { id: "twoembed",     name: "2Embed",      tag: "Backup HD",           clean: false, sandbox: true, iosRank: 16, pcRank: 16, url: (t,id,s,e) => t==='tv' ? `https://www.2embed.cc/embedtv/${id}?s=${Math.max(1, s || 1)}&e=${Math.max(1, e || 1)}` : `https://www.2embed.cc/embed/${id}` }
 ];
 
 const DEFAULT_IOS_CONTROL = {
@@ -3034,8 +3037,7 @@ function getActiveServers() {
 function getDefaultServerIndex() {
   const list = getActiveServers();
   const rawDef = (iosControl && iosControl.defaultServer) || "vs_orion";
-  // Always launch VS Orion #1 (overrides legacy screenscape/vidrift/vidfast defaults)
-  const defId = (!rawDef || rawDef === "screenscape" || rawDef === "vidrift" || rawDef === "vidfast") ? "vs_orion" : rawDef;
+  const defId = (!rawDef || rawDef === "screenscape") ? "vs_orion" : rawDef;
   const idx = list.findIndex(s => s.id === defId);
   return idx >= 0 ? idx : 0;
 }
@@ -3095,7 +3097,7 @@ window.addEventListener("beforeinstallprompt", e => {
 // ==================== MODAL SCROLL LOCK (PRESERVES SCROLL!) ====================
 let savedScrollY = 0;
 function anyModalOpen() {
-  return ["playerOverlay", "detailModal", "hubModal", "downloadModal", "installModal", "notifModal", "actorModal", "updateModal", "historyModal", "watchlistModal", "vidriftSheetModal"]
+  return ["playerOverlay", "detailModal", "hubModal", "downloadModal", "installModal", "notifModal", "actorModal", "updateModal", "historyModal", "watchlistModal", "vidriftSheetModal", "maintLock", "dnsBlockLock", "adGate"]
     .some(id => document.getElementById(id)?.classList.contains("open"));
 }
 function lockBodyScroll() {
@@ -3279,13 +3281,48 @@ function copyAdsterraWhitelist() {
 function showPopupGuardAlert(count) {
   const bar = document.getElementById("popupGuardBar");
   const msg = document.getElementById("popupGuardMsg");
+  const btn = document.getElementById("popupGuardActionBtn");
   const list = getActiveServers();
   const cur = (currentPlay && list[currentPlay.serverIdx]) || null;
-  if (!bar || !msg) return;
-  if (cur && cur.id !== "vs_orion") {
-    msg.textContent = `Shield caught popup attempt on ${cur.name} (${count}) — switch to VS Orion`;
-    bar.classList.add("show");
+  if (!bar || !msg || !cur) return;
+  const locked = isSandboxActiveForServer(cur);
+  if (!locked) {
+    msg.textContent = `Popup attempt on ${cur.name} (${count}) — tap Lock Popups to block 2nd page`;
+    if (btn) { btn.textContent = "Lock Popups"; btn.onclick = lockPopupsOnCurrentServer; }
+  } else {
+    msg.textContent = `Popup blocked on ${cur.name} (${count}) — or switch to Alpha HD`;
+    if (btn) { btn.textContent = "Switch Alpha"; btn.onclick = switchToAlphaClean; }
   }
+  bar.classList.add("show");
+}
+
+function lockPopupsOnCurrentServer() {
+  if (!currentPlay || currentPlay.mode !== "tmdb") return;
+  const list = getActiveServers();
+  const srv = list[currentPlay.serverIdx];
+  if (!srv) return;
+  const map = getSavedSandboxMap();
+  map[srv.id] = true;
+  try { localStorage.setItem("htv_srv_sandbox_v58", JSON.stringify(map)); } catch {}
+  hidePopupGuardAlert();
+  loadSelectedServer();
+  toast(`0-Popup Lock enabled for ${srv.name} — no 2nd page can open!`);
+}
+
+function toggleServerPopupLock() {
+  if (!currentPlay || currentPlay.mode !== "tmdb") return;
+  const list = getActiveServers();
+  const srv = list[currentPlay.serverIdx];
+  if (!srv) return;
+  const nextVal = !isSandboxActiveForServer(srv);
+  const map = getSavedSandboxMap();
+  map[srv.id] = nextVal;
+  try { localStorage.setItem("htv_srv_sandbox_v58", JSON.stringify(map)); } catch {}
+  hidePopupGuardAlert();
+  loadSelectedServer();
+  toast(nextVal
+    ? `Popup Lock ON for ${srv.name} — 2nd page popups blocked 100%`
+    : `Popup Lock OFF for ${srv.name} — Direct Mode (fixes Sandbox error)`);
 }
 
 function hidePopupGuardAlert() {
@@ -3296,11 +3333,11 @@ function switchToAlphaClean() {
   if (!currentPlay || currentPlay.mode !== "tmdb") return;
   hidePopupGuardAlert();
   const list = getActiveServers();
-  const idx = list.findIndex(s => s.id === "vs_orion");
+  const idx = list.findIndex(s => s.id === "vidfast");
   currentPlay.serverIdx = idx >= 0 ? idx : 0;
   renderServerPills();
   loadSelectedServer();
-  toast("Switched to VS Orion (#1 Fast HD!)");
+  toast("Switched to Alpha (1080p Clean HD)");
 }
 
 // Layer 1: Disguised Native window.open, Anchor.click & Form.submit Killer (100% whitelisted during AD_GATE!)
@@ -3351,9 +3388,15 @@ try {
   };
 } catch {}
 
-// Layer 2: Instant Focus Reclaim & Backup-Server Popup Detector
-document.addEventListener("pointerdown", () => {
-  if (document.getElementById("playerOverlay")?.classList.contains("open")) {
+// Layer 2: Instant Focus Reclaim & Backup-Server Popup Detector (whitelists own #adPlayer banner!)
+document.addEventListener("pointerdown", ev => {
+  if (!document.getElementById("playerOverlay")?.classList.contains("open")) return;
+  if (ev && ev.target && ev.target.closest && ev.target.closest("#adPlayer")) {
+    window.__htvAllowExternalOpen = true;
+    setTimeout(() => { window.__htvAllowExternalOpen = false; }, 2000);
+    return;
+  }
+  if (ev && ev.target && ev.target.closest && ev.target.closest("#playerStage")) {
     botLastPlayerTap = Date.now();
   }
 }, true);
@@ -3372,6 +3415,8 @@ window.addEventListener("blur", () => {
   const playerOpen = document.getElementById("playerOverlay")?.classList.contains("open");
   if (!playerOpen || window.__htvShieldPhase !== "PLAYER_SHIELD" || window.__htvAllowExternalOpen) return;
   const activeEl = document.activeElement;
+  // Never block or alert when user taps our own Adsterra banner inside #adPlayer
+  if (activeEl && activeEl.closest && activeEl.closest("#adPlayer")) return;
   const insidePlayerIfr = activeEl && activeEl.id === "playerIframe";
   const tappedRecently = (Date.now() - botLastPlayerTap) < 3500;
   if (insidePlayerIfr || tappedRecently) {
@@ -3461,7 +3506,7 @@ function recreatePlayerIframe(useSandbox) {
 // Brave-Style Per-Server Sandbox Memory + Native iOS DNS AdShield Installer (v5.2)
 let forceSandboxThisSrv = false;
 function getSavedSandboxMap() {
-  try { return JSON.parse(localStorage.getItem("htv_srv_sandbox_v52") || "{}"); } catch { return {}; }
+  try { return JSON.parse(localStorage.getItem("htv_srv_sandbox_v58") || "{}"); } catch { return {}; }
 }
 function isSandboxActiveForServer(srvObj) {
   if (!srvObj) return false;
@@ -3488,13 +3533,16 @@ document.addEventListener("click", ev => {
 function applyAdShieldToIframe(srvObj) {
   const btn = document.getElementById("adShieldBtn");
   const txt = document.getElementById("adShieldTxt");
-  const activeSandbox = Boolean(srvObj && srvObj.sandbox === true && strictShieldEnabled);
+  const lockBtn = document.getElementById("popupLockBtn");
+  const lockTxt = document.getElementById("popupLockTxt");
+  const activeSandbox = isSandboxActiveForServer(srvObj);
+  if (lockBtn) lockBtn.classList.toggle("off", !activeSandbox);
+  if (lockTxt) lockTxt.textContent = activeSandbox ? "Popup Lock: ON" : "Popup Lock: OFF";
   if (btn) btn.classList.toggle("off", !cleanOnlyMode && !(srvObj && srvObj.clean));
   if (txt) {
     if (cleanOnlyMode) txt.textContent = "Clean Only: ON";
     else if (srvObj && srvObj.clean) txt.textContent = "Clean Fast HD";
-    else if (activeSandbox) txt.textContent = "0-Popup Sandbox";
-    else txt.textContent = "Anti-Popup: ON";
+    else txt.textContent = "All Servers";
   }
   return activeSandbox;
 }
@@ -4527,11 +4575,32 @@ function buildBannerIframeHtml(notifyParentId) {
 }
 
 function mountBanner(containerId) {
-  // v4.6 Clean UI: Hide all third-party banner/sticker ad slots completely (Zero ugly stickers!)
   const el = document.getElementById(containerId);
-  if (el) {
+  if (!el) return;
+  // Mount live Adsterra 320x50 Banner ONLY inside the Movie Player (#adPlayer) — keep Home/Explore UI clean!
+  if (containerId !== "adPlayer" || !liveConfig.adsEnabled || liveConfig.bannersEnabled === false) {
     el.style.display = "none";
     el.innerHTML = "";
+    return;
+  }
+  const playerOpen = document.getElementById("playerOverlay")?.classList.contains("open");
+  if (!playerOpen) {
+    el.style.display = "none";
+    el.innerHTML = "";
+    return;
+  }
+  el.style.display = "flex";
+  if (el.querySelector("iframe")) return;
+  el.innerHTML = '<div class="ad-banner-lbl">Sponsored</div><div class="ad-banner-slot" id="adPlayerSlot"></div>';
+  const slot = el.querySelector("#adPlayerSlot");
+  if (slot) {
+    const ifr = document.createElement("iframe");
+    ifr.width = "320";
+    ifr.height = "50";
+    ifr.scrolling = "no";
+    ifr.style.cssText = "border:0;width:320px;height:50px;display:block;background:transparent;";
+    ifr.srcdoc = buildBannerIframeHtml("pl1");
+    slot.appendChild(ifr);
   }
 }
 
@@ -4550,14 +4619,7 @@ let sponsorLeftAt = 0;
 let sponsorVerified = false;
 let sponsorTickId = null;
 
-window.addEventListener("message", ev => {
-  if (ev && ev.data && ev.data.type === "HTV_FS_AD_READY") {
-    const gate = document.getElementById("adGate");
-    if (gate && gate.classList.contains("open") && !adCountdownStarted && !sponsorArmed) {
-      onRealFsAdLoaded();
-    }
-  }
-});
+// Banner auto-skip disabled on Ad Gate: Banners run inside Player (#adPlayer), Ad Gate uses strict 10s New-Tab Sponsor Check!
 
 function mountFsAdSlots() {
   const s1 = document.getElementById("adFsSlot1");
@@ -4629,9 +4691,9 @@ function showStrictSponsorMode(reasonText) {
   const sub = document.getElementById("adGateSub");
   const btn = document.getElementById("adSkipBtn");
   if (liveWrap) liveWrap.style.display = "none";
-  if (pill) { pill.textContent = "10s Sponsorship Required"; pill.classList.remove("ok"); }
-  if (sub) sub.textContent = reasonText || "Sponsor open karo aur us website par poore 10 second ruko.";
-  if (btn) { btn.classList.remove("ready"); btn.classList.add("locked"); btn.textContent = "Locked · 10s"; }
+  if (pill) { pill.textContent = `${SPONSOR_STAY_SEC}s Sponsor Check`; pill.classList.remove("ok"); }
+  if (sub) sub.textContent = reasonText || `Click below to check our sponsor in a new tab for only ${SPONSOR_STAY_SEC} seconds.`;
+  if (btn) { btn.classList.remove("ready"); btn.classList.add("locked"); btn.textContent = `Locked · ${SPONSOR_STAY_SEC}s`; }
 }
 
 function resetSponsorState(showEarlyWarn, stayedSec) {
@@ -4654,7 +4716,7 @@ function resetSponsorState(showEarlyWarn, stayedSec) {
 
   if (fill) { fill.style.width = "0%"; fill.classList.remove("done"); }
   if (topProg) { topProg.style.transition = "none"; topProg.style.width = "0%"; }
-  if (skipBtn) { skipBtn.classList.remove("ready"); skipBtn.classList.add("locked"); skipBtn.textContent = "Locked · 10s"; }
+  if (skipBtn) { skipBtn.classList.remove("ready"); skipBtn.classList.add("locked"); skipBtn.textContent = `Locked · ${SPONSOR_STAY_SEC}s`; }
   if (dot) dot.style.background = "var(--amber)";
 
   if (tapBtn) {
@@ -4662,21 +4724,23 @@ function resetSponsorState(showEarlyWarn, stayedSec) {
     tapBtn.target = "_blank";
     tapBtn.rel = "noopener noreferrer";
     tapBtn.classList.remove("verified");
-    tapBtn.textContent = showEarlyWarn ? "Re-Open Sponsorship (10s Required) ↗" : "Tap to Open Sponsorship (10s) ↗";
+    tapBtn.textContent = showEarlyWarn
+      ? `Re-Open Sponsor (${SPONSOR_STAY_SEC}s Required) ↗`
+      : `Click to Check Sponsor (${SPONSOR_STAY_SEC}s) ↗`;
   }
 
   if (showEarlyWarn) {
     const sTxt = Math.max(0, Math.floor(stayedSec || 0));
     if (pill) { pill.textContent = "Early Return · Reset!"; pill.classList.remove("ok"); }
     if (warn) {
-      warn.textContent = `Sirf ${sTxt} second ruke! Sponsor page par poore ${SPONSOR_STAY_SEC} second rehna zaroori hai — dubara 'Tap to Open Sponsorship' par click karo.`;
+      warn.textContent = `You only stayed ${sTxt}s! Please watch the sponsor tab for the full ${SPONSOR_STAY_SEC} seconds, then return to unlock.`;
       warn.classList.add("show");
     }
-    if (stat) { stat.style.color = "#ff6b86"; stat.textContent = `Timer Reset (0/${SPONSOR_STAY_SEC}s) — Re-open sponsor page`; }
-    toast(`Sirf ${sTxt}s ruke! Poore 10s ruko tab unlock hoga.`);
+    if (stat) { stat.style.color = "#ff6b86"; stat.textContent = `Timer Reset (0/${SPONSOR_STAY_SEC}s) — Click to check sponsor again`; }
+    toast(`Stayed ${sTxt}s — please stay for the full ${SPONSOR_STAY_SEC}s to unlock.`);
   } else {
     if (warn) warn.classList.remove("show");
-    if (stat) { stat.style.color = "var(--amber)"; stat.textContent = `Stay Required: ${SPONSOR_STAY_SEC} seconds on sponsor page`; }
+    if (stat) { stat.style.color = "var(--amber)"; stat.textContent = `Watch Sponsor: Only ${SPONSOR_STAY_SEC} seconds required`; }
   }
 }
 
@@ -4700,10 +4764,10 @@ function completeSponsorVerification() {
   if (warn) warn.classList.remove("show");
   if (fill) { fill.style.width = "100%"; fill.classList.add("done"); }
   if (topProg) { topProg.style.transition = "width 0.3s ease"; topProg.style.width = "100%"; }
-  if (pill) { pill.textContent = "Verified (10s Complete) ✓"; pill.classList.add("ok"); }
+  if (pill) { pill.textContent = `Verified (${SPONSOR_STAY_SEC}s Complete) ✓`; pill.classList.add("ok"); }
   if (dot) dot.style.background = "var(--green)";
-  if (sub) sub.textContent = "10 second sponsorship verified! Tap Watch Now to play.";
-  if (stat) { stat.style.color = "var(--green)"; stat.textContent = "✓ 10/10s Verified — Movie Unlocked!"; }
+  if (sub) sub.textContent = `${SPONSOR_STAY_SEC}s sponsor check complete! Tap Watch Now to play.`;
+  if (stat) { stat.style.color = "var(--green)"; stat.textContent = `✓ ${SPONSOR_STAY_SEC}/${SPONSOR_STAY_SEC}s Verified — Stream Unlocked!`; }
   if (skipBtn) { skipBtn.classList.remove("locked"); skipBtn.classList.add("ready"); skipBtn.textContent = "Watch Now ▶"; }
   if (tapBtn) {
     tapBtn.href = "#";
@@ -4711,7 +4775,7 @@ function completeSponsorVerification() {
     tapBtn.classList.add("verified");
     tapBtn.textContent = "▶ Watch Movie Now";
   }
-  toast("10s Sponsorship Complete! Tap Watch Now ▶");
+  toast("Sponsor Check Complete! Tap Watch Now ▶");
 }
 
 function onTapOpenSponsorship(ev) {
@@ -4720,8 +4784,9 @@ function onTapOpenSponsorship(ev) {
     onSkipAdClick();
     return;
   }
+  // Ensure fresh new-tab direct Smartlink launch without any interference
   window.__htvAllowExternalOpen = true;
-  setTimeout(() => { window.__htvAllowExternalOpen = false; }, 1500);
+  setTimeout(() => { window.__htvAllowExternalOpen = false; }, 1800);
 
   sponsorArmed = true;
   sponsorAwayConfirmed = false;
@@ -4732,8 +4797,8 @@ function onTapOpenSponsorship(ev) {
   const stat = document.getElementById("sponsorStayStat");
   const pill = document.getElementById("adStatusPill");
   if (warn) warn.classList.remove("show");
-  if (pill) { pill.textContent = "Sponsor Opened · Stay 10s..."; pill.classList.remove("ok"); }
-  if (stat) { stat.style.color = "var(--amber)"; stat.textContent = `Sponsor page par poore ${SPONSOR_STAY_SEC} second ruko...`; }
+  if (pill) { pill.textContent = `Sponsor Tab Open · Stay ${SPONSOR_STAY_SEC}s...`; pill.classList.remove("ok"); }
+  if (stat) { stat.style.color = "var(--amber)"; stat.textContent = `Stay on the new sponsor tab for ${SPONSOR_STAY_SEC} seconds...`; }
 
   clearInterval(sponsorTickId);
   sponsorTickId = setInterval(() => {
@@ -5059,22 +5124,18 @@ function runWithAdGate(itemAdsOn, label, onDone) {
   lockBodyScroll();
   gate.classList.add("open");
 
-  if (liveWrap) liveWrap.style.display = "flex";
-  const pill = document.getElementById("adStatusPill");
-  if (pill) { pill.textContent = "Checking Sponsor Ad..."; pill.classList.remove("ok"); }
-  mountFsAdSlots();
-  adWaitWatchdog = setTimeout(() => {
-    if (!adCountdownStarted && !sponsorVerified) {
-      showStrictSponsorMode("Sponsor open karo aur us website par poore 10 second ruko.");
-    }
-  }, 4000);
+  // Direct Strict 10-Second Sponsor Check (Opens directly in new tab — banners run inside Player!)
+  if (liveWrap) liveWrap.style.display = "none";
+  const s1 = document.getElementById("adFsSlot1");
+  const s2 = document.getElementById("adFsSlot2");
+  if (s1) s1.innerHTML = "";
+  if (s2) s2.innerHTML = "";
+  showStrictSponsorMode(`Click below to check our sponsor in a new tab for only ${SPONSOR_STAY_SEC} seconds.`);
 }
 
 function onSkipAdClick() {
   if (!adCanSkip) {
-    toast(adCountdownStarted
-      ? "Wait for ad timer to finish"
-      : `Pehle 'Tap to Open Sponsorship' khol kar ${SPONSOR_STAY_SEC}s ruko!`);
+    toast(`Click "Click to Check Sponsor (${SPONSOR_STAY_SEC}s)" and stay for ${SPONSOR_STAY_SEC}s first.`);
     return;
   }
   clearInterval(adTimerId);
@@ -5882,6 +5943,7 @@ async function openTmdbPlayer(item, season, episode) {
 
 function openIptvPlayer(ch) {
   if (window.__adBlockLocked) { runAdGuardDnsCheck(false); return; }
+  if (isRemoteLockActive()) { applyRemoteIosControl(); return; }
   stopNativeVideo();
   currentPlay = { mode: "iptv", title: ch.name, year: "LIVE TV", rating: "", poster: ch.logo || "", streamUrl: ch.url, overview: `Live IPTV (${ch.group || "Live TV"})`, genres: [ch.group || "Live TV"] };
   openPlayerShell();
@@ -5900,6 +5962,7 @@ function openIptvPlayer(ch) {
 
 function openDirectPlayer(name, url, poster) {
   if (window.__adBlockLocked) { runAdGuardDnsCheck(false); return; }
+  if (isRemoteLockActive()) { applyRemoteIosControl(); return; }
   stopNativeVideo();
   currentPlay = { mode: "direct", title: name, streamUrl: url, poster, overview: "Direct HD Stream" };
   openPlayerShell();
@@ -6466,6 +6529,7 @@ function closePlayer() {
   stopAmbientEngine();
   stopNativeVideo();
   const __ci = document.getElementById("playerIframe"); if (__ci) __ci.src = "about:blank";
+  const __ap = document.getElementById("adPlayer"); if (__ap) { __ap.innerHTML = ""; __ap.style.display = "none"; }
   document.getElementById("playerOverlay").classList.remove("open");
   setAdShieldPhase("IDLE");
   unlockBodyScrollIfNone();
