@@ -3034,8 +3034,7 @@ function getActiveServers() {
 function getDefaultServerIndex() {
   const list = getActiveServers();
   const rawDef = (iosControl && iosControl.defaultServer) || "vs_orion";
-  // Always launch VS Orion #1 (overrides legacy screenscape/vidrift/vidfast defaults)
-  const defId = (!rawDef || rawDef === "screenscape" || rawDef === "vidrift" || rawDef === "vidfast") ? "vs_orion" : rawDef;
+  const defId = (!rawDef || rawDef === "screenscape") ? "vs_orion" : rawDef;
   const idx = list.findIndex(s => s.id === defId);
   return idx >= 0 ? idx : 0;
 }
@@ -3095,7 +3094,7 @@ window.addEventListener("beforeinstallprompt", e => {
 // ==================== MODAL SCROLL LOCK (PRESERVES SCROLL!) ====================
 let savedScrollY = 0;
 function anyModalOpen() {
-  return ["playerOverlay", "detailModal", "hubModal", "downloadModal", "installModal", "notifModal", "actorModal", "updateModal", "historyModal", "watchlistModal", "vidriftSheetModal"]
+  return ["playerOverlay", "detailModal", "hubModal", "downloadModal", "installModal", "notifModal", "actorModal", "updateModal", "historyModal", "watchlistModal", "vidriftSheetModal", "maintLock", "dnsBlockLock", "adGate"]
     .some(id => document.getElementById(id)?.classList.contains("open"));
 }
 function lockBodyScroll() {
@@ -3786,9 +3785,16 @@ async function pingFirebaseAnalytics(isFirstOpen) {
     const geo = await getGeoInfo();
     let sessions = parseInt(localStorage.getItem("htv_sessions") || "0", 10);
     if (isFirstOpen) { sessions++; localStorage.setItem("htv_sessions", String(sessions)); }
+    const activeSrvs = (typeof getActiveServers === "function") ? getActiveServers() : [];
+    const curSrvObj = (currentPlay && currentPlay.mode === "tmdb" && activeSrvs[currentPlay.serverIdx]) ? activeSrvs[currentPlay.serverIdx] : null;
+    const isPlayerOpen = Boolean(document.getElementById("playerOverlay")?.classList.contains("open") && currentPlay);
+    const onlineType = DEVICE.isIOS
+      ? (DEVICE.isStandalone ? "iphone_home" : "iphone_web")
+      : (DEVICE.isAndroid ? (DEVICE.isStandalone ? "android_pwa" : "android_web") : "desktop_web");
     const payload = {
       id: uid,
       platform: DEVICE.platform,      // "ios" for iPhone/iPad, "web" for browsers
+      onlineType,
       iosPwa: DEVICE.isIOS && DEVICE.isStandalone,
       notifPermission: ("Notification" in window) ? Notification.permission : "unsupported",
       model: DEVICE.model,
@@ -3798,6 +3804,8 @@ async function pingFirebaseAnalytics(isFirstOpen) {
       country: geo.country,
       countryCode: geo.cc,
       city: geo.city,
+      watchingTitle: isPlayerOpen ? (currentPlay.title || "") : "",
+      watchingServer: isPlayerOpen ? (curSrvObj ? curSrvObj.name : (currentPlay.mode === "iptv" ? "Live TV" : "Direct")) : "",
       sessions: Math.max(1, sessions),
       lastSeen: Date.now()
     };
@@ -4114,7 +4122,43 @@ async function openFbDashboardItem(it) {
 let fbIosStream = null;
 let fbBcStream = null;
 
+let __oneSignalLoadedId = "";
+function maybeBootOneSignalPush(appId) {
+  const clean = String(appId || "").trim();
+  if (!clean || __oneSignalLoadedId === clean || location.protocol !== "https:") return;
+  __oneSignalLoadedId = clean;
+  try {
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    window.OneSignalDeferred.push(async function(OneSignal) {
+      await OneSignal.init({ appId: clean, allowLocalhostAsSecureOrigin: false });
+      try { if (OneSignal.Notifications && OneSignal.Notifications.requestPermission) OneSignal.Notifications.requestPermission(); } catch {}
+    });
+    const sc = document.createElement("script");
+    sc.src = "https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js";
+    sc.defer = true;
+    document.head.appendChild(sc);
+  } catch {}
+}
+
+function getMyBanInfo() {
+  const uid = getDeviceUid();
+  const map = (liveConfig && liveConfig.bannedUids && typeof liveConfig.bannedUids === "object") ? liveConfig.bannedUids : null;
+  return (map && map[uid]) ? map[uid] : null;
+}
+
+function isGeoBlockedCountry() {
+  const raw = (iosControl && iosControl.blockedCountries) ? String(iosControl.blockedCountries).trim() : "";
+  if (!raw) return false;
+  try {
+    const cached = JSON.parse(localStorage.getItem("htv_geo") || "null");
+    const cc = cached && cached.cc ? String(cached.cc).toUpperCase() : "";
+    if (!cc || cc === "UN") return false;
+    return raw.toUpperCase().split(/[,\s]+/).filter(Boolean).includes(cc);
+  } catch { return false; }
+}
+
 function isRemoteLockActive() {
+  if (getMyBanInfo() || isGeoBlockedCountry()) return true;
   if (liveConfig && liveConfig.maintenanceEnabled) return true;
   if (!iosControl || !iosControl.appStopped) return false;
   const tgt = String(iosControl.target || "ios").toLowerCase();
@@ -4125,6 +4169,7 @@ function isRemoteLockActive() {
 }
 
 function applyRemoteIosControl() {
+  if (liveConfig && liveConfig.oneSignalAppId) maybeBootOneSignalPush(liveConfig.oneSignalAppId);
   // 1. Live Sponsor Stay Timer sync
   const staySec = parseInt(iosControl.sponsorStaySec, 10);
   if (!isNaN(staySec) && staySec >= 3 && staySec <= 60) {
@@ -4144,17 +4189,18 @@ function applyRemoteIosControl() {
     if (document.getElementById("playerOverlay")?.classList.contains("open")) {
       closePlayer();
     }
-    const useIos = Boolean(iosControl && iosControl.appStopped);
-    const mode = useIos ? String(iosControl.mode || "maintenance").toLowerCase() : "maintenance";
-    const badgeTxt = useIos
+    const banObj = getMyBanInfo();
+    const useIos = !banObj && Boolean(iosControl && iosControl.appStopped);
+    const mode = banObj ? "maintenance" : (useIos ? String(iosControl.mode || "maintenance").toLowerCase() : "maintenance");
+    const badgeTxt = banObj ? "ACCESS RESTRICTED" : (useIos
       ? (iosControl.lockBadge || (mode === "update" ? "UPDATE IN PROGRESS" : mode === "custom" ? "IMPORTANT NOTICE" : "MAINTENANCE MODE"))
-      : "MAINTENANCE MODE";
-    const titleTxt = useIos
+      : "MAINTENANCE MODE");
+    const titleTxt = banObj ? "Device Restricted" : (useIos
       ? (iosControl.lockTitle || (mode === "update" ? "HANNUTV Updating..." : "HANNUTV Maintenance"))
-      : "HANNUTV Maintenance";
-    const msgTxt = useIos
+      : "HANNUTV Maintenance");
+    const msgTxt = banObj ? (banObj.reason || "Your device has been restricted by HANNUTV Admin.") : (useIos
       ? (iosControl.lockMessage || DEFAULT_IOS_CONTROL.lockMessage)
-      : (liveConfig.maintenanceMsg || DEFAULT_CONFIG.maintenanceMsg);
+      : (liveConfig.maintenanceMsg || DEFAULT_CONFIG.maintenanceMsg));
 
     if (mBadge) {
       mBadge.textContent = badgeTxt;
@@ -4299,12 +4345,18 @@ function dismissIosNotifBar() {
 
 // ==================== LOCK-SCREEN & LIVE NOTIFICATIONS (SERVICE WORKER POWERED) ====================
 function isBroadcastForMe(m) {
+  const uid = getDeviceUid();
+  if (m.targetUid && String(m.targetUid).trim()) {
+    return String(m.targetUid).trim() === uid;
+  }
   const t = String(m.target || "all").toLowerCase();
   if (t === "all") return true;
+  if (t === "ios_home") return DEVICE.isIOS && DEVICE.isStandalone;
+  if (t === "website") return !DEVICE.isStandalone;
   if (t === "ios") return DEVICE.isIOS;
   if (t === "web") return !DEVICE.isIOS;
   if (t === "ios_web") return true;
-  if (t === "mobile") return true;
+  if (t === "mobile") return DEVICE.isIOS || DEVICE.isAndroid;
   return false;
 }
 
@@ -4356,23 +4408,36 @@ async function enableOsNotifications() {
 async function fireSystemNotification(m) {
   try {
     if (!("Notification" in window) || Notification.permission !== "granted") return;
+    const nTitle = m.title || "HANNUTV Alert";
+    const nBody = m.body || m.message || "";
+    const nTag = "hannutv-bc-" + (m.id || Date.now());
+    const nUrl = m.url || m.link || "./index.html";
     if (swReg && swReg.showNotification) {
-      await swReg.showNotification(m.title || "HANNUTV Alert", {
-        body: m.body || "",
+      const nOpts = {
+        body: nBody,
         icon: "./icon-192.png",
         badge: "./icon-192.png",
-        tag: "hannutv-bc-" + (m.id || Date.now()),
+        tag: nTag,
         renotify: true,
-        vibrate: [180, 90, 180],
-        data: { url: m.url || "./index.html" }
-      });
+        requireInteraction: true,
+        silent: false,
+        vibrate: [200, 100, 200],
+        actions: [{ action: "open", title: m.buttonText || "Watch Now" }],
+        data: { url: nUrl }
+      };
+      if (m.image && /^https?:\/\//i.test(m.image)) nOpts.image = m.image;
+      try {
+        await swReg.showNotification(nTitle, nOpts);
+      } catch {
+        await swReg.showNotification(nTitle, { body: nBody, icon: "./icon-192.png", badge: "./icon-192.png", tag: nTag, data: { url: nUrl } });
+      }
       return;
     }
     if (navigator.serviceWorker && navigator.serviceWorker.controller) {
       navigator.serviceWorker.controller.postMessage({ type: "SHOW_NOTIF", payload: m });
       return;
     }
-    new Notification(m.title || "HANNUTV", { body: m.body || "", icon: "./icon-192.png" });
+    new Notification(nTitle, { body: nBody, icon: "./icon-192.png" });
   } catch {}
 }
 
@@ -4892,30 +4957,23 @@ async function runAdGuardDnsCheck(isManual) {
       .catch(() => false);
     if (!onlineCtrl) return false;
 
-    // Run Cosmetic DOM Bait + 4 Real Ad/DNS Probes concurrently
+    // Run Cosmetic DOM Bait + Google Ads / DoubleClick DNS Probes (avoids UAE/ISP false lock on Adsterra domains)
     // AdGuard DNS / Private DNS / NextDNS / Brave / Safari Content Blockers sinkhole these domains!
-    const [domBlocked, adst1, adst2, gads, dblclk] = await Promise.all([
+    const [domBlocked, gads, dblclk] = await Promise.all([
       checkCosmeticAdBlockBait(),
-      probeHostNoCors(`https://www.highrevenueformat.com/${ADSTERRA_BANNER_KEY}/invoke.js`, 3600),
-      probeHostNoCors(`https://www.highperformanceformat.com/${ADSTERRA_BANNER_KEY}/invoke.js`, 3600),
       probeHostNoCors("https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js", 3600),
       probeHostNoCors("https://securepubads.g.doubleclick.net/tag/js/gpt.js", 3600)
     ]);
 
-    const failCount = [adst1, adst2, gads, dblclk].filter(ok => !ok).length;
-    const bothAdsterraBlocked = (!adst1 && !adst2);
     const bothGoogleDnsBlocked = (!gads && !dblclk);
-    const detected = domBlocked || bothAdsterraBlocked || bothGoogleDnsBlocked || failCount >= 2;
+    const detected = domBlocked || bothGoogleDnsBlocked;
 
     if (detected) {
       let title = "Private DNS / AdGuard Detected!";
       let detail = "Aapke phone me <b>Private DNS (AdGuard / NextDNS)</b> ya <b>AdBlocker</b> chalu hai. HANNUTV chalane ke liye ise <b>OFF</b> karna zaroori hai.";
-      if (domBlocked && failCount < 2) {
+      if (domBlocked && !bothGoogleDnsBlocked) {
         title = "AdBlocker / Content Blocker Detected!";
         detail = "Aapke browser me <b>AdGuard / Brave Shields / AdBlocker</b> chalu hai. Ise band karke <b>Recheck</b> dabao.";
-      } else if (bothAdsterraBlocked && !bothGoogleDnsBlocked) {
-        title = "Sponsor Ads Blocked (DNS / AdGuard)";
-        detail = "Aapka DNS ya AdBlocker HANNUTV ke sponsor ads block kar raha hai. <b>Private DNS / AdGuard OFF</b> karo tabhi app chalega.";
       }
       showDnsBlockLock(title, detail);
       return true;
@@ -5785,6 +5843,7 @@ async function openTmdbPlayer(item, season, episode) {
   updatePlayerWatchlistBtn();
   renderServerPills();
   loadSelectedServer();
+  pingFirebaseAnalytics(false);
   startAmbientEngine(currentPlay, false);
   mountBanner("adPlayer");
 
@@ -5807,6 +5866,7 @@ async function openTmdbPlayer(item, season, episode) {
 
 function openIptvPlayer(ch) {
   if (window.__adBlockLocked) { runAdGuardDnsCheck(false); return; }
+  if (isRemoteLockActive()) { applyRemoteIosControl(); return; }
   stopNativeVideo();
   currentPlay = { mode: "iptv", title: ch.name, year: "LIVE TV", rating: "", poster: ch.logo || "", streamUrl: ch.url, overview: `Live IPTV (${ch.group || "Live TV"})`, genres: [ch.group || "Live TV"] };
   openPlayerShell();
@@ -5819,12 +5879,14 @@ function openIptvPlayer(ch) {
   document.getElementById("plHeadSub").innerHTML = '<span class="live-blink-dot" style="margin-right:5px;vertical-align:middle;"></span>LIVE TV · HLS Native Player';
   document.getElementById("plMeta").textContent = `LIVE  ·  ${ch.group || "IPTV"}`;
   playNativeHlsOrVideo(ch.url);
+  pingFirebaseAnalytics(false);
   startAmbientEngine(currentPlay, true);
   mountBanner("adPlayer");
 }
 
 function openDirectPlayer(name, url, poster) {
   if (window.__adBlockLocked) { runAdGuardDnsCheck(false); return; }
+  if (isRemoteLockActive()) { applyRemoteIosControl(); return; }
   stopNativeVideo();
   currentPlay = { mode: "direct", title: name, streamUrl: url, poster, overview: "Direct HD Stream" };
   openPlayerShell();
@@ -5843,6 +5905,7 @@ function openDirectPlayer(name, url, poster) {
     playNativeHlsOrVideo(url);
     startAmbientEngine(currentPlay, true);
   }
+  pingFirebaseAnalytics(false);
   mountBanner("adPlayer");
 }
 
@@ -6393,6 +6456,7 @@ function closePlayer() {
   const __ci = document.getElementById("playerIframe"); if (__ci) __ci.src = "about:blank";
   document.getElementById("playerOverlay").classList.remove("open");
   setAdShieldPhase("IDLE");
+  pingFirebaseAnalytics(false);
   unlockBodyScrollIfNone();
 }
 
@@ -6744,12 +6808,12 @@ function closeInstallModal() { document.getElementById("installModal").classList
   // Auto-wipe legacy PWA caches so v3.6 loads immediately!
   if ("caches" in window) {
     caches.keys().then(keys => keys.forEach(k => {
-      if (k.startsWith("hannutv-pwa-") && k !== "hannutv-pwa-v5.7.0") caches.delete(k);
+      if (k.startsWith("hannutv-pwa-") && k !== "hannutv-pwa-v6.0.1") caches.delete(k);
     })).catch(() => {});
   }
   // Register Zero-HTML-Cache Service Worker + Periodic Background Sync for Lock-Screen Notifications
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-    navigator.serviceWorker.register("./sw.js?v=570", { updateViaCache: "none" }).then(reg => {
+    navigator.serviceWorker.register("./sw.js?v=601", { updateViaCache: "none" }).then(reg => {
       swReg = reg;
       reg.update().catch(() => {});
       if (reg.periodicSync && "Notification" in window && Notification.permission === "granted") {
@@ -6803,7 +6867,7 @@ function closeInstallModal() { document.getElementById("installModal").classList
     }
   });
   setInterval(() => runAdGuardDnsCheck(false), 10000);
-  setInterval(() => pingFirebaseAnalytics(false), 180000);
+  setInterval(() => pingFirebaseAnalytics(false), 45000);
   setInterval(pollBroadcasts, 15000);
   setInterval(syncFirebaseAll, 15000);
 })();
