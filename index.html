@@ -1951,7 +1951,7 @@
         <path d="M47 41V67L67 54Z" fill="#FFFFFF"/>
       </svg>
     </div>
-    <div class="brand-text">HANNU<span>TV</span><b style="font-size:9px;font-weight:900;background:rgba(52,211,153,0.2);color:var(--green);border:1px solid rgba(52,211,153,0.45);padding:1px 5px;border-radius:5px;vertical-align:middle;margin-left:5px;">v5.7</b></div>
+    <div class="brand-text">HANNU<span>TV</span><b style="font-size:9px;font-weight:900;background:rgba(52,211,153,0.2);color:var(--green);border:1px solid rgba(52,211,153,0.45);padding:1px 5px;border-radius:5px;vertical-align:middle;margin-left:5px;">v5.8</b></div>
   </div>
   <div class="top-actions">
     <button class="install-pill" id="topInstallBtn" onclick="onSmartInstallClick()">
@@ -2169,10 +2169,10 @@
         </div>
         <div style="flex:1;min-width:0;">
           <div style="font-size:18px;font-weight:900;">HANNU<span style="color:var(--accent);">TV</span></div>
-          <div style="font-size:12px;color:var(--green);font-weight:700;">iOS &amp; Web v5.7 (VS Orion #1 · VidBolt Hindi/Mobile Sheet · Private DNS &amp; AdGuard Guard)</div>
+          <div style="font-size:12px;color:var(--green);font-weight:700;">iOS &amp; Web v5.8 (VS Orion #1 · VidBolt Hindi/Mobile Sheet · Private DNS &amp; AdGuard Guard)</div>
           <div style="font-size:11px;color:var(--muted);margin-top:2px;" id="setDetectedOs">Detected Device: Web</div>
         </div>
-        <span class="badge green">v5.7</span>
+        <span class="badge green">v5.8</span>
       </div>
       <!-- Dual Smart Install Buttons: Android APK Website + Install for iPhone (Home Screen) -->
       <div class="dual-install-grid">
@@ -2308,7 +2308,7 @@
           <b>Platform &amp; Version</b>
           <small id="setDeviceMeta">iOS &amp; Web App</small>
         </div>
-        <span class="set-val" style="color:var(--muted);">v5.7.0</span>
+        <span class="set-val" style="color:var(--muted);">v5.8.0</span>
       </div>
     </div>
 
@@ -2561,17 +2561,6 @@
           </div>
         </div>
 
-        <!-- LIVE ADSTERRA STAGE -->
-        <div class="ad-fs-live-wrap" id="adFsLiveWrap" style="display:none;">
-          <div class="ad-fs-unit-card">
-            <div style="font-size:10px;font-weight:800;letter-spacing:0.8px;color:var(--muted);text-transform:uppercase;">Live Sponsor Ad</div>
-            <div class="ad-fs-slot-box" id="adFsSlot1">
-              <div class="spinner" id="adFsSpinner"></div>
-            </div>
-            <div class="ad-fs-slot-box" id="adFsSlot2" style="min-height:70px;"></div>
-          </div>
-        </div>
-
         <!-- STRICT 10-SECOND CLICK TO CHECK SPONSOR CARD (OPENS DIRECTLY IN NEW TAB, ZERO AUTO-SKIP!) -->
         <div class="sponsor-gate-card" id="adFsBlockedBox">
           <div style="font-size:15px;font-weight:900;color:#fff;">Click to Check Sponsor</div>
@@ -2588,7 +2577,7 @@
           <div style="font-size:11px;font-weight:800;color:var(--amber);" id="sponsorStayStat">Watch Sponsor: Only 10 seconds required</div>
 
           <a class="sponsor-tap-btn" id="adUnlockSmartlinkBtn" href="https://asiafilm.org/4/cd38115c48f65acb2f111de1cdc402e5" target="_blank" rel="noopener noreferrer" onclick="onTapOpenSponsorship(event)">
-            Click to Check Sponsor (10s) &#8599;
+            Click to Check Sponsor &middot; Watch Only 10s &#8599;
           </a>
         </div>
       </div>
@@ -2823,7 +2812,7 @@
 
 <script>
 // ==================== CONSTANTS & LIVE CONFIG ====================
-const APP_VERSION = "5.7.0";
+const APP_VERSION = "5.8.0";
 const FIREBASE_DB = "https://hannutv-54545-default-rtdb.firebaseio.com";
 const TMDB_API = "https://api.themoviedb.org/3";
 const TMDB_IMG = "https://image.tmdb.org/t/p/";
@@ -4609,10 +4598,6 @@ function mountAllAdBanners() {
 }
 
 // ==================== STRICT 10-SECOND SPONSORSHIP STAY VERIFICATION ENGINE ====================
-let adCountdownStarted = false;
-let adWaitWatchdog = null;
-let adCurrentDur = 5;
-
 let sponsorArmed = false;
 let sponsorAwayConfirmed = false;
 let sponsorLeftAt = 0;
@@ -4621,77 +4606,11 @@ let sponsorTickId = null;
 
 // Banner auto-skip disabled on Ad Gate: Banners run inside Player (#adPlayer), Ad Gate uses strict 10s New-Tab Sponsor Check!
 
-function mountFsAdSlots() {
-  const s1 = document.getElementById("adFsSlot1");
-  const s2 = document.getElementById("adFsSlot2");
-  if (s1) {
-    s1.innerHTML = "";
-    const ifr1 = document.createElement("iframe");
-    ifr1.width = "320"; ifr1.height = "50"; ifr1.scrolling = "no";
-    ifr1.srcdoc = buildBannerIframeHtml("fs1");
-    s1.appendChild(ifr1);
-  }
-  if (s2) {
-    s2.innerHTML = "";
-    const ifr2 = document.createElement("iframe");
-    ifr2.width = "320"; ifr2.height = "50"; ifr2.scrolling = "no";
-    ifr2.srcdoc = buildBannerIframeHtml("fs2");
-    s2.appendChild(ifr2);
-  }
-}
-
-function startFsAdCountdown() {
-  if (adCountdownStarted) return;
-  adCountdownStarted = true;
-  clearTimeout(adWaitWatchdog);
-
-  const btn = document.getElementById("adSkipBtn");
-  const bar = document.getElementById("adProgressFill");
-  const dur = adCurrentDur;
-  let left = dur;
-
-  btn.classList.remove("locked");
-  btn.textContent = `Skip in ${left}s`;
-  bar.style.transition = "none";
-  bar.style.width = "0%";
-  requestAnimationFrame(() => {
-    bar.style.transition = `width ${dur}s linear`;
-    bar.style.width = "100%";
-  });
-
-  clearInterval(adTimerId);
-  adTimerId = setInterval(() => {
-    left--;
-    if (left > 0) {
-      btn.textContent = `Skip in ${left}s`;
-    } else {
-      clearInterval(adTimerId);
-      adCanSkip = true;
-      btn.classList.add("ready");
-      btn.textContent = "Watch Now ▶";
-    }
-  }, 1000);
-}
-
-function onRealFsAdLoaded() {
-  const pill = document.getElementById("adStatusPill");
-  const dot = document.getElementById("adLiveDot");
-  const sub = document.getElementById("adGateSub");
-  const liveWrap = document.getElementById("adFsLiveWrap");
-  if (liveWrap) liveWrap.style.display = "flex";
-  if (pill) { pill.textContent = "Sponsor Ad Active"; pill.classList.add("ok"); }
-  if (dot) dot.style.background = "var(--green)";
-  if (sub) sub.textContent = `Sponsor ad loaded · Unlocking in ${adCurrentDur}s`;
-  startFsAdCountdown();
-}
-
 function showStrictSponsorMode(reasonText) {
-  const liveWrap = document.getElementById("adFsLiveWrap");
   const pill = document.getElementById("adStatusPill");
   const sub = document.getElementById("adGateSub");
   const btn = document.getElementById("adSkipBtn");
-  if (liveWrap) liveWrap.style.display = "none";
-  if (pill) { pill.textContent = `${SPONSOR_STAY_SEC}s Sponsor Check`; pill.classList.remove("ok"); }
+  if (pill) { pill.textContent = `Watch Only ${SPONSOR_STAY_SEC}s`; pill.classList.remove("ok"); }
   if (sub) sub.textContent = reasonText || `Click below to check our sponsor in a new tab for only ${SPONSOR_STAY_SEC} seconds.`;
   if (btn) { btn.classList.remove("ready"); btn.classList.add("locked"); btn.textContent = `Locked · ${SPONSOR_STAY_SEC}s`; }
 }
@@ -4726,7 +4645,7 @@ function resetSponsorState(showEarlyWarn, stayedSec) {
     tapBtn.classList.remove("verified");
     tapBtn.textContent = showEarlyWarn
       ? `Re-Open Sponsor (${SPONSOR_STAY_SEC}s Required) ↗`
-      : `Click to Check Sponsor (${SPONSOR_STAY_SEC}s) ↗`;
+      : `Click to Check Sponsor · Watch Only ${SPONSOR_STAY_SEC}s ↗`;
   }
 
   if (showEarlyWarn) {
@@ -4749,7 +4668,6 @@ function completeSponsorVerification() {
   sponsorArmed = false;
   adCanSkip = true;
   clearInterval(sponsorTickId);
-  clearTimeout(adWaitWatchdog);
 
   const fill = document.getElementById("sponsorTimerFill");
   const topProg = document.getElementById("adProgressFill");
@@ -4784,9 +4702,8 @@ function onTapOpenSponsorship(ev) {
     onSkipAdClick();
     return;
   }
-  // Ensure fresh new-tab direct Smartlink launch without any interference
+  // Ensure fresh new-tab direct Smartlink launch without any interference while AD_GATE is active
   window.__htvAllowExternalOpen = true;
-  setTimeout(() => { window.__htvAllowExternalOpen = false; }, 1800);
 
   sponsorArmed = true;
   sponsorAwayConfirmed = false;
@@ -5098,22 +5015,18 @@ function runWithAdGate(itemAdsOn, label, onDone) {
   }
   // PHASE 1: Pause AdShield while YOUR Adsterra Ad runs!
   setAdShieldPhase("AD_GATE");
-  adCurrentDur = Math.max(5, Math.min(60, Number(liveConfig.adDurationSec) || 5));
   adCanSkip = false;
-  adCountdownStarted = false;
   adPendingAction = onDone;
   clearInterval(adTimerId);
-  clearTimeout(adWaitWatchdog);
   clearInterval(sponsorTickId);
 
   const gate = document.getElementById("adGate");
   const bgImg = document.getElementById("adFsBackdrop");
-  const liveWrap = document.getElementById("adFsLiveWrap");
 
   applySupportLinks();
   resetSponsorState(false, 0);
 
-  document.getElementById("adGateTitle").textContent = label ? `Sponsor · ${label}` : "HANNUTV Sponsorship";
+  document.getElementById("adGateTitle").textContent = label ? `Sponsor · ${label}` : "HANNUTV Sponsor";
   document.getElementById("adCardHeading").textContent = label ? `Unlocking "${label}"` : "Unlocking HD Stream";
 
   const refImg = (currentDetail && (currentDetail.backdrop || currentDetail.poster))
@@ -5124,29 +5037,19 @@ function runWithAdGate(itemAdsOn, label, onDone) {
   lockBodyScroll();
   gate.classList.add("open");
 
-  // Direct Strict 10-Second Sponsor Check (Opens directly in new tab — banners run inside Player!)
-  if (liveWrap) liveWrap.style.display = "none";
-  const s1 = document.getElementById("adFsSlot1");
-  const s2 = document.getElementById("adFsSlot2");
-  if (s1) s1.innerHTML = "";
-  if (s2) s2.innerHTML = "";
+  // Direct Strict 10-Second Sponsor Check (Zero banner in Ad Gate — banners run inside Player!)
   showStrictSponsorMode(`Click below to check our sponsor in a new tab for only ${SPONSOR_STAY_SEC} seconds.`);
 }
 
 function onSkipAdClick() {
   if (!adCanSkip) {
-    toast(`Click "Click to Check Sponsor (${SPONSOR_STAY_SEC}s)" and stay for ${SPONSOR_STAY_SEC}s first.`);
+    toast(`Click "Click to Check Sponsor · Watch Only ${SPONSOR_STAY_SEC}s" first.`);
     return;
   }
   clearInterval(adTimerId);
-  clearTimeout(adWaitWatchdog);
   clearInterval(sponsorTickId);
   sponsorArmed = false;
   sponsorVerified = false;
-  const s1 = document.getElementById("adFsSlot1");
-  const s2 = document.getElementById("adFsSlot2");
-  if (s1) s1.innerHTML = "";
-  if (s2) s2.innerHTML = "";
   document.getElementById("adGate").classList.remove("open");
   unlockBodyScrollIfNone();
   // PHASE 2: YOUR Adsterra Ad finished -> AUTOMATICALLY ACTIVATE AdShield for the Movie Player!
@@ -6883,12 +6786,12 @@ function closeInstallModal() { document.getElementById("installModal").classList
   // Auto-wipe legacy PWA caches so v3.6 loads immediately!
   if ("caches" in window) {
     caches.keys().then(keys => keys.forEach(k => {
-      if (k.startsWith("hannutv-pwa-") && k !== "hannutv-pwa-v5.7.0") caches.delete(k);
+      if (k.startsWith("hannutv-pwa-") && k !== "hannutv-pwa-v5.8.0") caches.delete(k);
     })).catch(() => {});
   }
   // Register Zero-HTML-Cache Service Worker + Periodic Background Sync for Lock-Screen Notifications
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-    navigator.serviceWorker.register("./sw.js?v=570", { updateViaCache: "none" }).then(reg => {
+    navigator.serviceWorker.register("./sw.js?v=580", { updateViaCache: "none" }).then(reg => {
       swReg = reg;
       reg.update().catch(() => {});
       if (reg.periodicSync && "Notification" in window && Notification.permission === "granted") {

@@ -1,10 +1,7 @@
-const CACHE = 'hannutv-pwa-v5.7.0';
+const CACHE = 'hannutv-pwa-v5.8.0';
 const STATIC_ASSETS = ['./manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 const FIREBASE_DB = 'https://hannutv-54545-default-rtdb.firebaseio.com';
 const SEEN_CACHE = 'hannutv-seen-meta';
-
-// Third-party betting / popunder sinkhole ONLY (NEVER touches Adsterra, Google Ads probes, TMDB, Firebase, or video streams!)
-const POPUP_SINKHOLE_RX = /(interlinecustomroofing|intellipopup|popads\.net|popcash\.net|onclicka|acscdn\.com|savantwaxwing|inkvm\.com|videom-din|rajabets|1xbet|bet365|melbet|mostbet|parimatch|4rabet|propellerads|hilltopads|admaven|ad-maven|monetag|omg10\.com|exoclick|exosrv|juicyads|trafficjunky|clickadu|onclkds|pemsrv|magsrv|realsrv|tsyndicate|adcash|evadav|galaksion|adspyglass|vidnest\.fun|histats\.com|mc\.yandex\.ru|stripchat|chaturbate|bongacams|livejasmin|easysitelabs|evarthetically|lotus365|fairplay|dafabet|linebet|megapari|22bet|alwingulla|pushame|richads|pushground|zeropark|1win|stake\.com|bc\.game|10cric|indibet|pinup|pin-up|batterybet|reddyanna|mahadevbook|wpadmngr|dtscout|adskeeper|mgid\.com|taboola|outbrain)/i;
 
 self.addEventListener('install', e => {
   self.skipWaiting();
@@ -23,11 +20,6 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const u = new URL(req.url);
-
-  if (u.origin !== location.origin && POPUP_SINKHOLE_RX.test(u.href)) {
-    e.respondWith(new Response('', { status: 204 }));
-    return;
-  }
 
   if (u.origin !== location.origin || u.pathname.startsWith('/api/') || u.pathname.startsWith('/play') || u.pathname.startsWith('/_next/')) return;
   const isDoc = req.mode === 'navigate' || u.pathname === '/' || u.pathname.endsWith('/') || u.pathname.endsWith('.html');
