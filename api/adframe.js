@@ -16,7 +16,7 @@ export default async function handler(req) {
   const reqUrl = new URL(req.url);
 
   if (reqUrl.searchParams.get("ping") === "1") {
-    return new Response(JSON.stringify({ ok: true, relay: "htv-adsterra-firstparty-v4.8" }), {
+    return new Response(JSON.stringify({ ok: true, mode: "direct-adsterra-v5.5", version: "5.5.0" }), {
       status: 200,
       headers: {
         "Content-Type": "application/json; charset=utf-8",
@@ -26,153 +26,21 @@ export default async function handler(req) {
     });
   }
 
-  const clientIp = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim();
-  const userUa = req.headers.get("user-agent") || "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1";
-
-  // First-Party Adsterra invoke.js Relay (bypasses Safari Content Blocker blocking highrevenueformat.com)
+  // Direct 302 redirect to real Adsterra invoke.js (uses user's real mobile IP instead of Vercel datacenter IP)
   if (reqUrl.searchParams.get("adjs") === "1") {
     const key = (reqUrl.searchParams.get("k") || "").replace(/[^a-zA-Z0-9]/g, "");
     if (!key) return new Response("", { status: 400 });
-    const sources = [
-      `https://www.highrevenueformat.com/${key}/invoke.js`,
-      `https://www.highperformanceformat.com/${key}/invoke.js`,
-      `https://bancadeltempoidea.org/22/${key}`
-    ];
-    for (const sUrl of sources) {
-      try {
-        const hdrs = {
-          "User-Agent": userUa,
-          "Accept": "*/*",
-          "Referer": "https://hannutv.blogspot.com/"
-        };
-        if (clientIp) hdrs["X-Forwarded-For"] = clientIp;
-        const r = await fetch(sUrl, { redirect: "follow", headers: hdrs });
-        if (r.ok) {
-          const jsTxt = await r.text();
-          if (jsTxt && jsTxt.length > 20) {
-            return new Response(jsTxt, {
-              status: 200,
-              headers: {
-                "Content-Type": "application/javascript; charset=utf-8",
-                "Access-Control-Allow-Origin": "*",
-                "Cache-Control": "no-store"
-              }
-            });
-          }
-        }
-      } catch {}
-    }
-    return new Response("/* adsterra fallback */", {
-      status: 200,
-      headers: { "Content-Type": "application/javascript; charset=utf-8", "Access-Control-Allow-Origin": "*" }
-    });
+    return Response.redirect(`https://www.highrevenueformat.com/${key}/invoke.js`, 302);
   }
 
+  // Direct 302 redirect to real Adsterra Smartlink (fixes blank white screen on iOS PWA & counts real CPM!)
   const target = (reqUrl.searchParams.get("url") || "").trim();
-  if (!/^https?:\/\//i.test(target)) {
-    return new Response("Invalid ad URL", { status: 400, headers: { "Access-Control-Allow-Origin": "*" } });
+  if (/^https?:\/\//i.test(target)) {
+    return Response.redirect(target, 302);
   }
 
-  const selfOrigin = reqUrl.origin;
-
-  try {
-    let url = target;
-    let upstream = null;
-    let html = "";
-    let ct = "text/html; charset=utf-8";
-
-    // Follow redirect hops server-side so Safari Content Blocker NEVER sees asiafilm.org directly!
-    for (let hop = 0; hop < 6; hop++) {
-      const hdrs = {
-        "User-Agent": userUa,
-        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-        "Accept-Language": "en-IN,en-US;q=0.9,en;q=0.8",
-        "Referer": "https://hannutv.blogspot.com/"
-      };
-      if (clientIp) hdrs["X-Forwarded-For"] = clientIp;
-
-      upstream = await fetch(url, { redirect: "follow", headers: hdrs });
-      url = upstream.url || url;
-      ct = upstream.headers.get("content-type") || "text/html; charset=utf-8";
-      if (!ct.includes("text/html")) break;
-      html = await upstream.text();
-
-      const metaRedir = html.match(/<meta[^>]+http-equiv=["']?refresh["']?[^>]+url=([^"'\s>]+)/i);
-      if (metaRedir && metaRedir[1]) {
-        try {
-          const nextUrl = new URL(metaRedir[1].replace(/['"]/g, ""), url).href;
-          if (nextUrl !== url && /^https?:\/\//i.test(nextUrl)) { url = nextUrl; continue; }
-        } catch {}
-      }
-      const jsRedir = html.match(/(?:window\.location(?:\.href)?|self\.location(?:\.href)?|top\.location(?:\.href)?|location\.replace|location\.assign)\s*(?:=|\()\s*["'](https?:\/\/[^"']+)["']/i);
-      if (jsRedir && jsRedir[1] && jsRedir[1] !== url && html.length < 18000) {
-        url = jsRedir[1]; continue;
-      }
-      break;
-    }
-
-    if (ct.includes("text/html")) {
-      html = html.replace(/<meta[^>]+http-equiv=["']?Content-Security-Policy["']?[^>]*>/gi, "");
-      html = html.replace(/<meta[^>]+http-equiv=["']?X-Frame-Options["']?[^>]*>/gi, "");
-      html = html.replace(/\b(?:top|parent)\.location\b/g, "self.location");
-
-      html = html.replace(/(<meta[^>]+http-equiv=["']?refresh["']?[^>]+url=)(["']?)(https?:\/\/[^"'\s>]+)\2/gi, (m, pre, q, u) => {
-        return `${pre}${q}${selfOrigin}/api/adframe?url=${encodeURIComponent(u)}${q}`;
-      });
-
-      const verifierScript = `<style>html,body{margin:0;padding:0;width:100%;max-width:100vw;min-height:100dvh;overflow-x:hidden;}</style>`
-        + `<script>(function(){try{window.onbeforeunload=null;}catch(e){}
-        var sent=false;
-        function verifyRealAd(){
-          if(sent)return;
-          try{
-            var txt=((document.body&&document.body.innerText)||"").trim();
-            var low=txt.toLowerCase();
-            if(low.indexOf("information center")>=0 && low.indexOf("about this resource")>=0) return;
-            if(low.indexOf("404 not found")>=0 || low.indexOf("access denied")>=0 || low.indexOf("just a moment")>=0) return;
-            var visMedia=0;
-            var els=document.querySelectorAll("img,video,canvas,svg,button,a,iframe");
-            for(var i=0;i<els.length;i++){
-              var r=els[i].getBoundingClientRect();
-              if(r.width>35 && r.height>20){ visMedia++; break; }
-            }
-            if(txt.length>20 || visMedia>0){
-              sent=true;
-              window.parent.postMessage({type:"HTV_FULL_AD_LOADED"}, "*");
-            }
-          }catch(e){}
-        }
-        var iv=setInterval(function(){ verifyRealAd(); if(sent) clearInterval(iv); }, 250);
-        setTimeout(verifyRealAd, 350);
-        })();<\/script>`;
-
-      const baseTag = `<base href="${url.replace(/"/g, "&quot;")}" target="_blank">`;
-      if (/<head[^>]*>/i.test(html)) {
-        html = html.replace(/<head[^>]*>/i, m => m + baseTag + verifierScript);
-      } else {
-        html = `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${baseTag}${verifierScript}</head><body>${html}</body></html>`;
-      }
-
-      return new Response(html, {
-        status: 200,
-        headers: {
-          "Content-Type": "text/html; charset=utf-8",
-          "Access-Control-Allow-Origin": "*",
-          "Cache-Control": "no-store, no-cache, must-revalidate"
-        }
-      });
-    }
-
-    const outHdrs = new Headers(upstream.headers);
-    outHdrs.delete("X-Frame-Options");
-    outHdrs.delete("Content-Security-Policy");
-    outHdrs.set("Access-Control-Allow-Origin", "*");
-    outHdrs.set("Cache-Control", "no-store");
-    return new Response(upstream.body, { status: upstream.status, headers: outHdrs });
-  } catch (err) {
-    return new Response("Ad upstream unavailable", {
-      status: 502,
-      headers: { "Access-Control-Allow-Origin": "*" }
-    });
-  }
+  return new Response("HANNUTV Direct Adsterra Relay v5.5", {
+    status: 200,
+    headers: { "Content-Type": "text/plain; charset=utf-8", "Access-Control-Allow-Origin": "*" }
+  });
 }

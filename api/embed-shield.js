@@ -3,15 +3,14 @@ export const config = {
 };
 
 const ALLOWED_EMBED_HOSTS = [
+  "vidstuck.cc", "www.vidstuck.cc",
+  "embed.vidrift.net", "vidrift.net",
   "vidfast.vc", "www.vidfast.vc",
   "vidfast.pro", "www.vidfast.pro",
   "vidcore.net", "www.vidcore.net",
   "vidlink.pro", "www.vidlink.pro",
-  "vidstuck.cc", "www.vidstuck.cc",
-  "embed.vidrift.net", "vidrift.net",
   "www.nontongo.win", "nontongo.win",
-  "www.2embed.cc", "2embed.cc",
-  "web.screenscape.fun", "screenscape.fun"
+  "www.2embed.cc", "2embed.cc"
 ];
 
 export default function handler(req) {
@@ -20,9 +19,8 @@ export default function handler(req) {
   }
   const reqUrl = new URL(req.url);
 
-  // Permanently disable legacy datacenter video proxy (prevents Cloudflare block & black screen)
   if (reqUrl.searchParams.get("ping") === "1") {
-    return new Response(JSON.stringify({ ok: false, disabled: true, version: "5.4.0" }), {
+    return new Response(JSON.stringify({ ok: false, disabled: true, version: "5.5.0" }), {
       status: 200,
       headers: {
         "Content-Type": "application/json; charset=utf-8",
@@ -32,7 +30,6 @@ export default function handler(req) {
     });
   }
 
-  // Redirect any old cached iframe directly to real server
   const target = (reqUrl.searchParams.get("url") || "").trim();
   if (/^https?:\/\//i.test(target)) {
     try {
@@ -43,7 +40,7 @@ export default function handler(req) {
     } catch {}
   }
 
-  return new Response("HANNUTV Direct Clean Mode Active (v5.4.0)", {
+  return new Response("HANNUTV Direct Clean Mode Active (v5.5.0)", {
     status: 200,
     headers: { "Content-Type": "text/plain; charset=utf-8", "Access-Control-Allow-Origin": "*" }
   });
