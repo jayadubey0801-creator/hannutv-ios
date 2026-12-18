@@ -1951,7 +1951,7 @@
         <path d="M47 41V67L67 54Z" fill="#FFFFFF"/>
       </svg>
     </div>
-    <div class="brand-text">HANNU<span>TV</span><b style="font-size:9px;font-weight:900;background:rgba(52,211,153,0.2);color:var(--green);border:1px solid rgba(52,211,153,0.45);padding:1px 5px;border-radius:5px;vertical-align:middle;margin-left:5px;">v6.3</b></div>
+    <div class="brand-text">HANNU<span>TV</span><b style="font-size:9px;font-weight:900;background:rgba(52,211,153,0.2);color:var(--green);border:1px solid rgba(52,211,153,0.45);padding:1px 5px;border-radius:5px;vertical-align:middle;margin-left:5px;">v6.4</b></div>
   </div>
   <div class="top-actions">
     <button class="install-pill" id="topInstallBtn" onclick="onSmartInstallClick()">
@@ -2169,10 +2169,10 @@
         </div>
         <div style="flex:1;min-width:0;">
           <div style="font-size:18px;font-weight:900;">HANNU<span style="color:var(--accent);">TV</span></div>
-          <div style="font-size:12px;color:var(--green);font-weight:700;">iOS &amp; Web v6.3 (Bolt #1 · Auto GhostFlix Ads-OFF · Ultra-Stealth Zero-Sandbox Shield)</div>
+          <div style="font-size:12px;color:var(--green);font-weight:700;">iOS &amp; Web v6.4 (Bolt #1 · Live Admin Ad Timer Control · Deep Device Telemetry)</div>
           <div style="font-size:11px;color:var(--muted);margin-top:2px;" id="setDetectedOs">Detected Device: Web</div>
         </div>
-        <span class="badge green">v6.3</span>
+        <span class="badge green">v6.4</span>
       </div>
       <!-- Dual Smart Install Buttons: Android APK Website + Install for iPhone (Home Screen) -->
       <div class="dual-install-grid">
@@ -2308,7 +2308,7 @@
           <b>Platform &amp; Version</b>
           <small id="setDeviceMeta">iOS &amp; Web App</small>
         </div>
-        <span class="set-val" style="color:var(--muted);">v6.3.0</span>
+        <span class="set-val" style="color:var(--muted);">v6.4.0</span>
       </div>
     </div>
 
@@ -2809,7 +2809,7 @@
 
 <script>
 // ==================== CONSTANTS & LIVE CONFIG ====================
-const APP_VERSION = "6.3.0";
+const APP_VERSION = "6.4.0";
 const FIREBASE_DB = "https://hannutv-54545-default-rtdb.firebaseio.com";
 const TMDB_API = "https://api.themoviedb.org/3";
 const TMDB_IMG = "https://image.tmdb.org/t/p/";
@@ -2825,6 +2825,9 @@ const DEFAULT_CONFIG = {
   adDurationSec: 5,
   smartlink1: "https://asiafilm.org/4/cd38115c48f65acb2f111de1cdc402e5",
   smartlink2: "https://asiafilm.org/4/4d454525b12b624de4c11ab30df727f9",
+  smartlink3: "",
+  adRotateMode: "round",
+  bannedUids: {},
   telegramUrl: "https://t.me/HANNUTV",
   instagramUrl: "https://www.instagram.com/channel/wuriEC3Yt39mN1VG/",
   websiteUrl: "https://hannutv.blogspot.com/",
@@ -3010,6 +3013,12 @@ const DEFAULT_IOS_CONTROL = {
   disabledServers: {},
   defaultServer: "vidbolt",
   sponsorStaySec: 10,
+  adCooldownMin: 0,
+  adGateMode: "sponsor",
+  adEarlyResetStrict: true,
+  adSupportCardEnabled: true,
+  adGateCustomHeading: "",
+  adGateCustomSub: "",
   notifPromptEnabled: true,
   updatedAt: 0
 };
@@ -3849,25 +3858,117 @@ async function getGeoInfo() {
   return { country: "India", cc: "IN", city: "", ts: Date.now() };
 }
 
+// ==================== DEEP DEVICE ENGAGEMENT, WATCH TIME & AD-WAIT TELEMETRY (v6.4) ====================
+const HTV_SESSION_START = Date.now();
+let htvSessionActiveSec = 0;
+let htvSessionWatchSec = 0;
+let htvTelemetryState = {
+  adGateActive: false,
+  adGateEnteredAt: 0,
+  adGateTargetSec: 10,
+  lastAdWaitSec: Number(localStorage.getItem("htv_last_ad_wait") || "0") || 0,
+  lastAdStatus: localStorage.getItem("htv_last_ad_status") || "none",
+  adWaitTotalSec: Number(localStorage.getItem("htv_ad_wait_total") || "0") || 0,
+  adsCompleted: parseInt(localStorage.getItem("htv_ads_done") || "0", 10) || 0,
+  adsEarlyReset: parseInt(localStorage.getItem("htv_ads_early") || "0", 10) || 0,
+  watchingTitle: "",
+  watchingServer: ""
+};
+let htvRecentEvents = [];
+try { htvRecentEvents = JSON.parse(localStorage.getItem("htv_recent_ev") || "[]").slice(0, 10); } catch { htvRecentEvents = []; }
+if (!localStorage.getItem("htv_first_seen")) localStorage.setItem("htv_first_seen", String(Date.now()));
+
+function logTelemetryEvent(label) {
+  try {
+    htvRecentEvents.unshift({ t: Date.now(), e: String(label || "").slice(0, 90) });
+    htvRecentEvents = htvRecentEvents.slice(0, 10);
+    localStorage.setItem("htv_recent_ev", JSON.stringify(htvRecentEvents));
+  } catch {}
+}
+
+function getBrowserLabel() {
+  const ua = navigator.userAgent || "";
+  if (/Edg|EdgiOS|EdgA/i.test(ua)) return "Edge";
+  if (/CriOS|Chrome/i.test(ua) && !/OPR/i.test(ua)) return "Chrome";
+  if (/FxiOS|Firefox/i.test(ua)) return "Firefox";
+  if (/Safari/i.test(ua)) return "Safari";
+  return "Browser";
+}
+
+function getNetworkLabel() {
+  try {
+    const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    if (!c) return "";
+    const parts = [];
+    if (c.effectiveType) parts.push(String(c.effectiveType).toUpperCase());
+    if (c.downlink) parts.push(c.downlink + "Mbps");
+    return parts.join(" · ");
+  } catch { return ""; }
+}
+
+// Track exact active seconds & video watch seconds every 1s while tab is visible
+setInterval(() => {
+  if (document.visibilityState !== "visible") return;
+  htvSessionActiveSec++;
+  const totalAct = (parseInt(localStorage.getItem("htv_total_act_sec") || "0", 10) || 0) + 1;
+  localStorage.setItem("htv_total_act_sec", String(totalAct));
+  if (document.getElementById("playerOverlay")?.classList.contains("open")) {
+    htvSessionWatchSec++;
+    const totalW = (parseInt(localStorage.getItem("htv_total_watch_sec") || "0", 10) || 0) + 1;
+    localStorage.setItem("htv_total_watch_sec", String(totalW));
+  }
+}, 1000);
+
 async function pingFirebaseAnalytics(isFirstOpen) {
   try {
     const uid = getDeviceUid();
     const geo = await getGeoInfo();
     let sessions = parseInt(localStorage.getItem("htv_sessions") || "0", 10);
-    if (isFirstOpen) { sessions++; localStorage.setItem("htv_sessions", String(sessions)); }
+    if (isFirstOpen) {
+      sessions++;
+      localStorage.setItem("htv_sessions", String(sessions));
+      logTelemetryEvent("Opened HANNUTV v" + APP_VERSION);
+    }
+    const onlineType = DEVICE.isIOS
+      ? (DEVICE.isStandalone ? "iphone_home" : "iphone_web")
+      : (DEVICE.isAndroid ? (DEVICE.isStandalone ? "android_pwa" : "android_web") : "web");
+    const screenRes = `${window.screen?.width || 0}x${window.screen?.height || 0} @${Math.round((window.devicePixelRatio || 1) * 10) / 10}x`;
+    const tz = (Intl && Intl.DateTimeFormat) ? (Intl.DateTimeFormat().resolvedOptions().timeZone || "") : "";
     const payload = {
       id: uid,
-      platform: DEVICE.platform,      // "ios" for iPhone/iPad, "web" for browsers
+      platform: DEVICE.platform,
+      onlineType,
       iosPwa: DEVICE.isIOS && DEVICE.isStandalone,
       notifPermission: ("Notification" in window) ? Notification.permission : "unsupported",
       model: DEVICE.model,
+      browserName: getBrowserLabel(),
       android: DEVICE.osVer,
       os: DEVICE.osVer,
+      screenRes,
+      networkType: getNetworkLabel(),
+      timezone: tz,
       version: APP_VERSION,
       country: geo.country,
       countryCode: geo.cc,
       city: geo.city,
       sessions: Math.max(1, sessions),
+      firstSeen: Number(localStorage.getItem("htv_first_seen") || Date.now()),
+      sessionStart: HTV_SESSION_START,
+      sessionDurationSec: htvSessionActiveSec,
+      totalActiveSec: parseInt(localStorage.getItem("htv_total_act_sec") || "0", 10) || htvSessionActiveSec,
+      watchSec: parseInt(localStorage.getItem("htv_total_watch_sec") || "0", 10) || htvSessionWatchSec,
+      sessionWatchSec: htvSessionWatchSec,
+      watchingTitle: htvTelemetryState.watchingTitle || "",
+      watchingServer: htvTelemetryState.watchingServer || "",
+      adGateActive: Boolean(htvTelemetryState.adGateActive),
+      adGateEnteredAt: htvTelemetryState.adGateEnteredAt || 0,
+      adGateTargetSec: SPONSOR_STAY_SEC,
+      lastAdWaitSec: Math.round((htvTelemetryState.lastAdWaitSec || 0) * 10) / 10,
+      lastAdStatus: htvTelemetryState.lastAdStatus || "none",
+      adWaitTotalSec: Math.round(htvTelemetryState.adWaitTotalSec || 0),
+      adsCompleted: htvTelemetryState.adsCompleted || 0,
+      adsEarlyReset: htvTelemetryState.adsEarlyReset || 0,
+      recentEvents: htvRecentEvents,
       lastSeen: Date.now()
     };
     await fetch(`${FIREBASE_DB}/analytics/users/${encodeURIComponent(uid)}.json`, {
@@ -4183,7 +4284,14 @@ async function openFbDashboardItem(it) {
 let fbIosStream = null;
 let fbBcStream = null;
 
+function getDeviceBanInfo() {
+  const uid = getDeviceUid();
+  const map = (liveConfig && liveConfig.bannedUids && typeof liveConfig.bannedUids === "object") ? liveConfig.bannedUids : {};
+  return (uid && map[uid]) ? map[uid] : null;
+}
+
 function isRemoteLockActive() {
+  if (getDeviceBanInfo()) return true;
   if (liveConfig && liveConfig.maintenanceEnabled) return true;
   if (!iosControl || !iosControl.appStopped) return false;
   const tgt = String(iosControl.target || "ios").toLowerCase();
@@ -4194,10 +4302,11 @@ function isRemoteLockActive() {
 }
 
 function applyRemoteIosControl() {
-  // 1. Live Sponsor Stay Timer sync
+  // 1. Live Sponsor Stay Timer sync (3s to 120s — controlled directly from Admin Panel!)
   const staySec = parseInt(iosControl.sponsorStaySec, 10);
-  if (!isNaN(staySec) && staySec >= 3 && staySec <= 60) {
+  if (!isNaN(staySec) && staySec >= 3 && staySec <= 120) {
     SPONSOR_STAY_SEC = staySec;
+    htvTelemetryState.adGateTargetSec = staySec;
   }
 
   // 2. Full-Screen 1-Click Lock / Maintenance / Update / Custom Message!
@@ -4221,9 +4330,10 @@ function applyRemoteIosControl() {
     const titleTxt = useIos
       ? (iosControl.lockTitle || (mode === "update" ? "HANNUTV Updating..." : "HANNUTV Maintenance"))
       : "HANNUTV Maintenance";
-    const msgTxt = useIos
-      ? (iosControl.lockMessage || DEFAULT_IOS_CONTROL.lockMessage)
-      : (liveConfig.maintenanceMsg || DEFAULT_CONFIG.maintenanceMsg);
+    const banInfo = getDeviceBanInfo();
+    const msgTxt = banInfo
+      ? (banInfo.reason || "Your device has been restricted by HANNUTV Admin.")
+      : (useIos ? (iosControl.lockMessage || DEFAULT_IOS_CONTROL.lockMessage) : (liveConfig.maintenanceMsg || DEFAULT_CONFIG.maintenanceMsg));
 
     if (mBadge) {
       mBadge.textContent = badgeTxt;
@@ -4368,8 +4478,13 @@ function dismissIosNotifBar() {
 
 // ==================== LOCK-SCREEN & LIVE NOTIFICATIONS (SERVICE WORKER POWERED) ====================
 function isBroadcastForMe(m) {
+  if (m && m.targetUid && String(m.targetUid).trim()) {
+    return String(m.targetUid).trim() === getDeviceUid();
+  }
   const t = String(m.target || "all").toLowerCase();
   if (t === "all") return true;
+  if (t === "ios_home") return DEVICE.isIOS && DEVICE.isStandalone;
+  if (t === "website") return !(DEVICE.isIOS && DEVICE.isStandalone);
   if (t === "ios") return DEVICE.isIOS;
   if (t === "web") return !DEVICE.isIOS;
   if (t === "ios_web") return true;
@@ -4426,7 +4541,7 @@ async function fireSystemNotification(m) {
   try {
     if (!("Notification" in window) || Notification.permission !== "granted") return;
     if (swReg && swReg.showNotification) {
-      await swReg.showNotification(m.title || "HANNUTV Alert", {
+      const nOpts = {
         body: m.body || "",
         icon: "./icon-192.png",
         badge: "./icon-192.png",
@@ -4434,7 +4549,9 @@ async function fireSystemNotification(m) {
         renotify: true,
         vibrate: [180, 90, 180],
         data: { url: m.url || "./index.html" }
-      });
+      };
+      if (m.image && /^https?:\/\//i.test(m.image)) nOpts.image = m.image;
+      await swReg.showNotification(m.title || "HANNUTV Alert", nOpts);
       return;
     }
     if (navigator.serviceWorker && navigator.serviceWorker.controller) {
@@ -4557,9 +4674,13 @@ function allowSupportExternal() {
 let SPONSOR_STAY_SEC = 10;
 
 function nextSmartlink() {
-  const links = [liveConfig.smartlink1, liveConfig.smartlink2].filter(u => u && u.startsWith("http"));
+  const links = [liveConfig.smartlink1, liveConfig.smartlink2, liveConfig.smartlink3].filter(u => u && u.startsWith("http"));
   if (!links.length) return DEFAULT_CONFIG.smartlink1;
-  const u = links[adRotateIdx % links.length];
+  let idxPick = adRotateIdx % links.length;
+  if (liveConfig.adRotateMode === "random" && links.length > 1) {
+    idxPick = Math.floor(Math.random() * links.length);
+  }
+  const u = links[idxPick];
   adRotateIdx++;
   localStorage.setItem("htv_ad_idx", String(adRotateIdx));
   return u;
@@ -4635,6 +4756,8 @@ let sponsorAwayConfirmed = false;
 let sponsorLeftAt = 0;
 let sponsorVerified = false;
 let sponsorTickId = null;
+let sponsorAccumulatedSec = 0;
+let adCountdownTimerId = null;
 
 // Banner auto-skip disabled on Ad Gate: Banners run inside Player (#adPlayer), Ad Gate uses strict 10s New-Tab Sponsor Check!
 
@@ -4695,11 +4818,25 @@ function resetSponsorState(showEarlyWarn, stayedSec) {
   }
 }
 
-function completeSponsorVerification() {
+function completeSponsorVerification(actualWaitSec) {
   sponsorVerified = true;
   sponsorArmed = false;
   adCanSkip = true;
   clearInterval(sponsorTickId);
+  clearInterval(adCountdownTimerId);
+  const waited = Math.max(SPONSOR_STAY_SEC, Number(actualWaitSec) || SPONSOR_STAY_SEC);
+  htvTelemetryState.adGateActive = false;
+  htvTelemetryState.lastAdWaitSec = waited;
+  htvTelemetryState.lastAdStatus = "completed";
+  htvTelemetryState.adWaitTotalSec = (htvTelemetryState.adWaitTotalSec || 0) + waited;
+  htvTelemetryState.adsCompleted = (htvTelemetryState.adsCompleted || 0) + 1;
+  localStorage.setItem("htv_last_ad_wait", String(waited));
+  localStorage.setItem("htv_last_ad_status", "completed");
+  localStorage.setItem("htv_ad_wait_total", String(Math.round(htvTelemetryState.adWaitTotalSec)));
+  localStorage.setItem("htv_ads_done", String(htvTelemetryState.adsCompleted));
+  localStorage.setItem("htv_last_ad_pass_ts", String(Date.now()));
+  logTelemetryEvent(`Ad Passed (${Math.round(waited)}s / ${SPONSOR_STAY_SEC}s)`);
+  pingFirebaseAnalytics(false);
 
   const fill = document.getElementById("sponsorTimerFill");
   const topProg = document.getElementById("adProgressFill");
@@ -4784,14 +4921,47 @@ function handleSponsorReturn() {
   // Wait 180ms so visibilityState settles cleanly on iOS Safari sheet
   setTimeout(() => {
     if (!sponsorArmed || sponsorVerified || document.hidden) return;
-    const elapsed = (Date.now() - sponsorLeftAt) / 1000;
-    // Ignore stray focus bounce right after tapping button while iOS Safari sheet is opening
-    if (!sponsorAwayConfirmed && elapsed < 0.9) return;
-    if (elapsed >= SPONSOR_STAY_SEC) {
-      completeSponsorVerification();
+    const tripSec = (Date.now() - sponsorLeftAt) / 1000;
+    if (!sponsorAwayConfirmed && tripSec < 0.9) return;
+    const strictReset = (iosControl.adEarlyResetStrict !== false);
+    const totalWaited = strictReset ? tripSec : (sponsorAccumulatedSec + tripSec);
+
+    if (totalWaited >= SPONSOR_STAY_SEC) {
+      sponsorAccumulatedSec = 0;
+      completeSponsorVerification(totalWaited);
     } else {
-      // STRICT RULE: Came back before 10 seconds -> FULL RESET! Must re-open sponsor!
-      resetSponsorState(true, elapsed);
+      // Record early return telemetry!
+      htvTelemetryState.lastAdWaitSec = Math.round(tripSec * 10) / 10;
+      htvTelemetryState.lastAdStatus = "early_reset";
+      htvTelemetryState.adWaitTotalSec = (htvTelemetryState.adWaitTotalSec || 0) + Math.max(0, tripSec);
+      htvTelemetryState.adsEarlyReset = (htvTelemetryState.adsEarlyReset || 0) + 1;
+      localStorage.setItem("htv_last_ad_wait", String(htvTelemetryState.lastAdWaitSec));
+      localStorage.setItem("htv_last_ad_status", "early_reset");
+      localStorage.setItem("htv_ad_wait_total", String(Math.round(htvTelemetryState.adWaitTotalSec)));
+      localStorage.setItem("htv_ads_early", String(htvTelemetryState.adsEarlyReset));
+      logTelemetryEvent(`Ad Early Return (${Math.floor(tripSec)}s / ${SPONSOR_STAY_SEC}s)`);
+      pingFirebaseAnalytics(false);
+
+      if (strictReset) {
+        sponsorAccumulatedSec = 0;
+        resetSponsorState(true, tripSec);
+      } else {
+        sponsorAccumulatedSec = totalWaited;
+        const rem = Math.max(1, Math.ceil(SPONSOR_STAY_SEC - sponsorAccumulatedSec));
+        sponsorArmed = false;
+        sponsorAwayConfirmed = false;
+        clearInterval(sponsorTickId);
+        const warn = document.getElementById("sponsorWarnBox");
+        const stat = document.getElementById("sponsorStayStat");
+        const fill = document.getElementById("sponsorTimerFill");
+        if (fill) fill.style.width = Math.min(98, (sponsorAccumulatedSec / SPONSOR_STAY_SEC) * 100).toFixed(1) + "%";
+        if (warn) {
+          warn.textContent = `Stayed ${Math.floor(sponsorAccumulatedSec)}s / ${SPONSOR_STAY_SEC}s! Tap again for ${rem}s more to unlock.`;
+          warn.classList.add("show");
+        }
+        if (stat) { stat.style.color = "var(--amber)"; stat.textContent = `${rem}s remaining — Tap Sponsor again`; }
+        toast(`${rem}s more required on sponsor tab!`);
+      }
     }
   }, 180);
 }
@@ -5045,32 +5215,89 @@ function runWithAdGate(itemAdsOn, label, onDone) {
     onDone();
     return;
   }
+
+  // Admin Free-Watch Cooldown Window check (e.g. 0 = every play, 15 = ad-free for 15 min after passing!)
+  const cdMin = Math.max(0, parseInt(iosControl.adCooldownMin, 10) || 0);
+  if (cdMin > 0) {
+    const lastPass = Number(localStorage.getItem("htv_last_ad_pass_ts") || "0") || 0;
+    if (lastPass > 0 && (Date.now() - lastPass) < cdMin * 60 * 1000) {
+      htvTelemetryState.lastAdStatus = "cooldown_pass";
+      setAdShieldPhase("PLAYER_SHIELD");
+      onDone();
+      return;
+    }
+  }
+
   // PHASE 1: Pause AdShield while YOUR Adsterra Ad runs!
   setAdShieldPhase("AD_GATE");
   adCanSkip = false;
   adPendingAction = onDone;
+  sponsorAccumulatedSec = 0;
   clearInterval(adTimerId);
   clearInterval(sponsorTickId);
+  clearInterval(adCountdownTimerId);
 
   const gate = document.getElementById("adGate");
   const bgImg = document.getElementById("adFsBackdrop");
+  const supBox = document.getElementById("adSupportBox");
+  if (supBox) supBox.style.display = (iosControl.adSupportCardEnabled === false) ? "none" : "flex";
 
   applySupportLinks();
   resetSponsorState(false, 0);
 
+  const customHead = (iosControl.adGateCustomHeading || "").trim();
+  const customSub = (iosControl.adGateCustomSub || "").trim();
   document.getElementById("adGateTitle").textContent = label ? `Sponsor · ${label}` : "HANNUTV Sponsor";
-  document.getElementById("adCardHeading").textContent = label ? `Unlocking "${label}"` : "Unlocking HD Stream";
+  document.getElementById("adCardHeading").textContent = customHead
+    ? customHead.replace(/\{sec\}/gi, String(SPONSOR_STAY_SEC))
+    : (label ? `Unlocking "${label}"` : "Unlocking HD Stream");
 
   const refImg = (currentDetail && (currentDetail.backdrop || currentDetail.poster))
     || (currentPlay && (currentPlay.backdrop || currentPlay.poster))
     || (heroList[heroIdx] && heroList[heroIdx].backdrop) || "";
   if (bgImg) { bgImg.src = refImg; bgImg.style.display = refImg ? "block" : "none"; }
 
+  const stayMsgEl = document.getElementById("sponsorStayMsg");
+  if (stayMsgEl) {
+    stayMsgEl.innerHTML = customSub
+      ? esc(customSub.replace(/\{sec\}/gi, String(SPONSOR_STAY_SEC)))
+      : `Click the button below to open the sponsor in a new tab and watch for <b>only ${SPONSOR_STAY_SEC} seconds</b>.${iosControl.adEarlyResetStrict !== false ? " Returning early will reset the timer." : ""}`;
+  }
+
+  // Broadcast live "WAITING ON AD GATE" status to Admin Panel immediately!
+  htvTelemetryState.adGateActive = true;
+  htvTelemetryState.adGateEnteredAt = Date.now();
+  htvTelemetryState.adGateTargetSec = SPONSOR_STAY_SEC;
+  htvTelemetryState.lastAdStatus = "waiting";
+  logTelemetryEvent(`Entered Ad Gate (${SPONSOR_STAY_SEC}s)${label ? " · " + label : ""}`);
+  pingFirebaseAnalytics(false);
+
   lockBodyScroll();
   gate.classList.add("open");
 
-  // Direct Strict 10-Second Sponsor Check (Zero banner in Ad Gate — banners run inside Player!)
-  showStrictSponsorMode(`Click below to check our sponsor in a new tab for only ${SPONSOR_STAY_SEC} seconds.`);
+  // Support Admin-selected Countdown-Only Mode OR Strict Sponsor New-Tab Mode!
+  if (iosControl.adGateMode === "countdown") {
+    let rem = SPONSOR_STAY_SEC;
+    showStrictSponsorMode(`Please wait ${rem} seconds to unlock your HD stream...`);
+    const fill = document.getElementById("sponsorTimerFill");
+    const topProg = document.getElementById("adProgressFill");
+    const stat = document.getElementById("sponsorStayStat");
+    const skipBtn = document.getElementById("adSkipBtn");
+    adCountdownTimerId = setInterval(() => {
+      rem--;
+      const pct = Math.min(100, ((SPONSOR_STAY_SEC - rem) / SPONSOR_STAY_SEC) * 100);
+      if (fill) fill.style.width = pct.toFixed(1) + "%";
+      if (topProg) topProg.style.width = pct.toFixed(1) + "%";
+      if (stat) stat.textContent = rem > 0 ? `Unlocking in ${rem}s...` : "Unlocked!";
+      if (skipBtn) skipBtn.textContent = rem > 0 ? `Wait · ${rem}s` : "Watch Now ▶";
+      if (rem <= 0) {
+        clearInterval(adCountdownTimerId);
+        completeSponsorVerification(SPONSOR_STAY_SEC);
+      }
+    }, 1000);
+  } else {
+    showStrictSponsorMode(`Click below to check our sponsor in a new tab for only ${SPONSOR_STAY_SEC} seconds.`);
+  }
 }
 
 function onSkipAdClick() {
@@ -6398,6 +6625,10 @@ function loadSelectedServer() {
   if (currentPlay.serverIdx >= list.length) currentPlay.serverIdx = 0;
   const srv = list[currentPlay.serverIdx] || list[0];
   document.getElementById("plActiveSrv").textContent = srv.name;
+  htvTelemetryState.watchingTitle = currentPlay.title + (currentPlay.mediaType === "tv" ? ` S${currentPlay.season}E${currentPlay.episode}` : "");
+  htvTelemetryState.watchingServer = srv.name;
+  logTelemetryEvent(`Playing ${htvTelemetryState.watchingTitle} on ${srv.name}`);
+  pingFirebaseAnalytics(false);
   document.getElementById("plHeadSub").textContent = `${srv.clean ? "Clean HD · " : "Backup · "}${srv.name} (${srv.tag})`;
   const resumeSec = getSavedResumeSeconds(currentPlay.tmdbId, currentPlay.mediaType, currentPlay.season, currentPlay.episode);
   const targetUrl = srv.url(currentPlay.mediaType, currentPlay.tmdbId, currentPlay.season, currentPlay.episode, currentPlay.title, currentPlay.anilistId, currentPlay.imdbId, resumeSec, currentPlay.malId);
@@ -6500,6 +6731,12 @@ function closePlayer() {
   stopNativeVideo();
   const __ci = document.getElementById("playerIframe"); if (__ci) __ci.src = "about:blank";
   const __ap = document.getElementById("adPlayer"); if (__ap) { __ap.innerHTML = ""; __ap.style.display = "none"; }
+  if (htvTelemetryState.watchingTitle) {
+    logTelemetryEvent(`Closed ${htvTelemetryState.watchingTitle} (${Math.floor(htvSessionWatchSec / 60)}m ${htvSessionWatchSec % 60}s watched)`);
+  }
+  htvTelemetryState.watchingTitle = "";
+  htvTelemetryState.watchingServer = "";
+  pingFirebaseAnalytics(false);
   document.getElementById("playerOverlay").classList.remove("open");
   setAdShieldPhase("IDLE");
   unlockBodyScrollIfNone();
@@ -6853,12 +7090,12 @@ function closeInstallModal() { document.getElementById("installModal").classList
   // Auto-wipe legacy PWA caches so v3.6 loads immediately!
   if ("caches" in window) {
     caches.keys().then(keys => keys.forEach(k => {
-      if (k.startsWith("hannutv-pwa-") && k !== "hannutv-pwa-v6.3.0") caches.delete(k);
+      if (k.startsWith("hannutv-pwa-") && k !== "hannutv-pwa-v6.4.0") caches.delete(k);
     })).catch(() => {});
   }
   // Register Zero-HTML-Cache Service Worker + Periodic Background Sync for Lock-Screen Notifications
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-    navigator.serviceWorker.register("./sw.js?v=630", { updateViaCache: "none" }).then(reg => {
+    navigator.serviceWorker.register("./sw.js?v=640", { updateViaCache: "none" }).then(reg => {
       swReg = reg;
       reg.update().catch(() => {});
       if (reg.periodicSync && "Notification" in window && Notification.permission === "granted") {
@@ -6930,7 +7167,7 @@ function closeInstallModal() { document.getElementById("installModal").classList
     }
   });
   setInterval(() => runAdGuardDnsCheck(false), 180000);
-  setInterval(() => pingFirebaseAnalytics(false), 180000);
+  setInterval(() => pingFirebaseAnalytics(false), 20000);
   setInterval(pollBroadcasts, 15000);
   setInterval(syncFirebaseAll, 15000);
 })();
