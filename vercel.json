@@ -18,6 +18,10 @@
       "destination": "/api/gf-proxy?p=/images/:path*"
     },
     {
+      "source": "/static/:path*",
+      "destination": "/api/gf-proxy?p=/static/:path*"
+    },
+    {
       "source": "/favicon.ico",
       "destination": "/icon-192.png"
     }
