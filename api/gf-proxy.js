@@ -2,7 +2,7 @@ export const config = {
   runtime: "edge",
 };
 
-const BLOCKED_AD_RX = /(toplakehorizon|minbarsynacmy|backhoemoya|savantwaxwing|inkvm\.com|videom-din|rajabets|popads|popcash|onclicka|acscdn|exoclick|juicyads|trafficjunky|propellerads|hilltopads|admaven|monetag|omg10\.com|1xbet|bet365|vidnest\.fun|doubleclick|googlesyndication|googleadservices|histats|mc\.yandex|highrevenueformat|highperformanceformat|effectivegatecpm|profitableratecpm|topcreativeformat|bancadeltempoidea|adsterra|chaturbate|stripchat|bongacams|livejasmin|exosrv|tsyndicate|realsrv|a-ads|adskeeper|mgid|taboola|outbrain|clickadu|onclkds|pemsrv|magsrv|1win|melbet|mostbet|parimatch|parimatchs-casinos|betway|fairplay|4rabet|10cric|lotus365|indibet|pinup|pin-up|linebet|megapari|22bet|adcash|evadav|galaksion|adspyglass|interlinecustomroofing|intellipopup|wpadmngr|dtscout|propu\.sh|notix\.io|\.(cfd|buzz|sbs|cyou)\b)/i;
+const BLOCKED_AD_RX = /(fecklycoon|toplakehorizon|minbarsynacmy|backhoemoya|savantwaxwing|inkvm\.com|videom-din|rajabets|popads|popcash|onclicka|acscdn|exoclick|juicyads|trafficjunky|propellerads|hilltopads|admaven|monetag|omg10\.com|1xbet|bet365|vidnest\.fun|doubleclick|googlesyndication|googleadservices|histats|mc\.yandex|highrevenueformat|highperformanceformat|effectivegatecpm|profitableratecpm|topcreativeformat|bancadeltempoidea|adsterra|chaturbate|stripchat|bongacams|livejasmin|exosrv|tsyndicate|realsrv|a-ads|adskeeper|mgid|taboola|outbrain|clickadu|onclkds|pemsrv|magsrv|1win|melbet|mostbet|parimatch|parimatchs-casinos|betway|fairplay|4rabet|10cric|lotus365|indibet|pinup|pin-up|linebet|megapari|22bet|adcash|evadav|galaksion|adspyglass|interlinecustomroofing|intellipopup|wpadmngr|dtscout|propu\.sh|notix\.io|\.(qpon|cfd|buzz|sbs|cyou|click|rest|icu|gdn|bid|loan|cam|mom|lol|monster|quest|bond|lat|pics|uno|ink|pw)\b)/i;
 
 export default async function handler(req) {
   if (req.method === "OPTIONS") {
@@ -39,7 +39,7 @@ export default async function handler(req) {
   }
 
   if (BLOCKED_AD_RX.test(target)) {
-    return new Response("/* HANNUTV Stealth Shield v6.2: blocked */", {
+    return new Response("/* HANNUTV Stealth Shield v6.3: blocked */", {
       status: 200,
       headers: { "Content-Type": "application/javascript; charset=utf-8", "Access-Control-Allow-Origin": "*" }
     });

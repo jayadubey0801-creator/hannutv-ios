@@ -15,7 +15,7 @@ const ALLOWED_SCRIPT_HOSTS = [
 // 180+ Popunder, Betting, Casino, Adult, Tracker & Rotating Ad Domains
 // (NEVER blocks video CDNs, HLS/MP4 streams, TMDB, or subtitles!)
 const BLOCKED_AD_DOMAINS = [
-  "toplakehorizon", "minbarsynacmy", "backhoemoya", "mo.backhoemoya", "vo.minbarsynacmy",
+  "fecklycoon", "toplakehorizon", "minbarsynacmy", "backhoemoya", "mo.backhoemoya", "vo.minbarsynacmy",
   "parimatch", "parimatchs-casinos", "savantwaxwing", "inkvm.com", "videom-din", "rajabets",
   "popads.net", "popcash.net", "onclicka", "acscdn.com", "exoclick", "juicyads",
   "trafficjunky", "vidnest.fun", "propellerads", "hilltopads", "admaven", "1xbet",
@@ -63,7 +63,7 @@ function isAllowedExternalScript(src, proxyOrigin) {
 }
 
 function buildStealthBackgroundGuard(proxyOrigin, upstreamHost) {
-  return `<style id="htv-stealth-bg-css">
+  return String.raw`<style id="htv-stealth-bg-css">
   html, body, #__next, main {
     margin: 0 !important;
     padding: 0 !important;
@@ -115,7 +115,7 @@ function buildStealthBackgroundGuard(proxyOrigin, upstreamHost) {
   a[href*="inkvm"], a[href*="rajabets"], a[href*="1xbet"], a[href*="bet365"],
   a[href*="vidnest"], a[href*="1win"], a[href*="melbet"], a[href*="4rabet"],
   a[href*="toplakehorizon"], a[href*="backhoemoya"], a[href*="minbarsynacmy"],
-  a[href*=".cfd"], a[href*=".cyou"], a[href*=".buzz"], a[href*=".sbs"] {
+  a[href*="fecklycoon"], a[href*=".qpon"], a[href*=".cfd"], a[href*=".cyou"], a[href*=".buzz"], a[href*=".sbs"] {
     display: none !important;
     pointer-events: none !important;
     visibility: hidden !important;
@@ -163,7 +163,7 @@ function buildStealthBackgroundGuard(proxyOrigin, upstreamHost) {
   var liveServerEntries = [];
   var menuAutoOpened = false;
 
-  var BAD_POP_RX = /\/\/[^\/]*\.(cfd|buzz|click|rest|sbs|cyou|icu|gdn|bid|loan|racing|date|trade|win\/ad|top\/ad)\b/i;
+  var BAD_POP_RX = /\/\/[^\/]*\.(qpon|cfd|cyou|buzz|sbs|click|rest|icu|gdn|bid|loan|racing|date|trade|cam|mom|lol|monster|quest|makeup|hair|skin|beauty|boats|autos|homes|yachts|bond|lat|pics|uno|ink|pw|tk|ml|ga|cf|gq)\b/i;
 
   function isBadUrl(u) {
     if (!u) return false;
@@ -372,7 +372,7 @@ function buildStealthBackgroundGuard(proxyOrigin, upstreamHost) {
   // =========================================================================
   // LAYER 3: EventTarget.prototype.addEventListener POPUNDER HIJACK BLOCKER
   // =========================================================================
-  var POPUNDER_FN_RX = /(window\.open\s*\(|popunder|puShown|underpop|_blank|acscdn|onclkds|monetag|adsterra|rajabets|1win|1xbet|melbet|parimatch|backhoemoya|toplakehorizon|minbarsynacmy|\.(cfd|cyou|buzz|sbs))/i;
+  var POPUNDER_FN_RX = /(window\.open\s*\(|popunder|puShown|underpop|_blank|acscdn|onclkds|monetag|adsterra|rajabets|1win|1xbet|melbet|parimatch|fecklycoon|backhoemoya|toplakehorizon|minbarsynacmy|\.(qpon|cfd|cyou|buzz|sbs))/i;
   var HIJACK_EVENTS = { click: 1, auxclick: 1, mousedown: 1, mouseup: 1, touchstart: 1, touchend: 1, pointerdown: 1, pointerup: 1 };
   try {
     var origAddEv = EventTarget.prototype.addEventListener;
@@ -478,6 +478,12 @@ function buildStealthBackgroundGuard(proxyOrigin, upstreamHost) {
     if (f.hasAttribute("sandbox")) {
       try { Element.prototype.removeAttribute.call(f, "sandbox"); } catch (e) {}
     }
+    // DEEP v6.3: Route GhostFlix's inner cross-origin player iframe through /api/stealth-player (kills inner popups!)
+    if (src && (src.indexOf("https://") === 0 || src.indexOf("http://") === 0) &&
+        src.indexOf(ORIGIN) !== 0 && !f.dataset.htvStealthWrapped) {
+      f.dataset.htvStealthWrapped = "1";
+      f.setAttribute("src", ORIGIN + "/api/stealth-player?depth=1&url=" + encodeURIComponent(src));
+    }
     if (!f.hasAttribute("allowfullscreen")) f.setAttribute("allowfullscreen", "");
     if (!f.hasAttribute("webkitallowfullscreen")) f.setAttribute("webkitallowfullscreen", "");
     if (!f.hasAttribute("allow")) {
@@ -500,6 +506,10 @@ function buildStealthBackgroundGuard(proxyOrigin, upstreamHost) {
           }
           if (kl === "src") {
             if (isBadUrl(v)) { reportBlocked(v); return; }
+            if (v && (String(v).indexOf("https://") === 0 || String(v).indexOf("http://") === 0) && String(v).indexOf(ORIGIN) !== 0) {
+              el.dataset.htvStealthWrapped = "1";
+              v = ORIGIN + "/api/stealth-player?depth=1&url=" + encodeURIComponent(v);
+            }
           }
           return origSetAttr.call(this, k, v);
         };
@@ -553,7 +563,7 @@ function buildStealthBackgroundGuard(proxyOrigin, upstreamHost) {
 
   // Kill document.write ad injectors silently
   try {
-    document.write = function(s) { if (s && /(script|iframe|toplakehorizon|backhoemoya|minbarsynacmy|popunder)/i.test(String(s))) { reportBlocked("doc.write"); return; } };
+    document.write = function(s) { if (s && /(script|iframe|fecklycoon|toplakehorizon|backhoemoya|minbarsynacmy|popunder|\.(qpon|cfd|cyou|buzz|sbs))/i.test(String(s))) { reportBlocked("doc.write"); return; } };
     document.writeln = document.write;
   } catch (e) {}
 
@@ -842,14 +852,22 @@ export default async function handler(req) {
 
   const url = new URL(req.url);
 
-  if (url.searchParams.get("ping") === "1") {
-    return new Response(JSON.stringify({ ok: true, engine: "htv-stealth-bg-shield", sandbox: false, adsOff: true, version: "6.2.0" }), {
+  if (url.searchParams.get("ping") === "1" || url.searchParams.get("warmup") === "1") {
+    const h = new Headers({
+      "Content-Type": "application/json; charset=utf-8",
+      "Access-Control-Allow-Origin": "*",
+      "Cache-Control": "no-store"
+    });
+    h.append("Set-Cookie", "ads=false; Path=/; Max-Age=31536000; SameSite=Lax");
+    h.append("Set-Cookie", "adsEnabled=false; Path=/; Max-Age=31536000; SameSite=Lax");
+    h.append("Set-Cookie", "showAds=false; Path=/; Max-Age=31536000; SameSite=Lax");
+    h.append("Set-Cookie", "adFree=true; Path=/; Max-Age=31536000; SameSite=Lax");
+    h.append("Set-Cookie", "noAds=true; Path=/; Max-Age=31536000; SameSite=Lax");
+    h.append("Set-Cookie", "adsOff=true; Path=/; Max-Age=31536000; SameSite=Lax");
+    h.append("Set-Cookie", "sandbox=false; Path=/; Max-Age=31536000; SameSite=Lax");
+    return new Response(JSON.stringify({ ok: true, warmed: true, engine: "htv-stealth-bg-shield", sandbox: false, adsOff: true, version: "6.3.0" }), {
       status: 200,
-      headers: {
-        "Content-Type": "application/json; charset=utf-8",
-        "Access-Control-Allow-Origin": "*",
-        "Cache-Control": "no-store"
-      }
+      headers: h
     });
   }
 
@@ -884,7 +902,7 @@ export default async function handler(req) {
   const server = (url.searchParams.get("server") || "").trim().toLowerCase();
 
   if (!id || !/^\d+$/.test(id)) {
-    return new Response("HANNUTV Zero-Sandbox Stealth Background Engine v6.2 is Live!", {
+    return new Response("HANNUTV Zero-Sandbox Stealth Background Engine v6.3 is Live!", {
       status: 200,
       headers: { "Content-Type": "text/plain; charset=utf-8", "Access-Control-Allow-Origin": "*" }
     });
@@ -951,7 +969,7 @@ export default async function handler(req) {
   // 4. Strip inline popunder / data-cfasync / rotating TLD ad loaders
   html = html.replace(/<script[^>]*data-cfasync=["']?false["']?[^>]*>[\s\S]*?<\/script>/gi, "");
   html = html.replace(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi, (full, body) => {
-    if (/(popunder|puShown|underpop|acscdn|onclkds|wpadmngr|dtscout|monetag|clickadu|popads|popcash|histats|mc\.yandex|backhoemoya|toplakehorizon|minbarsynacmy|\.(cfd|cyou|buzz|sbs))/i.test(body)) {
+    if (/(popunder|puShown|underpop|acscdn|onclkds|wpadmngr|dtscout|monetag|clickadu|popads|popcash|histats|mc\.yandex|fecklycoon|backhoemoya|toplakehorizon|minbarsynacmy|\.(qpon|cfd|cyou|buzz|sbs))/i.test(body)) {
       return "";
     }
     return full;
