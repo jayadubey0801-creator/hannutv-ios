@@ -1951,7 +1951,7 @@
         <path d="M47 41V67L67 54Z" fill="#FFFFFF"/>
       </svg>
     </div>
-    <div class="brand-text">HANNU<span>TV</span><b style="font-size:9px;font-weight:900;background:rgba(52,211,153,0.2);color:var(--green);border:1px solid rgba(52,211,153,0.45);padding:1px 5px;border-radius:5px;vertical-align:middle;margin-left:5px;">v6.4</b></div>
+    <div class="brand-text">HANNU<span>TV</span><b style="font-size:9px;font-weight:900;background:rgba(52,211,153,0.2);color:var(--green);border:1px solid rgba(52,211,153,0.45);padding:1px 5px;border-radius:5px;vertical-align:middle;margin-left:5px;">v6.5</b></div>
   </div>
   <div class="top-actions">
     <button class="install-pill" id="topInstallBtn" onclick="onSmartInstallClick()">
@@ -2169,10 +2169,10 @@
         </div>
         <div style="flex:1;min-width:0;">
           <div style="font-size:18px;font-weight:900;">HANNU<span style="color:var(--accent);">TV</span></div>
-          <div style="font-size:12px;color:var(--green);font-weight:700;">iOS &amp; Web v6.4 (Bolt #1 · Live Admin Ad Timer Control · Deep Device Telemetry)</div>
+          <div style="font-size:12px;color:var(--green);font-weight:700;">iOS &amp; Web v6.5 (IronClad 14-Layer Ad Killer · Native 0-Ad HLS Sniffer · Admin Control)</div>
           <div style="font-size:11px;color:var(--muted);margin-top:2px;" id="setDetectedOs">Detected Device: Web</div>
         </div>
-        <span class="badge green">v6.4</span>
+        <span class="badge green">v6.5</span>
       </div>
       <!-- Dual Smart Install Buttons: Android APK Website + Install for iPhone (Home Screen) -->
       <div class="dual-install-grid">
@@ -2308,7 +2308,7 @@
           <b>Platform &amp; Version</b>
           <small id="setDeviceMeta">iOS &amp; Web App</small>
         </div>
-        <span class="set-val" style="color:var(--muted);">v6.4.0</span>
+        <span class="set-val" style="color:var(--muted);">v6.5.0</span>
       </div>
     </div>
 
@@ -2453,9 +2453,10 @@
         <span>Server: <small style="color:var(--green);font-weight:800;" id="plActiveSrv">Bolt HD</small></span>
         <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
           <button class="shield-pill" style="background:rgba(255,45,85,0.16);color:#ff6b86;border-color:rgba(255,45,85,0.4);" onclick="switchNextServer()">Next &#8594;</button>
-          <button class="shield-pill" id="adShieldBtn" onclick="reloadPlayerStream()" title="Stealth Background Shield Active (Zero Sandbox)">
+          <button class="shield-pill" id="nativeHlsBtn" style="display:none;background:rgba(0,255,156,0.18);color:#34D399;border-color:rgba(52,211,153,0.65);" onclick="playSniffedNativeHls()" title="Play Sniffed Direct HLS Stream (100% Zero Popup Native Player)">&#9889; Native 0-Ad</button>
+          <button class="shield-pill" id="adShieldBtn" onclick="reloadPlayerStream()" title="IronClad 14-Layer Shield Active (Zero Sandbox)">
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            <span id="adShieldTxt">Stealth Shield ON</span>
+            <span id="adShieldTxt">IronClad ON</span>
           </button>
         </div>
       </div>
@@ -2809,7 +2810,7 @@
 
 <script>
 // ==================== CONSTANTS & LIVE CONFIG ====================
-const APP_VERSION = "6.4.0";
+const APP_VERSION = "6.5.0";
 const FIREBASE_DB = "https://hannutv-54545-default-rtdb.firebaseio.com";
 const TMDB_API = "https://api.themoviedb.org/3";
 const TMDB_IMG = "https://image.tmdb.org/t/p/";
@@ -3019,6 +3020,7 @@ const DEFAULT_IOS_CONTROL = {
   adSupportCardEnabled: true,
   adGateCustomHeading: "",
   adGateCustomSub: "",
+  autoNativeHls: false,
   notifPromptEnabled: true,
   updatedAt: 0
 };
@@ -3380,6 +3382,18 @@ try {
     }
     return __origFormSubmit.apply(this, arguments);
   };
+  if (HTMLFormElement.prototype.requestSubmit) {
+    const __origReqSub = HTMLFormElement.prototype.requestSubmit;
+    HTMLFormElement.prototype.requestSubmit = function requestSubmit() {
+      const playerOpen = document.getElementById("playerOverlay")?.classList.contains("open");
+      if (playerOpen && window.__htvShieldPhase === "PLAYER_SHIELD" && !window.__htvAllowExternalOpen && this.target === "_blank") {
+        botPopupsCaught++;
+        showPopupGuardAlert(botPopupsCaught);
+        return;
+      }
+      return __origReqSub.apply(this, arguments);
+    };
+  }
 } catch {}
 
 // Layer 2: Instant Focus Reclaim & Backup-Server Popup Detector (whitelists own #adPlayer banner!)
@@ -3471,6 +3485,19 @@ window.addEventListener("message", ev => {
       stealthDirectFallbackIds.add(curSrv.id);
       const ifr = document.getElementById("playerIframe");
       if (ifr) ifr.src = ev.data.rawUrl;
+    }
+  } else if (ev.data.type === "HTV_SNIFFED_STREAM" && ev.data.url && currentPlay && currentPlay.mode === "tmdb") {
+    window.__htvSniffedStream = {
+      url: ev.data.url,
+      ref: ev.data.ref || "",
+      origin: ev.data.origin || "",
+      tmdbId: currentPlay.tmdbId,
+      serverIdx: currentPlay.serverIdx
+    };
+    const nb = document.getElementById("nativeHlsBtn");
+    if (nb) nb.style.display = "inline-flex";
+    if (iosControl && iosControl.autoNativeHls === true && !currentPlay._nativePlaying && !currentPlay._nativeFailed) {
+      playSniffedNativeHls(true);
     }
   }
 });
@@ -3564,7 +3591,7 @@ function applyAdShieldToIframe() {
   if (btn) btn.classList.remove("off");
   if (txt) {
     if (botPopupsCaught > 0) txt.textContent = `Shield · ${botPopupsCaught} Blocked`;
-    else txt.textContent = "Stealth Shield ON";
+    else txt.textContent = "IronClad ON";
   }
   return false;
 }
@@ -6613,6 +6640,9 @@ window.addEventListener("message", ev => {
 function loadSelectedServer() {
   if (!currentPlay || currentPlay.mode !== "tmdb") return;
   stopScreenScapeSync();
+  window.__htvSniffedStream = null;
+  if (currentPlay) currentPlay._nativePlaying = false;
+  const _nb = document.getElementById("nativeHlsBtn"); if (_nb) _nb.style.display = "none";
   const list = getActiveServers();
   if ((iosControl && iosControl.stopAllServers) || !list.length) {
     const ifr = document.getElementById("playerIframe");
@@ -6660,6 +6690,59 @@ function showIframeUrl(url, srvName, srvObj) {
   };
   setTimeout(() => ldr.classList.remove("show"), 1300);
   ifr.src = url;
+}
+
+function playSniffedNativeHls(isAuto) {
+  const sn = window.__htvSniffedStream;
+  if (!sn || !sn.url || !currentPlay) { toast("Play video for 2s first to capture 0-Ad Native stream"); return; }
+  const vb = getVercelBase() || ((location.protocol === "https:" && !location.hostname.endsWith(".github.io")) ? location.origin : "");
+  const proxiedUrl = vb
+    ? `${vb}/api/hls-proxy?u=${encodeURIComponent(sn.url)}&ref=${encodeURIComponent(sn.ref)}&org=${encodeURIComponent(sn.origin)}`
+    : sn.url;
+  currentPlay._nativePlaying = true;
+  const ifr = document.getElementById("playerIframe");
+  const vid = document.getElementById("playerVideo");
+  const ldr = document.getElementById("playerLoader");
+  const nb = document.getElementById("nativeHlsBtn");
+  if (ifr) { try { ifr.src = "about:blank"; } catch {} ifr.style.display = "none"; }
+  if (vid) vid.style.display = "block";
+  if (nb) nb.style.display = "none";
+  if (ldr) {
+    document.getElementById("playerLoaderTxt").textContent = "Launching Native 0-Ad HLS Player...";
+    ldr.classList.add("show");
+  }
+  document.getElementById("plHeadSub").textContent = "⚡ Native 0-Ad HLS Player · Zero Popups";
+  stopNativeVideo();
+
+  const fallbackToEmbed = () => {
+    if (!currentPlay || !currentPlay._nativePlaying) return;
+    currentPlay._nativePlaying = false;
+    currentPlay._nativeFailed = true;
+    stopNativeVideo();
+    if (!isAuto) toast("Native HLS blocked by CDN — switching back to IronClad Player");
+    loadSelectedServer();
+  };
+
+  if (vid.canPlayType("application/vnd.apple.mpegurl")) {
+    vid.src = proxiedUrl;
+    vid.play().catch(() => {});
+  } else if (window.Hls && Hls.isSupported()) {
+    hlsInstance = new Hls({ enableWorker: true, lowLatencyMode: false });
+    hlsInstance.loadSource(proxiedUrl);
+    hlsInstance.attachMedia(vid);
+    hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => vid.play().catch(() => {}));
+    hlsInstance.on(Hls.Events.ERROR, (_, d) => { if (d.fatal) fallbackToEmbed(); });
+  } else {
+    vid.src = proxiedUrl;
+    vid.play().catch(() => {});
+  }
+  vid.onplaying = () => {
+    if (ldr) ldr.classList.remove("show");
+    startAmbientEngine(currentPlay, true);
+    if (!isAuto) toast("⚡ Native 0-Ad HLS Active — 100% Zero Popups!");
+  };
+  vid.onerror = fallbackToEmbed;
+  setTimeout(() => { if (ldr) ldr.classList.remove("show"); }, 4500);
 }
 
 function playNativeHlsOrVideo(url) {
@@ -7090,12 +7173,12 @@ function closeInstallModal() { document.getElementById("installModal").classList
   // Auto-wipe legacy PWA caches so v3.6 loads immediately!
   if ("caches" in window) {
     caches.keys().then(keys => keys.forEach(k => {
-      if (k.startsWith("hannutv-pwa-") && k !== "hannutv-pwa-v6.4.0") caches.delete(k);
+      if (k.startsWith("hannutv-pwa-") && k !== "hannutv-pwa-v6.5.0") caches.delete(k);
     })).catch(() => {});
   }
   // Register Zero-HTML-Cache Service Worker + Periodic Background Sync for Lock-Screen Notifications
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-    navigator.serviceWorker.register("./sw.js?v=640", { updateViaCache: "none" }).then(reg => {
+    navigator.serviceWorker.register("./sw.js?v=650", { updateViaCache: "none" }).then(reg => {
       swReg = reg;
       reg.update().catch(() => {});
       if (reg.periodicSync && "Notification" in window && Notification.permission === "granted") {

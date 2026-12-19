@@ -14,36 +14,7 @@ const ALLOWED_SCRIPT_HOSTS = [
 
 // 180+ Popunder, Betting, Casino, Adult, Tracker & Rotating Ad Domains
 // (NEVER blocks video CDNs, HLS/MP4 streams, TMDB, or subtitles!)
-const BLOCKED_AD_DOMAINS = [
-  "fecklycoon", "toplakehorizon", "minbarsynacmy", "backhoemoya", "mo.backhoemoya", "vo.minbarsynacmy",
-  "parimatch", "parimatchs-casinos", "savantwaxwing", "inkvm.com", "videom-din", "rajabets",
-  "popads.net", "popcash.net", "onclicka", "acscdn.com", "exoclick", "juicyads",
-  "trafficjunky", "vidnest.fun", "propellerads", "hilltopads", "admaven", "1xbet",
-  "bet365", "doubleclick.net", "googlesyndication.com", "googleadservices.com",
-  "histats.com", "mc.yandex.ru", "monetag", "omg10.com", "effectivegatecpm",
-  "profitableratecpm", "topcreativeformat", "adsterra", "highrevenueformat",
-  "highperformanceformat", "bancadeltempoidea", "chaturbate", "stripchat", "bongacams",
-  "livejasmin", "exosrv", "tsyndicate", "realsrv", "mgid.com", "adskeeper",
-  "taboola", "outbrain", "a-ads.com", "ad-maven", "popunder", "clickadu",
-  "pushame", "alwingulla", "onclkds", "pemsrv", "magsrv", "betway", "1win",
-  "melbet", "mostbet", "stake.com", "bc.game", "dafabet", "fairplay", "4rabet",
-  "10cric", "lotus365", "reddyanna", "mahadevbook", "indibet", "bluechip",
-  "pin-up", "pinup", "linebet", "megapari", "22bet", "batterybet", "jungleerummy",
-  "rummycircle", "dream11", "mpl.live", "zupee", "winzo", "adcash", "evadav",
-  "richads", "galaksion", "pushground", "zeropark", "adspyglass", "mobox",
-  "interlinecustomroofing", "intellipopup", "easysitelabs", "evarthetically",
-  "wpadmngr", "dtscout", "o333o", "adnium", "trafficstars", "ero-advertising",
-  "plugrush", "betteradsystem", "superonclick", "go.oclasrv", "cdn.oclasrv",
-  "onclickmax", "onclickperformance", "onclickbright", "onclickclear", "onclickalgo",
-  "propu.sh", "pushwhy", "pushnami", "notix.io", "gravitec", "sendpulse",
-  "adexchangeclear", "realwap", "bidgear", "adkeeper", "revcontent",
-  "zergnet", "connatix", "teads.tv", "rubiconproject", "pubmatic", "openx",
-  "criteo", "casalemedia", "adsrvr", "adnxs", "smartadserver", "quantserve",
-  "scorecardresearch", "hotjar", "clarity.ms", "facebook.net", "connect.facebook",
-  "highcpmgate", "highcpmrevenuegate", "revenuecpmgate", "profitablegate",
-  "waytogrow", "ad-score", "bebi.com", "twinrdsrv", "bcloudhost", "profitabledisplaynetwork",
-  "inpagepush", "popcash", "popads", "clickaine", "adsterra", "hilltopads", "a-ads"
-];
+const BLOCKED_AD_DOMAINS = ["10cric", "1win", "1xbet", "22bet", "4rabet", "888casino", "a-ads", "a-ads.com", "acint.net", "acscdn", "acscdn.com", "ad-delivery.net", "ad-maven", "ad-score", "adcash", "adexchangeclear", "adf.ly", "adfly", "adkeeper", "admaven", "adnium", "adnxs.com", "adreactor", "adsafeprotected", "adskeeper", "adspyglass", "adsrvr.org", "adsterra", "adthrive", "adultfriendfinder", "adxpansion", "aimtell", "alwingulla", "amazon-adsystem", "aniview", "backhoemoya", "bancadeltempoidea", "baterybet", "batterybet", "bc.game", "bcloudhost", "bebi.com", "bemobtracks", "bestcontentoperation", "bet365", "betano", "betteradsystem", "betway", "betwinner", "bidgear", "bidswitch", "binom", "bitcasino", "bitmedia", "blockadblock", "bluechip", "bongacams", "cam4.com", "camsoda", "casalemedia", "cdn.oclasrv", "cedato", "chaturbate", "clarity.ms", "clickadilla", "clickadu", "clickaine", "clickstar", "clkmon.com", "clkrev.com", "clksite.com", "cloudbet", "cointraffic", "coinzilla", "connatix", "connect.facebook", "crakrevenue", "cricbaba", "criteo", "dafabet", "devtools-detector", "disable-devtool", "dolohen", "doubleclick.net", "doubleverify", "dream11", "dt00.net", "dt07.net", "dtscout", "duelbits", "easysitelabs", "effectivegatecpm", "effectiveperformanceformat", "ero-advertising", "evadav", "evarthetically", "exdynsrv", "exoclick", "exosrv", "ezoic", "facebook.net", "fairplay", "fecklycoon", "flirt4free", "freestar", "fuckadblock", "fun88", "galaksion", "gamdom", "getadmiral", "glpals", "go.oclasrv", "go2cloud.org", "googleadservices.com", "googlesyndication.com", "gravitec", "highcpmgate", "highcpmrevenuegate", "highperformanceformat", "highrevenueformat", "hilltopads", "histats.com", "hotjar", "imasdk.googleapis.com", "imonetizeit", "indibet", "inkvm.com", "inpagepush", "intellipopup", "interlinecustomroofing", "izooto", "jerkmate", "juicyads", "jungleerummy", "keitaro", "khelo24", "linebet", "linkvertise", "liveinternet.ru", "livejasmin", "los-pollos", "lospollos", "lotus365", "magsrv", "mahadevbook", "mc.yandex.ru", "media.net", "mediavine", "megapari", "melbet", "mellowads", "mgid.com", "minbarsynacmy", "mo.backhoemoya", "moatads", "mobidea", "mobox", "monetag", "mostbet", "mpl.live", "mybestclick", "myfreecams", "nitropay", "notix.io", "o333o", "oclasrv", "offerwall", "omg10.com", "onclicka", "onclickalgo", "onclickbright", "onclickclear", "onclickmax", "onclickperformance", "onclicksuper", "onclicktop", "onclkds", "openx.net", "optidigital", "ouo.io", "outbrain", "pagead2.googlesyndication", "parimatch", "parimatchs-casinos", "pemsrv", "pin-up", "pinup", "playwire", "plugrush", "pokerstars", "popads", "popads.net", "popcash", "popcash.net", "popmyads", "popunder", "popunderjs", "popvertising", "primis.tech", "profitabledisplaynetwork", "profitablegate", "profitableratecpm", "propellerads", "propellerclick", "propu.sh", "pubads.g.doubleclick", "pubgalaxy", "pubmatic", "pushame", "pushbird", "pushground", "pushnami", "pushub", "pushwhy", "quantserve", "rajabets", "raptive", "realsrv", "realwap", "reddyanna", "redtrack", "revcontent", "revenuecpmgate", "richads", "rollbit", "roobet", "rtmark.net", "rubiconproject", "rummycircle", "savantwaxwing", "scorecardresearch", "securepubads.g.doubleclick", "sendpulse", "setupad", "sharethrough", "shorte.st", "shrinkme", "smartadserver", "smartadv", "snigel", "sportsbet.io", "spotxchange", "springserve", "stake.com", "statcounter", "stripchat", "subscribers.com", "superonclick", "taboola", "teads.tv", "topcreativeformat", "toplakehorizon", "trackwilltrk", "trafficfactory", "trafficforce", "traffichunt", "trafficjunky", "trafficshop", "trafficstars", "tsyndicate", "twinrdsrv", "videom-din", "vidnest.fun", "vidoomy", "vo.minbarsynacmy", "voluumtrk", "waytogrow", "whos.amung.us", "winzo", "wpadmngr", "xhamsterlive", "xlovecam", "zergnet", "zeropark", "zeroredirect", "zupee"];
 
 function isAllowedExternalScript(src, proxyOrigin) {
   if (!src) return true;
@@ -345,6 +316,20 @@ function buildStealthBackgroundGuard(proxyOrigin, upstreamHost) {
   } catch (e) {}
 
   try {
+    var cwDesc = Object.getOwnPropertyDescriptor(HTMLIFrameElement.prototype, "contentWindow");
+    if (cwDesc && cwDesc.get) {
+      Object.defineProperty(HTMLIFrameElement.prototype, "contentWindow", {
+        get: function() {
+          var w = cwDesc.get.call(this);
+          try { if (w && !w.__htvPoisoned) { w.__htvPoisoned = true; w.open = fakeOpen; } } catch (e) {}
+          return w;
+        },
+        configurable: true
+      });
+    }
+  } catch (e) {}
+
+  try {
     var origFormSubmit = HTMLFormElement.prototype.submit;
     HTMLFormElement.prototype.submit = function submit() {
       if (this.target === "_blank" || isBadUrl(this.action)) {
@@ -353,6 +338,25 @@ function buildStealthBackgroundGuard(proxyOrigin, upstreamHost) {
       }
       return origFormSubmit.apply(this, arguments);
     };
+    if (HTMLFormElement.prototype.requestSubmit) {
+      var origFormReqSub = HTMLFormElement.prototype.requestSubmit;
+      HTMLFormElement.prototype.requestSubmit = function requestSubmit() {
+        if (this.target === "_blank" || isBadUrl(this.action)) {
+          reportBlocked(this.action || "form.requestSubmit");
+          return;
+        }
+        return origFormReqSub.apply(this, arguments);
+      };
+    }
+  } catch (e) {}
+
+  try {
+    if (navigator.serviceWorker && navigator.serviceWorker.register) {
+      navigator.serviceWorker.register = function() { reportBlocked("sw.register"); return Promise.reject(new Error("Blocked")); };
+    }
+    if (window.Notification) {
+      window.Notification.requestPermission = function() { reportBlocked("notif.prompt"); return Promise.resolve("denied"); };
+    }
   } catch (e) {}
 
   try {
@@ -559,6 +563,32 @@ function buildStealthBackgroundGuard(proxyOrigin, upstreamHost) {
       }
       return origInsert.call(this, node, ref);
     };
+    ["append", "prepend", "after", "before", "replaceWith"].forEach(function(mName) {
+      var orig = Element.prototype[mName];
+      if (!orig) return;
+      Element.prototype[mName] = function() {
+        var keep = [];
+        for (var i = 0; i < arguments.length; i++) {
+          var nd = arguments[i];
+          if (nd && nd.nodeType === 1) {
+            if (nd.tagName === "SCRIPT" && nd.src && !isAllowedScriptSrc(nd.src)) { reportBlocked(nd.src); continue; }
+            if (nd.tagName === "META" && (nd.getAttribute("http-equiv") || "").toLowerCase() === "refresh") { reportBlocked("meta-refresh"); continue; }
+            if (nd.tagName === "INS") { reportBlocked("ins"); continue; }
+            if (nd.tagName === "IFRAME") { if (isBadUrl(nd.src)) { reportBlocked(nd.src); continue; } enforceCleanIframe(nd); }
+          }
+          keep.push(nd);
+        }
+        if (!keep.length) return;
+        return orig.apply(this, keep);
+      };
+    });
+    var origAdjHtml = Element.prototype.insertAdjacentHTML;
+    if (origAdjHtml) {
+      Element.prototype.insertAdjacentHTML = function(pos, htmlStr) {
+        if (htmlStr && POPUNDER_FN_RX.test(String(htmlStr))) { reportBlocked("adjHTML"); return; }
+        return origAdjHtml.call(this, pos, htmlStr);
+      };
+    }
   } catch (e) {}
 
   // Kill document.write ad injectors silently
@@ -865,7 +895,7 @@ export default async function handler(req) {
     h.append("Set-Cookie", "noAds=true; Path=/; Max-Age=31536000; SameSite=Lax");
     h.append("Set-Cookie", "adsOff=true; Path=/; Max-Age=31536000; SameSite=Lax");
     h.append("Set-Cookie", "sandbox=false; Path=/; Max-Age=31536000; SameSite=Lax");
-    return new Response(JSON.stringify({ ok: true, warmed: true, engine: "htv-stealth-bg-shield", sandbox: false, adsOff: true, version: "6.3.0" }), {
+    return new Response(JSON.stringify({ ok: true, warmed: true, engine: "htv-stealth-bg-shield", sandbox: false, adsOff: true, version: "6.5.0" }), {
       status: 200,
       headers: h
     });

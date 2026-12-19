@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="theme-color" content="#03070B" />
-<title>HANNUTV // CYBER OTT COMMAND CENTER v6.4</title>
+<title>HANNUTV // CYBER OTT COMMAND CENTER v6.5</title>
 <style>
   :root {
     --bg: #03060A;
@@ -571,7 +571,7 @@
     </div>
     <div>
       <div class="brand-title" style="font-size:21px;">HANNU<span>TV</span> // ROOT</div>
-      <div class="brand-sub">CYBER OTT COMMAND CENTER v6.4</div>
+      <div class="brand-sub">CYBER OTT COMMAND CENTER v6.5</div>
     </div>
     <div class="term-boot">
       &gt; DB: hannutv-54545-rtdb [READY]<br/>
@@ -598,7 +598,7 @@
       </div>
       <div>
         <div class="brand-title">HANNU<span>TV</span></div>
-        <div class="brand-sub">ROOT // v6.4 CYBER</div>
+        <div class="brand-sub">ROOT // v6.5 CYBER</div>
       </div>
     </div>
 
@@ -1121,7 +1121,7 @@
         <!-- Security: Private DNS Guard + Geo-Block -->
         <div class="card cyan">
           <div class="card-head"><h2>&#128737; Security Shield, Geo-Rules &amp; Sponsor Stay</h2></div>
-          <div class="grid-2">
+          <div class="grid-3">
             <div class="toggle-row">
               <div><b>Private DNS / AdGuard Hard-Lock</b><small>Blocks AdGuard/NextDNS/Brave/AdBlock (UAE ISP safe)</small></div>
               <label class="sw"><input type="checkbox" id="ic_dnsGuardOn" checked /><span class="sw-track"></span></label>
@@ -1129,6 +1129,10 @@
             <div class="toggle-row">
               <div><b>iPhone Notification Access Banner</b><small>Prompts Home Screen users to enable Shade Push</small></div>
               <label class="sw"><input type="checkbox" id="ic_notifPromptEnabled" checked /><span class="sw-track"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div><b>Auto Native 0-Ad HLS Mode</b><small>Automatically hands off sniffed .m3u8 streams to 100% zero-popup native player</small></div>
+              <label class="sw"><input type="checkbox" id="ic_autoNativeHls" /><span class="sw-track"></span></label>
             </div>
           </div>
           <div class="grid-3">
@@ -1141,7 +1145,7 @@
         <!-- All 16 Video Servers + Live Latency Health Monitor -->
         <div class="card">
           <div class="card-head">
-            <h2>&#127909; 12-Server v6.4 Health Monitor &amp; Master Switches</h2>
+            <h2>&#127909; 12-Server v6.5 IronClad Health Monitor &amp; Master Switches</h2>
             <div style="display:flex;gap:7px;flex-wrap:wrap;">
               <button class="btn btn-sm btn-cyan" id="pingAllSrvBtn" onclick="pingAllServersHealth()">&#128225; Ping All 12 Servers</button>
               <button class="btn btn-sm btn-neon" onclick="setAllServersState(true)">Enable All</button>
@@ -1532,7 +1536,7 @@ const DEFAULT_IOS_CTRL = {
   allowRefresh: true, stopAllServers: false,
   serversPausedMsg: "Video servers are temporarily paused for an update.",
   disabledServers: {}, defaultServer: "vidbolt",
-  sponsorStaySec: 10, adCooldownMin: 0, adGateMode: "sponsor", adEarlyResetStrict: true, adSupportCardEnabled: true, adGateCustomHeading: "", adGateCustomSub: "", notifPromptEnabled: true, disableDnsDetector: false,
+  sponsorStaySec: 10, adCooldownMin: 0, adGateMode: "sponsor", adEarlyResetStrict: true, adSupportCardEnabled: true, adGateCustomHeading: "", adGateCustomSub: "", autoNativeHls: false, notifPromptEnabled: true, disableDnsDetector: false,
   blockedCountries: "", updatedAt: 0
 };
 
@@ -1998,6 +2002,7 @@ function hydrateAllForms() {
   document.getElementById("ic_allowRefresh").checked = ic.allowRefresh !== false;
   document.getElementById("ic_dnsGuardOn").checked = ic.disableDnsDetector !== true;
   document.getElementById("ic_notifPromptEnabled").checked = ic.notifPromptEnabled !== false;
+  document.getElementById("ic_autoNativeHls").checked = Boolean(ic.autoNativeHls);
   document.getElementById("ic_sponsorStaySec").value = ic.sponsorStaySec || 10;
   document.getElementById("ic_blockedCountries").value = ic.blockedCountries || "";
   document.getElementById("ic_stopAllServers").checked = Boolean(ic.stopAllServers);
@@ -2781,6 +2786,7 @@ async function saveIosControl() {
     actionBtnUrl: document.getElementById("ic_actionBtnUrl").value.trim(),
     allowRefresh: document.getElementById("ic_allowRefresh").checked,
     disableDnsDetector: !document.getElementById("ic_dnsGuardOn").checked,
+    autoNativeHls: document.getElementById("ic_autoNativeHls").checked,
     notifPromptEnabled: document.getElementById("ic_notifPromptEnabled").checked,
     sponsorStaySec: Math.max(3, Math.min(120, parseInt(document.getElementById("ic_sponsorStaySec").value, 10) || 10)),
     adCooldownMin: Math.max(0, Math.min(240, parseInt(document.getElementById("ad_cooldownMin")?.value, 10) || state.iosControl.adCooldownMin || 0)),
