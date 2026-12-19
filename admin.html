@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="theme-color" content="#03070B" />
-<title>HANNUTV // CYBER OTT COMMAND CENTER v6.4</title>
+<title>HANNUTV // CYBER OTT COMMAND CENTER v10.0</title>
 <style>
   :root {
     --bg: #03060A;
@@ -553,6 +553,9 @@
   .tl-row:last-child { border-bottom: none; }
   .tl-time { color: var(--cyan); flex-shrink: 0; }
 
+
+  .brand-logo { overflow: hidden; padding: 0 !important; background: #000 !important; }
+  .brand-logo-img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: inherit; }
 </style>
 </head>
 <body>
@@ -564,14 +567,11 @@
 <div class="pin-gate" id="pinGate">
   <div class="pin-card">
     <div class="brand-logo" style="width:58px;height:58px;border-radius:16px;">
-      <svg width="30" height="30" viewBox="0 0 108 108">
-        <path d="M22 20H40V45H68V20H86V88H68V61H40V88H22Z" fill="#00FF9C"/>
-        <path d="M47 41V67L67 54Z" fill="#FFFFFF"/>
-      </svg>
+      <img src="./icon-192.png" alt="HANNUTV" class="brand-logo-img" />
     </div>
     <div>
       <div class="brand-title" style="font-size:21px;">HANNU<span>TV</span> // ROOT</div>
-      <div class="brand-sub">CYBER OTT COMMAND CENTER v6.4</div>
+      <div class="brand-sub">CYBER OTT COMMAND CENTER v10.0</div>
     </div>
     <div class="term-boot">
       &gt; DB: hannutv-54545-rtdb [READY]<br/>
@@ -591,14 +591,11 @@
   <aside class="sidebar" id="sidebar">
     <div class="brand-head">
       <div class="brand-logo">
-        <svg width="22" height="22" viewBox="0 0 108 108">
-          <path d="M22 20H40V45H68V20H86V88H68V61H40V88H22Z" fill="#00FF9C"/>
-          <path d="M47 41V67L67 54Z" fill="#FFFFFF"/>
-        </svg>
+        <img src="./icon-192.png" alt="HANNUTV" class="brand-logo-img" />
       </div>
       <div>
         <div class="brand-title">HANNU<span>TV</span></div>
-        <div class="brand-sub">ROOT // v6.4 CYBER</div>
+        <div class="brand-sub">ROOT // v10.0 CYBER</div>
       </div>
     </div>
 
@@ -617,8 +614,8 @@
 
     <div class="nav-grp">// SYSTEM &amp; STREAMS</div>
     <button class="nav-item" data-tab="servers" onclick="openTab('servers')">
-      <span class="nav-ico">&#9889;</span> Kill-Switch &amp; 12 Servers
-      <span class="nav-pill" id="navSrvPill">12/12</span>
+      <span class="nav-ico">&#9889;</span> Kill-Switch &amp; 24 Servers
+      <span class="nav-pill" id="navSrvPill">24/24</span>
     </button>
     <button class="nav-item" data-tab="config" onclick="openTab('config')">
       <span class="nav-ico">&#128176;</span> Ad Timer, Ads &amp; Revenue
@@ -1121,7 +1118,7 @@
         <!-- Security: Private DNS Guard + Geo-Block -->
         <div class="card cyan">
           <div class="card-head"><h2>&#128737; Security Shield, Geo-Rules &amp; Sponsor Stay</h2></div>
-          <div class="grid-2">
+          <div class="grid-3">
             <div class="toggle-row">
               <div><b>Private DNS / AdGuard Hard-Lock</b><small>Blocks AdGuard/NextDNS/Brave/AdBlock (UAE ISP safe)</small></div>
               <label class="sw"><input type="checkbox" id="ic_dnsGuardOn" checked /><span class="sw-track"></span></label>
@@ -1129,6 +1126,10 @@
             <div class="toggle-row">
               <div><b>iPhone Notification Access Banner</b><small>Prompts Home Screen users to enable Shade Push</small></div>
               <label class="sw"><input type="checkbox" id="ic_notifPromptEnabled" checked /><span class="sw-track"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div><b>Global Sandbox Lock (Keep OFF for No Sandbox Error)</b><small>Real browser-level popup blocker on all video servers (blocks .cfd / betting popups 100%)</small></div>
+              <label class="sw"><input type="checkbox" id="ic_globalPopupSandbox" /><span class="sw-track"></span></label>
             </div>
           </div>
           <div class="grid-3">
@@ -1141,9 +1142,9 @@
         <!-- All 16 Video Servers + Live Latency Health Monitor -->
         <div class="card">
           <div class="card-head">
-            <h2>&#127909; 12-Server v6.4 Health Monitor &amp; Master Switches</h2>
+            <h2>&#127909; 24-Server v10.0 Preload + Mute/Unmute + Rotate Fix Monitor &amp; Master Switches</h2>
             <div style="display:flex;gap:7px;flex-wrap:wrap;">
-              <button class="btn btn-sm btn-cyan" id="pingAllSrvBtn" onclick="pingAllServersHealth()">&#128225; Ping All 12 Servers</button>
+              <button class="btn btn-sm btn-cyan" id="pingAllSrvBtn" onclick="pingAllServersHealth()">&#128225; Ping All 24 Servers</button>
               <button class="btn btn-sm btn-neon" onclick="setAllServersState(true)">Enable All</button>
               <button class="btn btn-sm btn-danger" onclick="setAllServersState(false)">Disable All</button>
             </div>
@@ -1492,18 +1493,30 @@ const TMDB_IMG = "https://image.tmdb.org/t/p/";
 const TMDB_TOKEN = "eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiIzZDJkOTExNmM5ZGU3MjA5ZWUyNzdiYjhjYzlhZWVkOCIsIm5iZiI6MTc5MDI2OTE4NC42MjksInN1YiI6IjZhYjU1NzAwNzZiMTg1ODU3MGFjNDM4NSIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.xZJX8fowhVhVJsgl-5wOW6Y7ZfUr9Zu_Ey1qMkhnPd0";
 
 const ALL_SERVERS = [
-  { id: "vidbolt",    name: "Bolt HD",   tag: "#1 Hindi · Fast HD",     probe: "https://vidbolt.pro" },
-  { id: "primary_hd", name: "Server 1",  tag: "#2 Auto GhostFlix Ads-OFF", probe: "https://ghostflix.cx" },
-  { id: "vidfast",    name: "Alpha HD",  tag: "1080p · Fast HD",        probe: "https://vidfast.vc" },
-  { id: "vidcore",    name: "Orion HD",  tag: "Fast · Multi HD",        probe: "https://vidcore.net" },
-  { id: "vidlink",    name: "VidLink",   tag: "Auto HD · Fast",         probe: "https://vidlink.pro" },
-  { id: "nontongo",   name: "Nontongo",  tag: "Hindi Dub · HD",         probe: "https://www.nontongo.win" },
-  { id: "autoembed",  name: "AutoEmbed", tag: "Hindi · Multi HD",       probe: "https://player.autoembed.cc" },
-  { id: "vidsrccc",   name: "VidSrc CC", tag: "1080p · Fast",           probe: "https://vidsrc.cc" },
-  { id: "cinemaos",   name: "CinemaOS",  tag: "Multi HD · Sub",         probe: "https://cinemaos.tech" },
-  { id: "moviesapi",  name: "MoviesAPI", tag: "Fast HD · Backup",       probe: "https://moviesapi.club" },
-  { id: "twoembed",   name: "2Embed",    tag: "Backup HD",              probe: "https://www.2embed.cc" },
-  { id: "vidrift",    name: "VidRift",   tag: "Multi-Audio · DL",       probe: "https://embed.vidrift.net" }
+  { id: "vidbolt",     name: "VidBolt",     tag: "#1 Fast 2s · Hindi",     probe: "https://vidbolt.pro" },
+  { id: "vidrock",     name: "VidRock",     tag: "#2 Direct 1080p HLS",    probe: "https://vidrock.net" },
+  { id: "auto_direct", name: "Auto 0-Ad",   tag: "#3 9x Direct HLS",       probe: "https://vidrock.net" },
+  { id: "vidplus",     name: "VidPlus",     tag: "#4 Fast Multi-Sub HD",   probe: "https://player.vidplus.to" },
+  { id: "vidrift",     name: "VidRift",     tag: "#5 5x Orion · 0-Wait",   probe: "https://embed.vidrift.net" },
+  { id: "vidfast",     name: "VidFast",     tag: "#6 1080p Clean HD",      probe: "https://vidfast.vc" },
+  { id: "vidlink",     name: "VidLink",     tag: "#7 Fast Multi-Server",   probe: "https://vidlink.pro" },
+  { id: "nontongo",    name: "Nontongo",    tag: "#8 Hindi + Dual Audio",  probe: "https://www.nontongo.win" },
+  { id: "bingeapi",    name: "BingeAPI",    tag: "#9 4K Zero-Ad Backup",   probe: "https://bingeapi.st" },
+  { id: "vidsrcwiki",  name: "VidSrc.wiki", tag: "#10 Zero-Ad Backup HD",  probe: "https://vidsrc.wiki" },
+  { id: "vixsrc",      name: "VixSrc HLS",  tag: "#11 Direct 1080p HLS",   probe: "https://vixsrc.to" },
+  { id: "netmirror",   name: "NetMirror",   tag: "#12 net11.cc · Hindi",   probe: "https://net11.cc" },
+  { id: "castle",      name: "Castle HD",   tag: "#13 Hindi Dub · Direct", probe: "https://api.hlowb.com" },
+  { id: "hdplay4u",    name: "HDPlay4u",    tag: "#14 Hindi HLS · 0-Ad",   probe: "https://hdplay4u.tv" },
+  { id: "vegaplay",    name: "VegaPlay",    tag: "#15 Hindi HLS · 0-Ad",   probe: "https://vegaplay.im" },
+  { id: "play4u",      name: "Play4u",      tag: "#16 Multi HLS · 0-Ad",   probe: "https://play4u.org" },
+  { id: "flixtrz",     name: "Flixtrz",     tag: "#17 Adaptive HLS",       probe: "https://flixtrz.com" },
+  { id: "moviebox",    name: "MovieBox",    tag: "#18 Direct MP4 · 0-Ad",  probe: "https://moviebox.ph" },
+  { id: "hdhub4u",     name: "HDHub4u",     tag: "#19 Hindi Direct · DL",  probe: "https://search.pingora.fyi" },
+  { id: "4khdhub",     name: "4KHDHub",     tag: "#20 4K Hindi · Direct",  probe: "https://4khdhub.one" },
+  { id: "moviesdrive", name: "MoviesDrive", tag: "#21 Hindi CDN · Direct", probe: "https://new6.moviesdrive.cyou" },
+  { id: "vegamovies",  name: "VegaMovies",  tag: "#22 Hindi Direct · DL",  probe: "https://vegamoviez.cv" },
+  { id: "animeworld",  name: "AnimeWorld",  tag: "#23 Hindi Anime · HLS",  probe: "https://enc-dec.app" },
+  { id: "animesalt",   name: "AnimeSalt",   tag: "#24 Hindi Anime Direct", probe: "https://animesalt.cx" }
 ];
 
 const DEFAULT_CONFIG = {
@@ -1532,7 +1545,7 @@ const DEFAULT_IOS_CTRL = {
   allowRefresh: true, stopAllServers: false,
   serversPausedMsg: "Video servers are temporarily paused for an update.",
   disabledServers: {}, defaultServer: "vidbolt",
-  sponsorStaySec: 10, adCooldownMin: 0, adGateMode: "sponsor", adEarlyResetStrict: true, adSupportCardEnabled: true, adGateCustomHeading: "", adGateCustomSub: "", notifPromptEnabled: true, disableDnsDetector: false,
+  sponsorStaySec: 10, adCooldownMin: 0, adGateMode: "sponsor", adEarlyResetStrict: true, adSupportCardEnabled: true, adGateCustomHeading: "", adGateCustomSub: "", globalPopupSandbox: false, notifPromptEnabled: true, disableDnsDetector: false,
   blockedCountries: "", updatedAt: 0
 };
 
@@ -1998,6 +2011,7 @@ function hydrateAllForms() {
   document.getElementById("ic_allowRefresh").checked = ic.allowRefresh !== false;
   document.getElementById("ic_dnsGuardOn").checked = ic.disableDnsDetector !== true;
   document.getElementById("ic_notifPromptEnabled").checked = ic.notifPromptEnabled !== false;
+  document.getElementById("ic_globalPopupSandbox").checked = ic.globalPopupSandbox === true;
   document.getElementById("ic_sponsorStaySec").value = ic.sponsorStaySec || 10;
   document.getElementById("ic_blockedCountries").value = ic.blockedCountries || "";
   document.getElementById("ic_stopAllServers").checked = Boolean(ic.stopAllServers);
@@ -2726,7 +2740,7 @@ async function pingAllServersHealth() {
     state.serverHealth[s.id] = seen[s.probe];
   }));
   renderServersGrid();
-  btn.innerHTML = "&#128225; Ping All 12 Servers";
+  btn.innerHTML = "&#128225; Ping All 24 Servers";
   const okCnt = ALL_SERVERS.filter(s => state.serverHealth[s.id]?.ok).length;
   termLog(`HEALTH SCAN DONE: ${okCnt}/${ALL_SERVERS.length} SERVERS REACHABLE`, okCnt >= 12 ? "t-ok" : "t-warn");
   toast(`HEALTH CHECK: ${okCnt}/${ALL_SERVERS.length} ONLINE`);
@@ -2781,6 +2795,7 @@ async function saveIosControl() {
     actionBtnUrl: document.getElementById("ic_actionBtnUrl").value.trim(),
     allowRefresh: document.getElementById("ic_allowRefresh").checked,
     disableDnsDetector: !document.getElementById("ic_dnsGuardOn").checked,
+    globalPopupSandbox: document.getElementById("ic_globalPopupSandbox").checked,
     notifPromptEnabled: document.getElementById("ic_notifPromptEnabled").checked,
     sponsorStaySec: Math.max(3, Math.min(120, parseInt(document.getElementById("ic_sponsorStaySec").value, 10) || 10)),
     adCooldownMin: Math.max(0, Math.min(240, parseInt(document.getElementById("ad_cooldownMin")?.value, 10) || state.iosControl.adCooldownMin || 0)),

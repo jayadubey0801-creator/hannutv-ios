@@ -114,5 +114,10 @@
         }
       ]
     }
-  ]
+  ],
+  "functions": {
+    "api/direct-streams.js": {
+      "maxDuration": 30
+    }
+  }
 }
