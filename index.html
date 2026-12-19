@@ -1951,7 +1951,7 @@
         <path d="M47 41V67L67 54Z" fill="#FFFFFF"/>
       </svg>
     </div>
-    <div class="brand-text">HANNU<span>TV</span><b style="font-size:9px;font-weight:900;background:rgba(52,211,153,0.2);color:var(--green);border:1px solid rgba(52,211,153,0.45);padding:1px 5px;border-radius:5px;vertical-align:middle;margin-left:5px;">v6.6</b></div>
+    <div class="brand-text">HANNU<span>TV</span><b style="font-size:9px;font-weight:900;background:rgba(52,211,153,0.2);color:var(--green);border:1px solid rgba(52,211,153,0.45);padding:1px 5px;border-radius:5px;vertical-align:middle;margin-left:5px;">v6.4</b></div>
   </div>
   <div class="top-actions">
     <button class="install-pill" id="topInstallBtn" onclick="onSmartInstallClick()">
@@ -2169,10 +2169,10 @@
         </div>
         <div style="flex:1;min-width:0;">
           <div style="font-size:18px;font-weight:900;">HANNU<span style="color:var(--accent);">TV</span></div>
-          <div style="font-size:12px;color:var(--green);font-weight:700;">iOS &amp; Web v6.6 (Real Browser 0-Popup Sandbox Lock · Direct Fast 12 Servers · Admin Control)</div>
+          <div style="font-size:12px;color:var(--green);font-weight:700;">iOS &amp; Web v6.4 (Bolt #1 · Live Admin Ad Timer Control · Deep Device Telemetry)</div>
           <div style="font-size:11px;color:var(--muted);margin-top:2px;" id="setDetectedOs">Detected Device: Web</div>
         </div>
-        <span class="badge green">v6.6</span>
+        <span class="badge green">v6.4</span>
       </div>
       <!-- Dual Smart Install Buttons: Android APK Website + Install for iPhone (Home Screen) -->
       <div class="dual-install-grid">
@@ -2308,7 +2308,7 @@
           <b>Platform &amp; Version</b>
           <small id="setDeviceMeta">iOS &amp; Web App</small>
         </div>
-        <span class="set-val" style="color:var(--muted);">v6.6.0</span>
+        <span class="set-val" style="color:var(--muted);">v6.4.0</span>
       </div>
     </div>
 
@@ -2453,10 +2453,9 @@
         <span>Server: <small style="color:var(--green);font-weight:800;" id="plActiveSrv">Bolt HD</small></span>
         <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
           <button class="shield-pill" style="background:rgba(255,45,85,0.16);color:#ff6b86;border-color:rgba(255,45,85,0.4);" onclick="switchNextServer()">Next &#8594;</button>
-          <button class="shield-pill" id="nativeHlsBtn" style="display:none;background:rgba(0,255,156,0.18);color:#34D399;border-color:rgba(52,211,153,0.65);" onclick="playSniffedNativeHls()" title="Play Sniffed Direct HLS Stream (100% Zero Popup Native Player)">&#9889; Native 0-Ad</button>
-          <button class="shield-pill" id="adShieldBtn" onclick="toggleServerPopupLock()" title="Real Browser 0-Popup Sandbox Lock — Tap to toggle for this server">
+          <button class="shield-pill" id="adShieldBtn" onclick="reloadPlayerStream()" title="Stealth Background Shield Active (Zero Sandbox)">
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            <span id="adShieldTxt">0-Popup: ON</span>
+            <span id="adShieldTxt">Stealth Shield ON</span>
           </button>
         </div>
       </div>
@@ -2810,7 +2809,7 @@
 
 <script>
 // ==================== CONSTANTS & LIVE CONFIG ====================
-const APP_VERSION = "6.6.0";
+const APP_VERSION = "6.4.0";
 const FIREBASE_DB = "https://hannutv-54545-default-rtdb.firebaseio.com";
 const TMDB_API = "https://api.themoviedb.org/3";
 const TMDB_IMG = "https://image.tmdb.org/t/p/";
@@ -2969,12 +2968,10 @@ function buildEdgePrimaryUrl(t, id, s, e, srvKey) {
   const vb = (typeof getVercelBase === "function" && getVercelBase()) ||
     ((location.protocol === "https:" && !location.hostname.endsWith(".github.io")) ? location.origin : "");
   const srvQ = srvKey ? `&server=${encodeURIComponent(srvKey)}` : "";
-  const sbOn = (typeof isSandboxActiveForServer === "function") ? isSandboxActiveForServer({ id: "primary_hd", sandbox: true }) : true;
-  const sbQ = sbOn ? "&sb=1" : "&sb=0";
   if (vb) {
     return t === "tv"
-      ? `${vb}/api/ghostflix?id=${id}&type=tv&season=${Math.max(1, s || 1)}&episode=${Math.max(1, e || 1)}${srvQ}${sbQ}`
-      : `${vb}/api/ghostflix?id=${id}&type=movie${srvQ}${sbQ}`;
+      ? `${vb}/api/ghostflix?id=${id}&type=tv&season=${Math.max(1, s || 1)}&episode=${Math.max(1, e || 1)}${srvQ}`
+      : `${vb}/api/ghostflix?id=${id}&type=movie${srvQ}`;
   }
   return t === "tv"
     ? `https://ghostflix.cx/play?id=${id}&type=tv&season=${Math.max(1, s || 1)}&episode=${Math.max(1, e || 1)}${srvQ}`
@@ -2983,22 +2980,22 @@ function buildEdgePrimaryUrl(t, id, s, e, srvKey) {
 
 const SERVERS = [
   // ---- #1 BOLT HD (SABSE AAGE · HINDI AUDIO · MOBILE SHEETS · ULTRA-STEALTH ZERO-SANDBOX!) ----
-  { id: "vidbolt",      name: "Bolt HD",     tag: "#1 Hindi · Fast HD",   clean: true,  isGf: false, sandbox: true, iosRank: 1,  pcRank: 1,  url: (t,id,s,e,title,anilistId,imdbId,resumeSec,malId) => buildVidBoltUrl(t, id, s, e, title, anilistId, malId, resumeSec) },
+  { id: "vidbolt",      name: "Bolt HD",     tag: "#1 Hindi · Fast HD",   clean: true,  isGf: false, sandbox: false, iosRank: 1,  pcRank: 1,  url: (t,id,s,e,title,anilistId,imdbId,resumeSec,malId) => buildVidBoltUrl(t, id, s, e, title, anilistId, malId, resumeSec) },
 
   // ---- #2 AUTO-WARMED STEALTH EDGE SERVER (ADS-OFF PERMANENT · AUTO LIVE SERVERS · ZERO SANDBOX!) ----
-  { id: "primary_hd",   name: "Server 1",    tag: "Fast HD · Ads OFF",    clean: true,  isGf: true,  sandbox: true, iosRank: 2,  pcRank: 2,  url: (t,id,s,e) => buildEdgePrimaryUrl(t, id, s, e, "") },
+  { id: "primary_hd",   name: "Server 1",    tag: "Fast HD · Ads OFF",    clean: true,  isGf: true,  sandbox: false, iosRank: 2,  pcRank: 2,  url: (t,id,s,e) => buildEdgePrimaryUrl(t, id, s, e, "") },
 
   // ---- DIRECT ULTRA-STEALTH HD & HINDI SERVERS (100% ZERO-SANDBOX!) ----
-  { id: "vidfast",      name: "Alpha HD",    tag: "1080p · Fast HD",      clean: true,  isGf: false, sandbox: true, iosRank: 3,  pcRank: 3,  url: (t,id,s,e,title,anilistId,imdbId,resumeSec) => buildVidFastVcUrl(t, id, s, e, resumeSec) },
-  { id: "vidcore",      name: "Orion HD",    tag: "Fast · Multi HD",      clean: true,  isGf: false, sandbox: true, iosRank: 4,  pcRank: 4,  url: (t,id,s,e) => t==='tv' ? `https://vidcore.net/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}?autoPlay=true` : `https://vidcore.net/movie/${id}?autoPlay=true` },
-  { id: "vidlink",      name: "VidLink",     tag: "Auto HD · Fast",       clean: true,  isGf: false, sandbox: true, iosRank: 5,  pcRank: 5,  url: (t,id,s,e) => t==='tv' ? `https://vidlink.pro/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}?autoplay=true&title=false&primaryColor=FF2D55` : `https://vidlink.pro/movie/${id}?autoplay=true&title=false&primaryColor=FF2D55` },
-  { id: "nontongo",     name: "Nontongo",    tag: "Hindi Dub · HD",       clean: true,  isGf: false, sandbox: true, iosRank: 6,  pcRank: 6,  url: (t,id,s,e) => t==='tv' ? `https://www.nontongo.win/embed/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}` : `https://www.nontongo.win/embed/movie/${id}` },
-  { id: "autoembed",    name: "AutoEmbed",   tag: "Hindi · Multi HD",     clean: true,  isGf: false, sandbox: true, iosRank: 7,  pcRank: 7,  url: (t,id,s,e) => t==='tv' ? `https://player.autoembed.cc/embed/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}` : `https://player.autoembed.cc/embed/movie/${id}` },
-  { id: "vidsrccc",     name: "VidSrc CC",   tag: "1080p · Fast",         clean: true,  isGf: false, sandbox: true, iosRank: 8,  pcRank: 8,  url: (t,id,s,e) => t==='tv' ? `https://vidsrc.cc/v2/embed/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}?autoPlay=true` : `https://vidsrc.cc/v2/embed/movie/${id}?autoPlay=true` },
-  { id: "cinemaos",     name: "CinemaOS",    tag: "Multi HD · Sub",       clean: true,  isGf: false, sandbox: true, iosRank: 9,  pcRank: 9,  url: (t,id,s,e) => t==='tv' ? `https://cinemaos.tech/player/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}` : `https://cinemaos.tech/player/${id}` },
-  { id: "moviesapi",    name: "MoviesAPI",   tag: "Fast HD · Backup",     clean: true,  isGf: false, sandbox: true, iosRank: 10, pcRank: 10, url: (t,id,s,e) => t==='tv' ? `https://moviesapi.club/tv/${id}-${Math.max(1, s || 1)}-${Math.max(1, e || 1)}` : `https://moviesapi.club/movie/${id}` },
-  { id: "twoembed",     name: "2Embed",      tag: "Backup HD",            clean: true,  isGf: false, sandbox: true, iosRank: 11, pcRank: 11, url: (t,id,s,e) => t==='tv' ? `https://www.2embed.cc/embedtv/${id}?s=${Math.max(1, s || 1)}&e=${Math.max(1, e || 1)}` : `https://www.2embed.cc/embed/${id}` },
-  { id: "vidrift",      name: "VidRift",     tag: "Multi-Audio · DL",     clean: true,  isGf: false, sandbox: true, iosRank: 12, pcRank: 12, url: (t,id,s,e,title,anilistId) => buildVidRiftUrl(t, id, s, e, title, anilistId) }
+  { id: "vidfast",      name: "Alpha HD",    tag: "1080p · Fast HD",      clean: true,  isGf: false, sandbox: false, iosRank: 3,  pcRank: 3,  url: (t,id,s,e,title,anilistId,imdbId,resumeSec) => buildVidFastVcUrl(t, id, s, e, resumeSec) },
+  { id: "vidcore",      name: "Orion HD",    tag: "Fast · Multi HD",      clean: true,  isGf: false, sandbox: false, iosRank: 4,  pcRank: 4,  url: (t,id,s,e) => t==='tv' ? `https://vidcore.net/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}?autoPlay=true` : `https://vidcore.net/movie/${id}?autoPlay=true` },
+  { id: "vidlink",      name: "VidLink",     tag: "Auto HD · Fast",       clean: true,  isGf: false, sandbox: false, iosRank: 5,  pcRank: 5,  url: (t,id,s,e) => t==='tv' ? `https://vidlink.pro/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}?autoplay=true&title=false&primaryColor=FF2D55` : `https://vidlink.pro/movie/${id}?autoplay=true&title=false&primaryColor=FF2D55` },
+  { id: "nontongo",     name: "Nontongo",    tag: "Hindi Dub · HD",       clean: true,  isGf: false, sandbox: false, iosRank: 6,  pcRank: 6,  url: (t,id,s,e) => t==='tv' ? `https://www.nontongo.win/embed/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}` : `https://www.nontongo.win/embed/movie/${id}` },
+  { id: "autoembed",    name: "AutoEmbed",   tag: "Hindi · Multi HD",     clean: true,  isGf: false, sandbox: false, iosRank: 7,  pcRank: 7,  url: (t,id,s,e) => t==='tv' ? `https://player.autoembed.cc/embed/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}` : `https://player.autoembed.cc/embed/movie/${id}` },
+  { id: "vidsrccc",     name: "VidSrc CC",   tag: "1080p · Fast",         clean: true,  isGf: false, sandbox: false, iosRank: 8,  pcRank: 8,  url: (t,id,s,e) => t==='tv' ? `https://vidsrc.cc/v2/embed/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}?autoPlay=true` : `https://vidsrc.cc/v2/embed/movie/${id}?autoPlay=true` },
+  { id: "cinemaos",     name: "CinemaOS",    tag: "Multi HD · Sub",       clean: true,  isGf: false, sandbox: false, iosRank: 9,  pcRank: 9,  url: (t,id,s,e) => t==='tv' ? `https://cinemaos.tech/player/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}` : `https://cinemaos.tech/player/${id}` },
+  { id: "moviesapi",    name: "MoviesAPI",   tag: "Fast HD · Backup",     clean: true,  isGf: false, sandbox: false, iosRank: 10, pcRank: 10, url: (t,id,s,e) => t==='tv' ? `https://moviesapi.club/tv/${id}-${Math.max(1, s || 1)}-${Math.max(1, e || 1)}` : `https://moviesapi.club/movie/${id}` },
+  { id: "twoembed",     name: "2Embed",      tag: "Backup HD",            clean: true,  isGf: false, sandbox: false, iosRank: 11, pcRank: 11, url: (t,id,s,e) => t==='tv' ? `https://www.2embed.cc/embedtv/${id}?s=${Math.max(1, s || 1)}&e=${Math.max(1, e || 1)}` : `https://www.2embed.cc/embed/${id}` },
+  { id: "vidrift",      name: "VidRift",     tag: "Multi-Audio · DL",     clean: true,  isGf: false, sandbox: false, iosRank: 12, pcRank: 12, url: (t,id,s,e,title,anilistId) => buildVidRiftUrl(t, id, s, e, title, anilistId) }
 ];
 
 const DEFAULT_IOS_CONTROL = {
@@ -3022,8 +3019,6 @@ const DEFAULT_IOS_CONTROL = {
   adSupportCardEnabled: true,
   adGateCustomHeading: "",
   adGateCustomSub: "",
-  autoNativeHls: false,
-  globalPopupSandbox: true,
   notifPromptEnabled: true,
   updatedAt: 0
 };
@@ -3302,7 +3297,7 @@ function lockPopupsOnCurrentServer() {
   if (!srv) return;
   const map = getSavedSandboxMap();
   map[srv.id] = true;
-  try { localStorage.setItem("htv_srv_sandbox_v66", JSON.stringify(map)); } catch {}
+  try { localStorage.setItem("htv_srv_sandbox_v59", JSON.stringify(map)); } catch {}
   hidePopupGuardAlert();
   loadSelectedServer();
   toast(`0-Popup Lock enabled for ${srv.name} — no 2nd page can open!`);
@@ -3316,7 +3311,7 @@ function toggleServerPopupLock() {
   const nextVal = !isSandboxActiveForServer(srv);
   const map = getSavedSandboxMap();
   map[srv.id] = nextVal;
-  try { localStorage.setItem("htv_srv_sandbox_v66", JSON.stringify(map)); } catch {}
+  try { localStorage.setItem("htv_srv_sandbox_v59", JSON.stringify(map)); } catch {}
   hidePopupGuardAlert();
   loadSelectedServer();
   toast(nextVal
@@ -3385,18 +3380,6 @@ try {
     }
     return __origFormSubmit.apply(this, arguments);
   };
-  if (HTMLFormElement.prototype.requestSubmit) {
-    const __origReqSub = HTMLFormElement.prototype.requestSubmit;
-    HTMLFormElement.prototype.requestSubmit = function requestSubmit() {
-      const playerOpen = document.getElementById("playerOverlay")?.classList.contains("open");
-      if (playerOpen && window.__htvShieldPhase === "PLAYER_SHIELD" && !window.__htvAllowExternalOpen && this.target === "_blank") {
-        botPopupsCaught++;
-        showPopupGuardAlert(botPopupsCaught);
-        return;
-      }
-      return __origReqSub.apply(this, arguments);
-    };
-  }
 } catch {}
 
 // Layer 2: Instant Focus Reclaim & Backup-Server Popup Detector (whitelists own #adPlayer banner!)
@@ -3489,19 +3472,6 @@ window.addEventListener("message", ev => {
       const ifr = document.getElementById("playerIframe");
       if (ifr) ifr.src = ev.data.rawUrl;
     }
-  } else if (ev.data.type === "HTV_SNIFFED_STREAM" && ev.data.url && currentPlay && currentPlay.mode === "tmdb") {
-    window.__htvSniffedStream = {
-      url: ev.data.url,
-      ref: ev.data.ref || "",
-      origin: ev.data.origin || "",
-      tmdbId: currentPlay.tmdbId,
-      serverIdx: currentPlay.serverIdx
-    };
-    const nb = document.getElementById("nativeHlsBtn");
-    if (nb) nb.style.display = "inline-flex";
-    if (iosControl && iosControl.autoNativeHls === true && !currentPlay._nativePlaying && !currentPlay._nativeFailed) {
-      playSniffedNativeHls(true);
-    }
   }
 });
 
@@ -3530,15 +3500,22 @@ window.addEventListener("beforeunload", ev => {
 const stealthDirectFallbackIds = new Set();
 
 function buildFinalPlayerUrl(rawUrl, srvObj) {
-  // v6.6 CRITICAL FIX: Load embed servers DIRECTLY from user's real IP!
-  // Proxying SPA players (vidfast.vc / vidcore.net / vidbolt.pro) through Vercel broke tokens & fell back unsandboxed.
-  // Direct URL + real HTML5 sandbox (without allow-popups) = fast loading + 0% WebKit popups!
+  if (!rawUrl) return rawUrl;
+  const vb = (typeof getVercelBase === "function" && getVercelBase()) ||
+    ((location.protocol === "https:" && !location.hostname.endsWith(".github.io")) ? location.origin : "");
+  if (!vb || rawUrl.startsWith(vb) || rawUrl.includes("/api/ghostflix") || rawUrl.includes("/api/stealth-player")) {
+    return rawUrl;
+  }
+  if (srvObj && stealthDirectFallbackIds.has(srvObj.id)) {
+    return rawUrl;
+  }
+  if (/^https?:\/\//i.test(rawUrl)) {
+    return `${vb}/api/stealth-player?url=${encodeURIComponent(rawUrl)}`;
+  }
   return rawUrl;
 }
 
-const STRICT_ZERO_POPUP_SANDBOX = "allow-scripts allow-same-origin allow-forms allow-presentation allow-orientation-lock";
-
-function recreatePlayerIframe(useSandbox) {
+function recreatePlayerIframe() {
   const stage = document.getElementById("playerStage");
   const oldIfr = document.getElementById("playerIframe");
   const vid = document.getElementById("playerVideo");
@@ -3555,29 +3532,16 @@ function recreatePlayerIframe(useSandbox) {
   ifr.setAttribute("playsinline", "");
   ifr.setAttribute("loading", "eager");
   ifr.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
-  // REAL WEBKIT 0-POPUP LOCK: Blocks window.open, target=_blank, lc.ribzubacrche.cfd & aviator redirects at OS browser level!
-  if (useSandbox) {
-    ifr.setAttribute("sandbox", STRICT_ZERO_POPUP_SANDBOX);
-  }
+  // ZERO sandbox attribute -> 100% immune to "Please Disable Sandbox" & "Sandboxed embed is not allowed"!
   if (vid && vid.parentNode === stage) stage.insertBefore(ifr, vid);
   else stage.appendChild(ifr);
   return ifr;
 }
 
-// v6.6 Real Per-Server 0-Popup Sandbox Memory (Default ON for 100% Zero Popups!)
+// v6.2 Zero-Sandbox Stealth Background Engine (NEVER attaches sandbox attribute!)
 let forceSandboxThisSrv = false;
-function getSavedSandboxMap() {
-  try { return JSON.parse(localStorage.getItem("htv_srv_sandbox_v66") || "{}"); } catch { return {}; }
-}
-function isSandboxActiveForServer(srvObj) {
-  if (!srvObj) return (iosControl.globalPopupSandbox !== false);
-  const saved = getSavedSandboxMap();
-  if (Object.prototype.hasOwnProperty.call(saved, srvObj.id)) {
-    return Boolean(saved[srvObj.id]);
-  }
-  if (iosControl && iosControl.globalPopupSandbox === false) return false;
-  return Boolean(srvObj.sandbox !== false || forceSandboxThisSrv);
-}
+function getSavedSandboxMap() { return {}; }
+function isSandboxActiveForServer() { return false; }
 
 // Brave-Style Host Synthetic-Click & Popup-Anchor Killer (stops any host-level 2nd tab hijack during PLAYER_SHIELD!)
 document.addEventListener("click", ev => {
@@ -3594,14 +3558,15 @@ document.addEventListener("click", ev => {
   }
 }, true);
 
-function applyAdShieldToIframe(srvObj) {
-  const activeSrv = srvObj || (currentPlay && currentPlay.mode === "tmdb" ? getActiveServers()[currentPlay.serverIdx] : null);
-  const useSb = activeSrv ? isSandboxActiveForServer(activeSrv) : (iosControl.globalPopupSandbox !== false);
+function applyAdShieldToIframe() {
   const btn = document.getElementById("adShieldBtn");
   const txt = document.getElementById("adShieldTxt");
-  if (btn) btn.classList.toggle("off", !useSb);
-  if (txt) txt.textContent = useSb ? "0-Popup: ON" : "0-Popup: OFF";
-  return useSb;
+  if (btn) btn.classList.remove("off");
+  if (txt) {
+    if (botPopupsCaught > 0) txt.textContent = `Shield · ${botPopupsCaught} Blocked`;
+    else txt.textContent = "Stealth Shield ON";
+  }
+  return false;
 }
 
 function toggleCleanFilterMode() {
@@ -5411,7 +5376,7 @@ function showHeroSlide(idx) {
     <span class="badge red">${it.mediaType === "tv" ? "SERIES" : "MOVIE"}</span>
     ${it.rating ? `<span class="badge gold">&#9733; ${esc(it.rating)}</span>` : ""}
     ${it.year ? `<span class="badge">${esc(it.year)}</span>` : ""}
-    <span class="badge green">0-Popup Lock · 1080p HD</span>
+    <span class="badge green">Zero-Sandbox · 1080p HD</span>
   `;
   document.getElementById("heroWatchBtn").onclick = () => runWithAdGate(true, it.title, () => openTmdbPlayer(it, 1, 1));
   document.getElementById("heroDetailBtn").onclick = () => openTitleDetail(it);
@@ -6648,9 +6613,6 @@ window.addEventListener("message", ev => {
 function loadSelectedServer() {
   if (!currentPlay || currentPlay.mode !== "tmdb") return;
   stopScreenScapeSync();
-  window.__htvSniffedStream = null;
-  if (currentPlay) currentPlay._nativePlaying = false;
-  const _nb = document.getElementById("nativeHlsBtn"); if (_nb) _nb.style.display = "none";
   const list = getActiveServers();
   if ((iosControl && iosControl.stopAllServers) || !list.length) {
     const ifr = document.getElementById("playerIframe");
@@ -6683,7 +6645,7 @@ function showIframeUrl(url, srvName, srvObj) {
   const vid = document.getElementById("playerVideo");
   const ldr = document.getElementById("playerLoader");
   vid.style.display = "none";
-  const ifr = recreatePlayerIframe(useSandbox);
+  const ifr = recreatePlayerIframe();
   ifr.style.display = "block";
   document.getElementById("playerLoaderTxt").textContent = `Connecting to ${srvName}...`;
   ldr.classList.add("show");
@@ -6698,59 +6660,6 @@ function showIframeUrl(url, srvName, srvObj) {
   };
   setTimeout(() => ldr.classList.remove("show"), 1300);
   ifr.src = url;
-}
-
-function playSniffedNativeHls(isAuto) {
-  const sn = window.__htvSniffedStream;
-  if (!sn || !sn.url || !currentPlay) { toast("Play video for 2s first to capture 0-Ad Native stream"); return; }
-  const vb = getVercelBase() || ((location.protocol === "https:" && !location.hostname.endsWith(".github.io")) ? location.origin : "");
-  const proxiedUrl = vb
-    ? `${vb}/api/hls-proxy?u=${encodeURIComponent(sn.url)}&ref=${encodeURIComponent(sn.ref)}&org=${encodeURIComponent(sn.origin)}`
-    : sn.url;
-  currentPlay._nativePlaying = true;
-  const ifr = document.getElementById("playerIframe");
-  const vid = document.getElementById("playerVideo");
-  const ldr = document.getElementById("playerLoader");
-  const nb = document.getElementById("nativeHlsBtn");
-  if (ifr) { try { ifr.src = "about:blank"; } catch {} ifr.style.display = "none"; }
-  if (vid) vid.style.display = "block";
-  if (nb) nb.style.display = "none";
-  if (ldr) {
-    document.getElementById("playerLoaderTxt").textContent = "Launching Native 0-Ad HLS Player...";
-    ldr.classList.add("show");
-  }
-  document.getElementById("plHeadSub").textContent = "⚡ Native 0-Ad HLS Player · Zero Popups";
-  stopNativeVideo();
-
-  const fallbackToEmbed = () => {
-    if (!currentPlay || !currentPlay._nativePlaying) return;
-    currentPlay._nativePlaying = false;
-    currentPlay._nativeFailed = true;
-    stopNativeVideo();
-    if (!isAuto) toast("Native HLS blocked by CDN — switching back to IronClad Player");
-    loadSelectedServer();
-  };
-
-  if (vid.canPlayType("application/vnd.apple.mpegurl")) {
-    vid.src = proxiedUrl;
-    vid.play().catch(() => {});
-  } else if (window.Hls && Hls.isSupported()) {
-    hlsInstance = new Hls({ enableWorker: true, lowLatencyMode: false });
-    hlsInstance.loadSource(proxiedUrl);
-    hlsInstance.attachMedia(vid);
-    hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => vid.play().catch(() => {}));
-    hlsInstance.on(Hls.Events.ERROR, (_, d) => { if (d.fatal) fallbackToEmbed(); });
-  } else {
-    vid.src = proxiedUrl;
-    vid.play().catch(() => {});
-  }
-  vid.onplaying = () => {
-    if (ldr) ldr.classList.remove("show");
-    startAmbientEngine(currentPlay, true);
-    if (!isAuto) toast("⚡ Native 0-Ad HLS Active — 100% Zero Popups!");
-  };
-  vid.onerror = fallbackToEmbed;
-  setTimeout(() => { if (ldr) ldr.classList.remove("show"); }, 4500);
 }
 
 function playNativeHlsOrVideo(url) {
@@ -7181,12 +7090,12 @@ function closeInstallModal() { document.getElementById("installModal").classList
   // Auto-wipe legacy PWA caches so v3.6 loads immediately!
   if ("caches" in window) {
     caches.keys().then(keys => keys.forEach(k => {
-      if (k.startsWith("hannutv-pwa-") && k !== "hannutv-pwa-v6.6.0") caches.delete(k);
+      if (k.startsWith("hannutv-pwa-") && k !== "hannutv-pwa-v6.4.0") caches.delete(k);
     })).catch(() => {});
   }
   // Register Zero-HTML-Cache Service Worker + Periodic Background Sync for Lock-Screen Notifications
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-    navigator.serviceWorker.register("./sw.js?v=660", { updateViaCache: "none" }).then(reg => {
+    navigator.serviceWorker.register("./sw.js?v=640", { updateViaCache: "none" }).then(reg => {
       swReg = reg;
       reg.update().catch(() => {});
       if (reg.periodicSync && "Notification" in window && Notification.permission === "granted") {
