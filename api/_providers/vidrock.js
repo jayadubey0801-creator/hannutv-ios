@@ -339,19 +339,37 @@ function buildStream(_0x54c020, _0x4536c0, _0x3dac81, _0x59316c, _0x49ae21) {
       if (!/^https?:\/\//i[_0x4912a3(485)](_0xba5a64))
         return null;
       let _0x8be275 = "1080p";
+      let _vrAudioTracks = [];
       try {
         const _0xeef186 = yield fetch(_0xba5a64, { "headers": HEADERS, "skipSizeCheck": !![], signal: typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(3e3) : void 0 });
         if (_0xeef186 && _0xeef186["ok"]) {
-          const _0x23892f = parseMasterTopVariant(yield _0xeef186["text"](), _0xba5a64);
+          const _vrM3u8Txt = yield _0xeef186["text"]();
+          const _0x23892f = parseMasterTopVariant(_vrM3u8Txt, _0xba5a64);
           if (_0x23892f) {
             _0x8be275 = qualityLabelFromResolution(_0x23892f[_0x4912a3(479)], _0x23892f[_0x4912a3(_0x11ef00._0x31b5c9)]);
+          }
+          if (_vrM3u8Txt && _vrM3u8Txt.includes("#EXT-X-MEDIA:")) {
+            for (const _rl of _vrM3u8Txt.split(/\r?\n/)) {
+              const _tl = _rl.trim();
+              if (!_tl.startsWith("#EXT-X-MEDIA:") || !/TYPE=AUDIO/i.test(_tl)) continue;
+              const _nm = _tl.match(/NAME="([^"]*)"/i);
+              const _lm = _tl.match(/LANGUAGE="([^"]*)"/i);
+              const _gm = _tl.match(/GROUP-ID="([^"]*)"/i);
+              const _dm = _tl.match(/DEFAULT=(YES|NO)/i);
+              _vrAudioTracks.push({
+                name: _nm ? _nm[1].trim() : "",
+                lang: _lm ? _lm[1].trim() : "",
+                groupId: _gm ? _gm[1] : "",
+                isDefault: _dm ? _dm[1].toUpperCase() === "YES" : false
+              });
+            }
           }
         }
       } catch (_) {
       }
       let _0x40441c = String(_0x54c020)["replace"](/\s*(1080p\s+)?server\s*2\s*$/gi, "")["trim"]();
       const _0x13810b = getProviderEmoji(_0x40441c), _0x39e45c = buildDropdownMetadata(_0x54c020, _0x8be275, _0x3dac81, _0x59316c, _0x49ae21, _0xba5a64);
-      return { "name": _0x4912a3(454) + _0x8be275 + _0x4912a3(_0x11ef00._0x5b352d) + _0x13810b + " [" + _0x40441c + "]", "title": _0x39e45c, "size": _0x39e45c, "description": _0x39e45c, "url": _0xba5a64, "quality": "", "language": "", "headers": HEADERS, "provider": "vidrock", "subtitles": [], "_serverKey": _0x54c020, "_rawQuality": _0x8be275 };
+      return { "name": _0x4912a3(454) + _0x8be275 + _0x4912a3(_0x11ef00._0x5b352d) + _0x13810b + " [" + _0x40441c + "]", "title": _0x39e45c, "size": _0x39e45c, "description": _0x39e45c, "url": _0xba5a64, "quality": "", "language": "", "headers": HEADERS, "provider": "vidrock", "subtitles": [], "audioTracks": _vrAudioTracks.length ? _vrAudioTracks : undefined, "_serverKey": _0x54c020, "_rawQuality": _0x8be275 };
     } catch (_0x4cd41c) {
       return null;
     }
@@ -653,7 +671,7 @@ typeof module !== "undefined" && module["exports"] ? module["exports"] = { "getS
             potentialFilename = s.title.replace(/^🎬\s*/, "").trim();
           }
         }
-        var detectedServer = s.server || "";
+        var detectedServer = s.server || s._serverKey || "";
         if (!detectedServer && s.name) {
           var srvMatch = s.name.match(/(?:Server\s*\d+|G-Direct|V-Cloud|HubCloud|Driveseed|Worker|FSLv2)/i);
           if (srvMatch)

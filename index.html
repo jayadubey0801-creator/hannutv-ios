@@ -2113,7 +2113,25 @@
     z-index: 0 !important;
   }
   #playerStage.hp-real-fs-pass .hp-iframe-shield { display: none !important; pointer-events: none !important; }
+  #playerStage.hp-real-fs-pass.hp-corner-only .hp-iframe-shield {
+    display: block !important;
+    pointer-events: auto !important;
+    clip-path: polygon(0% 0%, 100% 0%, 100% calc(100% - 58px), calc(100% - 76px) calc(100% - 58px), calc(100% - 76px) 100%, 0% 100%);
+    -webkit-clip-path: polygon(0% 0%, 100% 0%, 100% calc(100% - 58px), calc(100% - 76px) calc(100% - 58px), calc(100% - 76px) 100%, 0% 100%);
+  }
   #playerStage.hp-real-fs-pass .hp-hud { pointer-events: none !important; opacity: 0 !important; }
+  #playerStage.hp-pure-native .hp-hud,
+  #playerStage.hp-pure-native .hp-iframe-shield,
+  #playerStage.hp-pure-native .hp-unmute-float,
+  #playerStage.hp-pure-native .hp-real-fs-pill,
+  #playerStage.hp-pure-native .hp-corner-ring { display: none !important; pointer-events: none !important; }
+  .hp-corner-ring {
+    position: absolute; right: 4px; bottom: 4px; width: 64px; height: 48px; z-index: 29;
+    border-radius: 10px; border: 2px solid #FF2D55;
+    box-shadow: 0 0 16px rgba(255, 45, 85, 0.85), inset 0 0 8px rgba(255, 45, 85, 0.35);
+    pointer-events: none; display: none;
+  }
+  #playerStage.hp-real-fs-pass.hp-corner-only .hp-corner-ring { display: block; }
   .hp-real-fs-pill {
     position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
     z-index: 30; display: none; align-items: center; gap: 7px;
@@ -2762,6 +2780,7 @@
     <div class="hp-seek-flash right" id="hpFlashRight">10s &#8635;</div>
     <button class="hp-unmute-float" id="hpUnmuteFloat" onclick="event.stopPropagation();hpSetMuted(false,true)">&#128263; Sound Muted &middot; Tap to Unmute &#128266;</button>
     <div class="hp-real-fs-pill" id="hpRealFsPill" onclick="event.stopPropagation()"><span>&#9974; Tap Server's Fullscreen Icon to Rotate</span><button onclick="exitRealServerRotatePass()">Lock</button></div>
+    <div class="hp-corner-ring" id="hpCornerRing"></div>
     <div class="hp-hud" id="hpHud" onclick="onHpStageTap(event)">
       <div class="hp-top" onclick="event.stopPropagation()">
         <div style="display:flex;align-items:center;gap:5px;">
@@ -3279,10 +3298,13 @@ function buildVidStuckUrl(t, id, s, e, srv) {
 }
 
 // Official VidBolt Embed Builder (Movie / TV / Anime AniList / MAL + Hindi Audio + Native Mobile Sheets!)
-const VIDBOLT_ORIGIN = "https://vidbolt.pro";
+const VIDBOLT_ORIGIN = "https://vidbolt.st";
 let hpPreferredAudioLang = "";
+let hpLockedDubLang = "";
 let hpActiveAudioLabel = "";
 let hpAudioInspectToken = 0;
+let hpPureNativeIframeMode = false;
+let hpUserExplicitMute = false;
 function buildVidBoltUrl(t, id, s, e, title, anilistId, malId, resumeSec, forceMuted) {
   let base = "";
   if (malId || t === "mal") {
@@ -3297,7 +3319,12 @@ function buildVidBoltUrl(t, id, s, e, title, anilistId, malId, resumeSec, forceM
   const params = new URLSearchParams();
   params.set("theme", "FF2D55");
   params.set("autoPlay", "true");
-  if (hpPreferredAudioLang) params.set("audio", hpPreferredAudioLang);
+  if (hpPreferredAudioLang) {
+    const isoC = hpLangToIso(hpPreferredAudioLang);
+    params.set("audio", hpPreferredAudioLang);
+    params.set("dub", hpPreferredAudioLang);
+    if (isoC) params.set("lang", isoC);
+  }
   params.set("title", "false");
   if (forceMuted) params.set("muted", "true");
   const isMobile = (typeof DEVICE !== "undefined" && (DEVICE.isIOS || DEVICE.isAndroid));
@@ -3326,6 +3353,11 @@ function buildVidFastVcUrl(t, id, s, e, resumeSec) {
   if (t === "tv") {
     params.push("nextButton=true", "autoNext=true");
   }
+  if (hpPreferredAudioLang) {
+    const isoC = hpLangToIso(hpPreferredAudioLang);
+    params.push(`audio=${encodeURIComponent(hpPreferredAudioLang)}`);
+    if (isoC) params.push(`lang=${encodeURIComponent(isoC)}`);
+  }
   if (resumeSec && resumeSec > 10) {
     params.push(`startAt=${Math.floor(resumeSec)}`);
   }
@@ -3333,7 +3365,7 @@ function buildVidFastVcUrl(t, id, s, e, resumeSec) {
 }
 
 // Clean Official VidRift Builder (minimal params to avoid cross-origin/logo/desktop stalls)
-const VIDRIFT_ORIGIN = "https://embed.vidrift.net";
+const VIDRIFT_ORIGIN = "https://embed.vidrift.in";
 function buildVidRiftUrl(t, id, s, e, title, anilistId) {
   let base = "";
   if (anilistId || t === "anilist") {
@@ -3347,8 +3379,6 @@ function buildVidRiftUrl(t, id, s, e, title, anilistId) {
   params.set("download", "1");
   params.set("brand", "HANNUTV");
   params.set("brandColor", "#FF2D55");
-  const isMobile = (typeof DEVICE !== "undefined" && (DEVICE.isIOS || DEVICE.isAndroid));
-  if (isMobile) params.set("mobileSheets", "true");
   return `${base}?${params.toString()}`;
 }
 
@@ -3373,54 +3403,64 @@ function buildEdgePrimaryUrl(t, id, s, e, srvKey) {
 }
 
 // Deep Per-Server Capability & Internal Options Map (Auto-Analyzed in PWA!)
+const HP_LANG_TO_ISO_MAP = {
+  hindi: "hi", english: "en", tamil: "ta", telugu: "te",
+  malayalam: "ml", kannada: "kn", bengali: "bn", punjabi: "pa",
+  marathi: "mr", gujarati: "gu", korean: "ko", japanese: "ja",
+  spanish: "es", french: "fr", italian: "it", german: "de",
+  arabic: "ar", russian: "ru", turkish: "tr", portuguese: "pt",
+  chinese: "zh", thai: "th", indonesian: "id"
+};
+function hpLangToIso(langName) {
+  const k = String(langName || "").trim().toLowerCase().split(/\s+/)[0];
+  return HP_LANG_TO_ISO_MAP[k] || "";
+}
+function hpAppendDubParams(urlStr, resumeSec) {
+  if (!urlStr) return urlStr;
+  try {
+    const u = new URL(urlStr);
+    if (hpPreferredAudioLang) {
+      const iso = hpLangToIso(hpPreferredAudioLang);
+      u.searchParams.set("audio", hpPreferredAudioLang);
+      u.searchParams.set("dub", hpPreferredAudioLang);
+      if (iso) u.searchParams.set("lang", iso);
+    }
+    if (resumeSec && resumeSec > 10) {
+      if (!u.searchParams.get("startAt")) u.searchParams.set("startAt", String(Math.floor(resumeSec)));
+    }
+    return u.toString();
+  } catch {
+    return urlStr;
+  }
+}
+
 const SERVER_PROFILES = {
-  vidbolt:     { subServers: ["VidBolt Auto", "Hindi Dub Fast", "Multi-Audio HD"], dubs: ["Hindi", "English", "Tamil", "Telugu"], caps: ["2s Fast Load", "Preload Ready", "Native Mute/Unmute", "Integrated Landscape", "CC & Speed"] },
-  vidrift:     { subServers: ["Orion", "Lyra", "Vela", "Titan", "BigBang"], dubs: ["English", "Multi-Audio"], caps: ["5 Internal Lanes", "7movies Engine", "Native Seek/Mute", "Integrated Fullscreen", "Download"] },
-  vidrock:     { subServers: ["Astra HLS", "Orion HLS", "Vela HLS"], dubs: ["Hindi", "English", "Original"], caps: ["Direct 0-Ad HLS", "Native iOS Fullscreen", "Multi-Quality", "Auto CC"] },
-  auto_direct: { subServers: ["9x Direct HLS Race"], dubs: ["Hindi", "English", "Multi-Audio"], caps: ["Zero Iframe", "0% Popups", "Native Player", "Auto Failover"] },
-  vidplus:     { subServers: ["VidPlus Alpha", "VidPlus Beta", "Multi-Sub"], dubs: ["English", "Hindi", "Multi-Sub"], caps: ["Fast Multi-Sub", "1080p HD", "Untouchable Shield"] },
-  vidfast:     { subServers: ["Alpha", "Beta", "Gamma"], dubs: ["English", "Original"], caps: ["1080p Clean HD", "Auto-Next Ep", "Resume Sync"] },
-  vidlink:     { subServers: ["VidLink Fast", "Backup HD"], dubs: ["English", "Original"], caps: ["Fast CDN", "Resume Sync", "Untouchable Shield"] },
-  nontongo:    { subServers: ["Hindi Server", "Dual Audio Server"], dubs: ["Hindi", "English", "Dual-Audio"], caps: ["Hindi + Dual Audio", "Untouchable Shield"] },
-  bingeapi:    { subServers: ["13 Auto Failover Servers"], dubs: ["English", "Multi-Audio"], caps: ["4K Zero-Ad Embed", "Auto Failover"] },
-  vidsrcwiki:  { subServers: ["Wiki Mirror 1", "Wiki Mirror 2"], dubs: ["English"], caps: ["Zero-Ad Backup", "Untouchable Shield"] },
-  vixsrc:      { subServers: ["VixSrc 1080p HLS"], dubs: ["English", "Italian"], caps: ["Direct 0-Ad HLS", "Native Player"] },
-  netmirror:   { subServers: ["Netflix Mirror", "Prime Mirror"], dubs: ["Hindi", "English", "Tamil", "Telugu"], caps: ["Direct Multi-Audio HLS", "0% Popups"] },
-  castle:      { subServers: ["Castle Hindi CDN", "Castle English CDN"], dubs: ["Hindi", "English", "Tamil", "Telugu"], caps: ["Direct Individual Audio Tracks", "0% Popups"] }
+  vidbolt:     { subServers: ["VidBolt Auto", "1080p HD", "Multi-Audio"], caps: ["vidbolt.st Direct", "Multi-Dub Audio", "Preload Ready", "VidRock Native Rotate"] },
+  vidrock:     { subServers: ["Astra HLS", "Orion HLS", "Vela HLS"], caps: ["Direct 0-Ad HLS", "Native iOS Fullscreen", "Multi-Quality", "Auto CC"] },
+  auto_direct: { subServers: ["Direct HLS Race"], caps: ["Zero Iframe", "0% Popups", "Native Player", "Auto Failover"] },
+  vidplus:     { subServers: ["VidPlus Alpha", "VidPlus Beta"], caps: ["Fast Multi-Sub", "1080p HD", "Same-Server Audio"] },
+  vidrift:     { subServers: ["Native VidRift Player"], caps: ["Pure VidRift Player", "No Custom HUD", "Native Audio & Servers"] },
+  vidfast:     { subServers: ["Alpha", "Charlie", "Delta"], caps: ["1080p Clean HD", "Auto-Next Ep", "Resume Sync"] },
+  vidlink:     { subServers: ["VidLink Fast", "Backup HD"], caps: ["Fast CDN", "Resume Sync", "Same-Server Audio"] },
+  nontongo:    { subServers: ["Hindi Server", "Dual Audio Server"], caps: ["Hindi + Dual Audio", "Same-Server Audio"] },
+  bingeapi:    { subServers: ["Auto Failover Servers"], caps: ["4K Zero-Ad Embed", "Auto Failover"] },
+  vidsrcwiki:  { subServers: ["Wiki Mirror 1", "Wiki Mirror 2"], caps: ["Zero-Ad Backup", "Same-Server Audio"] },
+  vixsrc:      { subServers: ["VixSrc 1080p HLS"], caps: ["Direct 0-Ad HLS", "Native Player"] }
 };
 
 const SERVERS = [
-  // ---- #1–#4 PROVEN FASTEST WORKING SERVERS (PRELOAD + OWN HANNUPLAY HUD + MUTE/UNMUTE + VIDROCK NATIVE ROTATE!) ----
-  { id: "vidbolt",      name: "VidBolt",     tag: "#1 Fast 2s · Hindi",   clean: true,  isGf: false, directApi: false, sandbox: false, iosRank: 1,  pcRank: 1,  url: (t,id,s,e,title,anilistId,imdbId,resumeSec,malId,forceMuted) => buildVidBoltUrl(t, id, s, e, title, anilistId, malId, resumeSec, forceMuted) },
+  // ---- CLEAN WORKING SERVERS ONLY (ALL DEAD CASTLE / MOVIESDRIVE / DESIFLIX / NETMIRROR SCRAPERS REMOVED!) ----
+  { id: "vidbolt",      name: "VidBolt",     tag: "#1 Fast · Multi-Dub",  clean: true,  isGf: false, directApi: false, sandbox: false, iosRank: 1,  pcRank: 1,  url: (t,id,s,e,title,anilistId,imdbId,resumeSec,malId,forceMuted) => buildVidBoltUrl(t, id, s, e, title, anilistId, malId, resumeSec, forceMuted) },
   { id: "vidrock",      name: "VidRock",     tag: "#2 Direct 1080p HLS",  clean: true,  isGf: false, directApi: true,  provider: "vidrock",     sandbox: false, iosRank: 2,  pcRank: 2,  url: () => "" },
-  { id: "auto_direct",  name: "Auto 0-Ad",   tag: "#3 9x Direct HLS",     clean: true,  isGf: false, directApi: true,  provider: "auto_fast",   sandbox: false, iosRank: 3,  pcRank: 3,  url: () => "" },
-  { id: "vidplus",      name: "VidPlus",     tag: "#4 Fast Multi-Sub HD", clean: true,  isGf: false, directApi: false, sandbox: false, iosRank: 4,  pcRank: 4,  url: (t,id,s,e) => t==='tv' ? `https://player.vidplus.to/embed/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}?autoplay=true&primarycolor=FF2D55&nextbutton=true` : `https://player.vidplus.to/embed/movie/${id}?autoplay=true&primarycolor=FF2D55` },
-
-  // ---- #5–#10 MULTI-SERVER EMBEDS (ALL WITH HANNUPLAY HUD + SHIELD + VIDROCK NATIVE ROTATE!) ----
-  { id: "vidrift",      name: "VidRift",     tag: "#5 5x Orion · 0-Wait", clean: true,  isGf: false, directApi: false, sandbox: false, iosRank: 5,  pcRank: 5,  url: (t,id,s,e,title,anilistId) => buildVidRiftUrl(t, id, s, e, title, anilistId) },
-  { id: "vidfast",      name: "VidFast",     tag: "1080p Clean HD",       clean: true,  isGf: false, directApi: false, sandbox: false, iosRank: 6,  pcRank: 6,  url: (t,id,s,e,title,anilistId,imdbId,resumeSec) => buildVidFastVcUrl(t, id, s, e, resumeSec) },
-  { id: "vidlink",      name: "VidLink",     tag: "Fast Multi-Server",    clean: true,  isGf: false, directApi: false, sandbox: false, iosRank: 7,  pcRank: 7,  url: (t,id,s,e) => t==='tv' ? `https://vidlink.pro/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}?primaryColor=FF2D55&autoplay=true` : `https://vidlink.pro/movie/${id}?primaryColor=FF2D55&autoplay=true` },
-  { id: "nontongo",     name: "Nontongo",    tag: "Hindi + Dual Audio",   clean: true,  isGf: false, directApi: false, sandbox: false, iosRank: 8,  pcRank: 8,  url: (t,id,s,e) => t==='tv' ? `https://www.nontongo.win/embed/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}` : `https://www.nontongo.win/embed/movie/${id}` },
-  { id: "bingeapi",     name: "BingeAPI",    tag: "4K Zero-Ad Backup",    clean: true,  isGf: false, directApi: false, sandbox: false, iosRank: 9,  pcRank: 9,  url: (t,id,s,e) => t==='tv' ? `https://bingeapi.st/embed/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}?color=FF2D55&autoplay=1` : `https://bingeapi.st/embed/movie/${id}?color=FF2D55&autoplay=1` },
-  { id: "vidsrcwiki",   name: "VidSrc.wiki", tag: "Zero-Ad Backup HD",    clean: true,  isGf: false, directApi: false, sandbox: false, iosRank: 10, pcRank: 10, url: (t,id,s,e) => t==='tv' ? `https://vidsrc.wiki/embed/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}` : `https://vidsrc.wiki/embed/movie/${id}` },
-
-  // ---- #11–#18 DIRECT BACKEND HLS/MP4 EXTRACTORS ----
-  { id: "vixsrc",       name: "VixSrc HLS",  tag: "Direct 1080p HLS",     clean: true,  isGf: false, directApi: true,  provider: "vixsrc",      sandbox: false, iosRank: 11, pcRank: 11, url: () => "" },
-  { id: "netmirror",    name: "NetMirror",   tag: "net11.cc · Hindi HLS", clean: true,  isGf: false, directApi: true,  provider: "netmirror",   sandbox: false, iosRank: 12, pcRank: 12, url: () => "" },
-  { id: "castle",       name: "Castle HD",   tag: "Hindi Dub · Direct",   clean: true,  isGf: false, directApi: true,  provider: "castle",      sandbox: false, iosRank: 13, pcRank: 13, url: () => "" },
-  { id: "hdplay4u",     name: "HDPlay4u",    tag: "Hindi HLS · 0-Ad",     clean: true,  isGf: false, directApi: true,  provider: "hdplay4u",    sandbox: false, iosRank: 14, pcRank: 14, url: () => "" },
-  { id: "vegaplay",     name: "VegaPlay",    tag: "Hindi HLS · 0-Ad",     clean: true,  isGf: false, directApi: true,  provider: "vegaplay",    sandbox: false, iosRank: 15, pcRank: 15, url: () => "" },
-  { id: "play4u",       name: "Play4u",      tag: "Multi HLS · 0-Ad",     clean: true,  isGf: false, directApi: true,  provider: "play4u",      sandbox: false, iosRank: 16, pcRank: 16, url: () => "" },
-  { id: "flixtrz",      name: "Flixtrz",     tag: "Adaptive HLS · 0-Ad",  clean: true,  isGf: false, directApi: true,  provider: "flixtrz",     sandbox: false, iosRank: 17, pcRank: 17, url: () => "" },
-  { id: "moviebox",     name: "MovieBox",    tag: "Direct MP4 · 0-Ad",    clean: true,  isGf: false, directApi: true,  provider: "moviebox",    sandbox: false, iosRank: 18, pcRank: 18, url: () => "" },
-
-  // ---- #19–#24 HINDI / 4K / ANIME DIRECT EXTRACTORS ----
-  { id: "hdhub4u",      name: "HDHub4u",     tag: "Hindi Direct · DL",    clean: true,  isGf: false, directApi: true,  provider: "hdhub4u",     sandbox: false, iosRank: 19, pcRank: 19, url: () => "" },
-  { id: "4khdhub",      name: "4KHDHub",     tag: "4K Hindi · Direct",    clean: true,  isGf: false, directApi: true,  provider: "4khdhub",     sandbox: false, iosRank: 20, pcRank: 20, url: () => "" },
-  { id: "moviesdrive",  name: "MoviesDrive", tag: "Hindi CDN · Direct",   clean: true,  isGf: false, directApi: true,  provider: "moviesdrive", sandbox: false, iosRank: 21, pcRank: 21, url: () => "" },
-  { id: "vegamovies",   name: "VegaMovies",  tag: "Hindi Direct · DL",    clean: true,  isGf: false, directApi: true,  provider: "vegamovies",  sandbox: false, iosRank: 22, pcRank: 22, url: () => "" },
-  { id: "animeworld",   name: "AnimeWorld",  tag: "Hindi Anime · HLS",    clean: true,  isGf: false, directApi: true,  provider: "animeworld",  sandbox: false, iosRank: 23, pcRank: 23, url: () => "" },
-  { id: "animesalt",    name: "AnimeSalt",   tag: "Hindi Anime · Direct", clean: true,  isGf: false, directApi: true,  provider: "animesalt",   sandbox: false, iosRank: 24, pcRank: 24, url: () => "" }
+  { id: "auto_direct",  name: "Auto 0-Ad",   tag: "#3 Direct HLS Race",   clean: true,  isGf: false, directApi: true,  provider: "auto_fast",   sandbox: false, iosRank: 3,  pcRank: 3,  url: () => "" },
+  { id: "vidplus",      name: "VidPlus",     tag: "#4 Fast Multi-Sub HD", clean: true,  isGf: false, directApi: false, sandbox: false, iosRank: 4,  pcRank: 4,  url: (t,id,s,e,ti,al,im,rs) => hpAppendDubParams(t==='tv' ? `https://player.vidplus.to/embed/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}?autoplay=true&primarycolor=FF2D55&nextbutton=true` : `https://player.vidplus.to/embed/movie/${id}?autoplay=true&primarycolor=FF2D55`, rs) },
+  { id: "vidrift",      name: "VidRift",     tag: "#5 Pure Native Player",clean: true,  isGf: false, directApi: false, sandbox: false, iosRank: 5,  pcRank: 5,  url: (t,id,s,e,title,anilistId) => buildVidRiftUrl(t, id, s, e, title, anilistId) },
+  { id: "vidfast",      name: "VidFast",     tag: "#6 1080p Clean HD",    clean: true,  isGf: false, directApi: false, sandbox: false, iosRank: 6,  pcRank: 6,  url: (t,id,s,e,title,anilistId,imdbId,resumeSec) => buildVidFastVcUrl(t, id, s, e, resumeSec) },
+  { id: "vidlink",      name: "VidLink",     tag: "#7 Fast Multi-Server", clean: true,  isGf: false, directApi: false, sandbox: false, iosRank: 7,  pcRank: 7,  url: (t,id,s,e,ti,al,im,rs) => hpAppendDubParams(t==='tv' ? `https://vidlink.pro/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}?primaryColor=FF2D55&autoplay=true` : `https://vidlink.pro/movie/${id}?primaryColor=FF2D55&autoplay=true`, rs) },
+  { id: "nontongo",     name: "Nontongo",    tag: "#8 Hindi + Dual Audio",clean: true,  isGf: false, directApi: false, sandbox: false, iosRank: 8,  pcRank: 8,  url: (t,id,s,e,ti,al,im,rs) => hpAppendDubParams(t==='tv' ? `https://www.nontongo.win/embed/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}` : `https://www.nontongo.win/embed/movie/${id}`, rs) },
+  { id: "bingeapi",     name: "BingeAPI",    tag: "#9 4K Zero-Ad",        clean: true,  isGf: false, directApi: false, sandbox: false, iosRank: 9,  pcRank: 9,  url: (t,id,s,e,ti,al,im,rs) => hpAppendDubParams(t==='tv' ? `https://bingeapi.st/embed/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}?color=FF2D55&autoplay=1` : `https://bingeapi.st/embed/movie/${id}?color=FF2D55&autoplay=1`, rs) },
+  { id: "vidsrcwiki",   name: "VidSrc.wiki", tag: "#10 Backup HD",        clean: true,  isGf: false, directApi: false, sandbox: false, iosRank: 10, pcRank: 10, url: (t,id,s,e,ti,al,im,rs) => hpAppendDubParams(t==='tv' ? `https://vidsrc.wiki/embed/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}` : `https://vidsrc.wiki/embed/movie/${id}`, rs) },
+  { id: "vixsrc",       name: "VixSrc HLS",  tag: "#11 Direct 1080p HLS", clean: true,  isGf: false, directApi: true,  provider: "vixsrc",      sandbox: false, iosRank: 11, pcRank: 11, url: () => "" }
 ];
 
 const DEFAULT_IOS_CONTROL = {
@@ -6648,6 +6688,11 @@ async function openTmdbPlayer(item, season, episode, opts) {
     ads: item._adsOverride !== false
   };
   autoFailoverCount = 0;
+  hpLockedDubLang = "";
+  hpPreferredAudioLang = "";
+  hpActiveAudioLabel = "";
+  hpUserExplicitMute = false;
+  hpPureNativeIframeMode = false;
   liveEdgeServers = [];
   liveEdgeActiveIdx = 0;
   currentPlay.serverIdx = getDefaultServerIndex();
@@ -6660,6 +6705,7 @@ async function openTmdbPlayer(item, season, episode, opts) {
   updatePlayerWatchlistBtn();
   renderServerPills();
   loadSelectedServer();
+  runBackgroundDeepAnalyzer();
   startAmbientEngine(currentPlay, false);
   mountBanner("adPlayer");
 
@@ -7074,7 +7120,7 @@ window.addEventListener("message", ev => {
 
   // 0A. OFFICIAL VIDBOLT EMBED EVENTS (strict origin verified!)
   const _curSrvForMsg = (currentPlay && getActiveServers()[currentPlay.serverIdx]) || null;
-  if (ev.origin === VIDBOLT_ORIGIN || (ev.origin === location.origin && _curSrvForMsg && _curSrvForMsg.id === "vidbolt" && /^(ready|play|pause|durationchange|timeupdate|ended|mobile-panel)$/.test(String(payload.type || "")))) {
+  if (ev.origin === "https://vidbolt.st" || ev.origin === "https://vidbolt.pro" || (ev.origin === location.origin && _curSrvForMsg && _curSrvForMsg.id === "vidbolt" && /^(ready|play|pause|durationchange|timeupdate|ended|mobile-panel)$/.test(String(payload.type || "")))) {
     switch (payload.type) {
       case "ready":
         markServerAlive();
@@ -7107,6 +7153,7 @@ window.addEventListener("message", ev => {
           markServerAlive();
           vidboltState.time = cur;
           if (typeof payload.muted === "boolean") { vidboltState.muted = payload.muted; hpSyncMuteUi(payload.muted); }
+          else if (!hpPreloadActive && !hpUserExplicitMute && hpMuted) { vidboltState.muted = false; hpSyncMuteUi(false); }
           if (hpPreloadActive && !hpPreloadPausedAtOne && cur >= 0.8) {
             triggerPreloadAutoPause(cur);
           }
@@ -7156,7 +7203,7 @@ window.addEventListener("message", ev => {
   }
 
   // 0B. OFFICIAL VIDRIFT EMBED EVENTS (strict origin verified!)
-  if (ev.origin === VIDRIFT_ORIGIN) {
+  if (ev.origin === "https://embed.vidrift.in" || ev.origin === "https://embed.vidrift.net") {
     const t = payload.type;
     if (t === "vidrift:exit") {
       closeVidRiftSheet();
@@ -7164,6 +7211,7 @@ window.addEventListener("message", ev => {
       return;
     }
     if (t === "vidrift:mobile-panel") {
+      if (hpPureNativeIframeMode) return;
       ingestIframePanelOptions(payload.options || []);
       openVidRiftMobileSheet(payload);
       return;
@@ -7171,6 +7219,17 @@ window.addEventListener("message", ev => {
     if (t === "vidrift:state") {
       markServerAlive();
       vidriftState = payload;
+      const cur = Number(payload.currentTime) || 0;
+      const dur = Number(payload.duration) || 0;
+      if (cur > 0 && dur > 0) {
+        persistLiveProgress(cur, dur, (cur / dur) * 100, payload.season, payload.episode);
+      }
+      if (hpPureNativeIframeMode) {
+        // Pure VidRift mode: NEVER pop HANNUTV's mute banner, HUD, or analyzer over VidRift's own native player!
+        const flt = document.getElementById("hpUnmuteFloat");
+        if (flt) flt.classList.remove("show");
+        return;
+      }
       const vrAud = payload.audioTracks || payload.audio || payload.languages;
       if (Array.isArray(vrAud) && vrAud.length) {
         hpIframeOptions.audio = vrAud.map((x, idxA) => typeof x === "string"
@@ -7180,10 +7239,8 @@ window.addEventListener("message", ev => {
         renderDeepAnalyzerBar();
       }
       if (typeof payload.muted === "boolean") hpSyncMuteUi(payload.muted);
-      const cur = Number(payload.currentTime) || 0;
-      const dur = Number(payload.duration) || 0;
       if (hpPreloadActive && !hpPreloadPausedAtOne && cur >= 0.8) triggerPreloadAutoPause(cur);
-      if (cur > 0 && dur > 0) { updateHpIframeTimeline(cur, dur, Boolean(payload.paused)); persistLiveProgress(cur, dur, (cur / dur) * 100, payload.season, payload.episode); }
+      if (cur > 0 && dur > 0) updateHpIframeTimeline(cur, dur, Boolean(payload.paused));
       return;
     }
     if (t === "vidrift:progress") {
@@ -7325,7 +7382,7 @@ function armBlackScreenWatchdog(srvObj) {
       const list = getActiveServers();
       const cur = list[currentPlay.serverIdx];
       if (!cur || cur.id !== srvObj.id) return;
-      const picked = pickBestNativeRotateStream(hpBgAnalyzed.streams);
+      const picked = pickLanguageLockedNativeStream(hpBgAnalyzed.streams, hpLockedDubLang);
       if (picked.stream) {
         handoffEmbedToVidRockNativeRotate(hpBgAnalyzed.streams, picked.idx, 0, false);
         toast(`⚡ ${srvObj.name} black screen fixed — Playing 0-Ad Direct HD!`);
@@ -7347,7 +7404,7 @@ function armBlackScreenWatchdog(srvObj) {
   }
 
   // Auto-failover if a server stays silent/black for 7.5s (only up to 2 auto-hops so user isn't stuck in a loop!)
-  if (srvObj.id === "vidbolt" || srvObj.id === "vidrift" || srvObj.id === "bingeapi") {
+  if (srvObj.id === "vidbolt" || srvObj.id === "bingeapi") {
     hpBlackWatchdog = setTimeout(() => {
       if (hpServerResponded || !currentPlay || currentPlay.mode !== "tmdb") return;
       const list = getActiveServers();
@@ -7373,9 +7430,21 @@ function showIframeUrl(url, srvName, srvObj) {
   vid.style.display = "none";
   const ifr = recreatePlayerIframe(useSandbox);
   ifr.style.display = "block";
-  setHpIframeMode(true, srvObj || { id: "embed", name: srvName });
-  // On iPhone Safari, autoplay embeds start muted — reflect that honestly & show 1-tap Unmute pill!
-  hpSyncMuteUi(hpPreloadActive || DEVICE.isIOS);
+  const isPureNativeVidRift = Boolean(srvObj && srvObj.id === "vidrift");
+  hpPureNativeIframeMode = isPureNativeVidRift;
+  const _stEl = document.getElementById("playerStage");
+  if (_stEl) _stEl.classList.toggle("hp-pure-native", isPureNativeVidRift);
+  if (isPureNativeVidRift) {
+    // 100% PURE VIDRIFT PLAYER: Completely remove HANNUTV HUD, Shield, Unmute banner & Rotate pass-through!
+    exitRealServerRotatePass(true);
+    setHpIframeMode(false, null);
+    setHpActive(false);
+    hpSyncMuteUi(false);
+  } else {
+    setHpIframeMode(true, srvObj || { id: "embed", name: srvName });
+    // Only mark muted during silent Ad-Gate preload or if user explicitly muted — NEVER falsely stick red Muted banner when sound plays!
+    hpSyncMuteUi(Boolean(hpPreloadActive || hpUserExplicitMute));
+  }
   document.getElementById("playerLoaderTxt").textContent = `Connecting to ${srvName}...`;
   ldr.classList.add("show");
   hpHandoffRollback = null;
@@ -7384,7 +7453,7 @@ function showIframeUrl(url, srvName, srvObj) {
   const _ct = document.getElementById("hpCurTime"); if (_ct) _ct.textContent = "0:00";
   const _dt = document.getElementById("hpDurTime"); if (_dt) _dt.textContent = "0:00";
   vidriftState = null;
-  vidboltState = { paused: false, time: 0, duration: 0, muted: hpPreloadActive || DEVICE.isIOS };
+  vidboltState = { paused: false, time: 0, duration: 0, muted: Boolean(hpPreloadActive || hpUserExplicitMute) };
   hpIframeOptions = { servers: [], audio: [], quality: [], subs: [], speed: [] };
   renderDeepAnalyzerBar();
   armBlackScreenWatchdog(srvObj);
@@ -7418,6 +7487,7 @@ function showIframeUrl(url, srvName, srvObj) {
   setTimeout(() => ldr.classList.remove("show"), 1300);
   ifr.src = url;
   runBackgroundDeepAnalyzer();
+  fetchDeepServerDubs(srvObj);
 }
 
 let activeDirectStreams = [];
@@ -7439,7 +7509,7 @@ function buildDirectPlayableUrl(streamObj, forcedAudioLang) {
     if (org) u += `&org=${encodeURIComponent(org)}`;
     if (ck) u += `&ck=${encodeURIComponent(ck)}`;
     if (ua) u += `&ua=${encodeURIComponent(ua)}`;
-    if (aud && streamObj.isHls) u += `&audio=${encodeURIComponent(aud)}`;
+    if (aud && streamObj.isHls) u += `&audio=${encodeURIComponent(aud)}${streamObj._forceExclusiveAudio ? "&force=1" : ""}`;
     return u;
   }
   return streamObj.url;
@@ -7508,6 +7578,8 @@ function playDirectStreamChoice(srvName, idx) {
   const ldr = document.getElementById("playerLoader");
   if (ifr) { try { ifr.src = "about:blank"; } catch {} ifr.style.display = "none"; }
   if (vid) vid.style.display = "block";
+  hpPureNativeIframeMode = false;
+  document.getElementById("playerStage")?.classList.remove("hp-pure-native");
   setHpIframeMode(false, null);
   setHpActive(true);
   const ml = document.getElementById("hpModeLabel");
@@ -7855,6 +7927,17 @@ function sendToEmbedServer(sid, cmd, val) {
       w.postMessage({ command: "seek", time: t }, "*");
       w.postMessage({ action: "seek", time: t }, "*");
       w.postMessage({ event: "command", func: "seekTo", args: [t, true] }, "*");
+    } else if (cmd === "audio") {
+      const langVal = String(val || "").trim();
+      const isoVal = hpLangToIso(langVal) || langVal.toLowerCase().slice(0, 2);
+      w.postMessage({ type: "mobile-option", option: "audio", value: langVal }, "*");
+      w.postMessage({ type: "mobile-option", option: "audio", value: langVal.toLowerCase() }, "*");
+      w.postMessage({ type: "mobile-option", option: "audio", value: isoVal }, "*");
+      w.postMessage({ type: "mobile-option", option: "language", value: langVal }, "*");
+      w.postMessage({ type: "setAudio", audio: langVal, language: langVal, lang: isoVal }, "*");
+      w.postMessage({ type: "setAudioTrack", language: langVal, lang: isoVal }, "*");
+      w.postMessage({ type: "audio", value: langVal, language: langVal, lang: isoVal }, "*");
+      w.postMessage({ type: "PLAYER_COMMAND", command: "audio", language: langVal, lang: isoVal }, "*");
     }
   } catch {}
 }
@@ -7974,6 +8057,10 @@ function hpSyncMuteUi(isMuted) {
   hpMuted = Boolean(isMuted);
   const btn = document.getElementById("hpMuteBtn");
   const flt = document.getElementById("hpUnmuteFloat");
+  if (hpPureNativeIframeMode) {
+    if (flt) flt.classList.remove("show");
+    return;
+  }
   if (btn) {
     btn.innerHTML = hpMuted ? "&#128263; Unmute" : "&#128266; Sound";
     btn.classList.toggle("muted-alert", hpMuted);
@@ -7984,7 +8071,9 @@ function hpSyncMuteUi(isMuted) {
 
 function hpSetMuted(wantMuted, fromUserTap) {
   const m = Boolean(wantMuted);
+  if (fromUserTap) hpUserExplicitMute = m;
   hpSyncMuteUi(m);
+  if (hpPureNativeIframeMode) return;
   if (!hpIsIframeMode) {
     const vid = document.getElementById("playerVideo");
     if (vid) {
@@ -7997,62 +8086,14 @@ function hpSetMuted(wantMuted, fromUserTap) {
     return;
   }
 
+  // Clean same-server mute/unmute via multi-protocol postMessage — NEVER hijacks active server or drops locked dub!
   const sid = hpActiveIframeSrv ? hpActiveIframeSrv.id : "";
   vidboltState.muted = m;
   sendToEmbedServer(sid, m ? "mute" : "unmute");
   if (!m) {
     setTimeout(() => { if (hpIsIframeMode && !hpMuted) sendToEmbedServer(sid, "unmute"); }, 220);
   }
-
-  if (sid === "vidbolt") {
-    if (fromUserTap) {
-      if (!m && DEVICE.isIOS && !hpPreloadActive) {
-        // On iOS Safari, if VidBolt cross-origin unmute stays muted, upgrade cleanly to Verified Native 0-Ad Audio (ZERO popup ads!)
-        setTimeout(() => {
-          if (hpIsIframeMode && hpActiveIframeSrv && hpActiveIframeSrv.id === "vidbolt" && vidboltState && vidboltState.muted === true) {
-            const picked = pickBestNativeRotateStream(hpBgAnalyzed.streams);
-            if (picked.stream) {
-              const rAt = Number(vidboltState.time) || 0;
-              handoffEmbedToVidRockNativeRotate(hpBgAnalyzed.streams, picked.idx, rAt, false);
-              toast("🔊 Sound Unmuted (0-Ad Native Audio)!");
-              return;
-            }
-          }
-        }, 550);
-      }
-      toast(m ? "🔇 Video Muted" : "🔊 Sound Unmuted!");
-    }
-  } else if (sid === "vidfast" || sid === "vidlink" || sid === "vidplus") {
-    // ZERO-AD UNMUTE ON VIDFAST / VIDLINK / VIDPLUS:
-    // NEVER drop the shield (prevents mgcrs.aomrad.com popunder ads 100%!).
-    // On iOS Safari where cross-origin iframes cannot unmute via postMessage, seamlessly switch audio to Verified Native 0-Ad stream!
-    if (fromUserTap && !m && DEVICE.isIOS && !hpPreloadActive) {
-      const picked = pickBestNativeRotateStream(hpBgAnalyzed.streams);
-      if (picked.stream) {
-        const rAt = Number(vidboltState.time) || 0;
-        if (handoffEmbedToVidRockNativeRotate(hpBgAnalyzed.streams, picked.idx, rAt, false)) {
-          toast(`🔊 ${hpActiveIframeSrv ? hpActiveIframeSrv.name : "HD"} Unmuted (0-Ad Native Audio)!`);
-          showHpHudTemp();
-          return;
-        }
-      }
-    }
-    if (fromUserTap) toast(m ? "🔇 Video Muted (Shield Locked)" : "🔊 Sound Unmuted (0-Ad Shield)!");
-  } else if (sid === "vidrift") {
-    if (vidriftState) vidriftState.muted = m;
-    if (fromUserTap) toast(m ? "🔇 Video Muted" : "🔊 Sound Unmuted!");
-  } else if (fromUserTap) {
-    // For remaining embeds on iOS: prefer Verified Native 0-Ad unmute over dropping shield!
-    if (!m && DEVICE.isIOS && !hpPreloadActive) {
-      const picked = pickBestNativeRotateStream(hpBgAnalyzed.streams);
-      if (picked.stream && handoffEmbedToVidRockNativeRotate(hpBgAnalyzed.streams, picked.idx, Number(vidboltState.time) || 0, false)) {
-        toast("🔊 Sound Unmuted (0-Ad Native Audio)!");
-        showHpHudTemp();
-        return;
-      }
-    }
-    toast(m ? "🔇 Video Muted (Shield Locked)" : "🔊 Sound Unmuted (Shield Locked)!");
-  }
+  if (fromUserTap) toast(m ? "🔇 Video Muted" : "🔊 Sound Unmuted!");
   showHpHudTemp();
 }
 
@@ -8132,12 +8173,22 @@ function sendRealServerFullscreenCmd(enter) {
   } catch {}
 }
 
-function enterRealServerRotatePass() {
+function enterRealServerRotatePass(cornerOnly, customMsg) {
   const stage = document.getElementById("playerStage");
+  const pill = document.getElementById("hpRealFsPill");
   if (!stage) return;
   clearTimeout(hpRealFsPassTimer);
   closeHpMenu();
   stage.classList.add("hp-real-fs-pass");
+  stage.classList.toggle("hp-corner-only", Boolean(cornerOnly));
+  if (pill) {
+    const sp = pill.querySelector("span");
+    if (sp) {
+      sp.innerHTML = customMsg || (hpLockedDubLang
+        ? `&#128274; ${esc(hpCanonicalLangName(hpLockedDubLang) || hpLockedDubLang)} Locked &middot; Tap &#9974; Corner to Rotate`
+        : "&#9974; Tap Server's Fullscreen Icon to Rotate");
+    }
+  }
   hpRealFsPassTimer = setTimeout(() => exitRealServerRotatePass(true), 12000);
 }
 
@@ -8145,8 +8196,44 @@ function exitRealServerRotatePass(silent) {
   clearTimeout(hpRealFsPassTimer);
   hpRealFsPassTimer = null;
   const stage = document.getElementById("playerStage");
-  if (stage) stage.classList.remove("hp-real-fs-pass");
+  if (stage) stage.classList.remove("hp-real-fs-pass", "hp-corner-only");
   if (!silent) showHpHudTemp();
+}
+
+// STRICT LANGUAGE-MATCH CHECK FOR ROTATE HANDOFF:
+// If the user clicked a specific dub (e.g. Hindi), ONLY allow handoff to a direct HLS stream if THAT stream
+// genuinely has that exact verified dub language! Otherwise return null so active Hindi stream is NEVER replaced with Tamil!
+function streamHasVerifiedLanguage(s, targetLang) {
+  if (!s || !s.url || !targetLang) return false;
+  if (Array.isArray(s.audioTracks) && s.audioTracks.length) {
+    return s.audioTracks.some(t => hpLangMatches((t.label || "") + " " + (t.name || "") + " " + (t.lang || ""), targetLang));
+  }
+  if (s.audioVerified && Array.isArray(s.languages) && s.languages.length) {
+    return s.languages.some(l => hpLangMatches(l, targetLang));
+  }
+  const origCode = (currentPlay && currentPlay.originalLanguageCode) || "";
+  const origName = HP_ISO_LANG_NAMES[origCode] || "";
+  if (origName && hpLangMatches(origName, targetLang)) return true;
+  return false;
+}
+
+function pickLanguageLockedNativeStream(list, lockedLang) {
+  if (!Array.isArray(list) || !list.length) return { stream: null, idx: -1 };
+  const cleanLock = String(lockedLang || "").trim().toLowerCase();
+  if (!cleanLock) return pickBestNativeRotateStream(list);
+
+  const failed = (currentPlay && currentPlay._failedDirectUrls) ? currentPlay._failedDirectUrls : new Set();
+  for (let i = 0; i < list.length; i++) {
+    const s = list[i];
+    if (!s || !s.url || failed.has(s.url)) continue;
+    if (DEVICE.isIOS && !s.isHls && !s.isMp4) continue;
+    if (streamHasVerifiedLanguage(s, cleanLock)) {
+      s._forcedAudio = cleanLock;
+      s._forceExclusiveAudio = true;
+      return { stream: s, idx: i };
+    }
+  }
+  return { stream: null, idx: -1 };
 }
 
 function pickBestNativeRotateStream(list) {
@@ -8442,55 +8529,64 @@ function hpUnifiedRotateFullscreen() {
     }
   }
 
-  // 2. EMBED IFRAME SERVERS (VidBolt / VidPlus / VidRift / VidFast / VidLink / Nontongo / BingeAPI / VidSrc.wiki):
-  //    SAME EXACT VIDROCK NATIVE <video> ROTATE CODING FOR EVERY SERVER!
+  // 2. EMBED IFRAME SERVERS (VidBolt / VidPlus / VidFast / VidLink / Nontongo / BingeAPI / VidSrc.wiki):
+  //    STRICT DUB-LOCKED ROTATE: If user selected a dub (e.g. Hindi), ONLY handoff if direct HLS ALSO has that exact dub!
+  //    Otherwise keep the EXACT SAME SERVER & SAME LOCKED DUB playing and rotate directly on that same server!
   const resumeAt = Number(vidboltState.time) || Number(vidriftState && vidriftState.currentTime) || 0;
+  const lockedLang = hpLockedDubLang || "";
 
-  // 2A. Instant 1-tap handoff if prestaged / discovered direct HLS or sniffed HLS is ready!
+  const rotateOnSameEmbedServer = () => {
+    const ifr = document.getElementById("playerIframe");
+    sendRealServerFullscreenCmd(true);
+    if (!DEVICE.isIOS && ifr) {
+      hpRequestRealElementFs(ifr).then(() => hpLockRealLandscape()).catch(() => {
+        hpRequestRealElementFs(stage).then(() => hpLockRealLandscape()).catch(() => enterRealServerRotatePass(true));
+      });
+      return;
+    }
+    // iPhone Safari on locked-dub embed: Surgical bottom-right ⛶ corner cutout (92% screen still shielded — ZERO Tamil switch!)
+    const lockLbl = hpCanonicalLangName(lockedLang) || lockedLang;
+    enterRealServerRotatePass(true, lockLbl
+      ? `&#128274; ${esc(lockLbl)} Locked &middot; Tap &#9974; Corner to Rotate`
+      : "&#9974; Tap &#9974; Corner to Rotate");
+    if (lockLbl) toast(`🔒 ${lockLbl} Dub Locked — Tap red ⛶ corner to rotate in ${lockLbl}!`);
+  };
+
+  // 2A. Check for a direct HLS stream that STRICTLY matches lockedLang (or any verified HLS if no dub locked!)
   if (hpBgAnalyzed.streams && hpBgAnalyzed.streams.length) {
-    const picked = pickBestNativeRotateStream(hpBgAnalyzed.streams);
+    const picked = pickLanguageLockedNativeStream(hpBgAnalyzed.streams, lockedLang);
     if (picked.stream && handoffEmbedToVidRockNativeRotate(hpBgAnalyzed.streams, picked.idx, resumeAt)) {
       return;
     }
+    // If user locked a dub (e.g. Hindi) and direct streams only had Tamil -> DO NOT SWITCH TO TAMIL! Rotate SAME server!
+    if (lockedLang) {
+      rotateOnSameEmbedServer();
+      return;
+    }
   }
-  if (window.__htvSniffedStream && window.__htvSniffedStream.url) {
+  if (!lockedLang && window.__htvSniffedStream && window.__htvSniffedStream.url) {
     const sn = window.__htvSniffedStream;
     const snObj = { url: sn.url, isHls: true, quality: "HD", provider: (hpActiveIframeSrv && hpActiveIframeSrv.name) || "Direct", headers: { Referer: sn.ref || "", Origin: sn.origin || "" } };
     if (handoffEmbedToVidRockNativeRotate([snObj], 0, resumeAt)) return;
   }
 
-  // 2B. If background direct-stream scan is still finishing, wait briefly and launch VidRock native rotate!
-  if (hpBgAnalyzePromise && currentPlay && currentPlay.mode === "tmdb") {
-    toast("Preparing Native VidRock Rotate...");
-    Promise.race([hpBgAnalyzePromise, new Promise(r => setTimeout(r, 3200))]).then(() => {
+  // 2B. If background direct-stream scan is still finishing, wait briefly and re-check with STRICT language lock!
+  if (hpBgAnalyzePromise && hpBgScanInProgress && currentPlay && currentPlay.mode === "tmdb") {
+    toast(lockedLang ? `Checking ${hpCanonicalLangName(lockedLang)} Rotate...` : "Preparing Native Rotate...");
+    Promise.race([hpBgAnalyzePromise, new Promise(r => setTimeout(r, 2500))]).then(() => {
       if (!hpIsIframeMode) return;
-      const picked = pickBestNativeRotateStream(hpBgAnalyzed.streams);
+      const picked = pickLanguageLockedNativeStream(hpBgAnalyzed.streams, lockedLang);
       if (picked.stream) {
         handoffEmbedToVidRockNativeRotate(hpBgAnalyzed.streams, picked.idx, resumeAt);
         return;
       }
-      // Fallback ONLY if no direct HLS exists for this title -> Real server fullscreen (ZERO fake CSS rotate!)
-      const ifr = document.getElementById("playerIframe");
-      sendRealServerFullscreenCmd(true);
-      if (!DEVICE.isIOS && ifr) {
-        hpRequestRealElementFs(ifr).then(() => hpLockRealLandscape()).catch(() => enterRealServerRotatePass());
-      } else {
-        enterRealServerRotatePass();
-      }
+      rotateOnSameEmbedServer();
     });
     return;
   }
 
-  // 2C. Final Fallback (if no direct stream available): Real server fullscreen (ZERO fake CSS rotate!)
-  const ifr = document.getElementById("playerIframe");
-  sendRealServerFullscreenCmd(true);
-  if (!DEVICE.isIOS && ifr) {
-    hpRequestRealElementFs(ifr).then(() => hpLockRealLandscape()).catch(() => {
-      hpRequestRealElementFs(stage).then(() => hpLockRealLandscape()).catch(() => enterRealServerRotatePass());
-    });
-    return;
-  }
-  enterRealServerRotatePass();
+  // 2C. Keep exact same server & locked dub and rotate directly!
+  rotateOnSameEmbedServer();
 }
 
 function toggleLandscapeRotate() { hpUnifiedRotateFullscreen(); }
@@ -8512,23 +8608,29 @@ document.addEventListener("fullscreenchange", () => { if (!hpGetRealFsElement())
 document.addEventListener("webkitfullscreenchange", () => { if (!hpGetRealFsElement()) hpUnlockRealOrientation(); });
 
 // ==================== BACKGROUND DEEP ANALYZER (DISCOVERS ALL DUB LANGUAGES, SUB-SERVERS & PRESTAGES VIDROCK NATIVE ROTATE!) ====================
+let hpBgScanInProgress = false;
+
 async function runBackgroundDeepAnalyzer() {
   if (!currentPlay || currentPlay.mode !== "tmdb" || !currentPlay.tmdbId) return;
   const key = `${currentPlay.mediaType}:${currentPlay.tmdbId}:${currentPlay.season || 1}:${currentPlay.episode || 1}`;
-  if (hpBgAnalyzed.tmdbKey === key) {
+  if (hpBgAnalyzed.tmdbKey === key && !hpBgScanInProgress && (hpBgAnalyzed.streams || []).length) {
     renderDeepAnalyzerBar();
     prestageVidRockRotateMirror();
     return;
   }
-  hpBgAnalyzed = { tmdbKey: key, dubLanguages: [], streams: [] };
+  if (hpBgAnalyzed.tmdbKey === key && hpBgScanInProgress && hpBgAnalyzePromise) {
+    return hpBgAnalyzePromise;
+  }
+  hpBgScanInProgress = true;
+  hpBgAnalyzed = { tmdbKey: key, dubLanguages: [], dubCatalog: [], streams: [] };
   renderDeepAnalyzerBar();
 
   const vb = getVercelBase() || ((location.protocol === "https:" && !location.hostname.endsWith(".github.io")) ? location.origin : "");
-  if (!vb) return;
+  if (!vb) { hpBgScanInProgress = false; return; }
   const runFetch = (async () => {
     try {
       const q = new URLSearchParams({
-        provider: "auto_fast",
+        provider: "deep_all",
         type: currentPlay.mediaType === "tv" ? "tv" : "movie",
         id: String(currentPlay.tmdbId),
         season: String(currentPlay.season || 1),
@@ -8543,11 +8645,18 @@ async function runBackgroundDeepAnalyzer() {
       hpBgAnalyzed = {
         tmdbKey: key,
         dubLanguages: Array.isArray(d.dubLanguages) ? d.dubLanguages : [],
+        dubCatalog: Array.isArray(d.dubCatalog) ? d.dubCatalog : [],
         streams: Array.isArray(d.streams) ? d.streams : []
       };
+      hpBgScanInProgress = false;
       renderDeepAnalyzerBar();
       prestageVidRockRotateMirror();
-    } catch {}
+    } catch {
+      hpBgScanInProgress = false;
+      renderDeepAnalyzerBar();
+    } finally {
+      hpBgScanInProgress = false;
+    }
   })();
   hpBgAnalyzePromise = runFetch;
   await runFetch;
@@ -8620,10 +8729,15 @@ function hpGetOriginalTitleLangLabel() {
 function hpGetNativeSafariAudioTracks() {
   const vid = document.getElementById("playerVideo");
   if (!vid || !vid.audioTracks || !vid.audioTracks.length) return [];
+  const total = vid.audioTracks.length;
   const out = [];
-  for (let i = 0; i < vid.audioTracks.length; i++) {
+  for (let i = 0; i < total; i++) {
     const tr = vid.audioTracks[i];
-    const lbl = hpCanonicalLangName(tr.label || tr.language) || tr.label || tr.language || `Audio ${i + 1}`;
+    const canon = hpCanonicalLangName(tr.label || tr.language);
+    // CRITICAL FIX: On iPhone Safari, single-track HLS returns 1 unnamed track (label="", language="").
+    // NEVER show meaningless "Audio 1" for a single unnamed track!
+    if (total === 1 && !canon) continue;
+    const lbl = canon || (tr.label && tr.label.trim()) || (tr.language && tr.language.trim()) || `Track ${i + 1}`;
     out.push({ idx: i, label: lbl, rawLabel: tr.label || "", lang: tr.language || "", enabled: Boolean(tr.enabled) });
   }
   return out;
@@ -8705,23 +8819,101 @@ async function hpDeepInspectDirectStreamAudio(streamObj, playTok) {
 // DEEP PER-SERVER REAL AUDIO MODEL (ZERO FAKE HARDCODED LANGUAGES!)
 // Returns ONLY languages genuinely verified on the CURRENT ACTIVE SERVER,
 // plus clearly-badged verified cross-server dub options if another direct server (e.g. Castle/NetMirror) has a real dub!
+let hpServerDubsCache = {}; // key: `${srvId}:${mediaType}:${tmdbId}:${s}:${e}` -> { loading, dubs: [{label, code, fromServer, isOriginal}] }
+let hpServerAudioPassTimer = null;
+
+function hpGetServerDubCacheKey(srvObj) {
+  if (!currentPlay || !currentPlay.tmdbId) return "";
+  const sid = (srvObj && srvObj.id) || (hpActiveIframeSrv && hpActiveIframeSrv.id) || (getActiveServers()[currentPlay.serverIdx]?.id) || "vidbolt";
+  return `${sid}:${currentPlay.mediaType}:${currentPlay.tmdbId}:${currentPlay.season || 1}:${currentPlay.episode || 1}`;
+}
+
+async function fetchDeepServerDubs(srvObj) {
+  if (!currentPlay || currentPlay.mode !== "tmdb" || !currentPlay.tmdbId) return;
+  const sid = (srvObj && srvObj.id) || (getActiveServers()[currentPlay.serverIdx]?.id) || "vidbolt";
+  if (sid === "vidrift") return; // VidRift uses its own pure native player
+  const key = hpGetServerDubCacheKey(srvObj);
+  if (!key) return;
+  if (hpServerDubsCache[key] && !hpServerDubsCache[key].loading && hpServerDubsCache[key].dubs.length) {
+    renderDeepAnalyzerBar();
+    return;
+  }
+  hpServerDubsCache[key] = { loading: true, dubs: [] };
+  renderDeepAnalyzerBar();
+
+  const vb = getVercelBase() || ((location.protocol === "https:" && !location.hostname.endsWith(".github.io")) ? location.origin : "");
+  if (!vb) { hpServerDubsCache[key].loading = false; return; }
+  try {
+    const q = new URLSearchParams({
+      id: String(currentPlay.tmdbId),
+      type: currentPlay.mediaType === "tv" ? "tv" : "movie",
+      s: String(currentPlay.season || 1),
+      e: String(currentPlay.episode || 1),
+      server: sid
+    });
+    const r = await fetch(`${vb}/api/server-dubs?${q.toString()}`, { cache: "default" });
+    if (!r.ok) { hpServerDubsCache[key].loading = false; renderDeepAnalyzerBar(); return; }
+    const d = await r.json();
+    const list = (d && Array.isArray(d.dubs)) ? d.dubs : [];
+    hpServerDubsCache[key] = { loading: false, dubs: list, originalLanguage: d.originalLanguage || "" };
+    if (d.originalLanguage && !currentPlay.originalLanguageCode) {
+      const iso = hpLangToIso(d.originalLanguage);
+      if (iso) currentPlay.originalLanguageCode = iso;
+    }
+    renderDeepAnalyzerBar();
+  } catch {
+    if (hpServerDubsCache[key]) hpServerDubsCache[key].loading = false;
+    renderDeepAnalyzerBar();
+  }
+}
+
+function hpOpenServerNativeAudioMenu() {
+  if (!hpIsIframeMode) return;
+  closeHpMenu();
+  const stage = document.getElementById("playerStage");
+  const pill = document.getElementById("hpRealFsPill");
+  if (!stage) return;
+  clearTimeout(hpServerAudioPassTimer);
+  stage.classList.add("hp-real-fs-pass");
+  if (pill) {
+    const sp = pill.querySelector("span");
+    if (sp) sp.innerHTML = "&#127760; Tap Server's Audio / CC Icon &middot; Auto-Locks";
+  }
+  toast("Tap Audio & Subtitles icon on player (Shield auto-locks!)");
+  hpServerAudioPassTimer = setTimeout(() => {
+    exitRealServerRotatePass(true);
+    if (pill) {
+      const sp = pill.querySelector("span");
+      if (sp) sp.innerHTML = "&#9974; Tap Server's Fullscreen Icon to Rotate";
+    }
+  }, 10000);
+}
+
+// 100% SAME-SERVER DEEP AUDIO MODEL (ZERO DEAD CASTLE / ZERO SERVER HIJACKING!)
+// Shows ONLY dubs for THIS movie/series on the CURRENT ACTIVE SERVER, and clicking ANY dub plays it ON THE SAME SERVER!
 function collectActiveServerAudioModel() {
   hpSyncActiveAudioFromPlayer();
   const options = [];
   const seenKeys = new Set();
+  const curSrv = (currentPlay && currentPlay.mode === "tmdb") ? getActiveServers()[currentPlay.serverIdx] : null;
+  if (curSrv && curSrv.id === "vidrift") return options; // VidRift uses its own pure native player
+
   const addOpt = (opt) => {
     const key = hpCanonicalLangName(opt.label).toLowerCase() || String(opt.label || "").toLowerCase();
-    if (!key || seenKeys.has(key)) return;
+    if (!key || /^audio\s*\d*$/i.test(key) || seenKeys.has(key)) return;
     seenKeys.add(key);
     options.push(opt);
   };
 
   if (!hpIsIframeMode) {
+    // ---- DIRECT NATIVE HLS SERVER (VidRock / Auto 0-Ad / VixSrc) ----
     // 1. Live HLS.js multi-audio tracks on the active stream
     if (hlsInstance && hlsInstance.audioTracks && hlsInstance.audioTracks.length > 0) {
       const curA = hlsInstance.audioTrack >= 0 ? hlsInstance.audioTrack : 0;
       hlsInstance.audioTracks.forEach((tr, i) => {
-        const lbl = hpCanonicalLangName(tr.name || tr.lang) || tr.name || tr.lang || `Audio ${i + 1}`;
+        const canon = hpCanonicalLangName(tr.name || tr.lang);
+        if (hlsInstance.audioTracks.length === 1 && !canon) return;
+        const lbl = canon || tr.name || tr.lang || `Track ${i + 1}`;
         addOpt({ kind: "hls_track", idx: i, label: lbl, active: i === curA, onCurrentServer: true });
       });
     }
@@ -8738,7 +8930,8 @@ function collectActiveServerAudioModel() {
     const curS = activeDirectStreams[activeDirectIdx];
     if (curS && Array.isArray(curS.audioTracks) && curS.audioTracks.length > 0) {
       curS.audioTracks.forEach((tr, i) => {
-        const lbl = hpCanonicalLangName(tr.label || tr.name || tr.lang) || tr.label || `Audio ${i + 1}`;
+        const lbl = hpCanonicalLangName(tr.label || tr.name || tr.lang);
+        if (!lbl || /^original$/i.test(lbl)) return;
         const isAct = curS._forcedAudio
           ? hpLangMatches(lbl, curS._forcedAudio)
           : (hpActiveAudioLabel ? hpLangMatches(lbl, hpActiveAudioLabel) : Boolean(tr.isDefault || i === 0));
@@ -8746,67 +8939,64 @@ function collectActiveServerAudioModel() {
       });
     }
 
-    // 4. Individual-language streams on the CURRENT direct server (e.g., Castle HD [Hindi] + [English] + [Tamil], or Auto 0-Ad!)
+    // 4. Individual-language streams on THIS direct server ONLY (e.g. VidRock Astra/Orion/Vela Hindi/Tamil/English!)
     activeDirectStreams.forEach((st, si) => {
       if (!st || !st.url) return;
       const stLangs = (Array.isArray(st.audioTracks) && st.audioTracks.length)
         ? st.audioTracks.map(t => hpCanonicalLangName(t.label || t.name || t.lang))
-        : (st.audioVerified ? (st.languages || []) : []);
-      stLangs.forEach(l => {
-        const clean = hpCanonicalLangName(l);
+        : (st.audioVerified ? (st.languages || []).map(hpCanonicalLangName) : []);
+      stLangs.forEach(clean => {
         if (!clean || /^original$|^multi-?audio$|^dual-?audio$/i.test(clean)) return;
         const isAct = (si === activeDirectIdx) && hpLangMatches(clean, hpActiveAudioLabel);
-        addOpt({ kind: "direct_stream", streamIdx: si, label: clean, active: isAct, onCurrentServer: true, provider: st.provider });
+        addOpt({ kind: "direct_stream", streamIdx: si, label: clean, active: isAct, onCurrentServer: true });
       });
     });
 
-    // 5. If this direct server only has a single unlabeled audio track, show honest Original language!
+    // 5. Honest single-track fallback -> show Title's exact Original Language
     if (!options.length) {
       addOpt({ kind: "original_only", label: hpGetOriginalTitleLangLabel(), active: true, onCurrentServer: true });
     }
   } else {
-    // ACTIVE EMBED IFRAME SERVER (VidBolt, VidPlus, VidRift, VidFast, VidLink, Nontongo, BingeAPI, VidSrc.wiki)
-    // 1. Live audio tracks reported by THIS iframe via postMessage!
+    // ---- EMBED SERVER (VidBolt / VidPlus / VidFast / VidLink / Nontongo / BingeAPI / VidSrc.wiki) ----
+    // 1. Live audio tracks reported directly by THIS iframe (e.g., VidBolt mobile-panel / audioTracks!)
     if (hpIframeOptions.audio && hpIframeOptions.audio.length > 0) {
       hpIframeOptions.audio.forEach((a, i) => {
-        const lbl = hpCanonicalLangName(a.label || a.value) || a.label || a.value || `Audio ${i + 1}`;
+        const lbl = hpCanonicalLangName(a.label || a.value) || a.label || a.value;
+        if (!lbl || /^audio\s*\d*$/i.test(lbl)) return;
         addOpt({ kind: "iframe_opt", idx: i, opt: a, label: lbl, active: Boolean(a.selected), onCurrentServer: true });
       });
-    } else {
-      // Honest single-track display until the iframe itself reports real multi-audio tracks!
+    }
+
+    // 2. Deep-analyzed real dubs for THIS movie/series on THIS active server (from /api/server-dubs!)
+    const dubKey = hpGetServerDubCacheKey(hpActiveIframeSrv);
+    const cachedDub = dubKey ? hpServerDubsCache[dubKey] : null;
+    if (cachedDub && Array.isArray(cachedDub.dubs) && cachedDub.dubs.length) {
+      cachedDub.dubs.forEach(d => {
+        const lbl = hpCanonicalLangName(d.label) || d.label;
+        if (!lbl) return;
+        const isAct = hpPreferredAudioLang
+          ? hpLangMatches(lbl, hpPreferredAudioLang)
+          : Boolean(d.isOriginal && !options.some(o => o.active));
+        addOpt({
+          kind: "same_server_dub",
+          label: lbl,
+          code: d.code || hpLangToIso(lbl),
+          active: isAct,
+          onCurrentServer: true
+        });
+      });
+    }
+
+    if (!options.length) {
       addOpt({ kind: "original_only", label: hpGetOriginalTitleLangLabel(), active: true, onCurrentServer: true });
     }
   }
 
-  // 6. CROSS-SERVER VERIFIED DUBS (ONLY REAL VERIFIED DUBS FOUND ON OTHER DIRECT SERVERS — CLEARLY TAGGED WITH SERVER NAME!)
-  (hpBgAnalyzed.streams || []).forEach((st, bi) => {
-    if (!st || !st.url || !st.audioVerified) return;
-    const realList = (Array.isArray(st.audioTracks) && st.audioTracks.length)
-      ? st.audioTracks.map(t => hpCanonicalLangName(t.label || t.name || t.lang))
-      : (st.languages || []).map(hpCanonicalLangName);
-    realList.forEach(clean => {
-      if (!clean || /^original$|^multi-?audio$|^dual-?audio$/i.test(clean)) return;
-      const key = clean.toLowerCase();
-      if (seenKeys.has(key)) return;
-      // Avoid duplicating the title's own original language if already shown as "Tamil (Original)"
-      const origCode = (currentPlay && currentPlay.originalLanguageCode) || "";
-      const origName = (HP_ISO_LANG_NAMES[origCode] || "").toLowerCase();
-      if (origName && key === origName && seenKeys.has(hpCanonicalLangName(hpGetOriginalTitleLangLabel()).toLowerCase())) return;
-      seenKeys.add(key);
-      options.push({
-        kind: "cross_direct",
-        bgIdx: bi,
-        label: clean,
-        sourceTag: (st.provider || "Direct").toUpperCase(),
-        active: false,
-        onCurrentServer: false
-      });
-    });
-  });
-
-  // Ensure at least one active pill reflects what's actually playing right now
+  // Ensure exactly one active pill reflects what's actually active
   if (options.length && !options.some(o => o.active)) {
-    const hit = options.find(o => o.onCurrentServer && hpLangMatches(o.label, hpActiveAudioLabel)) || options.find(o => o.onCurrentServer) || options[0];
+    const hit = options.find(o => hpPreferredAudioLang && hpLangMatches(o.label, hpPreferredAudioLang))
+      || options.find(o => o.onCurrentServer && hpLangMatches(o.label, hpActiveAudioLabel))
+      || options[0];
     if (hit) hit.active = true;
   }
   return options;
@@ -8823,19 +9013,26 @@ function renderDeepAnalyzerBar() {
   const capRow = document.getElementById("plCapRow");
   if (!bar || !dubRow || !subRow) return;
 
+  const curSrv = (currentPlay && currentPlay.mode === "tmdb") ? getActiveServers()[currentPlay.serverIdx] : null;
+  // On VidRift (pure native player), hide custom HANNUTV analyzer bar so VidRift's own native UI is 100% clean!
+  if (curSrv && curSrv.id === "vidrift") {
+    bar.classList.remove("show");
+    return;
+  }
+
   const prof = getActiveServerProfile();
   const audioModel = collectActiveServerAudioModel();
   window.__htvAudioOptions = audioModel;
   const subServers = [];
 
-  // 1. Live iframe internal options (from VidBolt / VidRift postMessage!)
+  // 1. Live iframe internal servers (from VidBolt postMessage!)
   (hpIframeOptions.servers || []).forEach((s, i) => subServers.push({ kind: "iframe", idx: i, label: s.label || s.value, active: Boolean(s.selected), opt: s }));
 
   // 2. Profiled internal sub-servers of the active server
   if (!subServers.length && prof && Array.isArray(prof.subServers)) {
     prof.subServers.forEach((svName, i) => {
       subServers.push({
-        kind: prof.id === "vidrift" ? "vidrift_lane" : (prof.id === "vidbolt" ? "vidbolt_lane" : "info"),
+        kind: prof.id === "vidbolt" ? "vidbolt_lane" : "info",
         idx: i,
         label: svName,
         value: svName.toLowerCase(),
@@ -8844,13 +9041,19 @@ function renderDeepAnalyzerBar() {
     });
   }
 
-  // 3. Live background-extracted 0-Ad direct HLS streams!
+  // 3. Clean direct HLS lanes ONLY (VidRock Astra/Orion/Vela + VixSrc — ZERO broken Castle/MoviesDrive/DesiFlix!)
   const directPool = activeDirectStreams.length ? activeDirectStreams : (hpBgAnalyzed.streams || []);
   directPool.slice(0, 6).forEach((s, i) => {
+    const laneName = (s.serverLabel && s.serverLabel.toUpperCase() !== (s.provider || "").toUpperCase())
+      ? s.serverLabel
+      : (s.quality || `Link #${i + 1}`);
+    const realL = (Array.isArray(s.audioTracks) && s.audioTracks.length)
+      ? ` · ${s.audioTracks.map(t => t.label).slice(0, 2).join("/")}`
+      : "";
     subServers.push({
       kind: "direct",
       idx: i,
-      label: `${(s.provider || "HLS").toUpperCase()} · ${s.serverLabel || s.quality || "HD"}`,
+      label: `${(s.provider || "HLS").toUpperCase()} · ${laneName}${realL}`,
       active: !hpIsIframeMode && activeDirectStreams.length > 0 && i === activeDirectIdx,
       stream: s
     });
@@ -8863,12 +9066,22 @@ function renderDeepAnalyzerBar() {
   bar.classList.add("show");
 
   const srvNameLbl = (prof && prof.name) || (hpActiveIframeSrv && hpActiveIframeSrv.name) || hpCurrentSrvName || "Server";
+  const dubKey = hpGetServerDubCacheKey(hpActiveIframeSrv || curSrv);
+  const isDubLoading = Boolean((dubKey && hpServerDubsCache[dubKey] && hpServerDubsCache[dubKey].loading) || hpBgScanInProgress);
+  const scanningBadge = isDubLoading
+    ? `<span style="font-size:9.5px;font-weight:800;color:var(--blue);margin-left:4px;">Deep scanning dubs...</span>`
+    : "";
+  const srvAudioMenuBtn = hpIsIframeMode
+    ? `<button class="lang-chip" style="border-color:rgba(52,211,153,0.45);color:#a7f3d0;" onclick="hpOpenServerNativeAudioMenu()">&#127899; Server Audio</button>`
+    : "";
+
   dubRow.innerHTML = audioModel.length
     ? `<span style="font-size:10.5px;font-weight:900;color:var(--muted);margin-right:2px;">Audio (${esc(srvNameLbl)}):</span>` +
-      audioModel.slice(0, 8).map((opt, idx) => {
-        const tag = opt.sourceTag ? ` <small style="opacity:0.75;font-size:9px;">· ${esc(opt.sourceTag)}</small>` : "";
-        return `<button class="lang-chip ${opt.active ? "on" : ""}" onclick="hpSelectAudioOption(${idx})">&#127760; ${esc(opt.label)}${tag}</button>`;
-      }).join("")
+      audioModel.slice(0, 10).map((opt, idx) => {
+        const isLocked = Boolean(hpLockedDubLang && hpLangMatches(opt.label, hpLockedDubLang));
+        const ico = isLocked ? "&#128274;" : "&#127760;";
+        return `<button class="lang-chip ${opt.active ? "on" : ""}" onclick="hpSelectAudioOption(${idx})">${ico} ${esc(opt.label)}</button>`;
+      }).join("") + srvAudioMenuBtn + scanningBadge
     : "";
 
   subRow.innerHTML = subServers.length
@@ -8892,6 +9105,7 @@ function hpApplyRealDirectAudioSwitch(streamIdx, langLabel) {
   const curT = (vid && isFinite(vid.currentTime) && vid.currentTime > 2) ? vid.currentTime : 0;
   const canon = hpCanonicalLangName(langLabel) || langLabel;
   hpPreferredAudioLang = canon.toLowerCase();
+  hpLockedDubLang = canon.toLowerCase();
   hpActiveAudioLabel = canon;
 
   // 1. Same stream & HLS.js has matching audio track -> 0ms live switch with ZERO reload!
@@ -8905,7 +9119,7 @@ function hpApplyRealDirectAudioSwitch(streamIdx, langLabel) {
     }
   }
 
-  // 2. Same stream & iPhone Safari native <video>.audioTracks has matching track -> switch live + reinforce manifest default!
+  // 2. Same stream & iPhone Safari native <video>.audioTracks has multiple tracks -> flip enabled track live!
   if (!hpIsIframeMode && streamIdx === activeDirectIdx && vid && vid.audioTracks && vid.audioTracks.length > 1) {
     let hitI = -1;
     for (let i = 0; i < vid.audioTracks.length; i++) {
@@ -8914,14 +9128,16 @@ function hpApplyRealDirectAudioSwitch(streamIdx, langLabel) {
     if (hitI >= 0) {
       for (let i = 0; i < vid.audioTracks.length; i++) vid.audioTracks[i].enabled = (i === hitI);
       s._forcedAudio = canon.toLowerCase();
+      s._forceExclusiveAudio = true;
       renderDeepAnalyzerBar();
       toast(`🔊 Audio switched live -> ${canon}!`);
       return true;
     }
   }
 
-  // 3. Reload stream at exact same timestamp with &audio=<lang> so /api/hls-proxy forces #EXT-X-MEDIA:TYPE=AUDIO DEFAULT=YES on chosen language!
+  // 3. Reload SAME stream at EXACT same second with &audio=<lang>&force=1 so /api/hls-proxy locks ONLY chosen dub track!
   s._forcedAudio = canon.toLowerCase();
+  s._forceExclusiveAudio = true;
   activeDirectIdx = streamIdx;
   hpPendingRotateResume = curT;
   hpPendingAutoEnterFs = false;
@@ -8940,6 +9156,7 @@ function hpSelectAudioOption(idx) {
     if (hlsInstance && hlsInstance.audioTracks && hlsInstance.audioTracks[opt.idx]) {
       hlsInstance.audioTrack = opt.idx;
       hpPreferredAudioLang = hpCanonicalLangName(opt.label).toLowerCase();
+      hpLockedDubLang = hpPreferredAudioLang;
       hpActiveAudioLabel = opt.label;
       renderDeepAnalyzerBar();
       toast(`🔊 Audio switched -> ${opt.label}!`);
@@ -8952,8 +9169,12 @@ function hpSelectAudioOption(idx) {
     if (vid && vid.audioTracks && vid.audioTracks.length > opt.idx) {
       for (let i = 0; i < vid.audioTracks.length; i++) vid.audioTracks[i].enabled = (i === opt.idx);
       hpPreferredAudioLang = hpCanonicalLangName(opt.label).toLowerCase();
+      hpLockedDubLang = hpPreferredAudioLang;
       hpActiveAudioLabel = opt.label;
-      if (activeDirectStreams[activeDirectIdx]) activeDirectStreams[activeDirectIdx]._forcedAudio = hpPreferredAudioLang;
+      if (activeDirectStreams[activeDirectIdx]) {
+        activeDirectStreams[activeDirectIdx]._forcedAudio = hpPreferredAudioLang;
+        activeDirectStreams[activeDirectIdx]._forceExclusiveAudio = true;
+      }
       renderDeepAnalyzerBar();
       toast(`🔊 Audio switched -> ${opt.label}!`);
       return;
@@ -8974,31 +9195,50 @@ function hpSelectAudioOption(idx) {
     return;
   }
 
-  if (opt.kind === "cross_direct" && hpBgAnalyzed.streams && hpBgAnalyzed.streams[opt.bgIdx]) {
-    const targetStream = hpBgAnalyzed.streams[opt.bgIdx];
+  // SAME-SERVER DUB SWITCH ON ANY EMBED SERVER (VidBolt, VidPlus, VidFast, VidLink, Nontongo, BingeAPI, VidSrc.wiki):
+  // NEVER leaves the user's chosen server! Switches live via postMessage + reloads SAME server at exact same timestamp with ?audio=<lang>&lang=<iso>&dub=<lang>!
+  if (opt.kind === "same_server_dub") {
     const canon = hpCanonicalLangName(opt.label) || opt.label;
     hpPreferredAudioLang = canon.toLowerCase();
+    hpLockedDubLang = canon.toLowerCase();
     hpActiveAudioLabel = canon;
-    const vid = document.getElementById("playerVideo");
-    const curT = hpIsIframeMode
-      ? (Number(vidboltState.time) || Number(vidriftState && vidriftState.currentTime) || 0)
-      : ((vid && isFinite(vid.currentTime)) ? vid.currentTime : 0);
-    targetStream._forcedAudio = canon.toLowerCase();
-    if (hpIsIframeMode) {
-      handoffEmbedToVidRockNativeRotate(hpBgAnalyzed.streams, opt.bgIdx, curT, false);
-    } else {
-      activeDirectStreams = hpBgAnalyzed.streams.slice();
-      activeDirectIdx = opt.bgIdx;
-      hpPendingRotateResume = curT;
-      hpPendingAutoEnterFs = false;
-      playDirectStreamChoice((targetStream.provider || "Direct").toUpperCase(), opt.bgIdx);
+    const srv = hpActiveIframeSrv || (currentPlay && getActiveServers()[currentPlay.serverIdx]);
+    if (srv) {
+      // 1. If this iframe already reported a live audio option matching this language -> 0ms instant postMessage switch!
+      const liveOptIdx = (hpIframeOptions.audio || []).findIndex(a => hpLangMatches(a.label || a.value, canon));
+      if (liveOptIdx >= 0) {
+        (hpIframeOptions.audio || []).forEach((a, i) => { a.selected = (i === liveOptIdx); });
+        applyIframeMenuOption(hpIframeOptions.audio[liveOptIdx]);
+        renderDeepAnalyzerBar();
+        return;
+      }
+      // 2. Send live multi-protocol audio switch to the SAME iframe
+      sendToEmbedServer(srv.id, "audio", canon);
+      // 3. Reload the SAME server at exact current timestamp with ?audio=<lang>&lang=<iso>&dub=<lang>!
+      const curSec = Math.floor(Number(vidboltState.time) || 0);
+      if (curSec > 5 && currentPlay && currentPlay.tmdbId) {
+        persistLiveProgress(curSec, Math.max(curSec + 60, Number(vidboltState.duration) || 3600), 10, currentPlay.season, currentPlay.episode);
+      }
+      const targetUrl = srv.url(
+        currentPlay.mediaType,
+        currentPlay.tmdbId,
+        currentPlay.season,
+        currentPlay.episode,
+        currentPlay.title,
+        currentPlay.anilistId,
+        currentPlay.imdbId,
+        curSec,
+        currentPlay.malId,
+        false
+      );
+      showIframeUrl(buildFinalPlayerUrl(targetUrl, srv), srv.name, srv);
+      toast(`🔒 ${srv.name} -> ${canon} Dub Locked!`);
+      return;
     }
-    toast(`🔊 Switched to ${canon} (${opt.sourceTag || "Direct"})!`);
-    return;
   }
 
   if (opt.kind === "original_only") {
-    toast(`Active server only has ${opt.label} audio for this title`);
+    toast(`Active server has ${opt.label} audio`);
   }
 }
 
@@ -9010,7 +9250,7 @@ function hpSelectDubLanguage(langLabel) {
     hpSelectAudioOption(hitIdx);
     return;
   }
-  toast(`${langLabel} dub is not available on this server for this title`);
+  toast(`${langLabel} dub is not available on this server`);
 }
 
 function onClickAnalyzedSubServer(i) {
@@ -9092,9 +9332,11 @@ function toggleHpMenu(kind) {
     html = `<div class="hp-menu-title">Real Audio on ${esc(srvNm)}</div>`;
     if (audioOpts.length) {
       audioOpts.forEach((opt, i) => {
-        const srcTxt = opt.sourceTag ? ` · ${opt.sourceTag}` : "";
-        html += `<button class="hp-menu-opt ${opt.active ? "on" : ""}" onclick="hpSelectAudioOption(${i})"><span>&#127760; ${esc(opt.label)}${esc(srcTxt)}</span>${opt.active ? "✓" : ""}</button>`;
+        html += `<button class="hp-menu-opt ${opt.active ? "on" : ""}" onclick="hpSelectAudioOption(${i})"><span>&#127760; ${esc(opt.label)}</span>${opt.active ? "✓" : ""}</button>`;
       });
+      if (hpIsIframeMode) {
+        html += `<button class="hp-menu-opt" style="margin-top:4px;border-top:1px solid rgba(255,255,255,0.1);color:#a7f3d0;" onclick="hpOpenServerNativeAudioMenu()"><span>&#127899; Server Audio Menu</span>&#8250;</button>`;
+      }
     } else {
       html += `<div style="padding:8px;font-size:11.5px;color:var(--muted);">${esc(hpGetOriginalTitleLangLabel())} Audio Active</div>`;
     }
@@ -9550,6 +9792,10 @@ function closePlayer() {
   hpPreloadActive = false;
   hpPreloadPausedAtOne = false;
   hpSyncMuteUi(false);
+  hpPureNativeIframeMode = false;
+  hpLockedDubLang = "";
+  hpUserExplicitMute = false;
+  document.getElementById("playerStage")?.classList.remove("hp-pure-native");
   setHpIframeMode(false, null);
   setHpActive(false);
   stopNativeVideo();

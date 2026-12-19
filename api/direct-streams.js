@@ -90,7 +90,20 @@ function normalizeStream(s, provKey) {
     ? String(s.size).slice(0, 18)
     : (sizeMatch ? sizeMatch[1] : (isHls ? "HLS" : ""));
 
-  const languages = detectLanguages(rawName + " " + rawTitle + " " + (s.language || ""));
+  const rawLangArr = Array.isArray(s.languages) ? s.languages.join(" ") : "";
+  const languages = detectLanguages(rawName + " " + rawTitle + " " + (s.language || "") + " " + rawLangArr);
+  const preTracks = Array.isArray(s.audioTracks) && s.audioTracks.length
+    ? s.audioTracks.map(t => ({
+        name: String(t.name || t.label || "").trim(),
+        lang: String(t.lang || t.language || "").trim(),
+        label: normManifestLang(t.name || t.label, t.lang || t.language),
+        groupId: String(t.groupId || ""),
+        isDefault: Boolean(t.isDefault)
+      }))
+    : undefined;
+  const preTrackLangs = preTracks ? Array.from(new Set(preTracks.map(t => t.label).filter(Boolean))) : [];
+  const mergedLangs = preTrackLangs.length ? preTrackLangs : (languages.length ? languages : ["Original"]);
+  const hasExplicitReal = mergedLangs.some(l => l && !/^original$|^multi-?audio$|^dual-?audio$/i.test(l));
   const serverLabel = detectServerLabel(s, provKey);
 
   const hdrs = Object.assign(
@@ -110,7 +123,11 @@ function normalizeStream(s, provKey) {
   return {
     provider: provKey,
     serverLabel,
-    languages: languages.length ? languages : ["Original"],
+    languages: mergedLangs,
+    audioTracks: preTracks,
+    audioVerified: Boolean(s.audioVerified || preTracks || hasExplicitReal),
+    audioInspected: Boolean(preTracks && preTracks.length),
+    defaultAudioLang: preTracks ? ((preTracks.find(t => t.isDefault) || preTracks[0]).label) : (hasExplicitReal ? mergedLangs[0] : undefined),
     name: rawName.slice(0, 60),
     title: rawTitle.slice(0, 140),
     quality,
@@ -209,13 +226,16 @@ function normManifestLang(name, lang) {
 async function probeHlsAudioManifest(streamObj, timeoutMs) {
   if (!streamObj || !streamObj.url || !streamObj.isHls) return null;
   const ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
-  const tid = setTimeout(() => { try { ctrl && ctrl.abort(); } catch {} }, timeoutMs || 2200);
+  const tid = setTimeout(() => { try { ctrl && ctrl.abort(); } catch {} }, timeoutMs || 2400);
   try {
     const hdrs = Object.assign({
       "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36",
       "Accept": "*/*"
     }, streamObj.headers || {});
-    const r = await fetch(streamObj.url, { method: "GET", redirect: "follow", headers: hdrs, signal: ctrl ? ctrl.signal : undefined });
+    let r = await fetch(streamObj.url, { method: "GET", redirect: "follow", headers: hdrs, signal: ctrl ? ctrl.signal : undefined });
+    if (r.status === 403 || r.status === 401) {
+      r = await fetch(streamObj.url, { method: "GET", redirect: "follow", headers: { "User-Agent": hdrs["User-Agent"], "Accept": "*/*" }, signal: ctrl ? ctrl.signal : undefined });
+    }
     if (!r.ok) return null;
     const text = await r.text();
     if (!text || !text.includes("#EXTM3U")) return null;
@@ -248,14 +268,27 @@ async function probeHlsAudioManifest(streamObj, timeoutMs) {
 
 async function enrichStreamsWithRealAudio(streams) {
   if (!Array.isArray(streams) || !streams.length) return streams;
-  const hlsTargets = [];
-  for (let i = 0; i < streams.length && hlsTargets.length < 4; i++) {
-    if (streams[i] && streams[i].isHls && !streams[i].audioInspected) {
-      hlsTargets.push(streams[i]);
+  // Inspect up to 14 HLS streams simultaneously in parallel (at least 1 from EVERY distinct provider!)
+  const picked = [];
+  const pickedSet = new Set();
+  const seenProv = new Set();
+  for (let i = 0; i < streams.length && picked.length < 14; i++) {
+    const s = streams[i];
+    if (s && s.isHls && !s.audioInspected && !seenProv.has(s.provider)) {
+      seenProv.add(s.provider);
+      picked.push(s);
+      pickedSet.add(s);
     }
   }
-  await Promise.all(hlsTargets.map(async (s) => {
-    const tracks = await probeHlsAudioManifest(s, 2200);
+  for (let i = 0; i < streams.length && picked.length < 14; i++) {
+    const s = streams[i];
+    if (s && s.isHls && !s.audioInspected && !pickedSet.has(s)) {
+      picked.push(s);
+      pickedSet.add(s);
+    }
+  }
+  await Promise.all(picked.map(async (s) => {
+    const tracks = await probeHlsAudioManifest(s, 2400);
     s.audioInspected = true;
     if (Array.isArray(tracks) && tracks.length > 0) {
       s.audioTracks = tracks;
@@ -267,7 +300,6 @@ async function enrichStreamsWithRealAudio(streams) {
         if (defTr) s.defaultAudioLang = defTr.label;
       }
     } else {
-      // Single-track HLS (no #EXT-X-MEDIA:TYPE=AUDIO): keep explicit provider language if real (e.g. Castle [Hindi]/[Tamil]), else Original
       const explicitReal = (s.languages || []).filter(l => l && !/^multi-?audio$|^dual-?audio$|^original$/i.test(l));
       if (explicitReal.length) {
         s.languages = explicitReal;
@@ -279,6 +311,16 @@ async function enrichStreamsWithRealAudio(streams) {
       }
     }
   }));
+  // Mark non-HLS streams with real explicit provider languages (Castle MP4, MovieBox, HDHub4u, MoviesDrive) as audioVerified!
+  for (const s of streams) {
+    if (!s || s.audioVerified) continue;
+    const explicitReal = (s.languages || []).filter(l => l && !/^multi-?audio$|^dual-?audio$|^original$/i.test(l));
+    if (explicitReal.length) {
+      s.languages = explicitReal;
+      s.audioVerified = true;
+      s.defaultAudioLang = explicitReal[0];
+    }
+  }
   return streams;
 }
 
@@ -319,11 +361,11 @@ module.exports = async (req, res) => {
   }
 
   let streams = [];
-  if (provider === "auto_fast") {
-    // Hard 5.8s Vercel-safe parallel race across ALL fast browser-playable HLS/MP4 providers!
-    const fastBatch = ["vidrock", "vixsrc", "hdplay4u", "vegaplay", "play4u", "flixtrz", "castle", "netmirror", "moviebox"];
+  if (provider === "auto_fast" || provider === "deep_all") {
+    // CLEAN FAST DIRECT HLS RACE: ONLY proven working HLS extractors (VidRock + VixSrc — ZERO dead Castle/MoviesDrive/DesiFlix!)
+    const fastBatch = ["vidrock", "vixsrc"];
     const results = await Promise.all(
-      fastBatch.map(p => runSingleProvider(p, tmdbId, mediaType, season, episode, title, year, 5800))
+      fastBatch.map(p => runSingleProvider(p, tmdbId, mediaType, season, episode, title, year, 4500))
     );
     const seen = new Set();
     for (const arr of results) {
@@ -354,10 +396,22 @@ module.exports = async (req, res) => {
   }
 
   await enrichStreamsWithRealAudio(streams);
-  const dubLanguages = Array.from(new Set(streams.flatMap(s => {
-    if (Array.isArray(s.audioTracks) && s.audioTracks.length) return s.audioTracks.map(t => t.label);
-    return s.languages || [];
-  }))).filter(Boolean);
+  const dubMap = new Map();
+  streams.forEach((s, idx) => {
+    const langs = (Array.isArray(s.audioTracks) && s.audioTracks.length)
+      ? s.audioTracks.map(t => t.label)
+      : (s.audioVerified ? (s.languages || []) : []);
+    for (const l of langs) {
+      if (!l || /^original$|^multi-?audio$|^dual-?audio$/i.test(l)) continue;
+      if (!dubMap.has(l)) dubMap.set(l, { language: l, count: 0, bestStreamIdx: idx, providers: [] });
+      const entry = dubMap.get(l);
+      entry.count++;
+      const pUp = String(s.provider || "Direct").toUpperCase();
+      if (!entry.providers.includes(pUp)) entry.providers.push(pUp);
+    }
+  });
+  const dubCatalog = Array.from(dubMap.values());
+  const dubLanguages = dubCatalog.map(x => x.language);
   const subServers = Array.from(new Set(streams.map(s => `${s.provider.toUpperCase()} (${s.serverLabel})`)));
 
   res.setHeader("Content-Type", "application/json; charset=utf-8");
@@ -366,6 +420,7 @@ module.exports = async (req, res) => {
     provider,
     count: streams.length,
     dubLanguages,
+    dubCatalog,
     subServers,
     streams
   }));

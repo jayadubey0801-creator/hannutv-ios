@@ -685,26 +685,48 @@ function getStreams(tmdbId, mediaType, seasonNum, episodeNum) {
       const tracks = episode && episode.tracks || [];
       const resolution = 2;
       const allStreams = [];
-      for (const track of tracks) {
-        const langName = track.languageName || track.abbreviate || "Unknown";
-        if (track.existIndividualVideo && track.languageId) {
+      const trackLangNames = Array.from(new Set(tracks.map((t) => (t && (t.languageName || t.abbreviate)) || "").filter(Boolean)));
+      // ULTRA-FAST PARALLEL EXTRACTION: Fetch ALL individual dubbed language tracks simultaneously via Promise.all!
+      const eligibleTracks = tracks.filter((t) => t && t.languageId && (t.existIndividualVideo !== false));
+      const trackBatch = eligibleTracks.length ? eligibleTracks : tracks.filter((t) => t && t.languageId);
+      if (trackBatch.length > 0) {
+        const perTrackResults = yield Promise.all(trackBatch.slice(0, 8).map((track) => (async () => {
+          const langName = track.languageName || track.abbreviate || "Original";
           try {
-            console.log(`[Castle] Fetching ${langName} (languageId: ${track.languageId})`);
-            const videoData = yield getVideoV1(securityKey, currentMovieId, episodeId, track.languageId, resolution);
+            const videoData = await getVideoV1(securityKey, currentMovieId, episodeId, track.languageId, resolution);
             const langStreams = processVideoResponse(videoData, tmdbInfo, seasonNum, episodeNum, resolution, `[${langName}]`);
-            if (langStreams.length > 0) {
-              console.log(`[Castle] \u2705 ${langName}: Found ${langStreams.length} streams`);
-              allStreams.push(...langStreams);
+            langStreams.forEach((st) => {
+              st.language = langName;
+              st.languages = [langName];
+              st.audioVerified = true;
+            });
+            return langStreams;
+          } catch {
+            return [];
+          }
+        })()));
+        const seenUrls = new Set();
+        for (const arr of perTrackResults) {
+          for (const st of arr) {
+            if (st && st.url && !seenUrls.has(st.url)) {
+              seenUrls.add(st.url);
+              allStreams.push(st);
             }
-          } catch (error) {
-            console.log(`[Castle] \u26A0\uFE0F ${langName}: Failed - ${error.message}`);
           }
         }
       }
       if (allStreams.length === 0) {
         console.log("[Castle] Falling back to shared stream (v2)");
         const videoData = yield getVideo2(securityKey, currentMovieId, episodeId, resolution);
-        const sharedStreams = processVideoResponse(videoData, tmdbInfo, seasonNum, episodeNum, resolution, "[Shared]");
+        const sharedTag = trackLangNames.length ? `[${trackLangNames.slice(0, 3).join(" / ")}]` : "[Shared]";
+        const sharedStreams = processVideoResponse(videoData, tmdbInfo, seasonNum, episodeNum, resolution, sharedTag);
+        sharedStreams.forEach((st) => {
+          if (trackLangNames.length) {
+            st.language = trackLangNames[0];
+            st.languages = trackLangNames.slice();
+            st.audioVerified = true;
+          }
+        });
         allStreams.push(...sharedStreams);
       }
       allStreams.sort((a, b) => getQualityValue(b.quality) - getQualityValue(a.quality));

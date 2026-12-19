@@ -114,7 +114,7 @@ function audioLineMatchesPref(line, prefRaw) {
   return false;
 }
 
-function applyPreferredAudioToM3u8(m3u8Text, prefAudio) {
+function applyPreferredAudioToM3u8(m3u8Text, prefAudio, forceExclusive) {
   if (!prefAudio) return m3u8Text;
   const lines = m3u8Text.split(/\r?\n/);
   const matchedGroups = new Set();
@@ -127,7 +127,9 @@ function applyPreferredAudioToM3u8(m3u8Text, prefAudio) {
   }
   if (!matchedGroups.size) return m3u8Text;
 
-  // Rewrite DEFAULT=YES,AUTOSELECT=YES ONLY on the matching language track, and move it FIRST in its group!
+  // Rewrite DEFAULT=YES,AUTOSELECT=YES ONLY on matching language track & place FIRST in group.
+  // When forceExclusive=true (user explicitly selected a dub on iOS Safari), keep ONLY the chosen language track
+  // in its audio group so Apple AVPlayer is 100% physically forced to play that exact voice!
   const matchedAudioLines = [];
   const otherLines = [];
   let firstAudioInsertIdx = -1;
@@ -141,6 +143,9 @@ function applyPreferredAudioToM3u8(m3u8Text, prefAudio) {
       if (matchedGroups.has(gid) || matchedGroups.has("__all__")) {
         if (firstAudioInsertIdx < 0) firstAudioInsertIdx = otherLines.length;
         const isHit = audioLineMatchesPref(t, prefAudio);
+        if (forceExclusive && !isHit) {
+          continue;
+        }
         let updated = raw
           .replace(/,?\s*DEFAULT=(YES|NO)/gi, "")
           .replace(/,?\s*AUTOSELECT=(YES|NO)/gi, "");
@@ -158,11 +163,11 @@ function applyPreferredAudioToM3u8(m3u8Text, prefAudio) {
   return otherLines.join("\n");
 }
 
-function rewritePlaylist(text, finalBase, proxySelf, refHdr, orgHdr, ck, uaParam, audioPref) {
-  const cleaned = applyPreferredAudioToM3u8(stripAdDiscontinuities(text), audioPref);
+function rewritePlaylist(text, finalBase, proxySelf, refHdr, orgHdr, ck, uaParam, audioPref, forceAudio) {
+  const cleaned = applyPreferredAudioToM3u8(stripAdDiscontinuities(text), audioPref, forceAudio);
   const wrapUrl = (raw) => {
     const full = absUrl(raw.trim(), finalBase);
-    return `${proxySelf}?u=${encodeURIComponent(full)}&ref=${encodeURIComponent(refHdr)}&org=${encodeURIComponent(orgHdr)}${ck ? "&ck=" + encodeURIComponent(ck) : ""}${uaParam ? "&ua=" + encodeURIComponent(uaParam) : ""}${audioPref ? "&audio=" + encodeURIComponent(audioPref) : ""}`;
+    return `${proxySelf}?u=${encodeURIComponent(full)}&ref=${encodeURIComponent(refHdr)}&org=${encodeURIComponent(orgHdr)}${ck ? "&ck=" + encodeURIComponent(ck) : ""}${uaParam ? "&ua=" + encodeURIComponent(uaParam) : ""}${audioPref ? "&audio=" + encodeURIComponent(audioPref) : ""}${forceAudio ? "&force=1" : ""}`;
   };
   return cleaned.split(/\r?\n/).map(line => {
     const trimmed = line.trim();
@@ -200,6 +205,7 @@ export default async function handler(req) {
   const ck = (reqUrl.searchParams.get("ck") || "").trim();
   const uaParam = (reqUrl.searchParams.get("ua") || "").trim();
   const audioPref = (reqUrl.searchParams.get("audio") || "").trim();
+  const forceAudio = reqUrl.searchParams.get("force") === "1";
   const inspectOnly = reqUrl.searchParams.get("inspect") === "1";
   if (!target || !/^https?:\/\//i.test(target)) {
     return new Response("Missing stream URL", { status: 400, headers: { "Access-Control-Allow-Origin": "*" } });
@@ -280,7 +286,7 @@ export default async function handler(req) {
             }
           });
         }
-        const rewritten = rewritePlaylist(text, finalBase, reqUrl.origin + "/api/hls-proxy", refHdr, orgHdr, ck, uaParam, audioPref);
+        const rewritten = rewritePlaylist(text, finalBase, reqUrl.origin + "/api/hls-proxy", refHdr, orgHdr, ck, uaParam, audioPref, forceAudio);
         return new Response(rewritten, {
           status: 200,
           headers: {
