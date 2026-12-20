@@ -1,4 +1,6 @@
 import vidrockMod from "../../api/_providers/vidrock.js";
+import castleMod from "../../api/_providers/castle.js";
+import movieboxMod from "../../api/_providers/moviebox.js";
 import vixsrcMod from "../../api/_providers/vixsrc.js";
 import hdplay4uMod from "../../api/_providers/hdplay4u.js";
 import vegaplayMod from "../../api/_providers/vegaplay.js";
@@ -7,17 +9,25 @@ import flixtrzMod from "../../api/_providers/flixtrz.js";
 import netmirrorMod from "../../api/_providers/netmirror.js";
 import desiflixMod from "../../api/_providers/desiflix.js";
 import tungtubeMod from "../../api/_providers/tungtube.js";
+import vegamoviesMod from "../../api/_providers/vegamovies.js";
+import gokuhdMod from "../../api/_providers/gokuhd.js";
+import rogmoviesMod from "../../api/_providers/rogmovies.js";
 
 const PROVIDERS = {
-  vidrock:   vidrockMod,
-  vixsrc:    vixsrcMod,
-  hdplay4u:  hdplay4uMod,
-  vegaplay:  vegaplayMod,
-  play4u:    play4uMod,
-  flixtrz:   flixtrzMod,
-  netmirror: netmirrorMod,
-  desiflix:  desiflixMod,
-  tungtube:  tungtubeMod
+  vidrock:    vidrockMod,
+  castle:     castleMod,
+  moviebox:   movieboxMod,
+  vixsrc:     vixsrcMod,
+  hdplay4u:   hdplay4uMod,
+  vegaplay:   vegaplayMod,
+  play4u:     play4uMod,
+  flixtrz:    flixtrzMod,
+  netmirror:  netmirrorMod,
+  desiflix:   desiflixMod,
+  tungtube:   tungtubeMod,
+  vegamovies: vegamoviesMod,
+  gokuhd:     gokuhdMod,
+  rogmovies:  rogmoviesMod
 };
 
 const CACHE = new Map();
@@ -200,7 +210,7 @@ async function runSingleProvider(provKey, tmdbId, mediaType, season, episode, ti
     }
     dedup.sort(rankStream);
     if (dedup.length) {
-      if (CACHE.size > 160) CACHE.clear();
+      if (CACHE.size > 180) CACHE.clear();
       CACHE.set(cacheKey, { ts: Date.now(), data: dedup });
     }
     return dedup;
@@ -212,7 +222,7 @@ async function runSingleProvider(provKey, tmdbId, mediaType, season, episode, ti
 async function probeHlsAudioManifest(streamObj, timeoutMs) {
   if (!streamObj || !streamObj.url || !streamObj.isHls) return null;
   const ctrl = new AbortController();
-  const tid = setTimeout(() => { try { ctrl.abort(); } catch {} }, timeoutMs || 2200);
+  const tid = setTimeout(() => { try { ctrl.abort(); } catch {} }, timeoutMs || 2400);
   try {
     const hdrs = Object.assign({
       "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36",
@@ -247,12 +257,27 @@ async function probeHlsAudioManifest(streamObj, timeoutMs) {
 
 async function enrichStreamsWithRealAudio(streams) {
   if (!Array.isArray(streams) || !streams.length) return streams;
+  // Exact same 14-stream multi-provider inspection + non-HLS verification as Vercel!
   const picked = [];
-  for (let i = 0; i < streams.length && picked.length < 6; i++) {
-    if (streams[i] && streams[i].isHls && !streams[i].audioInspected) picked.push(streams[i]);
+  const pickedSet = new Set();
+  const seenProv = new Set();
+  for (let i = 0; i < streams.length && picked.length < 14; i++) {
+    const s = streams[i];
+    if (s && s.isHls && !s.audioInspected && !seenProv.has(s.provider)) {
+      seenProv.add(s.provider);
+      picked.push(s);
+      pickedSet.add(s);
+    }
+  }
+  for (let i = 0; i < streams.length && picked.length < 14; i++) {
+    const s = streams[i];
+    if (s && s.isHls && !s.audioInspected && !pickedSet.has(s)) {
+      picked.push(s);
+      pickedSet.add(s);
+    }
   }
   await Promise.all(picked.map(async (s) => {
-    const tracks = await probeHlsAudioManifest(s, 2200);
+    const tracks = await probeHlsAudioManifest(s, 2400);
     s.audioInspected = true;
     if (Array.isArray(tracks) && tracks.length > 0) {
       s.audioTracks = tracks;
@@ -263,8 +288,28 @@ async function enrichStreamsWithRealAudio(streams) {
         const defTr = tracks.find(t => t.isDefault) || tracks[0];
         if (defTr) s.defaultAudioLang = defTr.label;
       }
+    } else {
+      const explicitReal = (s.languages || []).filter(l => l && !/^multi-?audio$|^dual-?audio$|^original$/i.test(l));
+      if (explicitReal.length) {
+        s.languages = explicitReal;
+        s.audioVerified = true;
+        s.defaultAudioLang = explicitReal[0];
+      } else {
+        s.languages = ["Original"];
+        s.audioVerified = false;
+      }
     }
   }));
+  // Mark non-HLS MP4 streams with explicit real provider languages (Castle MP4, MovieBox, etc.) as audioVerified!
+  for (const s of streams) {
+    if (!s || s.audioVerified) continue;
+    const explicitReal = (s.languages || []).filter(l => l && !/^multi-?audio$|^dual-?audio$|^original$/i.test(l));
+    if (explicitReal.length) {
+      s.languages = explicitReal;
+      s.audioVerified = true;
+      s.defaultAudioLang = explicitReal[0];
+    }
+  }
   return streams;
 }
 
@@ -302,9 +347,9 @@ export async function onRequest(context) {
 
   let streams = [];
   if (provider === "auto_fast" || provider === "deep_all") {
-    const fastBatch = ["vidrock", "vixsrc", "hdplay4u", "vegaplay", "play4u", "flixtrz", "netmirror", "desiflix"];
+    const fastBatch = ["vidrock", "castle", "netmirror", "hdplay4u", "vegaplay", "play4u", "desiflix", "vixsrc", "flixtrz", "moviebox", "tungtube"];
     const results = await Promise.all(
-      fastBatch.map(p => runSingleProvider(p, tmdbId, mediaType, season, episode, title, year, 5000))
+      fastBatch.map(p => runSingleProvider(p, tmdbId, mediaType, season, episode, title, year, 5200))
     );
     const seen = new Set();
     for (const arr of results) {
@@ -313,14 +358,38 @@ export async function onRequest(context) {
       }
     }
     streams.sort(rankStream);
+  } else if (provider === "all_dl") {
+    const dlBatch = ["vegamovies", "gokuhd", "rogmovies", "desiflix"];
+    const results = await Promise.all(
+      dlBatch.map(p => runSingleProvider(p, tmdbId, mediaType, season, episode, title, year, 6500))
+    );
+    const seen = new Set();
+    for (const arr of results) {
+      for (const s of arr) {
+        if (!seen.has(s.url)) { seen.add(s.url); streams.push(s); }
+      }
+    }
   } else {
     streams = await runSingleProvider(provider, tmdbId, mediaType, season, episode, title, year, 6500);
   }
 
   await enrichStreamsWithRealAudio(streams);
-  const dubLanguages = Array.from(new Set(streams.flatMap(s =>
-    (Array.isArray(s.audioTracks) && s.audioTracks.length) ? s.audioTracks.map(t => t.label) : (s.audioVerified ? (s.languages || []) : [])
-  ))).filter(l => l && !/^original$|^multi-?audio$|^dual-?audio$/i.test(l));
+  const dubMap = new Map();
+  streams.forEach((s, idx) => {
+    const langs = (Array.isArray(s.audioTracks) && s.audioTracks.length)
+      ? s.audioTracks.map(t => t.label)
+      : (s.audioVerified ? (s.languages || []) : []);
+    for (const l of langs) {
+      if (!l || /^original$|^multi-?audio$|^dual-?audio$/i.test(l)) continue;
+      if (!dubMap.has(l)) dubMap.set(l, { language: l, count: 0, bestStreamIdx: idx, providers: [] });
+      const entry = dubMap.get(l);
+      entry.count++;
+      const pUp = String(s.provider || "Direct").toUpperCase();
+      if (!entry.providers.includes(pUp)) entry.providers.push(pUp);
+    }
+  });
+  const dubCatalog = Array.from(dubMap.values());
+  const dubLanguages = dubCatalog.map(x => x.language);
   const subServers = Array.from(new Set(streams.map(s => `${s.provider.toUpperCase()} (${s.serverLabel})`)));
 
   return new Response(JSON.stringify({
@@ -329,6 +398,7 @@ export async function onRequest(context) {
     provider,
     count: streams.length,
     dubLanguages,
+    dubCatalog,
     subServers,
     streams
   }), {

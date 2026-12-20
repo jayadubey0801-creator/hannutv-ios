@@ -214,19 +214,106 @@ var PACKAGE_INFO = {
   version_name: "4.0.03.0920.03",
   version_code: 50020130
 };
-var _crypto_js_lib = null;
-try {
-  _crypto_js_lib = require("crypto-js");
-} catch (_) {
-  try {
-    _crypto_js_lib = require("crypto-js");
-  } catch (_2) {
-    if (typeof global !== "undefined" && global.CryptoJS) {
-      _crypto_js_lib = global.CryptoJS;
-    }
+var _crypto_js_lib = (function() {
+  const utf8Enc = new TextEncoder();
+  const utf8Dec = new TextDecoder("utf-8");
+  function b64ToBytes(b64) {
+    let s = String(b64 || "").replace(/[\r\n\s]/g, "").replace(/-/g, "+").replace(/_/g, "/");
+    while (s.length % 4) s += "=";
+    const bin = atob(s);
+    const arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return arr;
   }
-}
-var import_crypto_js = __toESM(_crypto_js_lib || {});
+  function bytesToB64(bytes) {
+    let bin = "";
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+  function bytesToHex(bytes) {
+    let hex = "";
+    for (let i = 0; i < bytes.length; i++) hex += (bytes[i] < 16 ? "0" : "") + bytes[i].toString(16);
+    return hex;
+  }
+  function toBytes(v) {
+    if (v instanceof Uint8Array) return v;
+    if (v && v._bytes instanceof Uint8Array) return v._bytes;
+    return utf8Enc.encode(String(v == null ? "" : v));
+  }
+  function wrapBytes(bytes) {
+    return {
+      _bytes: bytes,
+      sigBytes: bytes.length,
+      toString(fmt) {
+        if (fmt === enc.Base64) return bytesToB64(bytes);
+        if (fmt === enc.Utf8) return utf8Dec.decode(bytes);
+        return bytesToHex(bytes);
+      }
+    };
+  }
+  const S = [
+    7,12,17,22,7,12,17,22,7,12,17,22,7,12,17,22,
+    5,9,14,20,5,9,14,20,5,9,14,20,5,9,14,20,
+    4,11,16,23,4,11,16,23,4,11,16,23,4,11,16,23,
+    6,10,15,21,6,10,15,21,6,10,15,21,6,10,15,21
+  ];
+  const K = new Uint32Array(64);
+  for (let i = 0; i < 64; i++) K[i] = Math.floor(Math.abs(Math.sin(i + 1)) * 4294967296) >>> 0;
+  function md5Bytes(msg) {
+    const len = msg.length;
+    const bitLen = len * 8;
+    const padLen = ((len + 8) >>> 6) + 1;
+    const buf = new Uint8Array(padLen * 64);
+    buf.set(msg, 0);
+    buf[len] = 0x80;
+    const dv = new DataView(buf.buffer);
+    dv.setUint32(buf.length - 8, bitLen >>> 0, true);
+    dv.setUint32(buf.length - 4, Math.floor(bitLen / 4294967296) >>> 0, true);
+    let a0 = 0x67452301, b0 = 0xefcdab89, c0 = 0x98badcfe, d0 = 0x10325476;
+    const M = new Uint32Array(16);
+    for (let off = 0; off < buf.length; off += 64) {
+      for (let j = 0; j < 16; j++) M[j] = dv.getUint32(off + j * 4, true);
+      let A = a0, B = b0, C = c0, D = d0;
+      for (let i = 0; i < 64; i++) {
+        let F, g;
+        if (i < 16) { F = (B & C) | (~B & D); g = i; }
+        else if (i < 32) { F = (D & B) | (~D & C); g = (5 * i + 1) & 15; }
+        else if (i < 48) { F = B ^ C ^ D; g = (3 * i + 5) & 15; }
+        else { F = C ^ (B | ~D); g = (7 * i) & 15; }
+        F = (F + A + K[i] + M[g]) >>> 0;
+        A = D; D = C; C = B;
+        B = (B + ((F << S[i]) | (F >>> (32 - S[i])))) >>> 0;
+      }
+      a0 = (a0 + A) >>> 0; b0 = (b0 + B) >>> 0; c0 = (c0 + C) >>> 0; d0 = (d0 + D) >>> 0;
+    }
+    const out = new Uint8Array(16);
+    const odv = new DataView(out.buffer);
+    odv.setUint32(0, a0, true); odv.setUint32(4, b0, true); odv.setUint32(8, c0, true); odv.setUint32(12, d0, true);
+    return out;
+  }
+  function hmacMd5Bytes(dataBytes, keyBytes) {
+    let k = keyBytes.length > 64 ? md5Bytes(keyBytes) : keyBytes;
+    const kPad = new Uint8Array(64);
+    kPad.set(k, 0);
+    const ipad = new Uint8Array(64 + dataBytes.length);
+    const opad = new Uint8Array(64 + 16);
+    for (let i = 0; i < 64; i++) { ipad[i] = kPad[i] ^ 0x36; opad[i] = kPad[i] ^ 0x5c; }
+    ipad.set(dataBytes, 64);
+    opad.set(md5Bytes(ipad), 64);
+    return md5Bytes(opad);
+  }
+  const enc = {
+    Base64: { parse: (s) => wrapBytes(b64ToBytes(s)) },
+    Utf8:   { parse: (s) => wrapBytes(utf8Enc.encode(String(s == null ? "" : s))) },
+    Hex:    { parse: (s) => wrapBytes(new Uint8Array(0)) }
+  };
+  return {
+    enc,
+    MD5: (data) => wrapBytes(md5Bytes(toBytes(data))),
+    HmacMD5: (data, key) => wrapBytes(hmacMd5Bytes(toBytes(data), toBytes(key)))
+  };
+})();
+var import_crypto_js = { default: _crypto_js_lib };
 var SECRET_KEY_DEFAULT = import_crypto_js.default.enc.Base64.parse(
   import_crypto_js.default.enc.Base64.parse(KEY_B64_DEFAULT).toString(import_crypto_js.default.enc.Utf8)
 );
