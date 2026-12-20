@@ -92,11 +92,13 @@ async function fetchTmdbDubProfile(tmdbId, mediaType) {
     if (clean && !dubs.includes(clean)) dubs.push(clean);
   };
 
+  // 1. Always start with spoken languages & original language
   if (originalLang) add(originalLang);
   if (Array.isArray(d.spoken_languages)) {
     d.spoken_languages.forEach(sl => add(sl.iso_639_1 || sl.english_name || sl.name));
   }
 
+  // 2. Check real Indian / international translations on TMDB
   const transLangs = new Set();
   const transArr = (d.translations && Array.isArray(d.translations.translations)) ? d.translations.translations : [];
   for (const tr of transArr) {
@@ -104,12 +106,14 @@ async function fetchTmdbDubProfile(tmdbId, mediaType) {
     if (ISO_TO_LANG[c]) transLangs.add(ISO_TO_LANG[c]);
   }
 
+  // Check if released in India
   let releasedInIndia = isIndian;
   if (d.release_dates && Array.isArray(d.release_dates.results)) {
     if (d.release_dates.results.some(x => x && x.iso_3166_1 === "IN")) releasedInIndia = true;
   }
 
   if (isIndian) {
+    // Indian pan-India titles (Tamil/Telugu/Kannada/Malayalam/Hindi) commonly carry Hindi + South Indian dubs on VidBolt/VidFast/VidLink/VidPlus!
     add("Hindi");
     const isSouth = ["ta", "te", "ml", "kn"].includes(origCode);
     if (isSouth || pop >= 12 || voteCount >= 50 || transLangs.has("Tamil") || transLangs.has("Telugu")) {
@@ -117,6 +121,7 @@ async function fetchTmdbDubProfile(tmdbId, mediaType) {
     }
     if (transLangs.has("English") || pop >= 15) add("English");
   } else {
+    // Hollywood / Korean / Japanese / Global titles
     if (releasedInIndia || transLangs.has("Hindi") || pop >= 8 || voteCount >= 40) add("Hindi");
     add("English");
     ["Tamil", "Telugu", "Malayalam", "Kannada"].forEach(l => {
@@ -168,6 +173,7 @@ async function probeEmbedServerAudio(serverId, tmdbId, mediaType, season, episod
     if (clean && !found.includes(clean)) found.push(clean);
   };
 
+  // 1. Check inline HLS manifest audio lines or audioTracks JSON in SSR HTML
   for (const m of html.matchAll(/#EXT-X-MEDIA:[^\n]*TYPE=AUDIO[^\n]*/gi)) {
     const line = m[0];
     const nm = line.match(/NAME="([^"]*)"/i);
@@ -180,6 +186,7 @@ async function probeEmbedServerAudio(serverId, tmdbId, mediaType, season, episod
     for (const q of chunk.matchAll(/"([A-Za-z-]{2,20})"/g)) add(q[1]);
   }
 
+  // 2. If an inline .m3u8 URL is embedded in SSR HTML, inspect its real #EXT-X-MEDIA:TYPE=AUDIO tracks!
   const m3u8M = html.match(/https?:\/\/[^"'\\\s]+\.m3u8[^"'\\\s]*/i);
   if (m3u8M && m3u8M[0]) {
     const mr = await fetchWithTimeout(m3u8M[0].replace(/\\\//g, "/"), {
@@ -229,6 +236,7 @@ export default async function handler(req) {
     probeEmbedServerAudio(serverId, tmdbId, mediaType, season, episode)
   ]);
 
+  // Merge: Real server-probed dubs FIRST, then TMDB verified title release/dub languages!
   const merged = [];
   const pushU = (l) => { if (l && !merged.includes(l)) merged.push(l); };
   serverDubs.forEach(pushU);

@@ -671,7 +671,7 @@ typeof module !== "undefined" && module["exports"] ? module["exports"] = { "getS
             potentialFilename = s.title.replace(/^🎬\s*/, "").trim();
           }
         }
-        var detectedServer = s.server || "";
+        var detectedServer = s.server || s._serverKey || "";
         if (!detectedServer && s.name) {
           var srvMatch = s.name.match(/(?:Server\s*\d+|G-Direct|V-Cloud|HubCloud|Driveseed|Worker|FSLv2)/i);
           if (srvMatch)
