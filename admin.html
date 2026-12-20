@@ -1282,7 +1282,7 @@
           </div>
           <div class="grid-3">
             <div class="field"><label>Website / APK Blog URL</label><input type="url" class="inp" id="cfg_websiteUrl" /></div>
-            <div class="field"><label>Vercel Extractor API URL (VidRock / FlixTrz / Rotate — 0.1GB/mo)</label><input type="url" class="inp" id="cfg_vercelProxyUrl" /></div>
+            <div class="field"><label>Vercel Jio/Airtel Proxy URL</label><input type="url" class="inp" id="cfg_vercelProxyUrl" /></div>
             <div class="field"><label>IPTV M3U Playlist URL</label><input type="url" class="inp" id="cfg_iptvM3uUrl" /></div>
           </div>
           <div class="toggle-row">
@@ -1521,7 +1521,7 @@ const ALL_SERVERS = [
 
 const DEFAULT_CONFIG = {
   adsEnabled: true, bannersEnabled: true, iptvTabAds: false,
-  vercelProxyUrl: "", adDurationSec: 5,
+  vercelProxyUrl: "https://hannutv-ios.pages.dev", adDurationSec: 5,
   smartlink1: "https://asiafilm.org/4/cd38115c48f65acb2f111de1cdc402e5",
   smartlink2: "https://asiafilm.org/4/4d454525b12b624de4c11ab30df727f9",
   smartlink3: "",
@@ -2041,7 +2041,7 @@ function hydrateAllForms() {
   document.getElementById("cfg_telegramUrl").value = c.telegramUrl || "";
   document.getElementById("cfg_instagramUrl").value = c.instagramUrl || "";
   document.getElementById("cfg_websiteUrl").value = c.websiteUrl || "";
-  document.getElementById("cfg_vercelProxyUrl").value = c.vercelProxyUrl || "";
+  document.getElementById("cfg_vercelProxyUrl").value = (c.vercelProxyUrl && !/hannutv-iosn\.vercel\.app/i.test(c.vercelProxyUrl)) ? c.vercelProxyUrl : (location.hostname.endsWith(".pages.dev") ? location.origin : "https://hannutv-ios.pages.dev");
   document.getElementById("cfg_iptvM3uUrl").value = c.iptvM3uUrl || "";
   document.getElementById("cfg_maintenanceEnabled").checked = Boolean(c.maintenanceEnabled);
   document.getElementById("cfg_maintenanceMsg").value = c.maintenanceMsg || "";

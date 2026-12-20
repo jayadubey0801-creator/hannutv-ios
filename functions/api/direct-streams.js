@@ -1,11 +1,11 @@
 import vidrockMod from "../../api/_providers/vidrock.js";
-import flixtrzMod from "../../api/_providers/flixtrz.js";
 import vixsrcMod from "../../api/_providers/vixsrc.js";
 import hdplay4uMod from "../../api/_providers/hdplay4u.js";
 import vegaplayMod from "../../api/_providers/vegaplay.js";
 import play4uMod from "../../api/_providers/play4u.js";
-import desiflixMod from "../../api/_providers/desiflix.js";
+import flixtrzMod from "../../api/_providers/flixtrz.js";
 import netmirrorMod from "../../api/_providers/netmirror.js";
+import desiflixMod from "../../api/_providers/desiflix.js";
 import tungtubeMod from "../../api/_providers/tungtube.js";
 
 if (typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout !== "function") {
@@ -23,13 +23,13 @@ if (typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout !== "functi
 
 const PROVIDERS = {
   vidrock: vidrockMod,
-  flixtrz: flixtrzMod,
   vixsrc: vixsrcMod,
   hdplay4u: hdplay4uMod,
   vegaplay: vegaplayMod,
   play4u: play4uMod,
-  desiflix: desiflixMod,
+  flixtrz: flixtrzMod,
   netmirror: netmirrorMod,
+  desiflix: desiflixMod,
   tungtube: tungtubeMod
 };
 
@@ -122,7 +122,7 @@ export async function onRequest(context) {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
   const url = new URL(req.url);
   if (url.searchParams.get("ping") === "1") {
-    return new Response(JSON.stringify({ ok: true, runtime: "cloudflare-pages-fallback", providers: Object.keys(PROVIDERS) }), { status: 200, headers: Object.assign({ "Content-Type": "application/json; charset=utf-8" }, cors) });
+    return new Response(JSON.stringify({ ok: true, runtime: "cloudflare-pages", providers: Object.keys(PROVIDERS) }), { status: 200, headers: Object.assign({ "Content-Type": "application/json; charset=utf-8" }, cors) });
   }
   const provider = (url.searchParams.get("provider") || "auto_fast").trim().toLowerCase();
   const tmdbId = (url.searchParams.get("id") || "").trim();
@@ -144,7 +144,7 @@ export async function onRequest(context) {
   } else {
     streams = await runSingleProvider(provider, tmdbId, mediaType, season, episode, title, year, 6000);
   }
-  return new Response(JSON.stringify({ ok: true, runtime: "cloudflare-pages-fallback", provider, count: streams.length, streams }), {
+  return new Response(JSON.stringify({ ok: true, runtime: "cloudflare-pages", provider, count: streams.length, streams }), {
     status: 200, headers: Object.assign({ "Content-Type": "application/json; charset=utf-8" }, cors)
   });
 }

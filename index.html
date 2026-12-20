@@ -2549,7 +2549,7 @@
       </h3>
       <p class="set-sub">Routes TMDB, posters, IPTV &amp; streams through Vercel servers so Jio &amp; Airtel never block movies. Auto-active when hosted on Vercel, or paste your custom Vercel URL below:</p>
       <div class="pair-row">
-        <input id="vercelUrlInput" type="url" placeholder="https://your-app.vercel.app" style="letter-spacing:0;text-transform:none;font-size:13px;font-weight:600;" />
+        <input id="vercelUrlInput" type="url" placeholder="https://hannutv-ios.pages.dev" style="letter-spacing:0;text-transform:none;font-size:13px;font-weight:600;" />
         <button onclick="saveCustomVercelUrl()">Save</button>
       </div>
       <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;font-size:11.5px;color:var(--muted);">
@@ -3236,7 +3236,7 @@ const DEFAULT_CONFIG = {
   adsEnabled: true,
   bannersEnabled: true,
   iptvTabAds: false,
-  vercelProxyUrl: "",
+  vercelProxyUrl: "https://hannutv-ios.pages.dev",
   adDurationSec: 5,
   smartlink1: "https://asiafilm.org/4/cd38115c48f65acb2f111de1cdc402e5",
   smartlink2: "https://asiafilm.org/4/4d454525b12b624de4c11ab30df727f9",
@@ -3658,29 +3658,17 @@ function openAndroidApkWebsite() {
 }
 
 // ==================== VERCEL JIO / AIRTEL BYPASS ENGINE ====================
-const CF_MEDIA_BASE = "https://hannutv-ios.pages.dev";
-
-function getCfMediaBase() {
-  if (location.hostname.endsWith(".pages.dev")) return location.origin;
-  return CF_MEDIA_BASE;
-}
-
 function getVercelBase() {
   const isDeadVercel = (u) => /hannutv-iosn\.vercel\.app/i.test(u);
   const custom = (localStorage.getItem("htv_vercel_url") || "").trim().replace(/\/+$/, "");
   if (custom && /^https?:\/\//i.test(custom) && !isDeadVercel(custom)) return custom;
-  // If opened on a live *.vercel.app host, use current Vercel origin for Node.js extractors
-  if (location.hostname.endsWith(".vercel.app") && !isDeadVercel(location.origin)) {
-    return location.origin;
-  }
-  // Prefer configured live Vercel Extractor URL from Firebase (keeps VidRock/FlixTrz/MoviesDrive/Rotate 100% Vercel!)
   const fb = (liveConfig.vercelProxyUrl || "").trim().replace(/\/+$/, "");
   if (fb && /^https?:\/\//i.test(fb) && !isDeadVercel(fb)) return fb;
-  // Fallback to current Cloudflare Pages / HTTPS origin
-  if (location.hostname.endsWith(".pages.dev") || window.__vercelApiOk || (location.protocol === "https:" && !location.hostname.endsWith(".github.io") && !location.hostname.endsWith(".blogspot.com"))) {
+  // Auto-detect when hosted on Cloudflare Pages (*.pages.dev), Vercel (*.vercel.app), or custom HTTPS host
+  if (location.hostname.endsWith(".pages.dev") || location.hostname.endsWith(".vercel.app") || window.__vercelApiOk || (location.protocol === "https:" && !location.hostname.endsWith(".github.io") && !location.hostname.endsWith(".blogspot.com"))) {
     return location.origin;
   }
-  return CF_MEDIA_BASE;
+  return "https://hannutv-ios.pages.dev";
 }
 
 function updateVercelUi() {
@@ -3700,7 +3688,7 @@ function updateVercelUi() {
 
 function saveCustomVercelUrl() {
   const raw = (document.getElementById("vercelUrlInput").value || "").trim().replace(/\/+$/, "");
-  if (!/^https?:\/\//i.test(raw)) { toast("Enter full URL like https://hannutv.vercel.app"); return; }
+  if (!/^https?:\/\//i.test(raw)) { toast("Enter full URL like https://hannutv-ios.pages.dev"); return; }
   localStorage.setItem("htv_vercel_url", raw);
   updateVercelUi();
   toast("Vercel Jio/Airtel Proxy saved! Reloading catalog...");
@@ -3717,7 +3705,7 @@ function clearCustomVercelUrl() {
 
 function imgProxyFallback(imgEl) {
   if (!imgEl || imgEl.dataset.proxied === "1") { imgEl?.remove(); return; }
-  const base = getCfMediaBase() || getVercelBase();
+  const base = getVercelBase();
   const src = imgEl.getAttribute("src") || "";
   const m = src.match(/image\.tmdb\.org\/t\/p(\/[^?#]+)/);
   if (base && m) {
@@ -4161,9 +4149,8 @@ function downloadIosHomeProfile() {
   const isSafari = DEVICE.isIOS && /Safari/i.test(navigator.userAgent || "") && !/CriOS|FxiOS|EdgiOS/i.test(navigator.userAgent || "");
   // ONLY use server-delivered .mobileconfig when Vercel HTTPS proxy is active AND user is in Safari!
   // Never generate a client-side blob: .mobileconfig (iOS saves blobs into Files app and opens raw XML text!).
-  const pBase = getCfMediaBase() || vBase;
-  if (pBase && isSafari) {
-    location.href = `${pBase}/api/ios-profile?url=${encodeURIComponent(appUrl)}`;
+  if (vBase && isSafari) {
+    location.href = `${vBase}/api/ios-profile?url=${encodeURIComponent(appUrl)}`;
     toast("iOS Profile downloading — tap Allow -> Settings -> Install!");
     return;
   }
@@ -4210,7 +4197,7 @@ function getList(k) { try { return JSON.parse(localStorage.getItem(k) || "[]"); 
 function setList(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 
 async function tmdbGet(path) {
-  const vBase = getCfMediaBase() || getVercelBase();
+  const vBase = getVercelBase();
   if (vBase) {
     try {
       const vr = await fetch(`${vBase}/api/tmdb?path=${encodeURIComponent(path)}`);
@@ -6432,7 +6419,7 @@ async function loadIptvPlaylist(force) {
   document.getElementById("iptvGrid").innerHTML = '<div class="empty" style="grid-column:1/-1;"><div class="spinner" style="margin:0 auto 10px;"></div>Fetching Live TV playlist...</div>';
   try {
     const m3u = liveConfig.iptvM3uUrl || DEFAULT_CONFIG.iptvM3uUrl;
-    const vBase = getCfMediaBase() || getVercelBase();
+    const vBase = getVercelBase();
     const fetchUrl = vBase ? `${vBase}/api/iptv?url=${encodeURIComponent(m3u)}` : m3u;
     const res = await fetch(fetchUrl);
     if (!res.ok) throw new Error("HTTP " + res.status);
@@ -7506,7 +7493,7 @@ let activeDirectIdx = 0;
 
 function buildDirectPlayableUrl(streamObj, forcedAudioLang) {
   if (!streamObj || !streamObj.url) return "";
-  const vb = getCfMediaBase() || getVercelBase() || ((location.protocol === "https:" && !location.hostname.endsWith(".github.io")) ? location.origin : "");
+  const vb = getVercelBase() || ((location.protocol === "https:" && !location.hostname.endsWith(".github.io")) ? location.origin : "");
   const hdrs = streamObj.headers || {};
   const ref = hdrs.Referer || hdrs.referer || "";
   const org = hdrs.Origin || hdrs.origin || "";
@@ -9551,7 +9538,7 @@ async function hpSetSubtitle(idx) {
   const sub = hpSubTracks[idx];
   closeHpMenu();
   try {
-    const vb = getCfMediaBase() || getVercelBase() || ((location.protocol === "https:" && !location.hostname.endsWith(".github.io")) ? location.origin : "");
+    const vb = getVercelBase() || ((location.protocol === "https:" && !location.hostname.endsWith(".github.io")) ? location.origin : "");
     const fetchUrl = vb ? `${vb}/api/hls-proxy?u=${encodeURIComponent(sub.url)}` : sub.url;
     const r = await fetch(fetchUrl);
     if (!r.ok) throw new Error("sub fail");
@@ -9746,7 +9733,7 @@ async function loadDirectApiServer(srv) {
 function playSniffedNativeHls(isAuto) {
   const sn = window.__htvSniffedStream;
   if (!sn || !sn.url || !currentPlay) { toast("Play video for 2s first to capture 0-Ad Native stream"); return; }
-  const vb = getCfMediaBase() || getVercelBase() || ((location.protocol === "https:" && !location.hostname.endsWith(".github.io")) ? location.origin : "");
+  const vb = getVercelBase() || ((location.protocol === "https:" && !location.hostname.endsWith(".github.io")) ? location.origin : "");
   const proxiedUrl = vb
     ? `${vb}/api/hls-proxy?u=${encodeURIComponent(sn.url)}&ref=${encodeURIComponent(sn.ref)}&org=${encodeURIComponent(sn.origin)}`
     : sn.url;
@@ -9963,7 +9950,7 @@ function openDlInSandbox(url, label) {
   const wrap = document.getElementById("dlSandboxWrap");
   const ifr = document.getElementById("dlSandboxFrame");
   const ttl = document.getElementById("dlSandboxTitle");
-  const vBase = getCfMediaBase() || getVercelBase();
+  const vBase = getVercelBase();
   ttl.textContent = label + " (Popups Blocked)";
   // Route through Vercel ad-stripper if available for dl.vidsrc.vip, else sandboxed directly (popups strictly blocked!)
   ifr.src = (vBase && url.includes("dl.vidsrc.vip")) ? `${vBase}/api/proxy?url=${encodeURIComponent(url)}` : url;
@@ -10063,7 +10050,7 @@ function showDownloadSheet(item, s, e) {
   document.getElementById("dlModalSub").textContent = isTv ? `${item.title} — Season ${s} Episode ${e}` : item.title;
   const list = document.getElementById("dlMirrorList");
   list.innerHTML = "";
-  const vBase = getCfMediaBase() || getVercelBase();
+  const vBase = getVercelBase();
 
   if (item.mode === "iptv" || item.mode === "direct") {
     if (item.streamUrl) {
@@ -10312,12 +10299,12 @@ function closeInstallModal() { document.getElementById("installModal").classList
   // Auto-wipe legacy PWA caches so v3.6 loads immediately!
   if ("caches" in window) {
     caches.keys().then(keys => keys.forEach(k => {
-      if (k.startsWith("hannutv-pwa-") && k !== "hannutv-pwa-v10.9.5") caches.delete(k);
+      if (k.startsWith("hannutv-pwa-") && k !== "hannutv-pwa-v10.9.9") caches.delete(k);
     })).catch(() => {});
   }
   // Register Zero-HTML-Cache Service Worker + Periodic Background Sync for Lock-Screen Notifications
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-    navigator.serviceWorker.register("./sw.js?v=1095", { updateViaCache: "none" }).then(reg => {
+    navigator.serviceWorker.register("./sw.js?v=1099", { updateViaCache: "none" }).then(reg => {
       swReg = reg;
       reg.update().catch(() => {});
       if (reg.periodicSync && "Notification" in window && Notification.permission === "granted") {
