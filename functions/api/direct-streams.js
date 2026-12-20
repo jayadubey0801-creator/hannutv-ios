@@ -13,17 +13,31 @@ import vegamoviesMod from "../../api/_providers/vegamovies.js";
 import gokuhdMod from "../../api/_providers/gokuhd.js";
 import rogmoviesMod from "../../api/_providers/rogmovies.js";
 
+// Safe AbortSignal.timeout shim for all Cloudflare Workers compatibility dates
+if (typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout !== "function") {
+  try {
+    Object.defineProperty(AbortSignal, "timeout", {
+      configurable: true,
+      value: (ms) => {
+        const ctrl = new AbortController();
+        setTimeout(() => { try { ctrl.abort(); } catch {} }, ms);
+        return ctrl.signal;
+      }
+    });
+  } catch {}
+}
+
 const PROVIDERS = {
   vidrock:    vidrockMod,
-  castle:     castleMod,
-  moviebox:   movieboxMod,
+  flixtrz:    flixtrzMod,
   vixsrc:     vixsrcMod,
   hdplay4u:   hdplay4uMod,
   vegaplay:   vegaplayMod,
   play4u:     play4uMod,
-  flixtrz:    flixtrzMod,
-  netmirror:  netmirrorMod,
   desiflix:   desiflixMod,
+  castle:     castleMod,
+  netmirror:  netmirrorMod,
+  moviebox:   movieboxMod,
   tungtube:   tungtubeMod,
   vegamovies: vegamoviesMod,
   gokuhd:     gokuhdMod,
@@ -160,7 +174,7 @@ function normalizeStream(s, provKey) {
     languages: mergedLangs,
     audioTracks: preTracks,
     audioVerified: Boolean(s.audioVerified || preTracks || hasExplicitReal),
-    audioInspected: Boolean(preTracks && preTracks.length),
+    audioInspected: Boolean(provKey === "vidrock" || (preTracks && preTracks.length)),
     defaultAudioLang: preTracks ? ((preTracks.find(t => t.isDefault) || preTracks[0]).label) : (hasExplicitReal ? mergedLangs[0] : undefined),
     name: rawName.slice(0, 60),
     title: rawTitle.slice(0, 140),
@@ -198,7 +212,7 @@ async function runSingleProvider(provKey, tmdbId, mediaType, season, episode, ti
       provKey === "netmirror"
         ? fn(String(tmdbId), mediaType, sNum || 1, eNum || 1, title || "", year || "")
         : fn(String(tmdbId), mediaType, sNum, eNum),
-      timeoutMs || 6500
+      timeoutMs || 6000
     );
     const list = Array.isArray(raw) ? raw.map(x => normalizeStream(x, provKey)).filter(Boolean) : [];
     const seen = new Set();
@@ -210,7 +224,7 @@ async function runSingleProvider(provKey, tmdbId, mediaType, season, episode, ti
     }
     dedup.sort(rankStream);
     if (dedup.length) {
-      if (CACHE.size > 180) CACHE.clear();
+      if (CACHE.size > 160) CACHE.clear();
       CACHE.set(cacheKey, { ts: Date.now(), data: dedup });
     }
     return dedup;
@@ -222,7 +236,7 @@ async function runSingleProvider(provKey, tmdbId, mediaType, season, episode, ti
 async function probeHlsAudioManifest(streamObj, timeoutMs) {
   if (!streamObj || !streamObj.url || !streamObj.isHls) return null;
   const ctrl = new AbortController();
-  const tid = setTimeout(() => { try { ctrl.abort(); } catch {} }, timeoutMs || 2400);
+  const tid = setTimeout(() => { try { ctrl.abort(); } catch {} }, timeoutMs || 2000);
   try {
     const hdrs = Object.assign({
       "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36",
@@ -230,9 +244,13 @@ async function probeHlsAudioManifest(streamObj, timeoutMs) {
     }, streamObj.headers || {});
     let r = await fetch(streamObj.url, { method: "GET", redirect: "follow", headers: hdrs, signal: ctrl.signal });
     if (r.status === 403 || r.status === 401) {
+      try { if (r.body) r.body.cancel(); } catch {}
       r = await fetch(streamObj.url, { method: "GET", redirect: "follow", headers: { "User-Agent": hdrs["User-Agent"], "Accept": "*/*" }, signal: ctrl.signal });
     }
-    if (!r.ok) return null;
+    if (!r.ok) {
+      try { if (r.body) r.body.cancel(); } catch {}
+      return null;
+    }
     const text = await r.text();
     if (!text || !text.includes("#EXTM3U")) return null;
     const tracks = [];
@@ -255,29 +273,20 @@ async function probeHlsAudioManifest(streamObj, timeoutMs) {
   }
 }
 
-async function enrichStreamsWithRealAudio(streams) {
+async function enrichStreamsBudgeted(streams) {
   if (!Array.isArray(streams) || !streams.length) return streams;
-  // Exact same 14-stream multi-provider inspection + non-HLS verification as Vercel!
+  // Budget max 4 HLS manifest probes so total request stays well under Cloudflare's 50-subrequest limit!
   const picked = [];
-  const pickedSet = new Set();
   const seenProv = new Set();
-  for (let i = 0; i < streams.length && picked.length < 14; i++) {
+  for (let i = 0; i < streams.length && picked.length < 4; i++) {
     const s = streams[i];
     if (s && s.isHls && !s.audioInspected && !seenProv.has(s.provider)) {
       seenProv.add(s.provider);
       picked.push(s);
-      pickedSet.add(s);
-    }
-  }
-  for (let i = 0; i < streams.length && picked.length < 14; i++) {
-    const s = streams[i];
-    if (s && s.isHls && !s.audioInspected && !pickedSet.has(s)) {
-      picked.push(s);
-      pickedSet.add(s);
     }
   }
   await Promise.all(picked.map(async (s) => {
-    const tracks = await probeHlsAudioManifest(s, 2400);
+    const tracks = await probeHlsAudioManifest(s, 2000);
     s.audioInspected = true;
     if (Array.isArray(tracks) && tracks.length > 0) {
       s.audioTracks = tracks;
@@ -288,19 +297,8 @@ async function enrichStreamsWithRealAudio(streams) {
         const defTr = tracks.find(t => t.isDefault) || tracks[0];
         if (defTr) s.defaultAudioLang = defTr.label;
       }
-    } else {
-      const explicitReal = (s.languages || []).filter(l => l && !/^multi-?audio$|^dual-?audio$|^original$/i.test(l));
-      if (explicitReal.length) {
-        s.languages = explicitReal;
-        s.audioVerified = true;
-        s.defaultAudioLang = explicitReal[0];
-      } else {
-        s.languages = ["Original"];
-        s.audioVerified = false;
-      }
     }
   }));
-  // Mark non-HLS MP4 streams with explicit real provider languages (Castle MP4, MovieBox, etc.) as audioVerified!
   for (const s of streams) {
     if (!s || s.audioVerified) continue;
     const explicitReal = (s.languages || []).filter(l => l && !/^multi-?audio$|^dual-?audio$|^original$/i.test(l));
@@ -326,7 +324,7 @@ export async function onRequest(context) {
 
   const url = new URL(req.url);
   if (url.searchParams.get("ping") === "1") {
-    return new Response(JSON.stringify({ ok: true, runtime: "cloudflare-pages-free", providers: Object.keys(PROVIDERS) }), {
+    return new Response(JSON.stringify({ ok: true, runtime: "cloudflare-pages-budgeted", providers: Object.keys(PROVIDERS) }), {
       status: 200, headers: Object.assign({ "Content-Type": "application/json; charset=utf-8" }, cors)
     });
   }
@@ -346,13 +344,21 @@ export async function onRequest(context) {
   }
 
   let streams = [];
+  const debugCounts = {};
+
   if (provider === "auto_fast" || provider === "deep_all") {
-    const fastBatch = ["vidrock", "castle", "netmirror", "hdplay4u", "vegaplay", "play4u", "desiflix", "vixsrc", "flixtrz", "moviebox", "tungtube"];
-    const results = await Promise.all(
-      fastBatch.map(p => runSingleProvider(p, tmdbId, mediaType, season, episode, title, year, 5200))
-    );
+    // STAGE 1: Priority Native-Rotate HLS Providers (~12-14 subrequests total — NEVER hits Cloudflare's 50-subrequest limit!)
+    const stage1 = ["vidrock", "flixtrz", "vixsrc", "hdplay4u"];
+    const r1 = await Promise.all(stage1.map(p => runSingleProvider(p, tmdbId, mediaType, season, episode, title, year, 5200)));
+    stage1.forEach((p, i) => { debugCounts[p] = r1[i].length; });
+
+    // STAGE 2: Lightweight Backup & Hindi/Multi-Dub Providers (~6-8 subrequests total!)
+    const stage2 = ["desiflix", "vegaplay", "play4u", "castle"];
+    const r2 = await Promise.all(stage2.map(p => runSingleProvider(p, tmdbId, mediaType, season, episode, title, year, 3800)));
+    stage2.forEach((p, i) => { debugCounts[p] = r2[i].length; });
+
     const seen = new Set();
-    for (const arr of results) {
+    for (const arr of [...r1, ...r2]) {
       for (const s of arr) {
         if (!seen.has(s.url)) { seen.add(s.url); streams.push(s); }
       }
@@ -360,9 +366,8 @@ export async function onRequest(context) {
     streams.sort(rankStream);
   } else if (provider === "all_dl") {
     const dlBatch = ["vegamovies", "gokuhd", "rogmovies", "desiflix"];
-    const results = await Promise.all(
-      dlBatch.map(p => runSingleProvider(p, tmdbId, mediaType, season, episode, title, year, 6500))
-    );
+    const results = await Promise.all(dlBatch.map(p => runSingleProvider(p, tmdbId, mediaType, season, episode, title, year, 6000)));
+    dlBatch.forEach((p, i) => { debugCounts[p] = results[i].length; });
     const seen = new Set();
     for (const arr of results) {
       for (const s of arr) {
@@ -371,9 +376,10 @@ export async function onRequest(context) {
     }
   } else {
     streams = await runSingleProvider(provider, tmdbId, mediaType, season, episode, title, year, 6500);
+    debugCounts[provider] = streams.length;
   }
 
-  await enrichStreamsWithRealAudio(streams);
+  await enrichStreamsBudgeted(streams);
   const dubMap = new Map();
   streams.forEach((s, idx) => {
     const langs = (Array.isArray(s.audioTracks) && s.audioTracks.length)
@@ -394,9 +400,10 @@ export async function onRequest(context) {
 
   return new Response(JSON.stringify({
     ok: true,
-    runtime: "cloudflare-pages",
+    runtime: "cloudflare-pages-budgeted",
     provider,
     count: streams.length,
+    debugCounts,
     dubLanguages,
     dubCatalog,
     subServers,

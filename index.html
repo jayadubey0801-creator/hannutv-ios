@@ -1504,7 +1504,7 @@
     -webkit-backdrop-filter: none !important;
     background: #0A0810 !important;
   }
-  body.is-ios .player-stage:not(.hp-shielded-fs-rot):not(.css-fullscreen) {
+  body.is-ios .player-stage {
     position: relative !important;
     top: auto !important;
     flex-shrink: 0 !important;
@@ -2115,22 +2115,10 @@
   #playerStage.hp-real-fs-pass .hp-iframe-shield { display: none !important; pointer-events: none !important; }
   #playerStage.hp-real-fs-pass .hp-hud { pointer-events: none !important; opacity: 0 !important; }
   /* 100% SHIELD-LOCKED LANDSCAPE FULLSCREEN FOR LOCKED DUB EMBEDS (ENTIRE IFRAME BLOCKED — ZERO POPUP ADS!) */
-  body.is-ios.hp-fs-mode .player-overlay,
-  body.hp-fs-mode .player-overlay {
-    overflow: visible !important;
-    z-index: 950 !important;
-    background: #000 !important;
-  }
   body.is-ios #playerStage.hp-shielded-fs-rot,
   #playerStage.hp-shielded-fs-rot {
     position: fixed !important;
-    inset: auto !important;
-    top: 50% !important;
-    left: 50% !important;
-    right: auto !important;
-    bottom: auto !important;
-    width: 100dvh !important;
-    height: 100vw !important;
+    z-index: 900 !important;
     max-width: none !important;
     max-height: none !important;
     min-height: 0 !important;
@@ -2139,48 +2127,19 @@
     padding: 0 !important;
     border: 0 !important;
     background: #000 !important;
-    transform: translate(-50%, -50%) rotate(90deg) !important;
     transform-origin: center center !important;
-    z-index: 960 !important;
-    overflow: hidden !important;
   }
   #playerStage.hp-shielded-fs-rot .hp-iframe-shield {
     display: block !important;
     pointer-events: auto !important;
   }
-  #playerStage.hp-shielded-fs-rot .hp-hud {
-    padding-left: env(safe-area-inset-bottom, 0px) !important;
-    padding-right: env(safe-area-inset-top, 0px) !important;
-  }
-  #playerStage.hp-shielded-fs-rot .hp-top-right {
-    margin-right: 126px !important;
-  }
   #playerStage.hp-shielded-fs-rot .fs-exit-btn {
     display: inline-flex !important;
     align-items: center;
     gap: 5px;
-    z-index: 980 !important;
-    top: 10px !important;
-    right: calc(12px + env(safe-area-inset-top, 0px)) !important;
-    padding: 7px 12px !important;
-    font-size: 11px !important;
-  }
-  @media (orientation: landscape) {
-    body.is-ios #playerStage.hp-shielded-fs-rot,
-    #playerStage.hp-shielded-fs-rot {
-      top: 0 !important;
-      left: 0 !important;
-      width: 100vw !important;
-      height: 100dvh !important;
-      transform: none !important;
-    }
-    #playerStage.hp-shielded-fs-rot .hp-hud {
-      padding-left: env(safe-area-inset-left, 0px) !important;
-      padding-right: env(safe-area-inset-right, 0px) !important;
-    }
-    #playerStage.hp-shielded-fs-rot .fs-exit-btn {
-      right: calc(12px + env(safe-area-inset-right, 0px)) !important;
-    }
+    z-index: 920 !important;
+    top: 12px !important;
+    right: 12px !important;
   }
   .hp-real-fs-pill {
     position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
@@ -8544,25 +8503,22 @@ function handoffEmbedToVidRockNativeRotate(streamList, pickIdx, resumeAt, enterF
 function applyShieldedFsRotGeometry() {
   const stage = document.getElementById("playerStage");
   if (!stage || !stage.classList.contains("hp-shielded-fs-rot")) return;
-  const vv = window.visualViewport;
-  const vw = Math.round((vv && vv.width) || window.innerWidth || document.documentElement.clientWidth || 390);
-  const vh = Math.round((vv && vv.height) || window.innerHeight || document.documentElement.clientHeight || 844);
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
   if (vw > vh) {
-    stage.style.setProperty("top", "0px", "important");
-    stage.style.setProperty("left", "0px", "important");
-    stage.style.setProperty("right", "auto", "important");
-    stage.style.setProperty("bottom", "auto", "important");
-    stage.style.setProperty("width", vw + "px", "important");
-    stage.style.setProperty("height", vh + "px", "important");
-    stage.style.setProperty("transform", "none", "important");
+    // Device already held sideways in landscape -> full viewport without extra 90deg twist!
+    stage.style.top = "0px";
+    stage.style.left = "0px";
+    stage.style.width = vw + "px";
+    stage.style.height = vh + "px";
+    stage.style.transform = "none";
   } else {
-    stage.style.setProperty("top", Math.round(vh / 2) + "px", "important");
-    stage.style.setProperty("left", Math.round(vw / 2) + "px", "important");
-    stage.style.setProperty("right", "auto", "important");
-    stage.style.setProperty("bottom", "auto", "important");
-    stage.style.setProperty("width", vh + "px", "important");
-    stage.style.setProperty("height", vw + "px", "important");
-    stage.style.setProperty("transform", "translate(-50%, -50%) rotate(90deg)", "important");
+    // Portrait iPhone -> pixel-exact 90deg full-viewport landscape WITH 100% IFRAME SHIELD LOCKED (0% POPUP ADS!)
+    stage.style.top = (vh / 2) + "px";
+    stage.style.left = (vw / 2) + "px";
+    stage.style.width = vh + "px";
+    stage.style.height = vw + "px";
+    stage.style.transform = "translate(-50%, -50%) rotate(90deg)";
   }
 }
 window.addEventListener("resize", applyShieldedFsRotGeometry);
@@ -9896,7 +9852,11 @@ function exitPlayerFullscreen() {
   document.body.classList.remove("hp-fs-mode");
   if (stage) {
     stage.classList.remove("css-fullscreen", "hp-shielded-fs-rot");
-    ["top", "left", "right", "bottom", "width", "height", "transform"].forEach(p => stage.style.removeProperty(p));
+    stage.style.top = "";
+    stage.style.left = "";
+    stage.style.width = "";
+    stage.style.height = "";
+    stage.style.transform = "";
   }
   if (hpIsIframeMode) sendRealServerFullscreenCmd(false);
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
@@ -10339,12 +10299,12 @@ function closeInstallModal() { document.getElementById("installModal").classList
   // Auto-wipe legacy PWA caches so v3.6 loads immediately!
   if ("caches" in window) {
     caches.keys().then(keys => keys.forEach(k => {
-      if (k.startsWith("hannutv-pwa-") && k !== "hannutv-pwa-v10.8.0") caches.delete(k);
+      if (k.startsWith("hannutv-pwa-") && k !== "hannutv-pwa-v10.9.0") caches.delete(k);
     })).catch(() => {});
   }
   // Register Zero-HTML-Cache Service Worker + Periodic Background Sync for Lock-Screen Notifications
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-    navigator.serviceWorker.register("./sw.js?v=1080", { updateViaCache: "none" }).then(reg => {
+    navigator.serviceWorker.register("./sw.js?v=1090", { updateViaCache: "none" }).then(reg => {
       swReg = reg;
       reg.update().catch(() => {});
       if (reg.periodicSync && "Notification" in window && Notification.permission === "granted") {

@@ -719,23 +719,7 @@ typeof module !== "undefined" && module["exports"] ? module["exports"] = { "getS
         }
         return outObj;
       }).filter(Boolean);
-      return Promise.all(list.map(function(st) {
-        if (!st || !st.url || !st.url.startsWith("http") || typeof fetch !== "function")
-          return st;
-        return fetch(st.url, {
-          method: "GET",
-          headers: Object.assign({ "Range": "bytes=0-100" }, st.headers || {}),
-          signal: typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(2500) : void 0
-        }).then(function(res) {
-          if (res && res.status === 404)
-            return null;
-          return st;
-        }).catch(function() {
-          return st;
-        });
-      })).then(function(checked) {
-        return checked.filter(Boolean);
-      });
+      return list;
     });
   }
   if (typeof module !== "undefined" && module.exports) {
