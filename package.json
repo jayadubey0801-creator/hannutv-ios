@@ -1,0 +1,18 @@
+{
+  "name": "hannutv-cloudflare",
+  "version": "10.0.0-cf",
+  "private": true,
+  "description": "HANNUTV on Cloudflare Workers (static assets + API). Migrated from Vercel.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "check": "wrangler deploy --dry-run --outdir .wrangler-dry"
+  },
+  "dependencies": {
+    "cheerio-without-node-native": "^0.20.2",
+    "crypto-js": "^4.2.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}
