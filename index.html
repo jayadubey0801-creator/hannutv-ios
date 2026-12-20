@@ -1504,7 +1504,7 @@
     -webkit-backdrop-filter: none !important;
     background: #0A0810 !important;
   }
-  body.is-ios .player-stage {
+  body.is-ios .player-stage:not(.hp-shielded-fs-rot):not(.css-fullscreen) {
     position: relative !important;
     top: auto !important;
     flex-shrink: 0 !important;
@@ -2115,10 +2115,22 @@
   #playerStage.hp-real-fs-pass .hp-iframe-shield { display: none !important; pointer-events: none !important; }
   #playerStage.hp-real-fs-pass .hp-hud { pointer-events: none !important; opacity: 0 !important; }
   /* 100% SHIELD-LOCKED LANDSCAPE FULLSCREEN FOR LOCKED DUB EMBEDS (ENTIRE IFRAME BLOCKED — ZERO POPUP ADS!) */
+  body.is-ios.hp-fs-mode .player-overlay,
+  body.hp-fs-mode .player-overlay {
+    overflow: visible !important;
+    z-index: 950 !important;
+    background: #000 !important;
+  }
   body.is-ios #playerStage.hp-shielded-fs-rot,
   #playerStage.hp-shielded-fs-rot {
     position: fixed !important;
-    z-index: 900 !important;
+    inset: auto !important;
+    top: 50% !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: 100dvh !important;
+    height: 100vw !important;
     max-width: none !important;
     max-height: none !important;
     min-height: 0 !important;
@@ -2127,19 +2139,48 @@
     padding: 0 !important;
     border: 0 !important;
     background: #000 !important;
+    transform: translate(-50%, -50%) rotate(90deg) !important;
     transform-origin: center center !important;
+    z-index: 960 !important;
+    overflow: hidden !important;
   }
   #playerStage.hp-shielded-fs-rot .hp-iframe-shield {
     display: block !important;
     pointer-events: auto !important;
   }
+  #playerStage.hp-shielded-fs-rot .hp-hud {
+    padding-left: env(safe-area-inset-bottom, 0px) !important;
+    padding-right: env(safe-area-inset-top, 0px) !important;
+  }
+  #playerStage.hp-shielded-fs-rot .hp-top-right {
+    margin-right: 126px !important;
+  }
   #playerStage.hp-shielded-fs-rot .fs-exit-btn {
     display: inline-flex !important;
     align-items: center;
     gap: 5px;
-    z-index: 920 !important;
-    top: 12px !important;
-    right: 12px !important;
+    z-index: 980 !important;
+    top: 10px !important;
+    right: calc(12px + env(safe-area-inset-top, 0px)) !important;
+    padding: 7px 12px !important;
+    font-size: 11px !important;
+  }
+  @media (orientation: landscape) {
+    body.is-ios #playerStage.hp-shielded-fs-rot,
+    #playerStage.hp-shielded-fs-rot {
+      top: 0 !important;
+      left: 0 !important;
+      width: 100vw !important;
+      height: 100dvh !important;
+      transform: none !important;
+    }
+    #playerStage.hp-shielded-fs-rot .hp-hud {
+      padding-left: env(safe-area-inset-left, 0px) !important;
+      padding-right: env(safe-area-inset-right, 0px) !important;
+    }
+    #playerStage.hp-shielded-fs-rot .fs-exit-btn {
+      right: calc(12px + env(safe-area-inset-right, 0px)) !important;
+    }
   }
   .hp-real-fs-pill {
     position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
@@ -2549,7 +2590,7 @@
       </h3>
       <p class="set-sub">Routes TMDB, posters, IPTV &amp; streams through Vercel servers so Jio &amp; Airtel never block movies. Auto-active when hosted on Vercel, or paste your custom Vercel URL below:</p>
       <div class="pair-row">
-        <input id="vercelUrlInput" type="url" placeholder="https://your-app.vercel.app" style="letter-spacing:0;text-transform:none;font-size:13px;font-weight:600;" />
+        <input id="vercelUrlInput" type="url" placeholder="https://hannutv-ios.pages.dev" style="letter-spacing:0;text-transform:none;font-size:13px;font-weight:600;" />
         <button onclick="saveCustomVercelUrl()">Save</button>
       </div>
       <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;font-size:11.5px;color:var(--muted);">
@@ -3236,7 +3277,7 @@ const DEFAULT_CONFIG = {
   adsEnabled: true,
   bannersEnabled: true,
   iptvTabAds: false,
-  vercelProxyUrl: "",
+  vercelProxyUrl: "https://hannutv-ios.pages.dev",
   adDurationSec: 5,
   smartlink1: "https://asiafilm.org/4/cd38115c48f65acb2f111de1cdc402e5",
   smartlink2: "https://asiafilm.org/4/4d454525b12b624de4c11ab30df727f9",
@@ -3660,15 +3701,15 @@ function openAndroidApkWebsite() {
 // ==================== VERCEL JIO / AIRTEL BYPASS ENGINE ====================
 function getVercelBase() {
   const custom = (localStorage.getItem("htv_vercel_url") || "").trim().replace(/\/+$/, "");
-  if (custom && /^https?:\/\//i.test(custom)) return custom;
-  // Permanent-Free Cloudflare Pages (*.pages.dev), custom HTTPS domains, or Vercel: ALWAYS prefer current live origin first so a paused Vercel URL in Firebase can never break the site!
+  if (custom && /^https?:\/\//i.test(custom) && !/hannutv-iosn\.vercel\.app/i.test(custom)) return custom;
+  // Permanent-Free Cloudflare Pages (*.pages.dev) or custom HTTPS host: ALWAYS prefer current live origin so paused Vercel URL can never break APIs!
   const isLiveHost = location.protocol === "https:" && !location.hostname.endsWith(".github.io") && !location.hostname.endsWith(".blogspot.com");
   if (location.hostname.endsWith(".pages.dev") || location.hostname.endsWith(".vercel.app") || window.__vercelApiOk || isLiveHost) {
     return location.origin;
   }
   const fb = (liveConfig.vercelProxyUrl || "").trim().replace(/\/+$/, "");
-  if (fb && /^https?:\/\//i.test(fb)) return fb;
-  return "";
+  if (fb && /^https?:\/\//i.test(fb) && !/hannutv-iosn\.vercel\.app/i.test(fb)) return fb;
+  return "https://hannutv-ios.pages.dev";
 }
 
 function updateVercelUi() {
@@ -3688,7 +3729,7 @@ function updateVercelUi() {
 
 function saveCustomVercelUrl() {
   const raw = (document.getElementById("vercelUrlInput").value || "").trim().replace(/\/+$/, "");
-  if (!/^https?:\/\//i.test(raw)) { toast("Enter full URL like https://hannutv.vercel.app"); return; }
+  if (!/^https?:\/\//i.test(raw)) { toast("Enter full URL like https://hannutv-ios.pages.dev"); return; }
   localStorage.setItem("htv_vercel_url", raw);
   updateVercelUi();
   toast("Vercel Jio/Airtel Proxy saved! Reloading catalog...");
@@ -4496,43 +4537,9 @@ async function pingFirebaseAnalytics(isFirstOpen) {
       recentEvents: htvRecentEvents,
       lastSeen: Date.now()
     };
-    const _nowD = new Date();
-    const _dk = `${_nowD.getFullYear()}-${String(_nowD.getMonth()+1).padStart(2,"0")}-${String(_nowD.getDate()).padStart(2,"0")}`;
-    const _hr = String(_nowD.getHours()).padStart(2, "0");
-    let _actDays = {};
-    let _actHrs = {};
-    try { _actDays = JSON.parse(localStorage.getItem("htv_act_days") || "{}"); } catch {}
-    try { _actHrs = JSON.parse(localStorage.getItem("htv_act_hrs") || "{}"); } catch {}
-    _actDays[_dk] = 1;
-    const _dkKeys = Object.keys(_actDays).sort().slice(-35);
-    const _trimmedDays = {};
-    _dkKeys.forEach(k => { _trimmedDays[k] = 1; });
-    const _hrSig = `${_dk}_${_hr}`;
-    if (sessionStorage.getItem("htv_hr_logged") !== _hrSig) {
-      sessionStorage.setItem("htv_hr_logged", _hrSig);
-      _actHrs[_hr] = (Number(_actHrs[_hr]) || 0) + 1;
-    }
-    try {
-      localStorage.setItem("htv_act_days", JSON.stringify(_trimmedDays));
-      localStorage.setItem("htv_act_hrs", JSON.stringify(_actHrs));
-    } catch {}
-    payload.activeDays = _trimmedDays;
-    payload.activeHours = _actHrs;
-
     await fetch(`${FIREBASE_DB}/analytics/users/${encodeURIComponent(uid)}.json`, {
       method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
     });
-
-    const _bktTag = DEVICE.isIOS ? "i" : (DEVICE.isAndroid ? "a" : "w");
-    if (sessionStorage.getItem("htv_act_pushed") !== _hrSig) {
-      sessionStorage.setItem("htv_act_pushed", _hrSig);
-      fetch(`${FIREBASE_DB}/analytics/activity/${_dk}/uids/${encodeURIComponent(uid)}.json`, {
-        method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(_bktTag)
-      }).catch(() => {});
-      fetch(`${FIREBASE_DB}/analytics/activity/${_dk}/hours/${_hr}/${_bktTag}/${encodeURIComponent(uid)}.json`, {
-        method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(1)
-      }).catch(() => {});
-    }
   } catch {}
 }
 
@@ -8537,22 +8544,27 @@ function handoffEmbedToVidRockNativeRotate(streamList, pickIdx, resumeAt, enterF
 function applyShieldedFsRotGeometry() {
   const stage = document.getElementById("playerStage");
   if (!stage || !stage.classList.contains("hp-shielded-fs-rot")) return;
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
+  const vv = window.visualViewport;
+  const vw = Math.round((vv && vv.width) || window.innerWidth || document.documentElement.clientWidth || 390);
+  const vh = Math.round((vv && vv.height) || window.innerHeight || document.documentElement.clientHeight || 844);
   if (vw > vh) {
-    // Device already held sideways in landscape -> full viewport without extra 90deg twist!
-    stage.style.top = "0px";
-    stage.style.left = "0px";
-    stage.style.width = vw + "px";
-    stage.style.height = vh + "px";
-    stage.style.transform = "none";
+    // Device already held sideways in landscape -> full edge-to-edge viewport without extra 90deg twist!
+    stage.style.setProperty("top", "0px", "important");
+    stage.style.setProperty("left", "0px", "important");
+    stage.style.setProperty("right", "auto", "important");
+    stage.style.setProperty("bottom", "auto", "important");
+    stage.style.setProperty("width", vw + "px", "important");
+    stage.style.setProperty("height", vh + "px", "important");
+    stage.style.setProperty("transform", "none", "important");
   } else {
-    // Portrait iPhone -> pixel-exact 90deg full-viewport landscape WITH 100% IFRAME SHIELD LOCKED (0% POPUP ADS!)
-    stage.style.top = (vh / 2) + "px";
-    stage.style.left = (vw / 2) + "px";
-    stage.style.width = vh + "px";
-    stage.style.height = vw + "px";
-    stage.style.transform = "translate(-50%, -50%) rotate(90deg)";
+    // Portrait iPhone -> dead-center pixel-exact 90deg full-viewport landscape WITH 100% IFRAME SHIELD LOCKED!
+    stage.style.setProperty("top", Math.round(vh / 2) + "px", "important");
+    stage.style.setProperty("left", Math.round(vw / 2) + "px", "important");
+    stage.style.setProperty("right", "auto", "important");
+    stage.style.setProperty("bottom", "auto", "important");
+    stage.style.setProperty("width", vh + "px", "important");
+    stage.style.setProperty("height", vw + "px", "important");
+    stage.style.setProperty("transform", "translate(-50%, -50%) rotate(90deg)", "important");
   }
 }
 window.addEventListener("resize", applyShieldedFsRotGeometry);
@@ -8615,6 +8627,8 @@ function rotateWithIframeFullyBlocked(stage) {
   document.body.classList.add("hp-fs-mode");
   stage.classList.add("hp-shielded-fs-rot");
   applyShieldedFsRotGeometry();
+  requestAnimationFrame(applyShieldedFsRotGeometry);
+  setTimeout(applyShieldedFsRotGeometry, 120);
   showHpHudTemp();
 }
 
@@ -9695,6 +9709,12 @@ function updateHpIframeTimeline(cur, dur, isPaused) {
 
 async function loadDirectApiServer(srv) {
   stopNativeVideo();
+  setHpIframeMode(false, null);
+  vidboltState.time = 0;
+  vidboltState.duration = 0;
+  const _sr0 = document.getElementById("hpSeekRange"); if (_sr0) _sr0.value = 0;
+  const _ct0 = document.getElementById("hpCurTime"); if (_ct0) _ct0.textContent = "0:00";
+  const _dt0 = document.getElementById("hpDurTime"); if (_dt0) _dt0.textContent = "0:00";
   applyAdShieldToIframe(srv);
   activeDirectStreams = [];
   activeDirectIdx = 0;
@@ -9886,11 +9906,7 @@ function exitPlayerFullscreen() {
   document.body.classList.remove("hp-fs-mode");
   if (stage) {
     stage.classList.remove("css-fullscreen", "hp-shielded-fs-rot");
-    stage.style.top = "";
-    stage.style.left = "";
-    stage.style.width = "";
-    stage.style.height = "";
-    stage.style.transform = "";
+    ["top", "left", "right", "bottom", "width", "height", "transform"].forEach(p => stage.style.removeProperty(p));
   }
   if (hpIsIframeMode) sendRealServerFullscreenCmd(false);
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
@@ -10333,12 +10349,12 @@ function closeInstallModal() { document.getElementById("installModal").classList
   // Auto-wipe legacy PWA caches so v3.6 loads immediately!
   if ("caches" in window) {
     caches.keys().then(keys => keys.forEach(k => {
-      if (k.startsWith("hannutv-pwa-") && k !== "hannutv-pwa-v10.0.0") caches.delete(k);
+      if (k.startsWith("hannutv-pwa-") && k !== "hannutv-pwa-v10.6.0") caches.delete(k);
     })).catch(() => {});
   }
   // Register Zero-HTML-Cache Service Worker + Periodic Background Sync for Lock-Screen Notifications
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-    navigator.serviceWorker.register("./sw.js?v=1000", { updateViaCache: "none" }).then(reg => {
+    navigator.serviceWorker.register("./sw.js?v=1060", { updateViaCache: "none" }).then(reg => {
       swReg = reg;
       reg.update().catch(() => {});
       if (reg.periodicSync && "Notification" in window && Notification.permission === "granted") {
