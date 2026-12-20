@@ -1493,17 +1493,30 @@ const TMDB_IMG = "https://image.tmdb.org/t/p/";
 const TMDB_TOKEN = "eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiIzZDJkOTExNmM5ZGU3MjA5ZWUyNzdiYjhjYzlhZWVkOCIsIm5iZiI6MTc5MDI2OTE4NC42MjksInN1YiI6IjZhYjU1NzAwNzZiMTg1ODU3MGFjNDM4NSIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.xZJX8fowhVhVJsgl-5wOW6Y7ZfUr9Zu_Ey1qMkhnPd0";
 
 const ALL_SERVERS = [
-  { id: "vidbolt",     name: "VidBolt",     tag: "#1 Fast · Multi-Dub",    probe: "https://vidbolt.st" },
+  { id: "vidbolt",     name: "VidBolt",     tag: "#1 Fast 2s · Hindi",     probe: "https://vidbolt.pro" },
   { id: "vidrock",     name: "VidRock",     tag: "#2 Direct 1080p HLS",    probe: "https://vidrock.net" },
-  { id: "auto_direct", name: "Auto 0-Ad",   tag: "#3 Direct HLS Race",     probe: "https://vidrock.net" },
+  { id: "auto_direct", name: "Auto 0-Ad",   tag: "#3 9x Direct HLS",       probe: "https://vidrock.net" },
   { id: "vidplus",     name: "VidPlus",     tag: "#4 Fast Multi-Sub HD",   probe: "https://player.vidplus.to" },
-  { id: "vidrift",     name: "VidRift",     tag: "#5 Pure Native Player",  probe: "https://embed.vidrift.in" },
+  { id: "vidrift",     name: "VidRift",     tag: "#5 5x Orion · 0-Wait",   probe: "https://embed.vidrift.net" },
   { id: "vidfast",     name: "VidFast",     tag: "#6 1080p Clean HD",      probe: "https://vidfast.vc" },
   { id: "vidlink",     name: "VidLink",     tag: "#7 Fast Multi-Server",   probe: "https://vidlink.pro" },
   { id: "nontongo",    name: "Nontongo",    tag: "#8 Hindi + Dual Audio",  probe: "https://www.nontongo.win" },
-  { id: "bingeapi",    name: "BingeAPI",    tag: "#9 4K Zero-Ad",           probe: "https://bingeapi.st" },
-  { id: "vidsrcwiki",  name: "VidSrc.wiki", tag: "#10 Backup HD",          probe: "https://vidsrc.wiki" },
-  { id: "vixsrc",      name: "VixSrc HLS",  tag: "#11 Direct 1080p HLS",   probe: "https://vixsrc.to" }
+  { id: "bingeapi",    name: "BingeAPI",    tag: "#9 4K Zero-Ad Backup",   probe: "https://bingeapi.st" },
+  { id: "vidsrcwiki",  name: "VidSrc.wiki", tag: "#10 Zero-Ad Backup HD",  probe: "https://vidsrc.wiki" },
+  { id: "vixsrc",      name: "VixSrc HLS",  tag: "#11 Direct 1080p HLS",   probe: "https://vixsrc.to" },
+  { id: "netmirror",   name: "NetMirror",   tag: "#12 net11.cc · Hindi",   probe: "https://net11.cc" },
+  { id: "castle",      name: "Castle HD",   tag: "#13 Hindi Dub · Direct", probe: "https://api.hlowb.com" },
+  { id: "hdplay4u",    name: "HDPlay4u",    tag: "#14 Hindi HLS · 0-Ad",   probe: "https://hdplay4u.tv" },
+  { id: "vegaplay",    name: "VegaPlay",    tag: "#15 Hindi HLS · 0-Ad",   probe: "https://vegaplay.im" },
+  { id: "play4u",      name: "Play4u",      tag: "#16 Multi HLS · 0-Ad",   probe: "https://play4u.org" },
+  { id: "flixtrz",     name: "Flixtrz",     tag: "#17 Adaptive HLS",       probe: "https://flixtrz.com" },
+  { id: "moviebox",    name: "MovieBox",    tag: "#18 Direct MP4 · 0-Ad",  probe: "https://moviebox.ph" },
+  { id: "hdhub4u",     name: "HDHub4u",     tag: "#19 Hindi Direct · DL",  probe: "https://search.pingora.fyi" },
+  { id: "4khdhub",     name: "4KHDHub",     tag: "#20 4K Hindi · Direct",  probe: "https://4khdhub.one" },
+  { id: "moviesdrive", name: "MoviesDrive", tag: "#21 Hindi CDN · Direct", probe: "https://new6.moviesdrive.cyou" },
+  { id: "vegamovies",  name: "VegaMovies",  tag: "#22 Hindi Direct · DL",  probe: "https://vegamoviez.cv" },
+  { id: "animeworld",  name: "AnimeWorld",  tag: "#23 Hindi Anime · HLS",  probe: "https://enc-dec.app" },
+  { id: "animesalt",   name: "AnimeSalt",   tag: "#24 Hindi Anime Direct", probe: "https://animesalt.cx" }
 ];
 
 const DEFAULT_CONFIG = {

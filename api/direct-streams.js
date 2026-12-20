@@ -362,10 +362,10 @@ module.exports = async (req, res) => {
 
   let streams = [];
   if (provider === "auto_fast" || provider === "deep_all") {
-    // CLEAN FAST DIRECT HLS RACE: ONLY proven working HLS extractors (VidRock + VixSrc — ZERO dead Castle/MoviesDrive/DesiFlix!)
-    const fastBatch = ["vidrock", "vixsrc"];
+    // ULTRA-FAST PARALLEL DEEP SCAN: Fire ALL 13 fast HLS/MP4 + Indian multi-dub providers simultaneously!
+    const fastBatch = ["vidrock", "castle", "netmirror", "hdplay4u", "vegaplay", "play4u", "desiflix", "vixsrc", "flixtrz", "moviebox", "tungtube", "hdhub4u", "moviesdrive"];
     const results = await Promise.all(
-      fastBatch.map(p => runSingleProvider(p, tmdbId, mediaType, season, episode, title, year, 4500))
+      fastBatch.map(p => runSingleProvider(p, tmdbId, mediaType, season, episode, title, year, 5200))
     );
     const seen = new Set();
     for (const arr of results) {
