@@ -556,44 +556,6 @@
 
   .brand-logo { overflow: hidden; padding: 0 !important; background: #000 !important; }
   .brand-logo-img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: inherit; }
-
-  /* ==================== LIVE COUNT PULSE BAR ==================== */
-  .live-count-strip {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 8px;
-    margin-bottom: 14px;
-  }
-  .lc-pill {
-    background: rgba(4, 11, 19, 0.92);
-    border: 1px solid var(--border);
-    border-radius: 13px;
-    padding: 10px 11px;
-    text-align: left;
-    cursor: pointer;
-    transition: border-color .15s, transform .12s, background .15s;
-  }
-  .lc-pill:hover { border-color: var(--border-hi); transform: translateY(-1px); }
-  .lc-pill.on {
-    background: linear-gradient(145deg, var(--neon-dim), rgba(4,11,19,0.96));
-    border-color: var(--neon);
-    box-shadow: 0 0 16px var(--neon-dim);
-  }
-  .lc-pill small {
-    display: flex; align-items: center; gap: 5px;
-    font-family: var(--mono); font-size: 9.5px; font-weight: 800;
-    color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px;
-  }
-  .lc-pill b {
-    display: block; font-family: var(--mono); font-size: 22px; font-weight: 900;
-    margin-top: 4px; color: #fff; line-height: 1.05;
-  }
-  .lc-pill span {
-    display: block; font-size: 10px; color: var(--muted); margin-top: 2px;
-  }
-  @media (max-width: 1040px) { .live-count-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  @media (max-width: 560px) { .live-count-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-
 </style>
 </head>
 <body>
@@ -691,7 +653,6 @@
         <button class="menu-toggle" onclick="toggleMobileSidebar(true)">&#9776;</button>
         <div class="page-h1" id="pageTitle">// LIVE ONLINE RADAR</div>
         <span class="live-chip" id="sseStatusChip"><span class="live-dot"></span>SSE LIVE</span>
-        <span class="live-chip" id="topLiveCountChip" style="cursor:pointer;background:rgba(0,255,156,0.2);border-color:var(--neon);" onclick="openTab('radar')" title="Live Users Online Now"><span class="live-dot"></span>LIVE: <b id="topLiveCountVal">0</b></span>
       </div>
       <div class="top-btns">
         <div class="theme-dots" title="Switch Hacker Accent">
@@ -709,40 +670,6 @@
 
       <!-- ==================== TAB 1: LIVE ONLINE RADAR (WEBSITE vs iPHONE HOME APP vs ANDROID) ==================== -->
       <section id="tab-radar" class="tab-pane active">
-        <!-- REAL-TIME LIVE COUNT STRIP (1m / 2m / 5m / 10m / 30m / STREAMING NOW) -->
-        <div class="live-count-strip" id="liveCountStrip">
-          <button type="button" class="lc-pill" data-lw="1" onclick="setOnlineWindow(1)">
-            <small><span class="live-dot"></span>LIVE 1M</small>
-            <b style="color:var(--neon);" id="lc_1m">0</b>
-            <span>Active right now</span>
-          </button>
-          <button type="button" class="lc-pill" data-lw="2" onclick="setOnlineWindow(2)">
-            <small>&#9889; LIVE 2M</small>
-            <b style="color:var(--neon);" id="lc_2m">0</b>
-            <span>Last 2 minutes</span>
-          </button>
-          <button type="button" class="lc-pill on" data-lw="5" onclick="setOnlineWindow(5)">
-            <small>&#128225; LIVE 5M</small>
-            <b style="color:var(--cyan);" id="lc_5m">0</b>
-            <span>Default window</span>
-          </button>
-          <button type="button" class="lc-pill" data-lw="10" onclick="setOnlineWindow(10)">
-            <small>&#128337; LIVE 10M</small>
-            <b style="color:var(--amber);" id="lc_10m">0</b>
-            <span>Last 10 minutes</span>
-          </button>
-          <button type="button" class="lc-pill" data-lw="30" onclick="setOnlineWindow(30)">
-            <small>&#128202; LIVE 30M</small>
-            <b style="color:var(--purple);" id="lc_30m">0</b>
-            <span>Last 30 minutes</span>
-          </button>
-          <button type="button" class="lc-pill" onclick="openTab('users');setUserFilter('online')">
-            <small>&#127916; STREAMING</small>
-            <b style="color:#ff7a98;" id="lc_stream">0</b>
-            <span id="lc_24h">0 active in 24h</span>
-          </button>
-        </div>
-
         <div class="kpi-grid">
           <div class="kpi-card" style="--kpi-accent:var(--neon);">
             <div class="kpi-top"><span class="kpi-lbl">TOTAL ONLINE NOW</span><span class="badge neon" id="kpiWindowBadge">5m</span></div>
@@ -799,12 +726,9 @@
             <h2>&#9889; Root Instant Controls</h2>
             <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap;">
               <select class="sel" id="onlineWindowSel" style="width:140px;height:32px;padding:0 10px;font-size:11.5px;" onchange="renderAnalytics()">
-                <option value="1">Online: Last 1m</option>
                 <option value="2">Online: Last 2m</option>
                 <option value="5" selected>Online: Last 5m</option>
-                <option value="10">Online: Last 10m</option>
                 <option value="15">Online: Last 15m</option>
-                <option value="30">Online: Last 30m</option>
                 <option value="60">Online: Last 1h</option>
               </select>
               <span class="badge neon" id="ovLiveSyncTxt">SYNCED</span>
@@ -1009,7 +933,7 @@
             </div>
             <div class="field">
               <label>Click Action / Deep Link URL</label>
-              <input type="url" class="inp" id="bc_url" placeholder="https://hannutv-ios.pages.dev/?play=movie&amp;id=..." />
+              <input type="url" class="inp" id="bc_url" placeholder="https://hannutv-iosn.vercel.app/?play=movie&amp;id=..." />
             </div>
 
             <!-- OneSignal Native Killed-App Lock Screen Push Config -->
@@ -1597,7 +1521,7 @@ const ALL_SERVERS = [
 
 const DEFAULT_CONFIG = {
   adsEnabled: true, bannersEnabled: true, iptvTabAds: false,
-  vercelProxyUrl: "https://hannutv-ios.pages.dev", adDurationSec: 5,
+  vercelProxyUrl: "https://hannutv-iosn.vercel.app", adDurationSec: 5,
   smartlink1: "https://asiafilm.org/4/cd38115c48f65acb2f111de1cdc402e5",
   smartlink2: "https://asiafilm.org/4/4d454525b12b624de4c11ab30df727f9",
   smartlink3: "",
@@ -2011,8 +1935,6 @@ function startUsersRealtimeRadar() {
             state.usersMap[uid][segs[1]] = msg.data;
           }
         }
-        const _sy = document.getElementById("ovLiveSyncTxt");
-        if (_sy) _sy.textContent = "LIVE " + new Date().toLocaleTimeString([], { hour12: false });
         rebuildUsersListAndRender();
       } catch {}
     };
@@ -2119,7 +2041,7 @@ function hydrateAllForms() {
   document.getElementById("cfg_telegramUrl").value = c.telegramUrl || "";
   document.getElementById("cfg_instagramUrl").value = c.instagramUrl || "";
   document.getElementById("cfg_websiteUrl").value = c.websiteUrl || "";
-  document.getElementById("cfg_vercelProxyUrl").value = (c.vercelProxyUrl && !/hannutv-iosn\.vercel\.app/i.test(c.vercelProxyUrl)) ? c.vercelProxyUrl : (location.hostname.endsWith(".pages.dev") ? location.origin : "https://hannutv-ios.pages.dev");
+  document.getElementById("cfg_vercelProxyUrl").value = c.vercelProxyUrl || "";
   document.getElementById("cfg_iptvM3uUrl").value = c.iptvM3uUrl || "";
   document.getElementById("cfg_maintenanceEnabled").checked = Boolean(c.maintenanceEnabled);
   document.getElementById("cfg_maintenanceMsg").value = c.maintenanceMsg || "";
@@ -2261,23 +2183,11 @@ function renderPlatformDonut(counts) {
     </div>`).join("");
 }
 
-function setOnlineWindow(mins) {
-  const sel = document.getElementById("onlineWindowSel");
-  if (sel) sel.value = String(mins);
-  renderAnalytics();
-}
-
 function renderAnalytics() {
   const now = Date.now();
   const winMin = parseInt(document.getElementById("onlineWindowSel")?.value || "5", 10) || 5;
   const winMs = winMin * 60 * 1000;
   document.getElementById("kpiWindowBadge").textContent = winMin + "m";
-  document.querySelectorAll("#liveCountStrip .lc-pill[data-lw]").forEach(b => {
-    b.classList.toggle("on", Number(b.dataset.lw) === winMin);
-  });
-
-  // Compute exact multi-window live counts (1m / 2m / 5m / 10m / 30m / 24h)
-  let live1 = 0, live2 = 0, live5 = 0, live10 = 0, live30 = 0, liveStream = 0;
 
   const counts = { all: state.users.length, online: 0, ad_gate: 0, ios_home: 0, ios_web: 0, android_apk: 0, android_tv: 0, web: 0, push: 0, banned: 0 };
   let sumStaySec = 0, stayedDevices = 0, sumWatchSec = 0, watchingNow = 0;
@@ -2294,14 +2204,7 @@ function renderAnalytics() {
     counts[ch]++;
     if (u._banned) counts.banned++;
     if (u.notifPermission === "granted" || ch === "android_apk" || ch === "android_tv") counts.push++;
-    const _agoMs = now - (Number(u.lastSeen) || 0);
-    if (_agoMs <= 1 * 60 * 1000) live1++;
-    if (_agoMs <= 2 * 60 * 1000) live2++;
-    if (_agoMs <= 5 * 60 * 1000) live5++;
-    if (_agoMs <= 10 * 60 * 1000) live10++;
-    if (_agoMs <= 30 * 60 * 1000) live30++;
-    if (_agoMs <= winMs && u.watchingTitle) liveStream++;
-    if (_agoMs <= 24 * 3600 * 1000) active24++;
+    if ((now - (Number(u.lastSeen) || 0)) <= 24 * 3600 * 1000) active24++;
     const stSec = getUserTotalStaySec(u);
     if (stSec > 0) { sumStaySec += stSec; stayedDevices++; }
     sumWatchSec += getUserWatchSec(u);
@@ -2341,15 +2244,6 @@ function renderAnalytics() {
 
   document.getElementById("navOnlinePill").textContent = counts.online;
   document.getElementById("navUsersPill").textContent = counts.all;
-  const _tlc = document.getElementById("topLiveCountVal"); if (_tlc) _tlc.textContent = String(counts.online);
-  const _s1 = document.getElementById("lc_1m"); if (_s1) _s1.textContent = String(live1);
-  const _s2 = document.getElementById("lc_2m"); if (_s2) _s2.textContent = String(live2);
-  const _s5 = document.getElementById("lc_5m"); if (_s5) _s5.textContent = String(live5);
-  const _s10 = document.getElementById("lc_10m"); if (_s10) _s10.textContent = String(live10);
-  const _s30 = document.getElementById("lc_30m"); if (_s30) _s30.textContent = String(live30);
-  const _sst = document.getElementById("lc_stream"); if (_sst) _sst.textContent = String(liveStream);
-  const _s24 = document.getElementById("lc_24h"); if (_s24) _s24.textContent = `${active24} active 24h · ${counts.all} fleet`;
-  document.title = `(${counts.online} LIVE) HANNUTV // COMMAND CENTER`;
   Object.keys(counts).forEach(k => { const el = document.getElementById("cnt_" + k); if (el) el.textContent = counts[k]; });
 
   // Populate 4 Deep Engagement & Ad-Wait KPIs!
@@ -2695,7 +2589,7 @@ async function searchTmdbForPush() {
         document.getElementById("bc_body").value = `Watch ${title} FREE in Hindi / English HD on HANNUTV.`;
         document.getElementById("bc_image").value = img;
         document.getElementById("bc_btnText").value = "Watch Now";
-        document.getElementById("bc_url").value = `https://hannutv-ios.pages.dev/?play=${isTv?"tv":"movie"}&id=${h.id}`;
+        document.getElementById("bc_url").value = `https://hannutv-iosn.vercel.app/?play=${isTv?"tv":"movie"}&id=${h.id}`;
         box.innerHTML = "";
         updatePushPreview();
         toast(`AUTO-FILLED: ${title}`);
@@ -3202,19 +3096,7 @@ function initAuthenticatedSession() {
   }
   setInterval(() => {
     if (sessionStorage.getItem("htv_admin_ok") === "1") renderAnalytics();
-  }, 3000);
-  setInterval(async () => {
-    if (sessionStorage.getItem("htv_admin_ok") !== "1") return;
-    try {
-      const usr = await fbGet("/analytics/users.json");
-      if (usr && typeof usr === "object") {
-        state.usersMap = usr;
-        const _sy = document.getElementById("ovLiveSyncTxt");
-        if (_sy) _sy.textContent = "LIVE " + new Date().toLocaleTimeString([], { hour12: false });
-        rebuildUsersListAndRender();
-      }
-    } catch {}
-  }, 10000);
+  }, 15000);
 })();
 </script>
 </body>
