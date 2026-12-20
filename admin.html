@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="theme-color" content="#03070B" />
-<title>HANNUTV // CYBER OTT COMMAND CENTER v10.5</title>
+<title>HANNUTV // CYBER OTT COMMAND CENTER v10.0</title>
 <style>
   :root {
     --bg: #03060A;
@@ -554,103 +554,76 @@
   .tl-time { color: var(--cyan); flex-shrink: 0; }
 
 
-  /* ==================== v10.5 DEEP GRAPHS, 24H PEAK TIME, HEATMAP & UNINSTALL TRACKER ==================== */
-  .chart-shell {
-    position: relative;
-    width: 100%;
-    background: linear-gradient(180deg, rgba(3, 8, 15, 0.96), rgba(6, 13, 23, 0.92));
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 14px 12px 10px;
-    overflow: hidden;
-  }
-  .chart-svg { width: 100%; height: auto; display: block; overflow: visible; }
-  .chart-tooltip {
-    position: fixed;
-    z-index: 900;
-    pointer-events: none;
-    background: rgba(4, 11, 19, 0.97);
-    border: 1.5px solid var(--neon);
-    border-radius: 11px;
-    padding: 9px 12px;
-    font-family: var(--mono);
-    font-size: 11px;
-    line-height: 1.55;
-    color: var(--text);
-    box-shadow: 0 0 22px var(--neon-dim), 0 12px 32px rgba(0,0,0,0.85);
-    display: none;
-    min-width: 175px;
-  }
-  .chart-tooltip.show { display: block; }
-  .chart-legend {
-    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
-    font-family: var(--mono); font-size: 11px; color: var(--muted);
-    margin-top: 8px; padding: 0 4px;
-  }
-  .chart-legend span { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; }
-  .chart-legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  .brand-logo { overflow: hidden; padding: 0 !important; background: #000 !important; }
+  .brand-logo-img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: inherit; }
 
-  .peak-strip {
-    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 10px; margin-bottom: 13px;
+  /* ==================== DEEP REAL-TIME LIVE COUNT ENGINE ==================== */
+  .live-count-strip {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 13px;
   }
-  .peak-box {
-    background: rgba(4, 10, 18, 0.92);
+  .lc-pill {
+    background: rgba(4, 11, 19, 0.94);
     border: 1px solid var(--border);
     border-radius: 13px;
-    padding: 11px 12px;
+    padding: 10px 11px;
+    text-align: left;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: border-color .15s, transform .12s, background .15s;
   }
-  .peak-box.hi { border-color: var(--border-hi); background: linear-gradient(145deg, var(--neon-dim), rgba(4,10,18,0.95)); }
-  .peak-box small { display: block; font-family: var(--mono); font-size: 9.8px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
-  .peak-box b { display: block; font-family: var(--mono); font-size: 16px; margin-top: 4px; color: #fff; }
-  .peak-box em { display: block; font-style: normal; font-size: 11px; color: var(--cyan); margin-top: 3px; font-weight: 700; }
-
-  .hm-wrap { overflow-x: auto; padding-bottom: 4px; }
-  .hm-grid {
+  .lc-pill:hover { border-color: var(--border-hi); transform: translateY(-1px); }
+  .lc-pill.on {
+    background: linear-gradient(145deg, var(--neon-dim), rgba(4,11,19,0.96));
+    border-color: var(--neon);
+    box-shadow: 0 0 18px var(--neon-dim);
+  }
+  .lc-pill small {
+    display: flex; align-items: center; gap: 5px;
+    font-family: var(--mono); font-size: 9.5px; font-weight: 800;
+    color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px;
+  }
+  .lc-pill b {
+    display: block; font-family: var(--mono); font-size: 24px; font-weight: 900;
+    margin-top: 4px; color: #fff; line-height: 1.05;
+  }
+  .lc-pill span {
+    display: block; font-size: 10px; color: var(--muted); margin-top: 2px;
+  }
+  .live-pulse-card {
     display: grid;
-    grid-template-columns: 44px repeat(24, minmax(22px, 1fr));
-    gap: 3px;
-    min-width: 640px;
-    align-items: center;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 12px;
+    margin-bottom: 14px;
   }
-  .hm-hdr {
-    font-family: var(--mono); font-size: 9px; color: var(--muted);
-    text-align: center; font-weight: 800; padding-bottom: 3px;
+  .spark-box {
+    background: #030810;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 11px 13px;
   }
-  .hm-day {
-    font-family: var(--mono); font-size: 10.5px; font-weight: 900;
-    color: #b7d7c9; text-align: left; padding-right: 4px;
+  .spark-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; margin-bottom: 8px; flex-wrap: wrap;
+    font-family: var(--mono); font-size: 10.5px; font-weight: 800; color: var(--cyan);
   }
-  .hm-cell {
-    height: 24px; border-radius: 5px;
-    background: rgba(255,255,255,0.04);
-    border: 1px solid rgba(255,255,255,0.04);
-    font-family: var(--mono); font-size: 9px; font-weight: 900;
-    display: flex; align-items: center; justify-content: center;
-    color: rgba(255,255,255,0.85);
-    cursor: pointer; transition: transform .12s, border-color .12s;
+  .spark-svg { width: 100%; height: 68px; display: block; overflow: visible; }
+  .watching-live-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 5px 8px; border-radius: 8px;
+    background: rgba(0,255,156,0.05); border: 1px solid rgba(0,255,156,0.12);
+    margin-bottom: 5px; font-size: 11.5px;
   }
-  .hm-cell:hover { transform: scale(1.14); border-color: #fff; z-index: 4; }
-
-  .ret-funnel {
-    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 10px; margin-bottom: 13px;
-  }
-  .ret-step {
-    background: #040910; border: 1px solid var(--border);
-    border-radius: 12px; padding: 11px 12px; position: relative;
-  }
-  .ret-step small { display: block; font-family: var(--mono); font-size: 9.5px; color: var(--muted); text-transform: uppercase; }
-  .ret-step b { display: block; font-family: var(--mono); font-size: 22px; margin-top: 4px; }
-  .ret-step .bar-track { margin-top: 7px; }
-
-  .uninst-chip-row { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
-
+  .watching-live-row:last-child { margin-bottom: 0; }
   @media (max-width: 1040px) {
-    .peak-strip, .ret-funnel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .live-count-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .live-pulse-card { grid-template-columns: 1fr; }
   }
-  @media (max-width: 600px) {
-    .peak-strip, .ret-funnel { grid-template-columns: 1fr; }
+  @media (max-width: 560px) {
+    .live-count-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 
 </style>
@@ -664,14 +637,11 @@
 <div class="pin-gate" id="pinGate">
   <div class="pin-card">
     <div class="brand-logo" style="width:58px;height:58px;border-radius:16px;">
-      <svg width="30" height="30" viewBox="0 0 108 108">
-        <path d="M22 20H40V45H68V20H86V88H68V61H40V88H22Z" fill="#00FF9C"/>
-        <path d="M47 41V67L67 54Z" fill="#FFFFFF"/>
-      </svg>
+      <img src="./icon-192.png" alt="HANNUTV" class="brand-logo-img" />
     </div>
     <div>
       <div class="brand-title" style="font-size:21px;">HANNU<span>TV</span> // ROOT</div>
-      <div class="brand-sub">CYBER OTT COMMAND CENTER v10.5</div>
+      <div class="brand-sub">CYBER OTT COMMAND CENTER v10.0</div>
     </div>
     <div class="term-boot">
       &gt; DB: hannutv-54545-rtdb [READY]<br/>
@@ -691,14 +661,11 @@
   <aside class="sidebar" id="sidebar">
     <div class="brand-head">
       <div class="brand-logo">
-        <svg width="22" height="22" viewBox="0 0 108 108">
-          <path d="M22 20H40V45H68V20H86V88H68V61H40V88H22Z" fill="#00FF9C"/>
-          <path d="M47 41V67L67 54Z" fill="#FFFFFF"/>
-        </svg>
+        <img src="./icon-192.png" alt="HANNUTV" class="brand-logo-img" />
       </div>
       <div>
         <div class="brand-title">HANNU<span>TV</span></div>
-        <div class="brand-sub">ROOT // v10.5 CYBER</div>
+        <div class="brand-sub">ROOT // v10.0 CYBER</div>
       </div>
     </div>
 
@@ -706,10 +673,6 @@
     <button class="nav-item on" data-tab="radar" onclick="openTab('radar')">
       <span class="nav-ico">&#128225;</span> Live Online Radar
       <span class="nav-pill" id="navOnlinePill">0</span>
-    </button>
-    <button class="nav-item" data-tab="analytics" onclick="openTab('analytics')">
-      <span class="nav-ico">&#128202;</span> Graphs &amp; Uninstalls
-      <span class="nav-pill red" id="navUninstPill">0</span>
     </button>
     <button class="nav-item" data-tab="users" onclick="openTab('users')">
       <span class="nav-ico">&#128101;</span> Fleet &amp; Device Ban
@@ -721,8 +684,8 @@
 
     <div class="nav-grp">// SYSTEM &amp; STREAMS</div>
     <button class="nav-item" data-tab="servers" onclick="openTab('servers')">
-      <span class="nav-ico">&#9889;</span> Kill-Switch &amp; 11 Servers
-      <span class="nav-pill" id="navSrvPill">11/11</span>
+      <span class="nav-ico">&#9889;</span> Kill-Switch &amp; 24 Servers
+      <span class="nav-pill" id="navSrvPill">24/24</span>
     </button>
     <button class="nav-item" data-tab="config" onclick="openTab('config')">
       <span class="nav-ico">&#128176;</span> Ad Timer, Ads &amp; Revenue
@@ -760,6 +723,8 @@
         <button class="menu-toggle" onclick="toggleMobileSidebar(true)">&#9776;</button>
         <div class="page-h1" id="pageTitle">// LIVE ONLINE RADAR</div>
         <span class="live-chip" id="sseStatusChip"><span class="live-dot"></span>SSE LIVE</span>
+        <span class="live-chip" id="topLiveCountChip" style="cursor:pointer;background:rgba(0,255,156,0.2);border-color:var(--neon);" onclick="openTab('radar')" title="Real-Time Live Users Online"><span class="live-dot"></span>LIVE: <b id="topLiveCountVal">0</b></span>
+        <span class="live-chip" id="topStreamChip" style="cursor:pointer;background:rgba(0,229,255,0.14);border-color:rgba(0,229,255,0.45);color:var(--cyan);" onclick="openTab('users');setUserFilter('online')" title="Actively Streaming Right Now">&#9654; <b id="topStreamVal">0</b></span>
       </div>
       <div class="top-btns">
         <div class="theme-dots" title="Switch Hacker Accent">
@@ -777,6 +742,64 @@
 
       <!-- ==================== TAB 1: LIVE ONLINE RADAR (WEBSITE vs iPHONE HOME APP vs ANDROID) ==================== -->
       <section id="tab-radar" class="tab-pane active">
+        <!-- DEEP REAL-TIME LIVE COUNT STRIP (30s / 1m / 5m / 15m / 30m / STREAMING NOW) -->
+        <div class="live-count-strip" id="liveCountStrip">
+          <button type="button" class="lc-pill" data-lw="0.5" onclick="setOnlineWindow(0.5)">
+            <small><span class="live-dot"></span>LIVE 30S</small>
+            <b style="color:var(--neon);" id="lc_30s">0</b>
+            <span>Exact right now</span>
+          </button>
+          <button type="button" class="lc-pill" data-lw="1" onclick="setOnlineWindow(1)">
+            <small>&#9889; LIVE 1M</small>
+            <b style="color:var(--neon);" id="lc_1m">0</b>
+            <span>Last 60 seconds</span>
+          </button>
+          <button type="button" class="lc-pill on" data-lw="5" onclick="setOnlineWindow(5)">
+            <small>&#128225; LIVE 5M</small>
+            <b style="color:var(--cyan);" id="lc_5m">0</b>
+            <span>Default window</span>
+          </button>
+          <button type="button" class="lc-pill" data-lw="15" onclick="setOnlineWindow(15)">
+            <small>&#128337; LIVE 15M</small>
+            <b style="color:var(--amber);" id="lc_15m">0</b>
+            <span>Last 15 minutes</span>
+          </button>
+          <button type="button" class="lc-pill" data-lw="30" onclick="setOnlineWindow(30)">
+            <small>&#128202; LIVE 30M</small>
+            <b style="color:var(--purple);" id="lc_30m">0</b>
+            <span>GA4 Realtime view</span>
+          </button>
+          <button type="button" class="lc-pill" onclick="openTab('users');setUserFilter('online')">
+            <small>&#127916; WATCHING</small>
+            <b style="color:#ff7a98;" id="lc_stream">0</b>
+            <span id="lc_24h">0 active 24h</span>
+          </button>
+        </div>
+
+        <!-- LIVE CONCURRENT PULSE SPARKLINE & NOW STREAMING TITLES -->
+        <div class="live-pulse-card">
+          <div class="spark-box">
+            <div class="spark-head">
+              <span>&#9889; LIVE CONCURRENT PULSE (REAL-TIME)</span>
+              <span style="color:var(--neon);" id="lcPeakSession">PEAK: 0</span>
+            </div>
+            <svg class="spark-svg" id="liveSparkSvg" viewBox="0 0 420 68"></svg>
+            <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:6px;font-family:var(--mono);font-size:10px;color:var(--muted);">
+              <span id="lcPlatSplitTxt">iPhone: 0 · Web: 0 · Android: 0 · TV: 0</span>
+              <span style="color:var(--cyan);" id="lcEdgeHostBadge">EDGE: CLOUDFLARE READY</span>
+            </div>
+          </div>
+          <div class="spark-box">
+            <div class="spark-head">
+              <span>&#127916; NOW STREAMING LIVE</span>
+              <span style="color:var(--amber);" id="lcStreamCntBadge">0 PLAYING</span>
+            </div>
+            <div id="liveWatchingNowBox" style="max-height:92px;overflow-y:auto;">
+              <div style="color:var(--muted);font-family:var(--mono);font-size:11px;padding:12px 4px;">Waiting for live streams...</div>
+            </div>
+          </div>
+        </div>
+
         <div class="kpi-grid">
           <div class="kpi-card" style="--kpi-accent:var(--neon);">
             <div class="kpi-top"><span class="kpi-lbl">TOTAL ONLINE NOW</span><span class="badge neon" id="kpiWindowBadge">5m</span></div>
@@ -833,9 +856,12 @@
             <h2>&#9889; Root Instant Controls</h2>
             <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap;">
               <select class="sel" id="onlineWindowSel" style="width:140px;height:32px;padding:0 10px;font-size:11.5px;" onchange="renderAnalytics()">
+                <option value="0.5">Online: Last 30s</option>
+                <option value="1">Online: Last 1m</option>
                 <option value="2">Online: Last 2m</option>
                 <option value="5" selected>Online: Last 5m</option>
                 <option value="15">Online: Last 15m</option>
+                <option value="30">Online: Last 30m</option>
                 <option value="60">Online: Last 1h</option>
               </select>
               <span class="badge neon" id="ovLiveSyncTxt">SYNCED</span>
@@ -895,36 +921,6 @@
           </div>
         </div>
 
-        <!-- QUICK GROWTH, PEAK HOUR & UNINSTALL SNAPSHOT (TAP TO OPEN FULL GRAPHS) -->
-        <div class="card cyan" style="cursor:pointer;" onclick="openTab('analytics')">
-          <div class="card-head" style="margin-bottom:9px;">
-            <h2>&#128202; Deep Growth, Peak Time &amp; Uninstall Snapshot (Android + iPhone)</h2>
-            <button class="btn btn-sm btn-neon" onclick="event.stopPropagation();openTab('analytics')">Open Full Graphs &#8594;</button>
-          </div>
-          <div class="peak-strip" style="margin-bottom:0;">
-            <div class="peak-box" style="border-color:rgba(255,42,95,0.42);">
-              <small>&#128465; App Uninstalls (Est.)</small>
-              <b style="color:var(--red);" id="ovUninstTotal">0</b>
-              <em style="color:#ff8fa8;" id="ovUninstSplit">Android: 0 · iPhone: 0</em>
-            </div>
-            <div class="peak-box hi">
-              <small>&#9200; Peak Active Hour (24h)</small>
-              <b style="color:var(--neon);" id="ovPeakHour">--</b>
-              <em id="ovPeakHourSplit">Android: -- · iPhone: --</em>
-            </div>
-            <div class="peak-box">
-              <small>&#128293; Highest Traffic Day</small>
-              <b style="color:var(--cyan);" id="ovPeakDay">--</b>
-              <em id="ovPeakDaySub">0 users peak</em>
-            </div>
-            <div class="peak-box">
-              <small>&#128197; Peak Week / Month</small>
-              <b style="color:var(--amber);" id="ovPeakWeekMonth">--</b>
-              <em id="ovPeakMonthSub">Tap for interactive charts</em>
-            </div>
-          </div>
-        </div>
-
         <!-- ANALYTICS BREAKDOWN -->
         <div class="grid-3">
           <div class="card">
@@ -943,210 +939,6 @@
             <div id="versionBars"></div>
           </div>
         </div>
-      </section>
-
-
-      <!-- ==================== TAB 1B: DEEP GROWTH GRAPHS, 24H PEAK TIME & UNINSTALL INTELLIGENCE ==================== -->
-      <section id="tab-analytics" class="tab-pane">
-
-        <!-- TOP FILTER BAR: PLATFORM + UNINSTALL WINDOW -->
-        <div class="card neon" style="padding:13px 15px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-            <div class="pill-bar" id="graphPlatformPills" style="margin-bottom:0;">
-              <button class="filter-pill on" data-gp="all" onclick="setGraphPlatform('all')">&#127757; ALL (Android + iPhone + Web)</button>
-              <button class="filter-pill" data-gp="compare" onclick="setGraphPlatform('compare')">&#9878; Android vs iPhone</button>
-              <button class="filter-pill" data-gp="android" onclick="setGraphPlatform('android')">&#129302; Android Only</button>
-              <button class="filter-pill" data-gp="iphone" onclick="setGraphPlatform('iphone')">&#63743; iPhone Only</button>
-              <button class="filter-pill" data-gp="web" onclick="setGraphPlatform('web')">&#127760; Website Only</button>
-            </div>
-            <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
-              <select class="sel" id="uninstDaysSel" style="width:175px;height:33px;padding:0 10px;font-size:11.5px;" onchange="renderDeepGraphsAndUninstalls()">
-                <option value="7">Uninstall Rule: 7d Inactive</option>
-                <option value="14" selected>Uninstall Rule: 14d Inactive</option>
-                <option value="30">Uninstall Rule: 30d Inactive</option>
-              </select>
-              <button class="btn btn-sm btn-cyan" onclick="syncOneSignalUninstalls()" title="Check unsubscribed/uninstalled devices via OneSignal">&#128225; OneSignal Check</button>
-              <button class="btn btn-sm btn-ghost" onclick="exportUninstallCsv()">&#128196; Export CSV</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- 4 MASTER PEAK & UNINSTALL KPI CARDS -->
-        <div class="kpi-grid">
-          <div class="kpi-card" style="--kpi-accent:var(--red);">
-            <div class="kpi-top"><span class="kpi-lbl">TOTAL UNINSTALLED</span><span class="badge red" id="gaUninstRateBadge">0%</span></div>
-            <div class="kpi-val" style="color:var(--red);" id="gaUninstTotal">0</div>
-            <div class="kpi-sub" id="gaUninstBreakdown">Android: 0 · iPhone: 0 · Verified: 0</div>
-          </div>
-          <div class="kpi-card" style="--kpi-accent:var(--neon);">
-            <div class="kpi-top"><span class="kpi-lbl">PEAK DAY (MAX USERS)</span><span class="badge neon" id="gaPeakDayVal">0</span></div>
-            <div class="kpi-val" style="color:var(--neon);font-size:22px;" id="gaPeakDayDate">--</div>
-            <div class="kpi-sub" id="gaPeakDaySplit">Android: 0 · iPhone: 0 · Web: 0</div>
-          </div>
-          <div class="kpi-card" style="--kpi-accent:var(--cyan);">
-            <div class="kpi-top"><span class="kpi-lbl">PEAK WEEK &amp; MONTH</span><span class="badge cyan" id="gaPeakWeekVal">0</span></div>
-            <div class="kpi-val" style="color:var(--cyan);font-size:21px;" id="gaPeakWeekLbl">--</div>
-            <div class="kpi-sub" id="gaPeakMonthLbl">Best Month: --</div>
-          </div>
-          <div class="kpi-card" style="--kpi-accent:var(--amber);">
-            <div class="kpi-top"><span class="kpi-lbl">PEAK ACTIVE HOUR (24H)</span><span class="badge amber" id="gaPeakHourCnt">0</span></div>
-            <div class="kpi-val" style="color:var(--amber);font-size:22px;" id="gaPeakHourLbl">--</div>
-            <div class="kpi-sub" id="gaPeakHourPlatforms">Android: -- · iPhone: --</div>
-          </div>
-        </div>
-
-        <!-- MAIN INTERACTIVE GROWTH GRAPH: DAY / WEEK / MONTH / INSTALLS VS UNINSTALLS -->
-        <div class="card neon">
-          <div class="card-head">
-            <h2 id="mainGraphTitle">&#128200; User Growth Graph — Daily Peak (Android + iPhone)</h2>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-              <button class="filter-pill on" data-gm="daily" onclick="setGraphMode('daily')">&#128197; Daily</button>
-              <button class="filter-pill" data-gm="weekly" onclick="setGraphMode('weekly')">&#128198; Weekly</button>
-              <button class="filter-pill" data-gm="monthly" onclick="setGraphMode('monthly')">&#128467; Monthly</button>
-              <button class="filter-pill" data-gm="churn" onclick="setGraphMode('churn')">&#128201; Installs vs Uninstalls</button>
-              <select class="sel" id="graphRangeSel" style="width:128px;height:31px;padding:0 9px;font-size:11px;" onchange="renderMainGrowthGraph()">
-                <option value="14">Last 14 Days</option>
-                <option value="30" selected>Last 30 Days</option>
-                <option value="60">Last 60 Days</option>
-                <option value="90">Last 90 Days</option>
-              </select>
-            </div>
-          </div>
-          <p class="card-desc" id="mainGraphDesc">Hover ya tap kisi bhi bar/point par karo exact Android, iPhone, Website, New Installs aur Uninstalls dekhne ke liye. Golden star (★) sabse highest traffic din/week/month dikhata hai.</p>
-          <div class="chart-shell">
-            <svg class="chart-svg" id="mainGrowthSvg" viewBox="0 0 920 285"></svg>
-            <div class="chart-legend" id="mainGrowthLegend"></div>
-          </div>
-        </div>
-
-        <!-- 24-HOUR PEAK ACTIVE TIME GRAPH (ANDROID vs iPHONE SIDE-BY-SIDE!) -->
-        <div class="card cyan">
-          <div class="card-head">
-            <h2>&#9200; 24-Hour Peak Active Time (00:00 – 23:00 · Android vs iPhone)</h2>
-            <span class="badge cyan" id="hourlySourceBadge">LIVE + TELEMETRY BUCKETS</span>
-          </div>
-          <div class="peak-strip">
-            <div class="peak-box hi">
-              <small>&#127757; Overall Peak Time</small>
-              <b style="color:var(--neon);" id="hrPeakAll">--</b>
-              <em id="hrPeakAllSub">0 active pings</em>
-            </div>
-            <div class="peak-box">
-              <small>&#129302; Android Peak Time</small>
-              <b style="color:#00FF9C;" id="hrPeakAnd">--</b>
-              <em id="hrPeakAndSub">APK + Android TV</em>
-            </div>
-            <div class="peak-box">
-              <small>&#63743; iPhone Peak Time</small>
-              <b style="color:#00E5FF;" id="hrPeakIos">--</b>
-              <em id="hrPeakIosSub">Home App + Safari</em>
-            </div>
-            <div class="peak-box">
-              <small>&#128293; Busiest Day of Week</small>
-              <b style="color:var(--amber);" id="hrPeakDow">--</b>
-              <em id="hrPeakDowSub">Best time to send push</em>
-            </div>
-          </div>
-          <div class="chart-shell">
-            <svg class="chart-svg" id="hourlyPeakSvg" viewBox="0 0 920 255"></svg>
-            <div class="chart-legend">
-              <span><i style="background:#00FF9C;"></i>Android (APK + TV)</span>
-              <span><i style="background:#00E5FF;"></i>iPhone (Home App + Safari)</span>
-              <span><i style="background:#FFB800;"></i>Website Browser</span>
-              <span style="margin-left:auto;color:var(--neon);" id="hrTop3Txt">Top Hours: --</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- 7x24 DAY-OF-WEEK x HOUR ACTIVITY HEATMAP -->
-        <div class="card">
-          <div class="card-head">
-            <h2>&#128293; 7&times;24 Weekly Activity Heatmap (Mon–Sun &times; Every Hour)</h2>
-            <span class="badge neon" id="hmPeakCellBadge">PEAK SLOT: --</span>
-          </div>
-          <p class="card-desc">Har box ek exact <b>Din + Ghanta</b> dikhata hai. Bright green = sabse zyada Android + iPhone users us time online hote hain — push notification bhejne ka best time!</p>
-          <div class="hm-wrap">
-            <div class="hm-grid" id="weeklyHeatmapGrid"></div>
-          </div>
-        </div>
-
-        <!-- UNINSTALL & RETENTION INTELLIGENCE CENTER (ANDROID + iPHONE SEPARATE!) -->
-        <div class="card danger">
-          <div class="card-head">
-            <h2>&#128465; App Uninstall &amp; Retention Intelligence (Android APK + iPhone Home App)</h2>
-            <div class="uninst-chip-row">
-              <span class="badge neon" id="retRateBadge">RETENTION: 0%</span>
-              <span class="badge red" id="uninstVerBadge">VERIFIED: 0</span>
-            </div>
-          </div>
-          <p class="card-desc">Kyunki Android APK (outside Play Store) aur iPhone Home App me OS direct uninstall signal nahi deta, ye engine <b>3 real signals</b> combine karta hai: (1) Explicit <code>/analytics/uninstalls</code> &amp; OneSignal Unsubscribed tokens, (2) Inactive &ge; selected days, aur (3) 1-Session Bounce drop-offs.</p>
-
-          <!-- Retention Funnel -->
-          <div class="ret-funnel">
-            <div class="ret-step">
-              <small>Total Tracked Installs</small>
-              <b style="color:#fff;" id="fnTotal">0</b>
-              <div class="bar-track"><div class="bar-fill" style="width:100%;"></div></div>
-            </div>
-            <div class="ret-step">
-              <small>Active / Retained (Healthy)</small>
-              <b style="color:var(--neon);" id="fnRetained">0</b>
-              <div class="bar-track"><div class="bar-fill" id="fnRetBar" style="width:0%;"></div></div>
-            </div>
-            <div class="ret-step">
-              <small>At-Risk (3d–Threshold Inactive)</small>
-              <b style="color:var(--amber);" id="fnAtRisk">0</b>
-              <div class="bar-track"><div class="bar-fill" id="fnRiskBar" style="width:0%;background:var(--amber);"></div></div>
-            </div>
-            <div class="ret-step" style="border-color:rgba(255,42,95,0.45);">
-              <small>Uninstalled / Churned</small>
-              <b style="color:var(--red);" id="fnUninstalled">0</b>
-              <div class="bar-track"><div class="bar-fill" id="fnUninstBar" style="width:0%;background:var(--red);"></div></div>
-            </div>
-          </div>
-
-          <!-- Platform-Wise Uninstall Split (Android vs iPhone vs TV vs Web) -->
-          <div class="grid-2" style="margin-bottom:13px;">
-            <div style="background:#040910;border:1px solid var(--border);border-radius:13px;padding:13px;">
-              <div style="font-family:var(--mono);font-size:11px;font-weight:900;color:var(--cyan);margin-bottom:10px;">PLATFORM-WISE UNINSTALL &amp; RETENTION SPLIT</div>
-              <div id="uninstPlatformBars"></div>
-            </div>
-            <div style="background:#040910;border:1px solid var(--border);border-radius:13px;padding:13px;">
-              <div style="font-family:var(--mono);font-size:11px;font-weight:900;color:var(--amber);margin-bottom:10px;">UNINSTALL REASONS / CHURN SIGNALS</div>
-              <div id="uninstSignalBars"></div>
-            </div>
-          </div>
-
-          <!-- Uninstalled / At-Risk Devices Table -->
-          <div class="pill-bar" id="uninstTableFilterPills">
-            <button class="filter-pill on" data-uf2="all_uninst" onclick="setUninstTableFilter('all_uninst')">ALL UNINSTALLED (<span id="uc_all">0</span>)</button>
-            <button class="filter-pill" data-uf2="android" onclick="setUninstTableFilter('android')">&#129302; ANDROID UNINSTALLED (<span id="uc_and">0</span>)</button>
-            <button class="filter-pill" data-uf2="iphone" onclick="setUninstTableFilter('iphone')">&#63743; iPHONE UNINSTALLED (<span id="uc_ios">0</span>)</button>
-            <button class="filter-pill" data-uf2="verified" onclick="setUninstTableFilter('verified')">&#9989; VERIFIED UNINSTALL (<span id="uc_ver">0</span>)</button>
-            <button class="filter-pill" data-uf2="atrisk" onclick="setUninstTableFilter('atrisk')">&#9888; AT-RISK (<span id="uc_risk">0</span>)</button>
-          </div>
-          <div class="tbl-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Status</th>
-                  <th>Platform</th>
-                  <th>Device / Version</th>
-                  <th>Sessions &amp; Stay</th>
-                  <th>Last Movie / Series</th>
-                  <th>Location</th>
-                  <th>Installed On</th>
-                  <th>Gone Since</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody id="uninstTbody">
-                <tr><td colspan="9" style="text-align:center;color:var(--muted);padding:20px;">Analyzing uninstalls...</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
       </section>
 
       <!-- ==================== TAB 2: FLEET USERS & REMOTE DEVICE BAN ==================== -->
@@ -1274,7 +1066,7 @@
             </div>
             <div class="field">
               <label>Click Action / Deep Link URL</label>
-              <input type="url" class="inp" id="bc_url" placeholder="https://hannutv-iosn.vercel.app/?play=movie&amp;id=..." />
+              <input type="url" class="inp" id="bc_url" placeholder="https://hannutv-ios.pages.dev/?play=movie&amp;id=..." />
             </div>
 
             <!-- OneSignal Native Killed-App Lock Screen Push Config -->
@@ -1459,7 +1251,7 @@
         <!-- Security: Private DNS Guard + Geo-Block -->
         <div class="card cyan">
           <div class="card-head"><h2>&#128737; Security Shield, Geo-Rules &amp; Sponsor Stay</h2></div>
-          <div class="grid-2">
+          <div class="grid-3">
             <div class="toggle-row">
               <div><b>Private DNS / AdGuard Hard-Lock</b><small>Blocks AdGuard/NextDNS/Brave/AdBlock (UAE ISP safe)</small></div>
               <label class="sw"><input type="checkbox" id="ic_dnsGuardOn" checked /><span class="sw-track"></span></label>
@@ -1467,6 +1259,10 @@
             <div class="toggle-row">
               <div><b>iPhone Notification Access Banner</b><small>Prompts Home Screen users to enable Shade Push</small></div>
               <label class="sw"><input type="checkbox" id="ic_notifPromptEnabled" checked /><span class="sw-track"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div><b>Global Sandbox Lock (Keep OFF for No Sandbox Error)</b><small>Real browser-level popup blocker on all video servers (blocks .cfd / betting popups 100%)</small></div>
+              <label class="sw"><input type="checkbox" id="ic_globalPopupSandbox" /><span class="sw-track"></span></label>
             </div>
           </div>
           <div class="grid-3">
@@ -1479,9 +1275,9 @@
         <!-- All 16 Video Servers + Live Latency Health Monitor -->
         <div class="card">
           <div class="card-head">
-            <h2>&#127909; 11-Server v10.5 Health Monitor &amp; Master Switches</h2>
+            <h2>&#127909; 24-Server v10.0 Preload + Mute/Unmute + Rotate Fix Monitor &amp; Master Switches</h2>
             <div style="display:flex;gap:7px;flex-wrap:wrap;">
-              <button class="btn btn-sm btn-cyan" id="pingAllSrvBtn" onclick="pingAllServersHealth()">&#128225; Ping All 11 Servers</button>
+              <button class="btn btn-sm btn-cyan" id="pingAllSrvBtn" onclick="pingAllServersHealth()">&#128225; Ping All 24 Servers</button>
               <button class="btn btn-sm btn-neon" onclick="setAllServersState(true)">Enable All</button>
               <button class="btn btn-sm btn-danger" onclick="setAllServersState(false)">Disable All</button>
             </div>
@@ -1619,7 +1415,7 @@
           </div>
           <div class="grid-3">
             <div class="field"><label>Website / APK Blog URL</label><input type="url" class="inp" id="cfg_websiteUrl" /></div>
-            <div class="field"><label>Vercel Jio/Airtel Proxy URL</label><input type="url" class="inp" id="cfg_vercelProxyUrl" /></div>
+            <div class="field"><label>Cloudflare / Proxy URL (Jio/Airtel Bypass)</label><input type="url" class="inp" id="cfg_vercelProxyUrl" /></div>
             <div class="field"><label>IPTV M3U Playlist URL</label><input type="url" class="inp" id="cfg_iptvM3uUrl" /></div>
           </div>
           <div class="toggle-row">
@@ -1798,8 +1594,6 @@
               <option value="/website">/website</option>
               <option value="/requests">/requests</option>
               <option value="/cloudcast/tvs">/cloudcast/tvs</option>
-              <option value="/analytics/activity">/analytics/activity</option>
-              <option value="/analytics/uninstalls">/analytics/uninstalls</option>
             </select>
             <button class="btn btn-cyan btn-sm" style="height:38px;" onclick="loadRawDbNode()">Fetch JSON</button>
             <button class="btn btn-danger btn-sm" style="height:38px;" onclick="writeRawDbNode()">Write PUT JSON</button>
@@ -1823,7 +1617,6 @@
   </div>
 </div>
 
-<div class="chart-tooltip" id="chartTooltip"></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -1833,22 +1626,35 @@ const TMDB_IMG = "https://image.tmdb.org/t/p/";
 const TMDB_TOKEN = "eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiIzZDJkOTExNmM5ZGU3MjA5ZWUyNzdiYjhjYzlhZWVkOCIsIm5iZiI6MTc5MDI2OTE4NC42MjksInN1YiI6IjZhYjU1NzAwNzZiMTg1ODU3MGFjNDM4NSIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.xZJX8fowhVhVJsgl-5wOW6Y7ZfUr9Zu_Ey1qMkhnPd0";
 
 const ALL_SERVERS = [
-  { id: "vidbolt",     name: "VidBolt",     tag: "#1 Fast · Multi-Dub",    probe: "https://vidbolt.st" },
+  { id: "vidbolt",     name: "VidBolt",     tag: "#1 Fast 2s · Hindi",     probe: "https://vidbolt.pro" },
   { id: "vidrock",     name: "VidRock",     tag: "#2 Direct 1080p HLS",    probe: "https://vidrock.net" },
-  { id: "auto_direct", name: "Auto 0-Ad",   tag: "#3 Direct HLS Race",     probe: "https://vidrock.net" },
+  { id: "auto_direct", name: "Auto 0-Ad",   tag: "#3 9x Direct HLS",       probe: "https://vidrock.net" },
   { id: "vidplus",     name: "VidPlus",     tag: "#4 Fast Multi-Sub HD",   probe: "https://player.vidplus.to" },
-  { id: "vidrift",     name: "VidRift",     tag: "#5 Pure Native Player",  probe: "https://embed.vidrift.in" },
+  { id: "vidrift",     name: "VidRift",     tag: "#5 5x Orion · 0-Wait",   probe: "https://embed.vidrift.net" },
   { id: "vidfast",     name: "VidFast",     tag: "#6 1080p Clean HD",      probe: "https://vidfast.vc" },
   { id: "vidlink",     name: "VidLink",     tag: "#7 Fast Multi-Server",   probe: "https://vidlink.pro" },
   { id: "nontongo",    name: "Nontongo",    tag: "#8 Hindi + Dual Audio",  probe: "https://www.nontongo.win" },
-  { id: "bingeapi",    name: "BingeAPI",    tag: "#9 4K Zero-Ad",           probe: "https://bingeapi.st" },
-  { id: "vidsrcwiki",  name: "VidSrc.wiki", tag: "#10 Backup HD",          probe: "https://vidsrc.wiki" },
-  { id: "vixsrc",      name: "VixSrc HLS",  tag: "#11 Direct 1080p HLS",   probe: "https://vixsrc.to" }
+  { id: "bingeapi",    name: "BingeAPI",    tag: "#9 4K Zero-Ad Backup",   probe: "https://bingeapi.st" },
+  { id: "vidsrcwiki",  name: "VidSrc.wiki", tag: "#10 Zero-Ad Backup HD",  probe: "https://vidsrc.wiki" },
+  { id: "vixsrc",      name: "VixSrc HLS",  tag: "#11 Direct 1080p HLS",   probe: "https://vixsrc.to" },
+  { id: "netmirror",   name: "NetMirror",   tag: "#12 net11.cc · Hindi",   probe: "https://net11.cc" },
+  { id: "castle",      name: "Castle HD",   tag: "#13 Hindi Dub · Direct", probe: "https://api.hlowb.com" },
+  { id: "hdplay4u",    name: "HDPlay4u",    tag: "#14 Hindi HLS · 0-Ad",   probe: "https://hdplay4u.tv" },
+  { id: "vegaplay",    name: "VegaPlay",    tag: "#15 Hindi HLS · 0-Ad",   probe: "https://vegaplay.im" },
+  { id: "play4u",      name: "Play4u",      tag: "#16 Multi HLS · 0-Ad",   probe: "https://play4u.org" },
+  { id: "flixtrz",     name: "Flixtrz",     tag: "#17 Adaptive HLS",       probe: "https://flixtrz.com" },
+  { id: "moviebox",    name: "MovieBox",    tag: "#18 Direct MP4 · 0-Ad",  probe: "https://moviebox.ph" },
+  { id: "hdhub4u",     name: "HDHub4u",     tag: "#19 Hindi Direct · DL",  probe: "https://search.pingora.fyi" },
+  { id: "4khdhub",     name: "4KHDHub",     tag: "#20 4K Hindi · Direct",  probe: "https://4khdhub.one" },
+  { id: "moviesdrive", name: "MoviesDrive", tag: "#21 Hindi CDN · Direct", probe: "https://new6.moviesdrive.cyou" },
+  { id: "vegamovies",  name: "VegaMovies",  tag: "#22 Hindi Direct · DL",  probe: "https://vegamoviez.cv" },
+  { id: "animeworld",  name: "AnimeWorld",  tag: "#23 Hindi Anime · HLS",  probe: "https://enc-dec.app" },
+  { id: "animesalt",   name: "AnimeSalt",   tag: "#24 Hindi Anime Direct", probe: "https://animesalt.cx" }
 ];
 
 const DEFAULT_CONFIG = {
   adsEnabled: true, bannersEnabled: true, iptvTabAds: false,
-  vercelProxyUrl: "https://hannutv-iosn.vercel.app", adDurationSec: 5,
+  vercelProxyUrl: "https://hannutv-ios.pages.dev", adDurationSec: 5,
   smartlink1: "https://asiafilm.org/4/cd38115c48f65acb2f111de1cdc402e5",
   smartlink2: "https://asiafilm.org/4/4d454525b12b624de4c11ab30df727f9",
   smartlink3: "",
@@ -1872,7 +1678,7 @@ const DEFAULT_IOS_CTRL = {
   allowRefresh: true, stopAllServers: false,
   serversPausedMsg: "Video servers are temporarily paused for an update.",
   disabledServers: {}, defaultServer: "vidbolt",
-  sponsorStaySec: 10, adCooldownMin: 0, adGateMode: "sponsor", adEarlyResetStrict: true, adSupportCardEnabled: true, adGateCustomHeading: "", adGateCustomSub: "", notifPromptEnabled: true, disableDnsDetector: false,
+  sponsorStaySec: 10, adCooldownMin: 0, adGateMode: "sponsor", adEarlyResetStrict: true, adSupportCardEnabled: true, adGateCustomHeading: "", adGateCustomSub: "", globalPopupSandbox: false, notifPromptEnabled: true, disableDnsDetector: false,
   blockedCountries: "", updatedAt: 0
 };
 
@@ -1888,8 +1694,6 @@ let state = {
   users: [],
   requests: {},
   cloudTvs: {},
-  activityMap: {},
-  uninstallsMap: {},
   serverHealth: {}
 };
 
@@ -2206,10 +2010,9 @@ async function fbDelete(path) {
 // ==================== NAVIGATION ====================
 const TAB_TITLES = {
   radar: "// LIVE ONLINE RADAR",
-  analytics: "// DEEP GRAPHS, PEAK TIME & UNINSTALLS",
   users: "// FLEET & DEVICE BAN",
   notify: "// OS SHADE PUSH BLAST",
-  servers: "// KILL-SWITCH & 11 SERVERS",
+  servers: "// KILL-SWITCH & 12 SERVERS",
   config: "// AD TIMER, ADS & REVENUE",
   dashboard: "// HERO, TREND & TOP 10",
   requests: "// USER MOVIE REQUESTS",
@@ -2226,7 +2029,6 @@ function openTab(name) {
   if (name === "requests") loadMovieRequests();
   if (name === "rawdb") loadRawDbNode();
   if (name === "users") renderUsersTable();
-  if (name === "analytics") renderDeepGraphsAndUninstalls();
 }
 function toggleMobileSidebar(show) {
   document.getElementById("sidebar").classList.toggle("open", show);
@@ -2266,6 +2068,8 @@ function startUsersRealtimeRadar() {
             state.usersMap[uid][segs[1]] = msg.data;
           }
         }
+        const _sy = document.getElementById("ovLiveSyncTxt");
+        if (_sy) _sy.textContent = "LIVE " + new Date().toLocaleTimeString([], { hour12: false });
         rebuildUsersListAndRender();
       } catch {}
     };
@@ -2287,7 +2091,7 @@ function rebuildUsersListAndRender() {
 // ==================== LOAD ALL FIREBASE NODES ====================
 async function loadAllFirebase(manual) {
   try {
-    const [cfg, ann, bcs, dash, upd, web, usr, reqs, act, unin] = await Promise.all([
+    const [cfg, ann, bcs, dash, upd, web, usr, reqs] = await Promise.all([
       fbGet("/config.json").catch(() => null),
       fbGet("/announcement.json").catch(() => null),
       fbGet("/broadcasts.json").catch(() => null),
@@ -2295,9 +2099,7 @@ async function loadAllFirebase(manual) {
       fbGet("/update.json").catch(() => null),
       fbGet("/website.json").catch(() => null),
       fbGet("/analytics/users.json").catch(() => null),
-      fbGet("/requests.json").catch(() => null),
-      fbGet("/analytics/activity.json").catch(() => null),
-      fbGet("/analytics/uninstalls.json").catch(() => null)
+      fbGet("/requests.json").catch(() => null)
     ]);
 
     if (cfg && typeof cfg === "object") {
@@ -2316,8 +2118,6 @@ async function loadAllFirebase(manual) {
     if (web && typeof web === "object") { state.website = Object.assign(state.website, web); state.website.whatsNew = normArr(web.whatsNew); }
     if (usr && typeof usr === "object") state.usersMap = usr;
     state.requests = (reqs && typeof reqs === "object") ? reqs : {};
-    state.activityMap = (act && typeof act === "object") ? act : {};
-    state.uninstallsMap = (unin && typeof unin === "object") ? unin : {};
 
     hydrateAllForms();
     rebuildUsersListAndRender();
@@ -2346,6 +2146,7 @@ function hydrateAllForms() {
   document.getElementById("ic_allowRefresh").checked = ic.allowRefresh !== false;
   document.getElementById("ic_dnsGuardOn").checked = ic.disableDnsDetector !== true;
   document.getElementById("ic_notifPromptEnabled").checked = ic.notifPromptEnabled !== false;
+  document.getElementById("ic_globalPopupSandbox").checked = ic.globalPopupSandbox === true;
   document.getElementById("ic_sponsorStaySec").value = ic.sponsorStaySec || 10;
   document.getElementById("ic_blockedCountries").value = ic.blockedCountries || "";
   document.getElementById("ic_stopAllServers").checked = Boolean(ic.stopAllServers);
@@ -2375,7 +2176,7 @@ function hydrateAllForms() {
   document.getElementById("cfg_telegramUrl").value = c.telegramUrl || "";
   document.getElementById("cfg_instagramUrl").value = c.instagramUrl || "";
   document.getElementById("cfg_websiteUrl").value = c.websiteUrl || "";
-  document.getElementById("cfg_vercelProxyUrl").value = c.vercelProxyUrl || "";
+  document.getElementById("cfg_vercelProxyUrl").value = (c.vercelProxyUrl && !/hannutv-iosn\.vercel\.app/i.test(c.vercelProxyUrl)) ? c.vercelProxyUrl : (location.hostname.endsWith(".pages.dev") ? location.origin : "https://hannutv-ios.pages.dev");
   document.getElementById("cfg_iptvM3uUrl").value = c.iptvM3uUrl || "";
   document.getElementById("cfg_maintenanceEnabled").checked = Boolean(c.maintenanceEnabled);
   document.getElementById("cfg_maintenanceMsg").value = c.maintenanceMsg || "";
@@ -2517,11 +2318,55 @@ function renderPlatformDonut(counts) {
     </div>`).join("");
 }
 
+let liveSparkHistory = [];
+let liveSessionPeak = { count: 0, at: "" };
+
+function setOnlineWindow(mins) {
+  const sel = document.getElementById("onlineWindowSel");
+  if (sel) sel.value = String(mins);
+  renderAnalytics();
+}
+
+function renderLiveSparkline(curCount) {
+  const svg = document.getElementById("liveSparkSvg");
+  if (!svg) return;
+  const nowStr = new Date().toLocaleTimeString([], { hour12: false });
+  if (curCount >= liveSessionPeak.count) {
+    liveSessionPeak = { count: curCount, at: nowStr };
+  }
+  const pkEl = document.getElementById("lcPeakSession");
+  if (pkEl) pkEl.textContent = `PEAK: ${liveSessionPeak.count}${liveSessionPeak.at ? " @ " + liveSessionPeak.at : ""}`;
+
+  liveSparkHistory.push(curCount);
+  if (liveSparkHistory.length > 30) liveSparkHistory.shift();
+  const pts = liveSparkHistory.length >= 2 ? liveSparkHistory : [curCount, curCount];
+  const W = 420, H = 68, padT = 8, padB = 6;
+  const maxV = Math.max(2, ...pts);
+  const stepX = W / Math.max(1, pts.length - 1);
+  const coords = pts.map((v, i) => {
+    const x = (i * stepX).toFixed(1);
+    const y = (padT + (H - padT - padB) * (1 - v / maxV)).toFixed(1);
+    return `${x},${y}`;
+  });
+  const area = `0,${H} ${coords.join(" ")} ${W},${H}`;
+  const lastC = coords[coords.length - 1].split(",");
+  svg.innerHTML = `<defs><linearGradient id="lcGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#00FF9C" stop-opacity="0.38"/><stop offset="100%" stop-color="#00FF9C" stop-opacity="0.01"/></linearGradient></defs>`
+    + `<polygon points="${area}" fill="url(#lcGrad)"/>`
+    + `<polyline points="${coords.join(" ")}" fill="none" stroke="#00FF9C" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`
+    + `<circle cx="${lastC[0]}" cy="${lastC[1]}" r="4" fill="#00FF9C" stroke="#030810" stroke-width="1.5"/>`;
+}
+
 function renderAnalytics() {
   const now = Date.now();
-  const winMin = parseInt(document.getElementById("onlineWindowSel")?.value || "5", 10) || 5;
-  const winMs = winMin * 60 * 1000;
-  document.getElementById("kpiWindowBadge").textContent = winMin + "m";
+  const winMin = parseFloat(document.getElementById("onlineWindowSel")?.value || "5") || 5;
+  const winMs = Math.round(winMin * 60 * 1000);
+  document.getElementById("kpiWindowBadge").textContent = winMin < 1 ? Math.round(winMin * 60) + "s" : winMin + "m";
+  document.querySelectorAll("#liveCountStrip .lc-pill[data-lw]").forEach(b => {
+    b.classList.toggle("on", Number(b.dataset.lw) === winMin);
+  });
+
+  let live30s = 0, live1m = 0, live5m = 0, live15m = 0, live30m = 0, liveStream = 0;
+  const liveTitleMap = {};
 
   const counts = { all: state.users.length, online: 0, ad_gate: 0, ios_home: 0, ios_web: 0, android_apk: 0, android_tv: 0, web: 0, push: 0, banned: 0 };
   let sumStaySec = 0, stayedDevices = 0, sumWatchSec = 0, watchingNow = 0;
@@ -2534,11 +2379,23 @@ function renderAnalytics() {
     const uid = u.id || u._k;
     u._ch = ch;
     u._banned = isUserBanned(uid);
-    u._online = (now - (Number(u.lastSeen) || 0)) <= winMs;
+    const _agoMs = Math.max(0, now - (Number(u.lastSeen) || 0));
+    const _offFlag = (u.isLive === false);
+    u._online = _agoMs <= winMs && !(winMs <= 60000 && _offFlag);
+    if (_agoMs <= 30000 && !_offFlag) live30s++;
+    if (_agoMs <= 60000 && !_offFlag) live1m++;
+    if (_agoMs <= 5 * 60000) live5m++;
+    if (_agoMs <= 15 * 60000) live15m++;
+    if (_agoMs <= 30 * 60000) live30m++;
+    if (u._online && u.watchingTitle) {
+      liveStream++;
+      const _wt = String(u.watchingTitle).trim();
+      if (_wt) liveTitleMap[_wt] = (liveTitleMap[_wt] || 0) + 1;
+    }
     counts[ch]++;
     if (u._banned) counts.banned++;
     if (u.notifPermission === "granted" || ch === "android_apk" || ch === "android_tv") counts.push++;
-    if ((now - (Number(u.lastSeen) || 0)) <= 24 * 3600 * 1000) active24++;
+    if (_agoMs <= 24 * 3600 * 1000) active24++;
     const stSec = getUserTotalStaySec(u);
     if (stSec > 0) { sumStaySec += stSec; stayedDevices++; }
     sumWatchSec += getUserWatchSec(u);
@@ -2578,6 +2435,29 @@ function renderAnalytics() {
 
   document.getElementById("navOnlinePill").textContent = counts.online;
   document.getElementById("navUsersPill").textContent = counts.all;
+  const _setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  _setT("topLiveCountVal", String(counts.online));
+  _setT("topStreamVal", String(liveStream));
+  _setT("lc_30s", String(live30s));
+  _setT("lc_1m", String(live1m));
+  _setT("lc_5m", String(live5m));
+  _setT("lc_15m", String(live15m));
+  _setT("lc_30m", String(live30m));
+  _setT("lc_stream", String(liveStream));
+  _setT("lc_24h", `${active24} active 24h · ${counts.all} fleet`);
+  _setT("lcStreamCntBadge", `${liveStream} PLAYING`);
+  _setT("lcPlatSplitTxt", `iPhone Home: ${onlineIosHome.length} · Web: ${onlineWebsite.length} · Android/TV: ${onlineAndroid.length}`);
+  _setT("lcEdgeHostBadge", location.hostname.endsWith(".pages.dev") ? `CF EDGE: ${location.hostname}` : `HOST: ${location.hostname || "LOCAL"}`);
+  document.title = `(${counts.online} LIVE) HANNUTV // COMMAND CENTER`;
+  renderLiveSparkline(counts.online);
+
+  const wBox = document.getElementById("liveWatchingNowBox");
+  if (wBox) {
+    const topW = Object.entries(liveTitleMap).sort((a, b) => b[1] - a[1]).slice(0, 6);
+    wBox.innerHTML = topW.length
+      ? topW.map(([t, c]) => `<div class="watching-live-row"><span style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">&#9654; ${esc(t)}</span><span class="badge neon">${c} live</span></div>`).join("")
+      : '<div style="color:var(--muted);font-family:var(--mono);font-size:11px;padding:12px 4px;">No active movie/series streams in this window.</div>';
+  }
   Object.keys(counts).forEach(k => { const el = document.getElementById("cnt_" + k); if (el) el.textContent = counts[k]; });
 
   // Populate 4 Deep Engagement & Ad-Wait KPIs!
@@ -2622,7 +2502,6 @@ function renderAnalytics() {
   `).join("") : '<div style="color:var(--muted);font-size:12px;">No version data yet.</div>';
 
   renderUsersTable();
-  renderDeepGraphsAndUninstalls();
 }
 
 // ==================== FLEET TABLE, INSPECTOR & REMOTE DEVICE BAN ====================
@@ -2924,7 +2803,7 @@ async function searchTmdbForPush() {
         document.getElementById("bc_body").value = `Watch ${title} FREE in Hindi / English HD on HANNUTV.`;
         document.getElementById("bc_image").value = img;
         document.getElementById("bc_btnText").value = "Watch Now";
-        document.getElementById("bc_url").value = `https://hannutv-iosn.vercel.app/?play=${isTv?"tv":"movie"}&id=${h.id}`;
+        document.getElementById("bc_url").value = `https://hannutv-ios.pages.dev/?play=${isTv?"tv":"movie"}&id=${h.id}`;
         box.innerHTML = "";
         updatePushPreview();
         toast(`AUTO-FILLED: ${title}`);
@@ -3061,7 +2940,7 @@ function renderServersGrid() {
 async function pingAllServersHealth() {
   const btn = document.getElementById("pingAllSrvBtn");
   btn.textContent = "Pinging...";
-  termLog("PROBING ALL 11 SERVERS LATENCY...", "t-cyan");
+  termLog("PROBING ALL 12 EMBED SERVERS LATENCY...", "t-cyan");
   const seen = {};
   await Promise.all(ALL_SERVERS.map(async s => {
     if (seen[s.probe]) { state.serverHealth[s.id] = seen[s.probe]; return; }
@@ -3075,7 +2954,7 @@ async function pingAllServersHealth() {
     state.serverHealth[s.id] = seen[s.probe];
   }));
   renderServersGrid();
-  btn.innerHTML = "&#128225; Ping All 11 Servers";
+  btn.innerHTML = "&#128225; Ping All 24 Servers";
   const okCnt = ALL_SERVERS.filter(s => state.serverHealth[s.id]?.ok).length;
   termLog(`HEALTH SCAN DONE: ${okCnt}/${ALL_SERVERS.length} SERVERS REACHABLE`, okCnt >= 12 ? "t-ok" : "t-warn");
   toast(`HEALTH CHECK: ${okCnt}/${ALL_SERVERS.length} ONLINE`);
@@ -3130,6 +3009,7 @@ async function saveIosControl() {
     actionBtnUrl: document.getElementById("ic_actionBtnUrl").value.trim(),
     allowRefresh: document.getElementById("ic_allowRefresh").checked,
     disableDnsDetector: !document.getElementById("ic_dnsGuardOn").checked,
+    globalPopupSandbox: document.getElementById("ic_globalPopupSandbox").checked,
     notifPromptEnabled: document.getElementById("ic_notifPromptEnabled").checked,
     sponsorStaySec: Math.max(3, Math.min(120, parseInt(document.getElementById("ic_sponsorStaySec").value, 10) || 10)),
     adCooldownMin: Math.max(0, Math.min(240, parseInt(document.getElementById("ad_cooldownMin")?.value, 10) || state.iosControl.adCooldownMin || 0)),
@@ -3412,986 +3292,9 @@ function exportFullBackup() {
   toast("FULL JSON BACKUP SAVED");
 }
 
-
-// ==================== DEEP GROWTH GRAPHS, 24H PEAK TIME, HEATMAP & UNINSTALL INTELLIGENCE ENGINE (v10.5) ====================
-let graphPlatform = "all";     // "all" | "compare" | "android" | "iphone" | "web"
-let graphMode = "daily";       // "daily" | "weekly" | "monthly" | "churn"
-let uninstTableFilter = "all_uninst";
-
-function setGraphPlatform(p) {
-  graphPlatform = p;
-  document.querySelectorAll("#graphPlatformPills .filter-pill").forEach(b => b.classList.toggle("on", b.dataset.gp === p));
-  renderDeepGraphsAndUninstalls();
-}
-
-function setGraphMode(m) {
-  graphMode = m;
-  document.querySelectorAll("[data-gm]").forEach(b => b.classList.toggle("on", b.dataset.gm === m));
-  const rSel = document.getElementById("graphRangeSel");
-  if (rSel) {
-    if (m === "daily" || m === "churn") {
-      rSel.style.display = "inline-block";
-    } else {
-      rSel.style.display = "none";
-    }
-  }
-  renderMainGrowthGraph();
-}
-
-function setUninstTableFilter(f) {
-  uninstTableFilter = f;
-  document.querySelectorAll("#uninstTableFilterPills .filter-pill").forEach(b => b.classList.toggle("on", b.dataset.uf2 === f));
-  renderUninstallTableOnly();
-}
-
-function channelToBucket(ch) {
-  if (ch === "android_apk" || ch === "android_tv") return "android";
-  if (ch === "ios_home" || ch === "ios_web") return "iphone";
-  return "web";
-}
-
-function matchesGraphPlatform(bucket) {
-  if (graphPlatform === "all" || graphPlatform === "compare") return true;
-  return bucket === graphPlatform;
-}
-
-function toLocalDateKey(ts) {
-  const d = new Date(Number(ts));
-  if (isNaN(d.getTime())) return "";
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
-}
-
-function toMonthKey(dateObj) {
-  return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, "0")}`;
-}
-
-function getIsoWeekKey(dateObj) {
-  const d = new Date(Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate()));
-  const dayNum = d.getUTCDay() || 7;
-  d.setUTCDate(d.getUTCDate() + 4 - dayNum);
-  const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
-  const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
-  return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, "0")}`;
-}
-
-function fmtHour12(h) {
-  const hr = ((Number(h) % 24) + 24) % 24;
-  if (hr === 0) return "12 AM";
-  if (hr < 12) return `${hr} AM`;
-  if (hr === 12) return "12 PM";
-  return `${hr - 12} PM`;
-}
-
-function fmtHourRange(h) {
-  return `${fmtHour12(h)} – ${fmtHour12((h + 1) % 24)}`;
-}
-
-function showChartTip(ev, html) {
-  const tip = document.getElementById("chartTooltip");
-  if (!tip) return;
-  tip.innerHTML = html;
-  tip.classList.add("show");
-  const pad = 14;
-  let x = (ev.clientX || 0) + pad;
-  let y = (ev.clientY || 0) - 10;
-  const w = tip.offsetWidth || 195;
-  const h = tip.offsetHeight || 90;
-  if (x + w > window.innerWidth - 10) x = Math.max(8, (ev.clientX || 0) - w - pad);
-  if (y + h > window.innerHeight - 10) y = Math.max(8, window.innerHeight - h - 10);
-  if (y < 8) y = 8;
-  tip.style.left = x + "px";
-  tip.style.top = y + "px";
-}
-function hideChartTip() {
-  document.getElementById("chartTooltip")?.classList.remove("show");
-}
-
-// Classify every user into Retained / At-Risk / Uninstalled (Verified or Behavioral)
-function classifyUninstallDataset() {
-  const now = Date.now();
-  const threshDays = Math.max(3, parseInt(document.getElementById("uninstDaysSel")?.value || "14", 10) || 14);
-  const threshMs = threshDays * 86400 * 1000;
-  const riskMs = 3 * 86400 * 1000;
-  const bounceMs = 5 * 86400 * 1000;
-  const uninMap = state.uninstallsMap || {};
-
-  const out = {
-    threshDays,
-    total: 0, retained: 0, atRisk: 0, uninstalled: 0, verified: 0,
-    byPlat: {
-      android_apk: { total: 0, uninstalled: 0, retained: 0, label: "Android APK" },
-      ios_home:    { total: 0, uninstalled: 0, retained: 0, label: "iPhone Home App" },
-      android_tv:  { total: 0, uninstalled: 0, retained: 0, label: "Android TV" },
-      ios_web:     { total: 0, uninstalled: 0, retained: 0, label: "iPhone Safari" },
-      web:         { total: 0, uninstalled: 0, retained: 0, label: "Website Browser" }
-    },
-    reasons: { explicit: 0, inactiveLong: 0, singleBounce: 0, pushRevoked: 0 },
-    uninstalledList: [],
-    atRiskList: []
-  };
-
-  state.users.forEach(u => {
-    const ch = u._ch || classifyChannel(u);
-    const bkt = channelToBucket(ch);
-    const uid = u.id || u._k;
-    const lastTs = Number(u.lastSeen) || Number(u.firstSeen) || 0;
-    const firstTs = Number(u.firstSeen) || lastTs || 0;
-    const goneMs = lastTs > 0 ? Math.max(0, now - lastTs) : threshMs + 1;
-    const goneDays = Math.floor(goneMs / 86400000);
-    const sessions = Math.max(1, Number(u.sessions) || 1);
-
-    const explicitRec = uninMap[uid] || uninMap[u._k] || (u.uninstalled === true ? { at: u.uninstalledAt || lastTs, source: "app_flag" } : null);
-    const pushDenied = u.notifPermission === "denied" && goneMs >= bounceMs;
-    const singleBounce = sessions <= 1 && goneMs >= bounceMs;
-    const longInactive = goneMs >= threshMs;
-
-    let status = "retained";
-    let reason = "Active";
-    let uninstAt = 0;
-
-    if (explicitRec) {
-      status = "uninstalled";
-      reason = explicitRec.source === "onesignal" ? "OneSignal Unsubscribed" : (explicitRec.source === "admin" ? "Verified Uninstall" : "Verified Uninstall");
-      uninstAt = Number(explicitRec.at || explicitRec.ts) || lastTs;
-      out.verified++;
-      out.reasons.explicit++;
-    } else if (longInactive) {
-      status = "uninstalled";
-      reason = `Inactive ${goneDays}d (>=${threshDays}d)`;
-      uninstAt = lastTs + threshMs;
-      out.reasons.inactiveLong++;
-    } else if (singleBounce) {
-      status = "uninstalled";
-      reason = `1-Open Bounce (${goneDays}d ago)`;
-      uninstAt = lastTs + bounceMs;
-      out.reasons.singleBounce++;
-    } else if (pushDenied) {
-      status = "uninstalled";
-      reason = `Push Revoked + ${goneDays}d Idle`;
-      uninstAt = lastTs;
-      out.reasons.pushRevoked++;
-    } else if (goneMs >= riskMs) {
-      status = "atrisk";
-      reason = `Fading (${goneDays}d idle)`;
-    }
-
-    const pObj = out.byPlat[ch] || out.byPlat.web;
-    pObj.total++;
-    out.total++;
-    if (status === "uninstalled") {
-      pObj.uninstalled++;
-      out.uninstalled++;
-      out.uninstalledList.push(Object.assign({}, u, { _uid: uid, _ch: ch, _bkt: bkt, _goneDays: goneDays, _reason: reason, _verified: Boolean(explicitRec), _uninstAt: Math.min(now, uninstAt || lastTs), _firstTs: firstTs }));
-    } else if (status === "atrisk") {
-      out.atRisk++;
-      out.atRiskList.push(Object.assign({}, u, { _uid: uid, _ch: ch, _bkt: bkt, _goneDays: goneDays, _reason: reason, _verified: false, _firstTs: firstTs }));
-    } else {
-      pObj.retained++;
-      out.retained++;
-    }
-  });
-
-  // Also include explicit uninstalls in /analytics/uninstalls whose UID was deleted from /analytics/users
-  Object.keys(uninMap).forEach(uid => {
-    if (!state.usersMap[uid] && uninMap[uid] && typeof uninMap[uid] === "object") {
-      const rec = uninMap[uid];
-      const ch = rec.channel || (uid.startsWith("ios_") ? "ios_home" : (uid.startsWith("web_") ? "web" : "android_apk"));
-      const bkt = channelToBucket(ch);
-      const atTs = Number(rec.at || rec.ts) || now;
-      out.total++;
-      out.uninstalled++;
-      out.verified++;
-      out.reasons.explicit++;
-      if (out.byPlat[ch]) { out.byPlat[ch].total++; out.byPlat[ch].uninstalled++; }
-      out.uninstalledList.push({
-        _k: uid, _uid: uid, _ch: ch, _bkt: bkt, model: rec.model || uid, version: rec.version || "?",
-        country: rec.country || "Unknown", city: rec.city || "", sessions: rec.sessions || 1,
-        lastSeen: atTs, firstSeen: rec.firstSeen || atTs, _firstTs: rec.firstSeen || atTs,
-        _goneDays: Math.max(0, Math.floor((now - atTs) / 86400000)),
-        _reason: rec.source === "onesignal" ? "OneSignal Uninstalled" : "Verified Uninstall",
-        _verified: true, _uninstAt: atTs
-      });
-    }
-  });
-
-  out.uninstalledList.sort((a, b) => (Number(b._uninstAt) || 0) - (Number(a._uninstAt) || 0));
-  out.atRiskList.sort((a, b) => (Number(b._goneDays) || 0) - (Number(a._goneDays) || 0));
-  return out;
-}
-
-// Build unified Daily, Weekly, Monthly, 24-Hour & 7x24 Heatmap Series from BOTH /analytics/users AND /analytics/activity!
-function buildDeepTimeSeries(uninstData) {
-  const dailyMap = {};   // "YYYY-MM-DD" -> { android:Set, iphone:Set, web:Set, installs:Set, uninstalls:Set }
-  const hourlyMap = Array.from({ length: 24 }, () => ({ android: 0, iphone: 0, web: 0, total: 0 }));
-  const heatmap = Array.from({ length: 7 }, () => Array.from({ length: 24 }, () => ({ android: 0, iphone: 0, web: 0, total: 0 })));
-  const dowTotals = Array(7).fill(0);
-  let hasActivityBuckets = false;
-
-  const ensureDay = (dk) => {
-    if (!dk) return null;
-    if (!dailyMap[dk]) dailyMap[dk] = { android: new Set(), iphone: new Set(), web: new Set(), installs: new Set(), uninstalls: new Set() };
-    return dailyMap[dk];
-  };
-
-  const recordHourHit = (ts, bkt) => {
-    const d = new Date(Number(ts));
-    if (isNaN(d.getTime())) return;
-    const hr = d.getHours();
-    const dow = (d.getDay() + 6) % 7; // Mon=0 ... Sun=6
-    hourlyMap[hr][bkt]++;
-    hourlyMap[hr].total++;
-    heatmap[dow][hr][bkt]++;
-    heatmap[dow][hr].total++;
-    dowTotals[dow]++;
-  };
-
-  // 1. Ingest every existing device from /analytics/users (works immediately with all existing Android + iPhone data!)
-  state.users.forEach(u => {
-    const uid = u.id || u._k;
-    const ch = u._ch || classifyChannel(u);
-    const bkt = channelToBucket(ch);
-    const firstTs = Number(u.firstSeen) || 0;
-    const lastTs = Number(u.lastSeen) || 0;
-    const sessTs = Number(u.sessionStart) || 0;
-
-    const seenDayKeys = new Set();
-    const addActiveDay = (ts) => {
-      if (!ts || ts < 1577836800000) return;
-      const dk = toLocalDateKey(ts);
-      const row = ensureDay(dk);
-      if (row) { row[bkt].add(uid); seenDayKeys.add(dk); }
-    };
-
-    if (firstTs > 1577836800000) {
-      const fdk = toLocalDateKey(firstTs);
-      const row = ensureDay(fdk);
-      if (row) { row.installs.add(uid); row[bkt].add(uid); seenDayKeys.add(fdk); }
-    }
-    if (lastTs > 1577836800000) addActiveDay(lastTs);
-    if (sessTs > 1577836800000) addActiveDay(sessTs);
-
-    // If user stores rolling activeDays / activeHours map (v10.5+)
-    if (u.activeDays && typeof u.activeDays === "object") {
-      Object.keys(u.activeDays).forEach(dk => {
-        if (/^\d{4}-\d{2}-\d{2}$/.test(dk)) {
-          const row = ensureDay(dk);
-          if (row) row[bkt].add(uid);
-        }
-      });
-    }
-
-    // Hour & Day-of-Week distribution: use recentEvents if present, else sessionStart + lastSeen + firstSeen
-    const hitHoursDedup = new Set();
-    const addUniqueHourTs = (ts) => {
-      if (!ts || ts < 1577836800000) return;
-      const d = new Date(Number(ts));
-      const sig = `${toLocalDateKey(ts)}_${d.getHours()}`;
-      if (hitHoursDedup.has(sig)) return;
-      hitHoursDedup.add(sig);
-      recordHourHit(ts, bkt);
-    };
-
-    if (Array.isArray(u.recentEvents) && u.recentEvents.length) {
-      u.recentEvents.forEach(ev => { if (ev && ev.t) { addActiveDay(ev.t); addUniqueHourTs(ev.t); } });
-    }
-    if (u.activeHours && typeof u.activeHours === "object") {
-      Object.entries(u.activeHours).forEach(([hrKey, cnt]) => {
-        const hr = parseInt(hrKey, 10);
-        const c = Math.max(1, Math.min(20, Number(cnt) || 1));
-        if (!isNaN(hr) && hr >= 0 && hr <= 23) {
-          hourlyMap[hr][bkt] += c;
-          hourlyMap[hr].total += c;
-          hasActivityBuckets = true;
-        }
-      });
-    } else {
-      addUniqueHourTs(lastTs);
-      if (sessTs && Math.abs(sessTs - lastTs) > 1800000) addUniqueHourTs(sessTs);
-      if (firstTs && Math.abs(firstTs - lastTs) > 3600000) addUniqueHourTs(firstTs);
-    }
-  });
-
-  // 2. Merge exact historical /analytics/activity/{YYYY-MM-DD} buckets if logged by PWA/APK!
-  const actMap = state.activityMap || {};
-  Object.keys(actMap).forEach(dk => {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(dk)) return;
-    const node = actMap[dk];
-    if (!node || typeof node !== "object") return;
-    hasActivityBuckets = true;
-    const row = ensureDay(dk);
-    if (node.uids && typeof node.uids === "object") {
-      Object.entries(node.uids).forEach(([uid, tag]) => {
-        const bkt = (tag === "a" || tag === "android") ? "android" : ((tag === "i" || tag === "iphone") ? "iphone" : "web");
-        row[bkt].add(uid);
-      });
-    }
-    if (node.hours && typeof node.hours === "object") {
-      const [yy, mm, dd] = dk.split("-").map(Number);
-      const dow = (new Date(yy, mm - 1, dd).getDay() + 6) % 7;
-      Object.entries(node.hours).forEach(([hStr, hObj]) => {
-        const hr = parseInt(hStr, 10);
-        if (isNaN(hr) || hr < 0 || hr > 23 || !hObj || typeof hObj !== "object") return;
-        const aC = hObj.a ? (typeof hObj.a === "object" ? Object.keys(hObj.a).length : Number(hObj.a) || 0) : 0;
-        const iC = hObj.i ? (typeof hObj.i === "object" ? Object.keys(hObj.i).length : Number(hObj.i) || 0) : 0;
-        const wC = hObj.w ? (typeof hObj.w === "object" ? Object.keys(hObj.w).length : Number(hObj.w) || 0) : 0;
-        hourlyMap[hr].android += aC; hourlyMap[hr].iphone += iC; hourlyMap[hr].web += wC; hourlyMap[hr].total += (aC + iC + wC);
-        heatmap[dow][hr].android += aC; heatmap[dow][hr].iphone += iC; heatmap[dow][hr].web += wC; heatmap[dow][hr].total += (aC + iC + wC);
-        dowTotals[dow] += (aC + iC + wC);
-      });
-    }
-  });
-
-  // 3. Plot uninstalls onto their respective days!
-  (uninstData.uninstalledList || []).forEach(u => {
-    if (!matchesGraphPlatform(u._bkt)) return;
-    const dk = toLocalDateKey(u._uninstAt || u.lastSeen);
-    const row = ensureDay(dk);
-    if (row) row.uninstalls.add(u._uid);
-  });
-
-  return { dailyMap, hourlyMap, heatmap, dowTotals, hasActivityBuckets };
-}
-
-let cachedAnalyticsSnapshot = null;
-
-function renderDeepGraphsAndUninstalls() {
-  const uninst = classifyUninstallDataset();
-  const series = buildDeepTimeSeries(uninst);
-  cachedAnalyticsSnapshot = { uninst, series };
-
-  // 1. Compute Platform-filtered Daily / Weekly / Monthly Peaks
-  const countDay = (row) => {
-    if (!row) return { a: 0, i: 0, w: 0, tot: 0, ins: 0, unin: 0 };
-    const a = row.android.size, i = row.iphone.size, w = row.web.size;
-    const tot = graphPlatform === "android" ? a : graphPlatform === "iphone" ? i : graphPlatform === "web" ? w : (a + i + w);
-    return { a, i, w, tot, ins: row.installs.size, unin: row.uninstalls.size };
-  };
-
-  let peakDay = { key: "--", tot: 0, a: 0, i: 0, w: 0 };
-  const weekBuckets = {};
-  const monthBuckets = {};
-
-  Object.keys(series.dailyMap).sort().forEach(dk => {
-    const row = series.dailyMap[dk];
-    const c = countDay(row);
-    if (c.tot >= peakDay.tot && c.tot > 0) peakDay = Object.assign({ key: dk }, c);
-
-    const [yy, mm, dd] = dk.split("-").map(Number);
-    const dObj = new Date(yy, mm - 1, dd);
-    const wk = getIsoWeekKey(dObj);
-    const mk = toMonthKey(dObj);
-
-    if (!weekBuckets[wk]) weekBuckets[wk] = { android: new Set(), iphone: new Set(), web: new Set(), installs: new Set(), uninstalls: new Set(), minD: dk, maxD: dk };
-    if (!monthBuckets[mk]) monthBuckets[mk] = { android: new Set(), iphone: new Set(), web: new Set(), installs: new Set(), uninstalls: new Set() };
-
-    row.android.forEach(x => { weekBuckets[wk].android.add(x); monthBuckets[mk].android.add(x); });
-    row.iphone.forEach(x => { weekBuckets[wk].iphone.add(x); monthBuckets[mk].iphone.add(x); });
-    row.web.forEach(x => { weekBuckets[wk].web.add(x); monthBuckets[mk].web.add(x); });
-    row.installs.forEach(x => { weekBuckets[wk].installs.add(x); monthBuckets[mk].installs.add(x); });
-    row.uninstalls.forEach(x => { weekBuckets[wk].uninstalls.add(x); monthBuckets[mk].uninstalls.add(x); });
-    if (dk < weekBuckets[wk].minD) weekBuckets[wk].minD = dk;
-    if (dk > weekBuckets[wk].maxD) weekBuckets[wk].maxD = dk;
-  });
-
-  let peakWeek = { key: "--", tot: 0 };
-  Object.keys(weekBuckets).forEach(wk => {
-    const c = countDay(weekBuckets[wk]);
-    if (c.tot >= peakWeek.tot && c.tot > 0) peakWeek = Object.assign({ key: wk, range: `${weekBuckets[wk].minD.slice(5)}..${weekBuckets[wk].maxD.slice(5)}` }, c);
-  });
-
-  let peakMonth = { key: "--", tot: 0 };
-  Object.keys(monthBuckets).forEach(mk => {
-    const c = countDay(monthBuckets[mk]);
-    if (c.tot >= peakMonth.tot && c.tot > 0) peakMonth = Object.assign({ key: mk }, c);
-  });
-
-  // Peak Hour (Overall, Android, iPhone)
-  let pAllH = 0, pAndH = 0, pIosH = 0;
-  for (let h = 0; h < 24; h++) {
-    const hr = series.hourlyMap[h];
-    const vAll = graphPlatform === "android" ? hr.android : graphPlatform === "iphone" ? hr.iphone : graphPlatform === "web" ? hr.web : hr.total;
-    const vBest = graphPlatform === "android" ? series.hourlyMap[pAllH].android : graphPlatform === "iphone" ? series.hourlyMap[pAllH].iphone : graphPlatform === "web" ? series.hourlyMap[pAllH].web : series.hourlyMap[pAllH].total;
-    if (vAll > vBest) pAllH = h;
-    if (hr.android > series.hourlyMap[pAndH].android) pAndH = h;
-    if (hr.iphone > series.hourlyMap[pIosH].iphone) pIosH = h;
-  }
-
-  const dowNames = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-  let pDow = 0;
-  for (let d = 1; d < 7; d++) { if (series.dowTotals[d] > series.dowTotals[pDow]) pDow = d; }
-
-  // Update Uninstall & Peak KPIs on BOTH Graphs Tab AND Live Radar Tab
-  const andUnin = (uninst.byPlat.android_apk.uninstalled || 0) + (uninst.byPlat.android_tv.uninstalled || 0);
-  const iosUnin = (uninst.byPlat.ios_home.uninstalled || 0) + (uninst.byPlat.ios_web.uninstalled || 0);
-  const uninstRate = uninst.total > 0 ? Math.round((uninst.uninstalled / uninst.total) * 100) : 0;
-  const retRate = Math.max(0, 100 - uninstRate);
-
-  const fmtNiceDate = (dk) => {
-    if (!dk || dk === "--") return "--";
-    const [y, m, d] = dk.split("-").map(Number);
-    return new Date(y, m - 1, d).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
-  };
-  const fmtNiceMonth = (mk) => {
-    if (!mk || mk === "--") return "--";
-    const [y, m] = mk.split("-").map(Number);
-    return new Date(y, m - 1, 1).toLocaleDateString("en-IN", { month: "short", year: "numeric" });
-  };
-
-  // Sidebar pill & Radar snapshot
-  const navU = document.getElementById("navUninstPill"); if (navU) navU.textContent = uninst.uninstalled;
-  const ovU = document.getElementById("ovUninstTotal"); if (ovU) ovU.textContent = `${uninst.uninstalled} (${uninstRate}%)`;
-  const ovUS = document.getElementById("ovUninstSplit"); if (ovUS) ovUS.textContent = `Android: ${andUnin} · iPhone: ${iosUnin} · Retained: ${retRate}%`;
-  const ovPH = document.getElementById("ovPeakHour"); if (ovPH) ovPH.textContent = series.hourlyMap[pAllH].total > 0 ? fmtHourRange(pAllH) : "Collecting...";
-  const ovPHS = document.getElementById("ovPeakHourSplit"); if (ovPHS) ovPHS.textContent = `Android: ${series.hourlyMap[pAndH].android > 0 ? fmtHour12(pAndH) : "--"} · iPhone: ${series.hourlyMap[pIosH].iphone > 0 ? fmtHour12(pIosH) : "--"}`;
-  const ovPD = document.getElementById("ovPeakDay"); if (ovPD) ovPD.textContent = fmtNiceDate(peakDay.key);
-  const ovPDS = document.getElementById("ovPeakDaySub"); if (ovPDS) ovPDS.textContent = `${peakDay.tot} users (A:${peakDay.a} · i:${peakDay.i})`;
-  const ovPWM = document.getElementById("ovPeakWeekMonth"); if (ovPWM) ovPWM.textContent = peakWeek.key !== "--" ? `${peakWeek.key} (${peakWeek.tot})` : "--";
-  const ovPM = document.getElementById("ovPeakMonthSub"); if (ovPM) ovPM.textContent = `Best Month: ${fmtNiceMonth(peakMonth.key)} (${peakMonth.tot})`;
-
-  // Graphs Tab KPIs
-  const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-  setTxt("gaUninstTotal", String(uninst.uninstalled));
-  setTxt("gaUninstRateBadge", `${uninstRate}% CHURN`);
-  setTxt("gaUninstBreakdown", `Android: ${andUnin} · iPhone: ${iosUnin} · Verified: ${uninst.verified}`);
-  setTxt("gaPeakDayDate", fmtNiceDate(peakDay.key));
-  setTxt("gaPeakDayVal", `${peakDay.tot} MAX`);
-  setTxt("gaPeakDaySplit", `Android: ${peakDay.a} · iPhone: ${peakDay.i} · Web: ${peakDay.w}`);
-  setTxt("gaPeakWeekLbl", peakWeek.key !== "--" ? `${peakWeek.key} (${peakWeek.range})` : "--");
-  setTxt("gaPeakWeekVal", `${peakWeek.tot} MAX`);
-  setTxt("gaPeakMonthLbl", `Best Month: ${fmtNiceMonth(peakMonth.key)} (${peakMonth.tot} users)`);
-  setTxt("gaPeakHourLbl", series.hourlyMap[pAllH].total > 0 ? fmtHourRange(pAllH) : "--");
-  setTxt("gaPeakHourCnt", `${series.hourlyMap[pAllH].total} HITS`);
-  setTxt("gaPeakHourPlatforms", `Android: ${series.hourlyMap[pAndH].android > 0 ? fmtHour12(pAndH) : "--"} · iPhone: ${series.hourlyMap[pIosH].iphone > 0 ? fmtHour12(pIosH) : "--"}`);
-
-  // Peak Hour Strip inside 24h Card
-  setTxt("hrPeakAll", series.hourlyMap[pAllH].total > 0 ? fmtHourRange(pAllH) : "--");
-  setTxt("hrPeakAllSub", `${series.hourlyMap[pAllH].total} active users peak`);
-  setTxt("hrPeakAnd", series.hourlyMap[pAndH].android > 0 ? fmtHourRange(pAndH) : "--");
-  setTxt("hrPeakAndSub", `${series.hourlyMap[pAndH].android} Android users`);
-  setTxt("hrPeakIos", series.hourlyMap[pIosH].iphone > 0 ? fmtHourRange(pIosH) : "--");
-  setTxt("hrPeakIosSub", `${series.hourlyMap[pIosH].iphone} iPhone users`);
-  setTxt("hrPeakDow", series.dowTotals[pDow] > 0 ? dowNames[pDow] : "--");
-  setTxt("hrPeakDowSub", `${series.dowTotals[pDow]} hits · Best push day`);
-  setTxt("hourlySourceBadge", series.hasActivityBuckets ? "LIVE HOURLY BUCKETS + USERS" : "COMPUTED FROM LIVE FLEET");
-
-  // Top 3 Hours summary
-  const top3H = series.hourlyMap
-    .map((v, h) => ({ h, cnt: graphPlatform === "android" ? v.android : graphPlatform === "iphone" ? v.iphone : graphPlatform === "web" ? v.web : v.total }))
-    .sort((a, b) => b.cnt - a.cnt)
-    .slice(0, 3)
-    .filter(x => x.cnt > 0);
-  setTxt("hrTop3Txt", top3H.length ? "Top 3 Hours: " + top3H.map(x => `${fmtHour12(x.h)} (${x.cnt})`).join(" · ") : "Top 3 Hours: Collecting...");
-
-  // Render All Charts + Uninstall Intelligence
-  cachedAnalyticsSnapshot.weekBuckets = weekBuckets;
-  cachedAnalyticsSnapshot.monthBuckets = monthBuckets;
-  renderMainGrowthGraph();
-  renderHourlyPeakGraph();
-  renderWeeklyHeatmap();
-  renderUninstallIntelligence(uninst, retRate);
-}
-
-function renderMainGrowthGraph() {
-  if (!cachedAnalyticsSnapshot) return;
-  const { series, weekBuckets, monthBuckets } = cachedAnalyticsSnapshot;
-  const svg = document.getElementById("mainGrowthSvg");
-  const leg = document.getElementById("mainGrowthLegend");
-  if (!svg) return;
-
-  const points = [];
-  const today = new Date();
-  today.setHours(12, 0, 0, 0);
-
-  if (graphMode === "daily" || graphMode === "churn") {
-    const days = parseInt(document.getElementById("graphRangeSel")?.value || "30", 10) || 30;
-    for (let i = days - 1; i >= 0; i--) {
-      const d = new Date(today.getTime() - i * 86400000);
-      const dk = toLocalDateKey(d.getTime());
-      const row = series.dailyMap[dk];
-      const a = row ? row.android.size : 0;
-      const ip = row ? row.iphone.size : 0;
-      const w = row ? row.web.size : 0;
-      const ins = row ? row.installs.size : 0;
-      const unin = row ? row.uninstalls.size : 0;
-      const tot = graphPlatform === "android" ? a : graphPlatform === "iphone" ? ip : graphPlatform === "web" ? w : (a + ip + w);
-      points.push({
-        key: dk,
-        short: `${d.getDate()} ${d.toLocaleString("en-US", { month: "short" })}`,
-        full: d.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" }),
-        a, i: ip, w, tot, ins, unin
-      });
-    }
-    document.getElementById("mainGraphTitle").innerHTML = graphMode === "churn"
-      ? `&#128201; New Installs vs App Uninstalls (Last ${days} Days)`
-      : `&#128200; Daily Active Users Graph — Peak Day (Last ${days} Days)`;
-  } else if (graphMode === "weekly") {
-    // Last 12 ISO weeks
-    const seenW = new Set();
-    const wkOrder = [];
-    for (let i = 11; i >= 0; i--) {
-      const d = new Date(today.getTime() - i * 7 * 86400000);
-      const wk = getIsoWeekKey(d);
-      if (!seenW.has(wk)) { seenW.add(wk); wkOrder.push(wk); }
-    }
-    wkOrder.forEach(wk => {
-      const row = weekBuckets[wk];
-      const a = row ? row.android.size : 0;
-      const ip = row ? row.iphone.size : 0;
-      const w = row ? row.web.size : 0;
-      const ins = row ? row.installs.size : 0;
-      const unin = row ? row.uninstalls.size : 0;
-      const tot = graphPlatform === "android" ? a : graphPlatform === "iphone" ? ip : graphPlatform === "web" ? w : (a + ip + w);
-      points.push({
-        key: wk,
-        short: wk.split("-")[1],
-        full: `${wk}${row ? " (" + row.minD.slice(5) + " to " + row.maxD.slice(5) + ")" : ""}`,
-        a, i: ip, w, tot, ins, unin
-      });
-    });
-    document.getElementById("mainGraphTitle").innerHTML = "&#128198; Weekly Active Users Graph — Peak Week (Last 12 Weeks)";
-  } else if (graphMode === "monthly") {
-    for (let i = 11; i >= 0; i--) {
-      const d = new Date(today.getFullYear(), today.getMonth() - i, 1);
-      const mk = toMonthKey(d);
-      const row = monthBuckets[mk];
-      const a = row ? row.android.size : 0;
-      const ip = row ? row.iphone.size : 0;
-      const w = row ? row.web.size : 0;
-      const ins = row ? row.installs.size : 0;
-      const unin = row ? row.uninstalls.size : 0;
-      const tot = graphPlatform === "android" ? a : graphPlatform === "iphone" ? ip : graphPlatform === "web" ? w : (a + ip + w);
-      points.push({
-        key: mk,
-        short: d.toLocaleString("en-US", { month: "short" }),
-        full: d.toLocaleDateString("en-IN", { month: "long", year: "numeric" }),
-        a, i: ip, w, tot, ins, unin
-      });
-    }
-    document.getElementById("mainGraphTitle").innerHTML = "&#128467; Monthly Growth Graph — Peak Month (Last 12 Months)";
-  }
-
-  const W = 920, H = 285, padL = 44, padR = 16, padT = 30, padB = 34;
-  const cw = W - padL - padR, ch = H - padT - padB;
-  const maxVal = Math.max(4, ...points.map(p => graphMode === "churn" ? Math.max(p.ins, p.unin) : p.tot));
-  const yScale = v => padT + ch - (v / maxVal) * ch;
-  const stepX = cw / Math.max(1, points.length);
-
-  // Find Peak Index
-  let peakIdx = -1, peakMax = 0;
-  points.forEach((p, idx) => {
-    const v = graphMode === "churn" ? p.ins : p.tot;
-    if (v > peakMax) { peakMax = v; peakIdx = idx; }
-  });
-
-  let out = `<defs>
-    <linearGradient id="gNeonArea" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#00FF9C" stop-opacity="0.32"/>
-      <stop offset="100%" stop-color="#00FF9C" stop-opacity="0.01"/>
-    </linearGradient>
-  </defs>`;
-
-  // Grid lines & Y-axis ticks
-  for (let g = 0; g <= 4; g++) {
-    const val = Math.round((maxVal / 4) * g);
-    const y = yScale(val);
-    out += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,0.07)" stroke-dasharray="3 3"/>`;
-    out += `<text x="${padL - 7}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" fill="#7C9AA8" font-family="monospace" font-size="10">${val}</text>`;
-  }
-
-  const labelEvery = points.length > 35 ? 6 : points.length > 18 ? 3 : 1;
-  const linePts = [];
-
-  points.forEach((p, idx) => {
-    const cx = padL + idx * stepX + stepX / 2;
-    const barW = Math.max(4, Math.min(28, stepX * 0.64));
-    const tipHtml = `<b style="color:var(--neon);">${esc(p.full)}</b><br/>`
-      + `Total Active: <b>${p.tot}</b><br/>`
-      + `<span style="color:#00FF9C;">Android: ${p.a}</span> · <span style="color:#00E5FF;">iPhone: ${p.i}</span> · <span style="color:#FFB800;">Web: ${p.w}</span><br/>`
-      + `<span style="color:#a7f3d0;">+ New Installs: ${p.ins}</span><br/>`
-      + `<span style="color:#ff7a98;">- Uninstalls: ${p.unin}</span>`;
-    const tipAttr = `onmousemove='showChartTip(event, ${JSON.stringify(tipHtml)})' onmouseleave="hideChartTip()" onclick='showChartTip(event, ${JSON.stringify(tipHtml)})'`;
-
-    if (graphMode === "churn") {
-      const halfW = Math.max(3, barW * 0.46);
-      const yIn = yScale(p.ins), hIn = Math.max(0, padT + ch - yIn);
-      const yUn = yScale(p.unin), hUn = Math.max(0, padT + ch - yUn);
-      if (hIn > 0) out += `<rect x="${(cx - halfW - 1).toFixed(1)}" y="${yIn.toFixed(1)}" width="${halfW.toFixed(1)}" height="${hIn.toFixed(1)}" rx="3" fill="#00FF9C" opacity="0.9"/>`;
-      if (hUn > 0) out += `<rect x="${(cx + 1).toFixed(1)}" y="${yUn.toFixed(1)}" width="${halfW.toFixed(1)}" height="${hUn.toFixed(1)}" rx="3" fill="#FF2A5F" opacity="0.92"/>`;
-    } else if (graphPlatform === "compare") {
-      // Side-by-side Android vs iPhone bars
-      const halfW = Math.max(3, barW * 0.46);
-      const yA = yScale(p.a), hA = Math.max(0, padT + ch - yA);
-      const yI = yScale(p.i), hI = Math.max(0, padT + ch - yI);
-      if (hA > 0) out += `<rect x="${(cx - halfW - 1).toFixed(1)}" y="${yA.toFixed(1)}" width="${halfW.toFixed(1)}" height="${hA.toFixed(1)}" rx="3" fill="#00FF9C" opacity="0.9"/>`;
-      if (hI > 0) out += `<rect x="${(cx + 1).toFixed(1)}" y="${yI.toFixed(1)}" width="${halfW.toFixed(1)}" height="${hI.toFixed(1)}" rx="3" fill="#00E5FF" opacity="0.9"/>`;
-      linePts.push(`${cx.toFixed(1)},${yScale(p.tot).toFixed(1)}`);
-    } else if (graphPlatform === "all") {
-      // Stacked Android + iPhone + Web bars + smooth total trend line!
-      let curY = padT + ch;
-      const segs = [
-        { val: p.a, col: "#00FF9C" },
-        { val: p.i, col: "#00E5FF" },
-        { val: p.w, col: "#FFB800" }
-      ];
-      segs.forEach(s => {
-        if (!s.val) return;
-        const sh = (s.val / maxVal) * ch;
-        curY -= sh;
-        out += `<rect x="${(cx - barW / 2).toFixed(1)}" y="${curY.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(1.5, sh).toFixed(1)}" rx="2.5" fill="${s.col}" opacity="0.86"/>`;
-      });
-      linePts.push(`${cx.toFixed(1)},${yScale(p.tot).toFixed(1)}`);
-    } else {
-      const col = graphPlatform === "android" ? "#00FF9C" : graphPlatform === "iphone" ? "#00E5FF" : "#FFB800";
-      const yV = yScale(p.tot), hV = Math.max(0, padT + ch - yV);
-      if (hV > 0) out += `<rect x="${(cx - barW / 2).toFixed(1)}" y="${yV.toFixed(1)}" width="${barW.toFixed(1)}" height="${hV.toFixed(1)}" rx="3.5" fill="${col}" opacity="0.88"/>`;
-      linePts.push(`${cx.toFixed(1)},${yV.toFixed(1)}`);
-    }
-
-    // Invisible wide hit column for effortless hover/tap
-    out += `<rect x="${(padL + idx * stepX).toFixed(1)}" y="${padT}" width="${stepX.toFixed(1)}" height="${ch}" fill="transparent" style="cursor:pointer;" ${tipAttr}/>`;
-
-    // Peak Star Badge!
-    if (idx === peakIdx && peakMax > 0) {
-      const py = yScale(peakMax);
-      out += `<circle cx="${cx.toFixed(1)}" cy="${py.toFixed(1)}" r="4.5" fill="#FFB800" stroke="#03060A" stroke-width="1.5"/>`;
-      out += `<text x="${cx.toFixed(1)}" y="${Math.max(13, py - 9).toFixed(1)}" text-anchor="middle" fill="#FFB800" font-family="monospace" font-size="10.5" font-weight="900">&#9733; PEAK ${peakMax}</text>`;
-    }
-
-    // X-axis label
-    if (idx % labelEvery === 0 || idx === points.length - 1) {
-      out += `<text x="${cx.toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="#7C9AA8" font-family="monospace" font-size="9.5">${esc(p.short)}</text>`;
-    }
-  });
-
-  // Total glowing trend line overlay
-  if (linePts.length > 1 && graphMode !== "churn") {
-    out += `<polyline points="${linePts.join(" ")}" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-opacity="0.55"/>`;
-  }
-
-  svg.innerHTML = out;
-  if (leg) {
-    leg.innerHTML = graphMode === "churn"
-      ? `<span><i style="background:#00FF9C;"></i>New Installs</span><span><i style="background:#FF2A5F;"></i>App Uninstalls / Churned</span>`
-      : `<span><i style="background:#00FF9C;"></i>Android (APK + TV)</span><span><i style="background:#00E5FF;"></i>iPhone (Home + Safari)</span><span><i style="background:#FFB800;"></i>Website Browser</span><span style="margin-left:auto;color:#FFB800;">&#9733; Peak = Highest Traffic</span>`;
-  }
-}
-
-function renderHourlyPeakGraph() {
-  if (!cachedAnalyticsSnapshot) return;
-  const { series } = cachedAnalyticsSnapshot;
-  const svg = document.getElementById("hourlyPeakSvg");
-  if (!svg) return;
-
-  const W = 920, H = 255, padL = 42, padR = 16, padT = 28, padB = 34;
-  const cw = W - padL - padR, ch = H - padT - padB;
-  const vals = series.hourlyMap.map(hr => {
-    if (graphPlatform === "android") return hr.android;
-    if (graphPlatform === "iphone") return hr.iphone;
-    if (graphPlatform === "web") return hr.web;
-    if (graphPlatform === "compare") return Math.max(hr.android, hr.iphone);
-    return hr.total;
-  });
-  const maxV = Math.max(3, ...vals);
-  const yScale = v => padT + ch - (v / maxV) * ch;
-  const stepX = cw / 24;
-
-  let peakH = 0;
-  for (let h = 1; h < 24; h++) if (vals[h] > vals[peakH]) peakH = h;
-
-  let out = "";
-  for (let g = 0; g <= 4; g++) {
-    const v = Math.round((maxV / 4) * g);
-    const y = yScale(v);
-    out += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,0.07)" stroke-dasharray="3 3"/>`;
-    out += `<text x="${padL - 7}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" fill="#7C9AA8" font-family="monospace" font-size="10">${v}</text>`;
-  }
-
-  const andLine = [], iosLine = [];
-  for (let h = 0; h < 24; h++) {
-    const hr = series.hourlyMap[h];
-    const cx = padL + h * stepX + stepX / 2;
-    const barW = Math.min(22, stepX * 0.66);
-    const tipHtml = `<b style="color:var(--cyan);">${fmtHourRange(h)}</b><br/>`
-      + `Total Active: <b>${hr.total}</b><br/>`
-      + `<span style="color:#00FF9C;">Android: ${hr.android}</span><br/>`
-      + `<span style="color:#00E5FF;">iPhone: ${hr.iphone}</span><br/>`
-      + `<span style="color:#FFB800;">Website: ${hr.web}</span>`;
-    const tipAttr = `onmousemove='showChartTip(event, ${JSON.stringify(tipHtml)})' onmouseleave="hideChartTip()" onclick='showChartTip(event, ${JSON.stringify(tipHtml)})'`;
-
-    if (graphPlatform === "compare") {
-      const hw = barW * 0.45;
-      const yA = yScale(hr.android), yI = yScale(hr.iphone);
-      out += `<rect x="${(cx - hw - 1).toFixed(1)}" y="${yA.toFixed(1)}" width="${hw.toFixed(1)}" height="${Math.max(0, padT + ch - yA).toFixed(1)}" rx="2.5" fill="#00FF9C" opacity="0.9"/>`;
-      out += `<rect x="${(cx + 1).toFixed(1)}" y="${yI.toFixed(1)}" width="${hw.toFixed(1)}" height="${Math.max(0, padT + ch - yI).toFixed(1)}" rx="2.5" fill="#00E5FF" opacity="0.9"/>`;
-    } else if (graphPlatform === "all") {
-      let curY = padT + ch;
-      [{ val: hr.android, col: "#00FF9C" }, { val: hr.iphone, col: "#00E5FF" }, { val: hr.web, col: "#FFB800" }].forEach(s => {
-        if (!s.val) return;
-        const sh = (s.val / maxV) * ch;
-        curY -= sh;
-        out += `<rect x="${(cx - barW / 2).toFixed(1)}" y="${curY.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(1.5, sh).toFixed(1)}" rx="2.5" fill="${s.col}" opacity="0.86"/>`;
-      });
-    } else {
-      const col = graphPlatform === "android" ? "#00FF9C" : graphPlatform === "iphone" ? "#00E5FF" : "#FFB800";
-      const yV = yScale(vals[h]);
-      out += `<rect x="${(cx - barW / 2).toFixed(1)}" y="${yV.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(0, padT + ch - yV).toFixed(1)}" rx="3" fill="${col}" opacity="0.9"/>`;
-    }
-
-    andLine.push(`${cx.toFixed(1)},${yScale(hr.android).toFixed(1)}`);
-    iosLine.push(`${cx.toFixed(1)},${yScale(hr.iphone).toFixed(1)}`);
-
-    out += `<rect x="${(padL + h * stepX).toFixed(1)}" y="${padT}" width="${stepX.toFixed(1)}" height="${ch}" fill="transparent" style="cursor:pointer;" ${tipAttr}/>`;
-
-    if (h === peakH && vals[peakH] > 0) {
-      const py = yScale(vals[peakH]);
-      out += `<text x="${cx.toFixed(1)}" y="${Math.max(13, py - 8).toFixed(1)}" text-anchor="middle" fill="#FFB800" font-family="monospace" font-size="10" font-weight="900">&#9733; ${fmtHour12(h)}</text>`;
-    }
-
-    if (h % 2 === 0) {
-      out += `<text x="${cx.toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="#7C9AA8" font-family="monospace" font-size="9.2">${h === 0 ? "12a" : h < 12 ? h + "a" : h === 12 ? "12p" : (h - 12) + "p"}</text>`;
-    }
-  }
-
-  if (graphPlatform === "all" || graphPlatform === "compare") {
-    out += `<polyline points="${andLine.join(" ")}" fill="none" stroke="#00FF9C" stroke-width="1.8" stroke-opacity="0.85"/>`;
-    out += `<polyline points="${iosLine.join(" ")}" fill="none" stroke="#00E5FF" stroke-width="1.8" stroke-opacity="0.85"/>`;
-  }
-  svg.innerHTML = out;
-}
-
-function renderWeeklyHeatmap() {
-  if (!cachedAnalyticsSnapshot) return;
-  const { series } = cachedAnalyticsSnapshot;
-  const grid = document.getElementById("weeklyHeatmapGrid");
-  if (!grid) return;
-
-  const days = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
-  const cellVal = (c) => graphPlatform === "android" ? c.android : graphPlatform === "iphone" ? c.iphone : graphPlatform === "web" ? c.web : c.total;
-  let maxC = 1, bestD = 0, bestH = 0, bestV = 0;
-
-  for (let d = 0; d < 7; d++) {
-    for (let h = 0; h < 24; h++) {
-      const v = cellVal(series.heatmap[d][h]);
-      if (v > maxC) maxC = v;
-      if (v > bestV) { bestV = v; bestD = d; bestH = h; }
-    }
-  }
-
-  const pkB = document.getElementById("hmPeakCellBadge");
-  if (pkB) pkB.textContent = bestV > 0 ? `PEAK SLOT: ${days[bestD]} · ${fmtHour12(bestH)} (${bestV})` : "PEAK SLOT: --";
-
-  let html = `<div class="hm-hdr"></div>`;
-  for (let h = 0; h < 24; h++) html += `<div class="hm-hdr">${h === 0 ? "0" : h}</div>`;
-
-  for (let d = 0; d < 7; d++) {
-    html += `<div class="hm-day">${days[d]}</div>`;
-    for (let h = 0; h < 24; h++) {
-      const c = series.heatmap[d][h];
-      const v = cellVal(c);
-      const ratio = v / maxC;
-      let bg = "rgba(255,255,255,0.035)";
-      let txtCol = "transparent";
-      if (v > 0) {
-        const alpha = (0.18 + ratio * 0.78).toFixed(2);
-        bg = graphPlatform === "iphone"
-          ? `rgba(0, 229, 255, ${alpha})`
-          : (graphPlatform === "web" ? `rgba(255, 184, 0, ${alpha})` : `rgba(0, 255, 156, ${alpha})`);
-        txtCol = ratio > 0.55 ? "#03100b" : "#e9fff5";
-      }
-      const tipHtml = `<b style="color:var(--neon);">${days[d]} · ${fmtHourRange(h)}</b><br/>Total: <b>${c.total}</b><br/><span style="color:#00FF9C;">Android: ${c.android}</span> · <span style="color:#00E5FF;">iPhone: ${c.iphone}</span> · <span style="color:#FFB800;">Web: ${c.web}</span>`;
-      html += `<div class="hm-cell" style="background:${bg};color:${txtCol};" onmousemove='showChartTip(event, ${JSON.stringify(tipHtml)})' onmouseleave="hideChartTip()" onclick='showChartTip(event, ${JSON.stringify(tipHtml)})'>${v > 0 ? v : ""}</div>`;
-    }
-  }
-  grid.innerHTML = html;
-}
-
-function renderUninstallIntelligence(uninst, retRate) {
-  const tot = Math.max(1, uninst.total);
-  const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-  setTxt("retRateBadge", `RETENTION: ${retRate}%`);
-  setTxt("uninstVerBadge", `VERIFIED: ${uninst.verified}`);
-  setTxt("fnTotal", String(uninst.total));
-  setTxt("fnRetained", String(uninst.retained));
-  setTxt("fnAtRisk", String(uninst.atRisk));
-  setTxt("fnUninstalled", String(uninst.uninstalled));
-
-  const setW = (id, pct) => { const el = document.getElementById(id); if (el) el.style.width = Math.min(100, Math.max(0, Math.round(pct))) + "%"; };
-  setW("fnRetBar", (uninst.retained / tot) * 100);
-  setW("fnRiskBar", (uninst.atRisk / tot) * 100);
-  setW("fnUninstBar", (uninst.uninstalled / tot) * 100);
-
-  // Platform-wise Uninstall Bars
-  const pBox = document.getElementById("uninstPlatformBars");
-  if (pBox) {
-    pBox.innerHTML = Object.values(uninst.byPlat).map(p => {
-      const pct = p.total > 0 ? Math.round((p.uninstalled / p.total) * 100) : 0;
-      return `
-        <div class="bar-row">
-          <span style="width:125px;font-weight:800;font-size:11.5px;">${esc(p.label)}</span>
-          <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:linear-gradient(90deg,#FF2A5F,#FFB800);"></div></div>
-          <span class="mono" style="width:92px;text-align:right;font-size:11px;"><b style="color:var(--red);">${p.uninstalled}</b>/${p.total} (${pct}%)</span>
-        </div>`;
-    }).join("");
-  }
-
-  // Signal Breakdown Bars
-  const sBox = document.getElementById("uninstSignalBars");
-  if (sBox) {
-    const uTot = Math.max(1, uninst.uninstalled);
-    const sigs = [
-      { lbl: "Verified / Explicit / OneSignal", val: uninst.reasons.explicit, col: "#FF2A5F" },
-      { lbl: `Inactive >= ${uninst.threshDays} Days`, val: uninst.reasons.inactiveLong, col: "#FFB800" },
-      { lbl: "Single-Open Bounce (>=5d)", val: uninst.reasons.singleBounce, col: "#B983FF" },
-      { lbl: "Push Revoked + Idle", val: uninst.reasons.pushRevoked, col: "#00E5FF" }
-    ];
-    sBox.innerHTML = sigs.map(s => {
-      const pct = Math.round((s.val / uTot) * 100);
-      return `
-        <div class="bar-row">
-          <span style="width:185px;font-weight:700;font-size:11.5px;">${esc(s.lbl)}</span>
-          <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${s.col};"></div></div>
-          <b class="mono" style="width:36px;text-align:right;font-size:11.5px;">${s.val}</b>
-        </div>`;
-    }).join("");
-  }
-
-  // Update Uninstall Table Filter Pills
-  const uList = uninst.uninstalledList || [];
-  setTxt("uc_all", String(uList.length));
-  setTxt("uc_and", String(uList.filter(x => x._bkt === "android").length));
-  setTxt("uc_ios", String(uList.filter(x => x._bkt === "iphone").length));
-  setTxt("uc_ver", String(uList.filter(x => x._verified).length));
-  setTxt("uc_risk", String((uninst.atRiskList || []).length));
-
-  renderUninstallTableOnly();
-}
-
-function renderUninstallTableOnly() {
-  if (!cachedAnalyticsSnapshot) return;
-  const { uninst } = cachedAnalyticsSnapshot;
-  const tb = document.getElementById("uninstTbody");
-  if (!tb) return;
-
-  let list = [];
-  if (uninstTableFilter === "atrisk") list = uninst.atRiskList || [];
-  else {
-    list = (uninst.uninstalledList || []).filter(u => {
-      if (uninstTableFilter === "android") return u._bkt === "android";
-      if (uninstTableFilter === "iphone") return u._bkt === "iphone";
-      if (uninstTableFilter === "verified") return u._verified;
-      return true;
-    });
-  }
-
-  if (!list.length) {
-    tb.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:20px;">No uninstalled / churning devices in this filter.</td></tr>';
-    return;
-  }
-
-  tb.innerHTML = list.slice(0, 120).map(u => `
-    <tr>
-      <td><span class="badge ${u._verified ? "red" : (uninstTableFilter === "atrisk" ? "amber" : "red")}">${esc(u._reason)}</span></td>
-      <td>${channelBadge(u._ch)}</td>
-      <td><b>${esc(u.model || "Device")}</b><br/><small class="mono" style="color:var(--muted);">v${esc(u.version || "?")}</small></td>
-      <td class="mono">${Number(u.sessions) || 1}x · ${fmtDur(getUserTotalStaySec(u))}</td>
-      <td style="max-width:155px;overflow:hidden;text-overflow:ellipsis;">${esc(u.watchingTitle || "-")}</td>
-      <td>${esc(u.city ? u.city + ", " : "")}${esc(u.country || "Unknown")}</td>
-      <td class="mono" style="color:var(--muted);">${u._firstTs ? new Date(u._firstTs).toLocaleDateString("en-IN", { day: "numeric", month: "short" }) : "-"}</td>
-      <td class="mono" style="color:var(--red);font-weight:800;">${u._goneDays}d ago</td>
-      <td>
-        <div style="display:flex;gap:5px;">
-          ${state.usersMap[u._k] ? `<button class="btn btn-sm btn-ghost" onclick="inspectUser('${esc(u._k)}')">Inspect</button>` : ""}
-          ${!u._verified ? `<button class="btn btn-sm btn-danger" onclick="markVerifiedUninstall('${esc(u._uid)}')">Mark Uninst</button>` : `<button class="btn btn-sm btn-neon" onclick="unmarkVerifiedUninstall('${esc(u._uid)}')">Restore</button>`}
-        </div>
-      </td>
-    </tr>
-  `).join("");
-}
-
-async function markVerifiedUninstall(uid) {
-  const u = state.users.find(x => (x.id || x._k) === uid) || {};
-  const rec = {
-    uid, at: Date.now(), source: "admin",
-    channel: u._ch || classifyChannel(u),
-    model: u.model || "Device", version: u.version || "?",
-    country: u.country || "Unknown", city: u.city || "",
-    sessions: u.sessions || 1, firstSeen: u.firstSeen || Date.now()
-  };
-  try {
-    await fbPut(`/analytics/uninstalls/${encodeURIComponent(uid)}.json`, rec);
-    state.uninstallsMap[uid] = rec;
-    renderDeepGraphsAndUninstalls();
-    termLog(`MARKED VERIFIED UNINSTALL: ${uid}`, "t-err");
-    toast("Marked as Verified Uninstall");
-  } catch (err) { toast("ERR: " + (err.message || err)); }
-}
-
-async function unmarkVerifiedUninstall(uid) {
-  try {
-    await fbDelete(`/analytics/uninstalls/${encodeURIComponent(uid)}.json`);
-    delete state.uninstallsMap[uid];
-    renderDeepGraphsAndUninstalls();
-    toast("Removed from Verified Uninstalls");
-  } catch {}
-}
-
-async function syncOneSignalUninstalls() {
-  const localOs = JSON.parse(localStorage.getItem("htv_onesignal_cfg") || "{}");
-  const appId = (state.config.oneSignalAppId || localOs.appId || "").trim();
-  const apiKey = (localOs.apiKey || "").trim();
-  if (!appId || !apiKey) {
-    toast("Enter OneSignal App ID + REST Key in Push Blast tab first!");
-    return;
-  }
-  termLog("QUERYING ONESIGNAL FOR UNSUBSCRIBED / UNINSTALLED DEVICES...", "t-cyan");
-  try {
-    const r = await fetch(`https://onesignal.com/api/v1/players?app_id=${encodeURIComponent(appId)}&limit=300`, {
-      headers: { Authorization: "Basic " + apiKey }
-    });
-    if (!r.ok) { toast("OneSignal API rejected key (" + r.status + ")"); return; }
-    const d = await r.json();
-    const players = Array.isArray(d.players) ? d.players : [];
-    let deadCnt = 0;
-    for (const p of players) {
-      if (p && (p.invalid_identifier || p.notification_types === -2 || p.notification_types === -31)) {
-        deadCnt++;
-        const key = "os_" + String(p.id || deadCnt).replace(/[^a-zA-Z0-9_-]/g, "");
-        if (!state.uninstallsMap[key]) {
-          const ch = p.device_type === 0 ? "ios_home" : (p.device_type === 1 ? "android_apk" : "web");
-          const rec = { uid: key, at: (Number(p.last_active) * 1000) || Date.now(), source: "onesignal", channel: ch, model: p.device_model || "OneSignal Device", version: p.game_version || "?", country: p.country || "Unknown", sessions: p.session_count || 1 };
-          state.uninstallsMap[key] = rec;
-          try { await fbPut(`/analytics/uninstalls/${encodeURIComponent(key)}.json`, rec); } catch {}
-        }
-      }
-    }
-    renderDeepGraphsAndUninstalls();
-    termLog(`ONESIGNAL SYNC COMPLETE: ${deadCnt} UNINSTALLED / UNSUBSCRIBED FOUND`, "t-warn");
-    toast(`OneSignal Synced: ${deadCnt} Uninstalled Devices`);
-  } catch (err) {
-    toast("OneSignal blocked by CORS or network — use behavioral tracker");
-  }
-}
-
-function exportUninstallCsv() {
-  if (!cachedAnalyticsSnapshot) return;
-  const rows = cachedAnalyticsSnapshot.uninst.uninstalledList || [];
-  const hdr = ["UID","Status","Channel","Model","Version","Sessions","StaySec","LastTitle","City","Country","FirstSeen","LastSeen","DaysGone"];
-  const lines = [hdr.join(",")];
-  rows.forEach(u => {
-    const r = [u._uid, u._reason, u._ch, u.model||"", u.version||"", u.sessions||1, getUserTotalStaySec(u), u.watchingTitle||"", u.city||"", u.country||"", u._firstTs?new Date(u._firstTs).toISOString():"", u.lastSeen?new Date(Number(u.lastSeen)).toISOString():"", u._goneDays];
-    lines.push(r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(","));
-  });
-  const blob = new Blob([lines.join("\n")], { type: "text/csv" });
-  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "HANNUTV_Uninstalled_Users.csv"; a.click();
-  toast(`EXPORTED ${rows.length} UNINSTALLED RECORDS`);
-}
-
 // ==================== BOOT ====================
 function initAuthenticatedSession() {
-  termLog("ROOT SESSION AUTHENTICATED // HANNUTV v10.5 DEEP GRAPHS & UNINSTALL RADAR", "t-ok");
+  termLog("ROOT SESSION AUTHENTICATED // HANNUTV v6.4 DEEP AD & TELEMETRY", "t-ok");
   loadAllFirebase(false);
   startUsersRealtimeRadar();
   calcRevenue();
@@ -4407,7 +3310,19 @@ function initAuthenticatedSession() {
   }
   setInterval(() => {
     if (sessionStorage.getItem("htv_admin_ok") === "1") renderAnalytics();
-  }, 15000);
+  }, 3000);
+  setInterval(async () => {
+    if (sessionStorage.getItem("htv_admin_ok") !== "1") return;
+    try {
+      const usr = await fbGet("/analytics/users.json");
+      if (usr && typeof usr === "object") {
+        state.usersMap = usr;
+        const _sy = document.getElementById("ovLiveSyncTxt");
+        if (_sy) _sy.textContent = "LIVE " + new Date().toLocaleTimeString([], { hour12: false });
+        rebuildUsersListAndRender();
+      }
+    } catch {}
+  }, 8000);
 })();
 </script>
 </body>
