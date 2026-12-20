@@ -3661,12 +3661,13 @@ function openAndroidApkWebsite() {
 function getVercelBase() {
   const custom = (localStorage.getItem("htv_vercel_url") || "").trim().replace(/\/+$/, "");
   if (custom && /^https?:\/\//i.test(custom)) return custom;
-  const fb = (liveConfig.vercelProxyUrl || "").trim().replace(/\/+$/, "");
-  if (fb && /^https?:\/\//i.test(fb)) return fb;
-  // Auto-detect when hosted on Vercel (*.vercel.app or custom domain with /api/tmdb)
-  if (location.hostname.endsWith(".vercel.app") || window.__vercelApiOk) {
+  // Permanent-Free Cloudflare Pages (*.pages.dev), custom HTTPS domains, or Vercel: ALWAYS prefer current live origin first so a paused Vercel URL in Firebase can never break the site!
+  const isLiveHost = location.protocol === "https:" && !location.hostname.endsWith(".github.io") && !location.hostname.endsWith(".blogspot.com");
+  if (location.hostname.endsWith(".pages.dev") || location.hostname.endsWith(".vercel.app") || window.__vercelApiOk || isLiveHost) {
     return location.origin;
   }
+  const fb = (liveConfig.vercelProxyUrl || "").trim().replace(/\/+$/, "");
+  if (fb && /^https?:\/\//i.test(fb)) return fb;
   return "";
 }
 
@@ -4495,9 +4496,43 @@ async function pingFirebaseAnalytics(isFirstOpen) {
       recentEvents: htvRecentEvents,
       lastSeen: Date.now()
     };
+    const _nowD = new Date();
+    const _dk = `${_nowD.getFullYear()}-${String(_nowD.getMonth()+1).padStart(2,"0")}-${String(_nowD.getDate()).padStart(2,"0")}`;
+    const _hr = String(_nowD.getHours()).padStart(2, "0");
+    let _actDays = {};
+    let _actHrs = {};
+    try { _actDays = JSON.parse(localStorage.getItem("htv_act_days") || "{}"); } catch {}
+    try { _actHrs = JSON.parse(localStorage.getItem("htv_act_hrs") || "{}"); } catch {}
+    _actDays[_dk] = 1;
+    const _dkKeys = Object.keys(_actDays).sort().slice(-35);
+    const _trimmedDays = {};
+    _dkKeys.forEach(k => { _trimmedDays[k] = 1; });
+    const _hrSig = `${_dk}_${_hr}`;
+    if (sessionStorage.getItem("htv_hr_logged") !== _hrSig) {
+      sessionStorage.setItem("htv_hr_logged", _hrSig);
+      _actHrs[_hr] = (Number(_actHrs[_hr]) || 0) + 1;
+    }
+    try {
+      localStorage.setItem("htv_act_days", JSON.stringify(_trimmedDays));
+      localStorage.setItem("htv_act_hrs", JSON.stringify(_actHrs));
+    } catch {}
+    payload.activeDays = _trimmedDays;
+    payload.activeHours = _actHrs;
+
     await fetch(`${FIREBASE_DB}/analytics/users/${encodeURIComponent(uid)}.json`, {
       method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
     });
+
+    const _bktTag = DEVICE.isIOS ? "i" : (DEVICE.isAndroid ? "a" : "w");
+    if (sessionStorage.getItem("htv_act_pushed") !== _hrSig) {
+      sessionStorage.setItem("htv_act_pushed", _hrSig);
+      fetch(`${FIREBASE_DB}/analytics/activity/${_dk}/uids/${encodeURIComponent(uid)}.json`, {
+        method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(_bktTag)
+      }).catch(() => {});
+      fetch(`${FIREBASE_DB}/analytics/activity/${_dk}/hours/${_hr}/${_bktTag}/${encodeURIComponent(uid)}.json`, {
+        method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(1)
+      }).catch(() => {});
+    }
   } catch {}
 }
 

@@ -1,0 +1,27 @@
+========================================================================
+HANNUTV — PERMANENT FREE HOSTING ON CLOUDFLARE PAGES (UNLIMITED BANDWIDTH)
+========================================================================
+
+1. GitHub par jao -> apne HANNUTV repository me is ZIP ke saare files/folders
+   (index.html, admin.html, functions/, api/, _routes.json, _headers, _redirects, icons)
+   upload / commit kar do.
+
+2. Browser me kholo: https://dash.cloudflare.com (Free account banao, koi card nahi chahiye).
+
+3. Left sidebar: Workers & Pages -> Create -> Pages -> "Connect to Git".
+
+4. Apna GitHub account connect karo aur HANNUTV repo select karo.
+
+5. Build Settings:
+   - Framework preset: None
+   - Build command:    (KHALI CHHOD DO / EMPTY)
+   - Build output dir: / (ya khali chhod do)
+
+6. "Save and Deploy" dabao!
+   60 second me aapka permanent FREE link live ho jayega:
+   https://hannutv.pages.dev  (Unlimited Free Bandwidth — kabhi pause nahi hoga!)
+
+7. Naya link yahan update karo:
+   - Instagram Bio / DM link & Telegram channel
+   - Admin Panel (/admin) -> Ad Timer, Ads & Revenue -> "Vercel Jio/Airtel Proxy URL"
+     me apna naya https://...pages.dev link paste karke "Save Global Config" dabao.
