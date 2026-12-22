@@ -4928,7 +4928,7 @@ async function syncFirebaseAll() {
         applySupportLinks();
         updateVercelUi();
         const curVercel = getVercelBase();
-        if ((curVercel && curVercel !== prevVercel) || (!heroList.length && document.getElementById("heroTitle")?.textContent === "Unable to load catalog")) {
+        if (!document.getElementById("htvGhMirrorWrap") && ((curVercel && curVercel !== prevVercel) || (!heroList.length && document.getElementById("heroTitle")?.textContent === "Unable to load catalog"))) {
           initHome();
         }
 
@@ -6492,6 +6492,59 @@ function switchTab(name) {
 }
 
 // ==================== HOME DATA & HERO ====================
+const GITHUB_FALLBACK_URL = "https://jayadubey0801-creator.github.io/hannutv-v6-trial/";
+
+function isAlreadyOnGithubMirror() {
+  try {
+    const h = (location.hostname || "").toLowerCase();
+    const p = (location.pathname || "").toLowerCase();
+    return h.endsWith(".github.io") && p.includes("hannutv-v6-trial");
+  } catch { return false; }
+}
+
+function openGithubMirrorInPage(directRedirect) {
+  if (isAlreadyOnGithubMirror()) {
+    document.getElementById("heroTitle").textContent = "Reconnecting...";
+    initHome();
+    return;
+  }
+  if (directRedirect) {
+    location.replace(GITHUB_FALLBACK_URL);
+    return;
+  }
+  let wrap = document.getElementById("htvGhMirrorWrap");
+  if (!wrap) {
+    wrap = document.createElement("div");
+    wrap.id = "htvGhMirrorWrap";
+    wrap.style.cssText = "position:fixed;inset:0;width:100vw;height:100dvh;z-index:9990;background:#0A0810;display:flex;flex-direction:column;";
+    wrap.innerHTML = `
+      <div id="htvGhMirrorLoader" style="position:absolute;inset:0;z-index:2;background:#0A0810;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;font-family:inherit;">
+        <div class="spinner"></div>
+        <div style="font-size:14px;font-weight:800;">Connecting Fast GitHub Server...</div>
+        <div style="font-size:12px;color:#9891AB;">Isi page me HANNUTV load ho raha hai</div>
+      </div>
+      <iframe id="htvGhMirrorFrame"
+        src="${GITHUB_FALLBACK_URL}"
+        style="width:100%;height:100%;border:0;display:block;background:#0A0810;position:relative;z-index:1;"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen *; gyroscope; picture-in-picture; web-share"
+        allowfullscreen webkitallowfullscreen mozallowfullscreen>
+      </iframe>
+    `;
+    document.body.appendChild(wrap);
+    const ifr = wrap.querySelector("#htvGhMirrorFrame");
+    const ldr = wrap.querySelector("#htvGhMirrorLoader");
+    if (ifr) {
+      ifr.onload = () => { if (ldr) ldr.style.display = "none"; };
+    }
+    setTimeout(() => { if (ldr) ldr.style.display = "none"; }, 3000);
+  } else {
+    wrap.style.display = "flex";
+  }
+  try {
+    document.body.style.overflow = "hidden";
+  } catch {}
+}
+
 function __applyHomeHeroList(list) {
   if (!list || !list.length) return;
   heroList = list;
@@ -6592,11 +6645,19 @@ async function initHome() {
     try { localStorage.setItem("htv_home_cache_v2", JSON.stringify(freshPack)); } catch {}
   } else if (!hasCachedHero && !heroLoaded) {
     document.getElementById("heroTitle").textContent = "Unable to load catalog";
-    document.getElementById("heroDesc").textContent = "Please check your internet connection and refresh.";
-    document.getElementById("heroWatchBtn").onclick = () => {
-      document.getElementById("heroTitle").textContent = "Reconnecting...";
-      initHome();
-    };
+    document.getElementById("heroDesc").textContent = "Load nahi hua — Refresh par click karein, isi page me automatic fast GitHub server connect ho jayega.";
+    const wb = document.getElementById("heroWatchBtn");
+    const db = document.getElementById("heroDetailBtn");
+    const lb = document.getElementById("heroListBtn");
+    if (wb) {
+      wb.innerHTML = "&#8635; Refresh &amp; Connect";
+      wb.onclick = () => openGithubMirrorInPage(false);
+    }
+    if (db) {
+      db.textContent = "Direct Open";
+      db.onclick = () => openGithubMirrorInPage(true);
+    }
+    if (lb) lb.style.display = "none";
   }
 }
 
@@ -6613,11 +6674,22 @@ function showHeroSlide(idx) {
     ${it.year ? `<span class="badge">${esc(it.year)}</span>` : ""}
     <span class="badge green">HANNUPLAY · 0-Ad Direct</span>
   `;
-  document.getElementById("heroWatchBtn").onclick = () => runWithAdGate(true, it.title, () => openTmdbPlayer(it, 1, 1), { item: it, season: 1, episode: 1 });
-  document.getElementById("heroDetailBtn").onclick = () => openTitleDetail(it);
+  const wb = document.getElementById("heroWatchBtn");
+  if (wb) {
+    wb.innerHTML = "&#9654; Watch Now";
+    wb.onclick = () => runWithAdGate(true, it.title, () => openTmdbPlayer(it, 1, 1), { item: it, season: 1, episode: 1 });
+  }
+  const db = document.getElementById("heroDetailBtn");
+  if (db) {
+    db.textContent = "Details";
+    db.onclick = () => openTitleDetail(it);
+  }
   const inL = isInWatchlist(it.tmdbId, it.mediaType);
   const lb = document.getElementById("heroListBtn");
-  lb.textContent = inL ? "✓" : "+";
+  if (lb) {
+    lb.style.display = "";
+    lb.textContent = inL ? "✓" : "+";
+  }
   lb.onclick = () => { toggleWatchlist(it); showHeroSlide(heroIdx); };
 
   const dots = document.getElementById("heroDots");
@@ -11390,7 +11462,7 @@ function closeInstallModal() { document.getElementById("installModal").classList
   }
   // Register Zero-HTML-Cache Service Worker + Periodic Background Sync for Lock-Screen Notifications
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-    navigator.serviceWorker.register("./sw.js?v=1150ios", { updateViaCache: "none" }).then(reg => {
+    navigator.serviceWorker.register("./sw.js?v=1160ios", { updateViaCache: "none" }).then(reg => {
       swReg = reg;
       reg.update().catch(() => {});
       if (reg.periodicSync && "Notification" in window && Notification.permission === "granted") {
