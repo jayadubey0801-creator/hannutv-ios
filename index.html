@@ -11108,5 +11108,60 @@ function closeInstallModal() { document.getElementById("installModal").classList
   setInterval(syncFirebaseAll, 15000);
 })();
 </script>
+<script>
+/* iPhone: ghumao = full screen. Server/stream ko bilkul nahi chhedta. */
+(function () {
+  if (!DEVICE.isIOS) return;
+  const V = () => document.getElementById("playerVideo");
+  const isOpen = () => document.getElementById("playerOverlay")?.classList.contains("open");
+  const isLand = () => window.matchMedia("(orientation: landscape)").matches;
+  let auto = false, timer = null;
+  const hideGate = () => document.getElementById("iosGate")?.remove();
+
+  function unmute() {
+    const v = V();
+    if (hpIsIframeMode || !v) return;
+    v.muted = false; v.volume = 1; hpSyncMuteUi(false);
+  }
+  // Apna <video> (direct link): Apple ka player ek tap mangta hai
+  function showGate() {
+    hideGate();
+    const g = document.createElement("button");
+    g.id = "iosGate";
+    g.textContent = "▶ Tap karo — iPhone Player";
+    g.style.cssText = "position:fixed;inset:0;z-index:2147483647;width:100%;border:0;background:rgba(0,0,0,.82);color:#fff;font-size:20px;font-weight:700";
+    g.onclick = e => {
+      e.stopPropagation(); hideGate(); unmute();
+      const v = V();
+      v.play().catch(() => {});
+      try { setIosNativeAvFsState(true); v.webkitEnterFullscreen(); }
+      catch { setIosNativeAvFsState(false); toast("Video load ho raha hai, ek pal baad ghumao"); }
+    };
+    document.body.appendChild(g);
+  }
+  function onRotate() {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      const stage = document.getElementById("playerStage");
+      const v = V();
+      if (!stage) return;
+      if (isOpen() && isLand()) {
+        if (hpIsIframeMode) {
+          if (!stage.classList.contains("hp-real-fs-pass")) { enterRealServerRotatePass(); auto = true; }
+          const pill = document.getElementById("hpRealFsPill");
+          if (pill) pill.style.display = "none";
+        } else if (v && v.readyState >= 1 && !v.webkitDisplayingFullscreen) showGate();
+      } else {
+        hideGate();
+        if (auto) { auto = false; exitRealServerRotatePass(); }
+      }
+    }, 350);
+  }
+  window.addEventListener("orientationchange", onRotate);
+  window.addEventListener("resize", onRotate);
+  const original = hpUnifiedRotateFullscreen;
+  hpUnifiedRotateFullscreen = function () { unmute(); return original(); };
+})();
+</script>
 </body>
 </html>
