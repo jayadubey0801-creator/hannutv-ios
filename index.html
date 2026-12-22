@@ -2864,7 +2864,7 @@
     <div class="hp-seek-flash left" id="hpFlashLeft">&#8634; 10s</div>
     <div class="hp-seek-flash right" id="hpFlashRight">10s &#8635;</div>
     <button class="hp-unmute-float" id="hpUnmuteFloat" onclick="event.stopPropagation();hpSetMuted(false,true)">&#128263; Sound Muted &middot; Tap to Unmute &#128266;</button>
-    <div class="hp-real-fs-pill" id="hpRealFsPill" onclick="event.stopPropagation()"><span>&#9974; Tap &#x26F6; inside player for iOS AVPlayer</span><button onclick="exitPlayerFullscreen()">Back</button></div>
+    <div class="hp-real-fs-pill" id="hpRealFsPill" onclick="event.stopPropagation()"><span>Tap &#x26F6; bottom-right for Apple iOS Player</span><button onclick="exitPlayerFullscreen()">Back</button></div>
     <div class="hp-hud" id="hpHud" onclick="onHpStageTap(event)">
       <div class="hp-top" onclick="event.stopPropagation()">
         <div style="display:flex;align-items:center;gap:5px;">
@@ -8679,22 +8679,21 @@ function enterIosNativeEmbedFullscreen(stage) {
 
 function pickBestNativeRotateStream(list) {
   if (!Array.isArray(list) || !list.length) return { stream: null, idx: -1 };
+  const failed = (currentPlay && currentPlay._failedDirectUrls) ? currentPlay._failedDirectUrls : new Set();
   if (currentPlay && currentPlay.tmdbId) {
     const cKey = `${currentPlay.mediaType}:${currentPlay.tmdbId}:${currentPlay.season || 1}:${currentPlay.episode || 1}`;
     const verUrl = hpVerifiedStreamUrls[cKey];
-    if (verUrl) {
+    if (verUrl && !failed.has(verUrl)) {
       const vIdx = list.findIndex(s => s && s.url === verUrl);
       if (vIdx >= 0) return { stream: list[vIdx], idx: vIdx };
     }
   }
-  if (hpRotateMirrorReady && hpPrestagedRotateStream && hpPrestagedRotateIdx >= 0 && list[hpPrestagedRotateIdx] && list[hpPrestagedRotateIdx].url === hpPrestagedRotateStream.url) {
+  if (hpRotateMirrorReady && hpPrestagedRotateStream && !failed.has(hpPrestagedRotateStream.url) && hpPrestagedRotateIdx >= 0 && list[hpPrestagedRotateIdx] && list[hpPrestagedRotateIdx].url === hpPrestagedRotateStream.url) {
     return { stream: list[hpPrestagedRotateIdx], idx: hpPrestagedRotateIdx };
   }
-  const failed = (currentPlay && currentPlay._failedDirectUrls) ? currentPlay._failedDirectUrls : new Set();
   let idx = list.findIndex(s => s && s.url && !failed.has(s.url) && s.isHls);
   if (idx < 0) idx = list.findIndex(s => s && s.url && !failed.has(s.url) && s.isMp4);
   if (idx < 0 && !DEVICE.isIOS) idx = list.findIndex(s => s && s.url && !failed.has(s.url));
-  if (idx < 0) idx = list.findIndex(s => s && s.url && (s.isHls || s.isMp4));
   return idx >= 0 ? { stream: list[idx], idx } : { stream: null, idx: -1 };
 }
 
@@ -8817,7 +8816,7 @@ function prestageVidRockRotateMirror() {
     return;
   }
 
-  if (hpRotateMirrorReady && hpPrestagedRotateStream && vid.readyState >= 2) return;
+  if (hpRotateMirrorReady && hpPrestagedRotateStream && vid.readyState >= 1) return;
 
   const myProbe = ++hpPrestageProbeToken;
   const cKey = `${currentPlay.mediaType}:${currentPlay.tmdbId}:${currentPlay.season || 1}:${currentPlay.episode || 1}`;
@@ -8904,6 +8903,9 @@ function triggerVidRockNativeRotateOnVideo(vid, resumeAt) {
     const stage = document.getElementById("playerStage");
     setIosNativeAvFsState(true);
     try {
+      vid.removeAttribute("playsinline");
+      vid.removeAttribute("webkit-playsinline");
+      vid.playsInline = false;
       if (vid.readyState >= 1) {
         vid.play().catch(() => {});
         vid.webkitEnterFullscreen();
@@ -9169,7 +9171,31 @@ function hpUnifiedRotateFullscreen() {
   const resumeAt = Number(vidboltState.time) || Number(vidriftState && vidriftState.currentTime) || 0;
   const lockedLang = hpLockedDubLang || "";
 
-  // 2A. 0ms INSTANT Apple iOS AVPlayer Handoff if verified Direct HLS/MP4 stream is already ready!
+  // 2A. On iOS: ONLY hand off to <video> if a VERIFIED pre-staged Direct HLS/MP4 stream is ALREADY ready (readyState >= 1)!
+  //     That guarantees synchronous Apple iOS AVPlayer launch (vid.webkitEnterFullscreen) with ZERO black screen & ZERO VidBolt 0:00 reset!
+  const _preVid = document.getElementById("playerVideo");
+  const _preReadyOnIos = Boolean(
+    hpRotateMirrorReady &&
+    hpPrestagedRotateStream &&
+    _preVid &&
+    _preVid.readyState >= 1 &&
+    !(currentPlay && currentPlay._failedDirectUrls && currentPlay._failedDirectUrls.has(hpPrestagedRotateStream.url))
+  );
+
+  if (DEVICE.isIOS) {
+    if (_preReadyOnIos && hpBgAnalyzed.streams && hpBgAnalyzed.streams.length) {
+      const picked = pickLanguageLockedNativeStream(hpBgAnalyzed.streams, lockedLang);
+      if (picked.stream && picked.stream.url === hpPrestagedRotateStream.url && handoffEmbedToVidRockNativeRotate(hpBgAnalyzed.streams, picked.idx, resumeAt, true)) {
+        return;
+      }
+    }
+    // No pre-verified direct HLS stream ready yet: NEVER kill or restart the running embed from 0:00!
+    // Keep current video playing seamlessly, drop shield & HUD, and let Apple's native iOS player open cleanly.
+    enterIosNativeEmbedFullscreen(stage);
+    return;
+  }
+
+  // Android / Desktop: full direct-HLS handoff + native fullscreen
   if (hpBgAnalyzed.streams && hpBgAnalyzed.streams.length) {
     const picked = pickLanguageLockedNativeStream(hpBgAnalyzed.streams, lockedLang);
     if (picked.stream && handoffEmbedToVidRockNativeRotate(hpBgAnalyzed.streams, picked.idx, resumeAt, true)) {
@@ -9180,13 +9206,6 @@ function hpUnifiedRotateFullscreen() {
     const sn = window.__htvSniffedStream;
     const snObj = { url: sn.url, isHls: true, quality: "HD", provider: (hpActiveIframeSrv && hpActiveIframeSrv.name) || "Direct", headers: { Referer: sn.ref || "", Origin: sn.origin || "" } };
     if (handoffEmbedToVidRockNativeRotate([snObj], 0, resumeAt, true)) return;
-  }
-
-  // 2B. On iOS: NEVER fall back to HANNUTV's custom rotated HUD!
-  //     Immediately hide HANNUTV custom HUD & shield -> launch native iOS player directly!
-  if (DEVICE.isIOS) {
-    enterIosNativeEmbedFullscreen(stage);
-    return;
   }
 
   // 2C. Android / Desktop: wait briefly for background direct HLS if scanning, else OS fullscreen
@@ -10232,6 +10251,9 @@ function updateHpIframeTimeline(cur, dur, isPaused) {
   });
   vid.addEventListener("webkitendfullscreen", () => {
     setIosNativeAvFsState(false);
+    vid.setAttribute("playsinline", "");
+    vid.setAttribute("webkit-playsinline", "");
+    vid.playsInline = true;
     const stage = document.getElementById("playerStage");
     document.body.classList.remove("hp-fs-mode");
     if (stage) stage.classList.remove("hp-ios-native-stage", "hp-real-fs-pass");
@@ -10474,6 +10496,11 @@ function exitPlayerFullscreen() {
   setIosNativeAvFsState(false);
   const stage = document.getElementById("playerStage");
   const vid = document.getElementById("playerVideo");
+  if (vid) {
+    vid.setAttribute("playsinline", "");
+    vid.setAttribute("webkit-playsinline", "");
+    vid.playsInline = true;
+  }
   if (vid && !hpIsIframeMode) {
     vid.controls = false;
     try { if (typeof vid.webkitExitFullscreen === "function" && vid.webkitDisplayingFullscreen) vid.webkitExitFullscreen(); } catch {}
