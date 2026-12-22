@@ -2433,7 +2433,7 @@
   </div>
 
   <section class="hero" id="heroSec">
-    <img class="hero-bg" id="heroBg" alt="" />
+    <img class="hero-bg" id="heroBg" alt="" onerror="imgProxyFallback(this)" />
     <div class="hero-shade"></div>
     <div class="hero-content">
       <div class="hero-tags" id="heroTags"></div>
@@ -2792,7 +2792,7 @@
 <div class="sheet-bg" id="detailModal" onclick="if(event.target===this)closeDetail()">
   <div class="sheet" id="detailSheet">
     <div class="sheet-hero">
-      <img id="dtBackdrop" alt="" />
+      <img id="dtBackdrop" alt="" onerror="imgProxyFallback(this)" />
       <div class="sheet-hero-shade"></div>
       <button class="sheet-close" onclick="closeDetail()">&times;</button>
     </div>
@@ -3739,7 +3739,6 @@ const CF_MEDIA_BASE = "https://hannutv-ios.pages.dev";
 
 function getCfMediaBase() {
   if (location.hostname.endsWith(".pages.dev")) return location.origin;
-  if (location.hostname.endsWith(".github.io")) return "";
   return CF_MEDIA_BASE;
 }
 
@@ -3752,10 +3751,10 @@ function getVercelBase() {
   }
   const fb = (liveConfig.vercelProxyUrl || "").trim().replace(/\/+$/, "");
   if (fb && /^https?:\/\//i.test(fb) && !isDeadVercel(fb) && !/\.github\.io/i.test(fb)) return fb;
-  if (location.hostname.endsWith(".pages.dev") || window.__vercelApiOk || (location.protocol === "https:" && !location.hostname.endsWith(".github.io") && !location.hostname.endsWith(".blogspot.com"))) {
+  if (location.hostname.endsWith(".pages.dev") || window.__vercelApiOk) {
     return location.origin;
   }
-  return "";
+  return CF_MEDIA_BASE;
 }
 
 function updateVercelUi() {
@@ -3790,17 +3789,64 @@ function clearCustomVercelUrl() {
   toast("Reset to Auto Vercel detection");
 }
 
-function imgProxyFallback(imgEl) {
-  if (!imgEl || imgEl.dataset.proxied === "1") { imgEl?.remove(); return; }
-  const base = getCfMediaBase() || getVercelBase();
-  const src = imgEl.getAttribute("src") || "";
-  const m = src.match(/image\.tmdb\.org\/t\/p(\/[^?#]+)/);
-  if (base && m) {
-    imgEl.dataset.proxied = "1";
-    imgEl.src = `${base}/api/img?path=${encodeURIComponent(m[1])}`;
-  } else {
-    imgEl.remove();
+// Dedicated Jio TMDB/Image Bypass Proxy Resolver (Player/Rotate 100% untouched)
+window.__htvJioImgProxy = false;
+window.__htvOriginTmdbDead = false;
+
+function getTmdbJioProxyBase() {
+  if (location.hostname.endsWith(".pages.dev")) return location.origin;
+  const isDeadVercel = (u) => /hannutv-iosn\.vercel\.app/i.test(u);
+  const custom = (localStorage.getItem("htv_vercel_url") || "").trim().replace(/\/+$/, "");
+  if (custom && /^https?:\/\//i.test(custom) && !isDeadVercel(custom) && !/\.github\.io/i.test(custom)) return custom;
+  const fb = (liveConfig && liveConfig.vercelProxyUrl ? liveConfig.vercelProxyUrl : "").trim().replace(/\/+$/, "");
+  if (fb && /^https?:\/\//i.test(fb) && !isDeadVercel(fb) && !/\.github\.io/i.test(fb)) return fb;
+  return CF_MEDIA_BASE;
+}
+
+function toJioSafeImgUrl(rawUrl) {
+  if (!rawUrl) return "";
+  if (window.__htvJioImgProxy) {
+    const m = String(rawUrl).match(/image\.tmdb\.org\/t\/p(\/[^?#]+)/);
+    if (m) {
+      const base = getTmdbJioProxyBase();
+      if (base) return `${base}/api/img?path=${encodeURIComponent(m[1])}`;
+    }
   }
+  return rawUrl;
+}
+
+function imgProxyFallback(imgEl) {
+  if (!imgEl) return;
+  const keepDom = Boolean(imgEl.id === "heroBg" || imgEl.id === "dtBackdrop" || imgEl.id === "adFsBackdrop");
+  const src = imgEl.getAttribute("src") || "";
+  const tries = parseInt(imgEl.dataset.imgTries || "0", 10) || 0;
+  if (tries >= 2) {
+    if (keepDom) { imgEl.style.opacity = "0"; } else { imgEl.remove(); }
+    return;
+  }
+  const mDirect = src.match(/image\.tmdb\.org\/t\/p(\/[^?#]+)/);
+  if (mDirect) {
+    const base = getTmdbJioProxyBase();
+    if (base) {
+      window.__htvJioImgProxy = true;
+      imgEl.dataset.imgTries = String(tries + 1);
+      imgEl.dataset.proxied = "1";
+      imgEl.src = `${base}/api/img?path=${encodeURIComponent(mDirect[1])}`;
+      return;
+    }
+  }
+  const mProx = src.match(/\/api\/img\?path=([^&]+)/);
+  if (mProx && tries < 2) {
+    try {
+      const origPath = decodeURIComponent(mProx[1]);
+      if (origPath.startsWith("/")) {
+        imgEl.dataset.imgTries = String(tries + 1);
+        imgEl.src = "https://image.tmdb.org/t/p" + origPath;
+        return;
+      }
+    } catch {}
+  }
+  if (keepDom) { imgEl.style.opacity = "0"; } else { imgEl.remove(); }
 }
 
 // ==================== AUTO-PHASE ADSTERRA + POST-AD ADSHIELD ENGINE (v4.8) ====================
@@ -4284,19 +4330,106 @@ function toast(msg) {
 function getList(k) { try { return JSON.parse(localStorage.getItem(k) || "[]"); } catch { return []; } }
 function setList(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 
-async function tmdbGet(path) {
-  const vBase = getCfMediaBase() || getVercelBase();
-  if (vBase) {
-    try {
-      const vr = await fetch(`${vBase}/api/tmdb?path=${encodeURIComponent(path)}`);
-      if (vr.ok) return await vr.json();
-    } catch {}
+const __tmdbMemCache = new Map();
+const __tmdbInFlight = new Map();
+const TMDB_CACHE_TTL_MS = 10 * 60 * 1000;
+
+function __getTmdbCandidates(path) {
+  const out = [];
+  const seen = new Set();
+  const add = (url, headers, isOrigin) => {
+    if (!url || seen.has(url)) return;
+    seen.add(url);
+    out.push({ url, headers: headers || {}, isOrigin: Boolean(isOrigin) });
+  };
+
+  const cfBase = getTmdbJioProxyBase();
+  if (cfBase) add(`${cfBase}/api/tmdb?path=${encodeURIComponent(path)}`, {}, false);
+
+  if (!window.__htvOriginTmdbDead && location.protocol === "https:" && !location.hostname.endsWith(".github.io") && !location.hostname.endsWith(".blogspot.com")) {
+    const sameBase = location.origin.replace(/\/+$/, "");
+    if (sameBase !== cfBase) add(`${sameBase}/api/tmdb?path=${encodeURIComponent(path)}`, {}, true);
   }
-  const res = await fetch(TMDB_API + path, {
-    headers: { Authorization: "Bearer " + TMDB_TOKEN, Accept: "application/json" }
+
+  add(TMDB_API + path, { Authorization: "Bearer " + TMDB_TOKEN, Accept: "application/json" }, false);
+  return out;
+}
+
+function __raceTmdbEndpoints(candidates, timeoutMs) {
+  return new Promise((resolve, reject) => {
+    if (!candidates.length) { reject(new Error("No TMDB endpoints")); return; }
+    let settled = false;
+    let remaining = candidates.length;
+    const ctrls = [];
+
+    candidates.forEach(c => {
+      const ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+      ctrls.push(ctrl);
+      const tid = setTimeout(() => { try { ctrl && ctrl.abort(); } catch {} }, timeoutMs);
+
+      fetch(c.url, {
+        headers: c.headers,
+        cache: "default",
+        signal: ctrl ? ctrl.signal : undefined
+      }).then(async r => {
+        clearTimeout(tid);
+        if (!r.ok) {
+          if (c.isOrigin && (r.status === 404 || r.status === 405)) window.__htvOriginTmdbDead = true;
+          throw new Error("HTTP " + r.status);
+        }
+        const json = await r.json();
+        if (!json || typeof json !== "object" || json.error) throw new Error("Bad TMDB payload");
+        if (!settled) {
+          settled = true;
+          ctrls.forEach(x => { if (x && x !== ctrl) { try { x.abort(); } catch {} } });
+          resolve(json);
+        }
+      }).catch(() => {
+        clearTimeout(tid);
+        remaining--;
+        if (!settled && remaining <= 0) reject(new Error("All TMDB routes failed"));
+      });
+    });
   });
-  if (!res.ok) throw new Error("TMDB " + res.status);
-  return res.json();
+}
+
+async function tmdbGet(path) {
+  const now = Date.now();
+  const cached = __tmdbMemCache.get(path);
+  if (cached && (now - cached.ts) < TMDB_CACHE_TTL_MS) return cached.data;
+
+  try {
+    const rawS = sessionStorage.getItem("htv_tc_" + path);
+    if (rawS) {
+      const parsed = JSON.parse(rawS);
+      if (parsed && parsed.data && (now - (parsed.ts || 0)) < TMDB_CACHE_TTL_MS) {
+        __tmdbMemCache.set(path, parsed);
+        return parsed.data;
+      }
+    }
+  } catch {}
+
+  if (__tmdbInFlight.has(path)) return __tmdbInFlight.get(path);
+
+  const task = (async () => {
+    const candidates = __getTmdbCandidates(path);
+    let data = null;
+    try {
+      data = await __raceTmdbEndpoints(candidates, 5500);
+    } catch {
+      await new Promise(r => setTimeout(r, 350));
+      data = await __raceTmdbEndpoints(__getTmdbCandidates(path), 7500);
+    }
+    const entry = { ts: Date.now(), data };
+    __tmdbMemCache.set(path, entry);
+    try { sessionStorage.setItem("htv_tc_" + path, JSON.stringify(entry)); } catch {}
+    return data;
+  })().finally(() => {
+    __tmdbInFlight.delete(path);
+  });
+
+  __tmdbInFlight.set(path, task);
+  return task;
 }
 
 function normTmdbItem(m, forcedType) {
@@ -4308,8 +4441,8 @@ function normTmdbItem(m, forcedType) {
     title: (m.title || m.name || "Untitled").trim(),
     year: String(m.release_date || m.first_air_date || "").slice(0, 4),
     rating: m.vote_average ? Number(m.vote_average).toFixed(1) : "",
-    poster: m.poster_path ? TMDB_IMG + "w342" + m.poster_path : "",
-    backdrop: m.backdrop_path ? TMDB_IMG + "w780" + m.backdrop_path : "",
+    poster: m.poster_path ? toJioSafeImgUrl(TMDB_IMG + "w342" + m.poster_path) : "",
+    backdrop: m.backdrop_path ? toJioSafeImgUrl(TMDB_IMG + "w780" + m.backdrop_path) : "",
     overview: (m.overview || "").trim()
   };
 }
@@ -4844,11 +4977,30 @@ async function fetchMissingPosterForCard(it, cardEl) {
       const art = cardEl.querySelector(".poster-art");
       if (art && !art.querySelector("img")) {
         const img = document.createElement("img");
-        img.src = url;
+        img.onerror = function() { imgProxyFallback(this); };
+        img.src = toJioSafeImgUrl(url);
         img.loading = "lazy";
         art.appendChild(img);
       }
     }
+  } catch {}
+}
+
+function __getFbTmdbCacheMap() {
+  try { return JSON.parse(localStorage.getItem("htv_fb_tmdb_map_v1") || "{}") || {}; } catch { return {}; }
+}
+function __saveFbTmdbCacheItem(cacheKey, item) {
+  if (!cacheKey || !item || !item.tmdbId) return;
+  try {
+    const map = __getFbTmdbCacheMap();
+    map[cacheKey] = {
+      tmdbId: item.tmdbId, mediaType: item.mediaType, title: item.title,
+      year: item.year || "", rating: item.rating || "",
+      poster: item.poster || "", backdrop: item.backdrop || "", overview: item.overview || ""
+    };
+    const keys = Object.keys(map);
+    if (keys.length > 120) keys.slice(0, keys.length - 120).forEach(k => delete map[k]);
+    localStorage.setItem("htv_fb_tmdb_map_v1", JSON.stringify(map));
   } catch {}
 }
 
@@ -4872,23 +5024,100 @@ async function openFbDashboardItem(it) {
     }
     return;
   }
-  toast("Opening " + it.name + "...");
-  try {
+
+  const cacheKey = (it.imdb && it.imdb.startsWith("tt")) ? it.imdb : (String(it.type || "movie") + ":" + String(it.name || "").trim().toLowerCase());
+  const cached = __getFbTmdbCacheMap()[cacheKey];
+  if (cached && cached.tmdbId) {
+    const readyItem = Object.assign({}, cached, {
+      poster: cached.poster || it.poster || "",
+      backdrop: cached.backdrop || it.poster || "",
+      _adsOverride: wantAds
+    });
+    openTitleDetail(readyItem);
+    return;
+  }
+
+  const reqToken = "fb_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+  const placeholder = {
+    tmdbId: "",
+    mediaType: it.type === "series" ? "tv" : "movie",
+    title: it.name || "Untitled",
+    year: it.year || "",
+    rating: it.rating || "",
+    poster: it.poster || "",
+    backdrop: it.poster || "",
+    overview: "Loading details...",
+    _adsOverride: wantAds,
+    _fbResolveToken: reqToken
+  };
+
+  currentDetail = Object.assign({}, placeholder);
+  const _db = document.getElementById("dtBackdrop");
+  if (_db) { _db.dataset.imgTries = "0"; _db.style.opacity = "1"; _db.src = toJioSafeImgUrl(placeholder.backdrop || placeholder.poster || ""); }
+  document.getElementById("dtTitle").textContent = placeholder.title;
+  document.getElementById("dtMeta").textContent = [placeholder.rating ? "★ " + placeholder.rating : "", placeholder.year, placeholder.mediaType === "tv" ? "Web Series" : "Movie"].filter(Boolean).join("  ·  ");
+  document.getElementById("dtOverview").textContent = "Loading details...";
+  document.getElementById("dtEpisodesWrap").style.display = "none";
+  document.getElementById("dtCastWrap").style.display = "none";
+  document.getElementById("dtRelatedWrap").style.display = "none";
+  document.getElementById("dtWatchBtn").innerHTML = placeholder.mediaType === "tv" ? "&#9654; Watch S1 E1" : "&#9654; Watch Now";
+  lockBodyScroll();
+  document.getElementById("detailModal").classList.add("open");
+  document.getElementById("detailSheet").scrollTop = 0;
+
+  const resolvePromise = (async () => {
     let found = null;
     if (it.imdb && it.imdb.startsWith("tt")) {
-      const f = await tmdbGet(`/find/${encodeURIComponent(it.imdb)}?external_source=imdb_id`);
-      const arr = it.type === "series" ? (f.tv_results || f.movie_results) : (f.movie_results || f.tv_results);
-      if (arr && arr.length) found = normTmdbItem(arr[0], it.type === "series" ? "tv" : "movie");
+      try {
+        const f = await tmdbGet(`/find/${encodeURIComponent(it.imdb)}?external_source=imdb_id`);
+        const arr = it.type === "series" ? (f.tv_results || f.movie_results) : (f.movie_results || f.tv_results);
+        if (arr && arr.length) found = normTmdbItem(arr[0], it.type === "series" ? "tv" : "movie");
+      } catch {}
     }
+    if (!found && it.name) {
+      try {
+        const q = await tmdbGet(`/search/multi?query=${encodeURIComponent(it.name)}&include_adult=false`);
+        const hit = (q.results || []).find(r => r.media_type === "movie" || r.media_type === "tv");
+        if (hit) found = normTmdbItem(hit);
+      } catch {}
+    }
+    if (found) {
+      found._adsOverride = wantAds;
+      __saveFbTmdbCacheItem(cacheKey, found);
+    }
+    return found;
+  })();
+
+  document.getElementById("dtWatchBtn").onclick = async () => {
+    toast("Preparing stream...");
+    const resolved = await resolvePromise;
+    if (resolved && resolved.tmdbId) {
+      closeDetail();
+      runWithAdGate(wantAds, resolved.title, () => openTmdbPlayer(resolved, 1, 1), { item: resolved, season: 1, episode: 1 });
+    } else {
+      toast("Title not found right now — tap Retry");
+    }
+  };
+  document.getElementById("dtDownloadBtn").onclick = async () => {
+    const resolved = await resolvePromise;
+    if (resolved && resolved.tmdbId) showDownloadSheet(resolved, 1, 1);
+  };
+
+  try {
+    const found = await resolvePromise;
     if (!found) {
-      const q = await tmdbGet(`/search/multi?query=${encodeURIComponent(it.name)}&include_adult=false`);
-      const hit = (q.results || []).find(r => r.media_type === "movie" || r.media_type === "tv");
-      if (hit) found = normTmdbItem(hit);
+      if (currentDetail && currentDetail._fbResolveToken === reqToken) {
+        document.getElementById("dtOverview").textContent = "Unable to load title details right now. Please tap again.";
+      }
+      return;
     }
-    if (found) { found._adsOverride = wantAds; openTitleDetail(found); }
-    else toast("Title not found right now");
+    if (currentDetail && currentDetail._fbResolveToken === reqToken && document.getElementById("detailModal").classList.contains("open")) {
+      openTitleDetail(found);
+    }
   } catch {
-    toast("Could not load title details");
+    if (currentDetail && currentDetail._fbResolveToken === reqToken) {
+      document.getElementById("dtOverview").textContent = "Network slow — please close and try again.";
+    }
   }
 }
 
@@ -6056,36 +6285,105 @@ function switchTab(name) {
 }
 
 // ==================== HOME DATA & HERO ====================
+function __applyHomeHeroList(list) {
+  if (!list || !list.length) return;
+  heroList = list;
+  showHeroSlide(0);
+  clearInterval(heroTimer);
+  heroTimer = setInterval(() => showHeroSlide((heroIdx + 1) % heroList.length), 8500);
+}
+
 async function initHome() {
   renderOttRails();
   fetchOfficialOttLogos();
   renderContinueWatching();
   renderHomeWatchlist();
+
+  let hasCachedHero = false;
+  let cachedPack = {};
   try {
-    const [tr, inMov, inTv, glMov, glTv, anime] = await Promise.all([
-      tmdbGet("/trending/all/day?language=en-US"),
-      tmdbGet("/discover/movie?with_origin_country=IN&sort_by=popularity.desc&language=en-US"),
-      tmdbGet("/discover/tv?with_origin_country=IN&sort_by=popularity.desc&language=en-US"),
-      tmdbGet("/movie/popular?language=en-US"),
-      tmdbGet("/tv/popular?language=en-US"),
-      tmdbGet("/discover/tv?with_genres=16&with_origin_country=JP&sort_by=popularity.desc&language=en-US")
-    ]);
-
-    heroList = (tr.results || []).filter(x => (x.media_type === "movie" || x.media_type === "tv") && x.backdrop_path).slice(0, 6).map(x => normTmdbItem(x));
-    if (heroList.length) {
-      showHeroSlide(0);
-      clearInterval(heroTimer);
-      heroTimer = setInterval(() => showHeroSlide((heroIdx + 1) % heroList.length), 8500);
+    const raw = localStorage.getItem("htv_home_cache_v2");
+    if (raw) {
+      const c = JSON.parse(raw);
+      if (c && (Date.now() - (c.ts || 0)) < 24 * 3600 * 1000) {
+        cachedPack = c;
+        if (Array.isArray(c.hero) && c.hero.length) {
+          __applyHomeHeroList(c.hero);
+          hasCachedHero = true;
+        }
+        if (Array.isArray(c.inMov) && c.inMov.length) renderPosterRail("railIndiaMovies", c.inMov);
+        if (Array.isArray(c.inTv) && c.inTv.length) renderPosterRail("railIndiaTv", c.inTv);
+        if (Array.isArray(c.glMov) && c.glMov.length) renderPosterRail("railGlobalMovies", c.glMov);
+        if (Array.isArray(c.glTv) && c.glTv.length) renderPosterRail("railGlobalTv", c.glTv);
+        if (Array.isArray(c.anime) && c.anime.length) renderPosterRail("railAnime", c.anime);
+      }
     }
+  } catch {}
 
-    renderPosterRail("railIndiaMovies", (inMov.results || []).map(x => normTmdbItem(x, "movie")));
-    renderPosterRail("railIndiaTv", (inTv.results || []).map(x => normTmdbItem(x, "tv")));
-    renderPosterRail("railGlobalMovies", (glMov.results || []).map(x => normTmdbItem(x, "movie")));
-    renderPosterRail("railGlobalTv", (glTv.results || []).map(x => normTmdbItem(x, "tv")));
-    renderPosterRail("railAnime", (anime.results || []).map(x => normTmdbItem(x, "tv")));
-  } catch {
+  const freshPack = {
+    ts: Date.now(),
+    hero: cachedPack.hero || [],
+    inMov: cachedPack.inMov || [],
+    inTv: cachedPack.inTv || [],
+    glMov: cachedPack.glMov || [],
+    glTv: cachedPack.glTv || [],
+    anime: cachedPack.anime || []
+  };
+
+  let heroLoaded = false;
+
+  const jobs = [
+    tmdbGet("/trending/all/day?language=en-US").then(tr => {
+      const list = (tr.results || []).filter(x => (x.media_type === "movie" || x.media_type === "tv") && x.backdrop_path).slice(0, 6).map(x => normTmdbItem(x));
+      if (list.length) {
+        freshPack.hero = list;
+        heroLoaded = true;
+        __applyHomeHeroList(list);
+      }
+    }),
+    tmdbGet("/discover/movie?with_origin_country=IN&sort_by=popularity.desc&language=en-US").then(d => {
+      const list = (d.results || []).map(x => normTmdbItem(x, "movie"));
+      if (list.length) { freshPack.inMov = list; renderPosterRail("railIndiaMovies", list); }
+    }),
+    tmdbGet("/discover/tv?with_origin_country=IN&sort_by=popularity.desc&language=en-US").then(d => {
+      const list = (d.results || []).map(x => normTmdbItem(x, "tv"));
+      if (list.length) { freshPack.inTv = list; renderPosterRail("railIndiaTv", list); }
+    }),
+    tmdbGet("/movie/popular?language=en-US").then(d => {
+      const list = (d.results || []).map(x => normTmdbItem(x, "movie"));
+      if (list.length) { freshPack.glMov = list; renderPosterRail("railGlobalMovies", list); }
+    }),
+    tmdbGet("/tv/popular?language=en-US").then(d => {
+      const list = (d.results || []).map(x => normTmdbItem(x, "tv"));
+      if (list.length) { freshPack.glTv = list; renderPosterRail("railGlobalTv", list); }
+    }),
+    tmdbGet("/discover/tv?with_genres=16&with_origin_country=JP&sort_by=popularity.desc&language=en-US").then(d => {
+      const list = (d.results || []).map(x => normTmdbItem(x, "tv"));
+      if (list.length) { freshPack.anime = list; renderPosterRail("railAnime", list); }
+    })
+  ];
+
+  const results = await Promise.allSettled(jobs);
+  const anyOk = results.some(r => r.status === "fulfilled");
+
+  if (!heroLoaded && !hasCachedHero) {
+    const fallbackHero = [...freshPack.inMov, ...freshPack.glMov].filter(x => x && (x.backdrop || x.poster)).slice(0, 6);
+    if (fallbackHero.length) {
+      freshPack.hero = fallbackHero;
+      __applyHomeHeroList(fallbackHero);
+      heroLoaded = true;
+    }
+  }
+
+  if (anyOk) {
+    try { localStorage.setItem("htv_home_cache_v2", JSON.stringify(freshPack)); } catch {}
+  } else if (!hasCachedHero && !heroLoaded) {
     document.getElementById("heroTitle").textContent = "Unable to load catalog";
     document.getElementById("heroDesc").textContent = "Please check your internet connection and refresh.";
+    document.getElementById("heroWatchBtn").onclick = () => {
+      document.getElementById("heroTitle").textContent = "Reconnecting...";
+      initHome();
+    };
   }
 }
 
@@ -6093,7 +6391,7 @@ function showHeroSlide(idx) {
   if (!heroList.length) return;
   heroIdx = idx;
   const it = heroList[idx];
-  document.getElementById("heroBg").src = it.backdrop || it.poster;
+  const _hb = document.getElementById("heroBg"); if (_hb) { _hb.dataset.imgTries = "0"; _hb.style.opacity = "1"; _hb.src = toJioSafeImgUrl(it.backdrop || it.poster || ""); }
   document.getElementById("heroTitle").textContent = it.title;
   document.getElementById("heroDesc").textContent = it.overview || "Stream free in Full HD with Stealth Shield Multi-Audio HD servers.";
   document.getElementById("heroTags").innerHTML = `
@@ -6201,7 +6499,7 @@ function renderContinueWatching() {
     c.className = "cw-card";
     c.innerHTML = `
       <div class="cw-art">
-        <img src="${esc(it.backdrop || it.poster || "")}" loading="lazy" onerror="this.style.display='none'"/>
+        <img src="${esc(toJioSafeImgUrl(it.backdrop || it.poster || ""))}" loading="lazy" onerror="imgProxyFallback(this)"/>
         <div class="cw-shade"></div>
         <div class="cw-info">
           <div class="cw-name">${esc(it.title)}</div>
@@ -6610,7 +6908,7 @@ function toggleIptvFav(url) {
 // ==================== TITLE DETAIL SHEET ====================
 async function openTitleDetail(baseItem) {
   currentDetail = Object.assign({}, baseItem);
-  document.getElementById("dtBackdrop").src = baseItem.backdrop || baseItem.poster || "";
+  const _db1 = document.getElementById("dtBackdrop"); if (_db1) { _db1.dataset.imgTries = "0"; _db1.style.opacity = "1"; _db1.src = toJioSafeImgUrl(baseItem.backdrop || baseItem.poster || ""); }
   document.getElementById("dtTitle").textContent = baseItem.title;
   document.getElementById("dtMeta").textContent = [baseItem.rating ? "★ " + baseItem.rating : "", baseItem.year, baseItem.mediaType === "tv" ? "Web Series" : "Movie"].filter(Boolean).join("  ·  ");
   document.getElementById("dtOverview").textContent = baseItem.overview || "Loading details...";
@@ -6657,7 +6955,7 @@ async function openTitleDetail(baseItem) {
     });
     currentDetail.related = Array.from(relMap.values()).slice(0, 18);
 
-    document.getElementById("dtBackdrop").src = currentDetail.backdrop || currentDetail.poster;
+    const _db2 = document.getElementById("dtBackdrop"); if (_db2) { _db2.dataset.imgTries = "0"; _db2.style.opacity = "1"; _db2.src = toJioSafeImgUrl(currentDetail.backdrop || currentDetail.poster || ""); }
     const rt = kind === "movie" ? (full.runtime ? `${Math.floor(full.runtime/60)}h ${full.runtime%60}m` : "") : `${currentDetail.totalSeasons} Season${currentDetail.totalSeasons>1?"s":""}`;
     document.getElementById("dtMeta").textContent = [currentDetail.rating ? "★ " + currentDetail.rating : "", currentDetail.year, rt, currentDetail.genres.slice(0, 3).join(", ")].filter(Boolean).join("  ·  ");
     document.getElementById("dtOverview").textContent = currentDetail.overview || "Watch free in Full HD on HANNUTV.";
@@ -6694,7 +6992,7 @@ async function loadSeasonEpisodesInto(railId, item, seasonNum, activeEp, fromDet
       const img = ep.still_path ? TMDB_IMG + "w300" + ep.still_path : (item.backdrop || item.poster || "");
       card.innerHTML = `
         <div class="ep-thumb">
-          ${img ? `<img src="${esc(img)}" loading="lazy"/>` : ""}
+          ${img ? `<img src="${esc(toJioSafeImgUrl(img))}" loading="lazy" onerror="imgProxyFallback(this)"/>` : ""}
           <div class="ep-play-ico">&#9654;</div>
         </div>
         <div class="ep-name">E${ep.episode_number} &middot; ${esc(ep.name || "Episode " + ep.episode_number)}</div>
@@ -7787,6 +8085,14 @@ function playDirectStreamChoice(srvName, idx) {
     vid.play().catch(() => {});
   }
 
+  if (hpPendingAutoEnterFs && DEVICE.isIOS) {
+    vid.onloadedmetadata = () => {
+      if (myToken !== directPlayToken || !hpPendingAutoEnterFs) return;
+      hpPendingAutoEnterFs = false;
+      triggerVidRockNativeRotateOnVideo(vid, hpPendingRotateResume);
+      hpPendingRotateResume = 0;
+    };
+  }
   vid.onplaying = () => {
     if (myToken !== directPlayToken) return;
     directPlaybackStarted = true;
@@ -7847,7 +8153,9 @@ function setHpActive(on) {
   const stage = document.getElementById("playerStage");
   const vid = document.getElementById("playerVideo");
   if (stage) stage.classList.toggle("hp-active", Boolean(on));
-  if (vid) vid.controls = false;
+  if (vid && !document.body.classList.contains("hp-ios-av-fs") && !stage?.classList.contains("hp-ios-native-stage")) {
+    vid.controls = false;
+  }
   closeHpMenu();
   if (on) {
     hpLocked = false;
@@ -8455,7 +8763,7 @@ async function fetchClientDirectStreamsFallback(mediaType, tmdbId, season, episo
             isMp4: false,
             isMkv: false,
             playableOnIos: true,
-            _directClient: true
+            headers: { Referer: "https://vidrock.net/", Origin: "https://vidrock.net" }
           });
         }
       }
@@ -8479,7 +8787,7 @@ async function fetchClientDirectStreamsFallback(mediaType, tmdbId, season, episo
           isMp4: false,
           isMkv: false,
           playableOnIos: true,
-          _directClient: true
+          headers: { Referer: "https://flixtrz.com/", Origin: "https://flixtrz.com" }
         });
       }
     })()
@@ -8532,6 +8840,7 @@ function prestageVidRockRotateMirror() {
     let tmr = null;
     const cleanup = () => {
       if (tmr) { clearTimeout(tmr); tmr = null; }
+      vid.onloadedmetadata = null;
       vid.onloadeddata = null;
       vid.oncanplay = null;
       vid.onerror = null;
@@ -8563,12 +8872,13 @@ function prestageVidRockRotateMirror() {
       vid.preload = "auto";
       vid.muted = true;
       vid.classList.add("hp-vid-prestage");
+      vid.onloadedmetadata = markVerified;
       vid.onloadeddata = markVerified;
       vid.oncanplay = markVerified;
       vid.onerror = failAndNext;
       vid.src = playUrl;
       vid.load();
-      tmr = setTimeout(failAndNext, 4200);
+      tmr = setTimeout(failAndNext, 6500);
     } catch {
       failAndNext();
     }
@@ -8646,13 +8956,22 @@ function handoffEmbedToVidRockNativeRotate(streamList, pickIdx, resumeAt, enterF
   if (!vid) return false;
 
   hpPrestageProbeToken++;
+  vid.onloadedmetadata = null;
   vid.onloadeddata = null;
   vid.oncanplay = null;
 
   const prevSrv = hpActiveIframeSrv;
   const prevUrl = (ifr && ifr.src && ifr.src !== "about:blank") ? ifr.src : "";
   if (prevUrl) {
-    hpHandoffRollback = { srv: prevSrv, url: prevUrl, name: (prevSrv && prevSrv.name) || "Server", wantFs };
+    let rbUrl = prevUrl;
+    if (resumeAt > 5) {
+      try {
+        const u = new URL(prevUrl);
+        u.searchParams.set("startAt", String(Math.floor(resumeAt)));
+        rbUrl = u.toString();
+      } catch {}
+    }
+    hpHandoffRollback = { srv: prevSrv, url: rbUrl, name: (prevSrv && prevSrv.name) || "Server", wantFs };
   }
 
   if (prevSrv) {
@@ -8896,6 +9215,16 @@ function syncRotationWithDeviceOrientation() {
   const stage = document.getElementById("playerStage");
   if (!stage) return;
   const isLand = window.innerWidth > window.innerHeight;
+  const playerOpen = document.getElementById("playerOverlay")?.classList.contains("open");
+  if (playerOpen && DEVICE.isIOS && isLand && !hpIsIframeMode) {
+    const vid = document.getElementById("playerVideo");
+    if (vid && vid.readyState >= 1 && typeof vid.webkitEnterFullscreen === "function" && !vid.webkitDisplayingFullscreen) {
+      try {
+        setIosNativeAvFsState(true);
+        vid.webkitEnterFullscreen();
+      } catch {}
+    }
+  }
   if (stage.classList.contains("hp-ios-native-stage") || stage.classList.contains("hp-real-fs-pass")) {
     if (isLand) {
       _hpWasLandscapeInFs = true;
@@ -10637,7 +10966,7 @@ function closeInstallModal() { document.getElementById("installModal").classList
       .then(r => r.ok ? r.json() : null)
       .then(j => {
         if (j && j.ok) {
-          window.__vercelApiOk = true;
+          if (vb === location.origin) window.__vercelApiOk = true;
           window.__gfWarmed = true;
           updateVercelUi();
         }
