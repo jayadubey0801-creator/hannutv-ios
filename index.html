@@ -3511,32 +3511,28 @@ function buildEdgePrimaryUrl(t, id, s, e, srvKey) {
 
 // Deep Per-Server Capability & Internal Options Map (Auto-Analyzed in PWA!)
 const SERVER_PROFILES = {
-  bingeapi:   { subServers: ["13x Auto Failover Servers"], dubs: ["Hindi", "English", "Tamil", "Telugu", "Anime"], caps: ["0-Ad Clean", "Same-Day HD/4K", "No Sandbox Error", "Multi-Language"] },
-  vidking:    { subServers: ["VidKing Fast", "Anime & Multi-Sub"], dubs: ["Hindi", "English", "Japanese", "Tamil", "Multi-Sub"], caps: ["0-Ad Clean", "Same-Day Movies", "Anime + Series", "No Sandbox Error"] },
-  videasy:    { subServers: ["Videasy Multi-CDN", "Asian/Anime Lane"], dubs: ["Hindi", "English", "Korean", "Japanese", "Tamil"], caps: ["0-Ad Clean", "Same-Day HD", "Multi-Language & Anime", "No Sandbox Error"] },
-  vidcore:    { subServers: ["VidCore Alpha", "VidCore Beta"], dubs: ["Hindi", "English", "Multi-Audio", "Anime"], caps: ["0-Ad Clean", "Same-Day 1080p", "Auto-Next Ep", "No Sandbox Error"] },
-  vidsrcwiki: { subServers: ["Wiki Mirror 1", "Wiki Mirror 2"], dubs: ["English", "Hindi", "Multi-Sub"], caps: ["0-Ad Backup HD", "Same-Day Releases", "No Sandbox Error"] },
-  vidplus:    { subServers: ["VidPlus Alpha", "VidPlus Beta", "Multi-Sub"], dubs: ["Hindi", "English", "Anime", "Multi-Sub"], caps: ["Fast Multi-Sub", "1080p HD", "AI Ad-Shield"] },
-  nontongo:   { subServers: ["Hindi Server", "Dual Audio Server"], dubs: ["Hindi", "English", "Tamil", "Telugu"], caps: ["Hindi + Dual Audio", "Bollywood/South Same-Day", "AI Ad-Shield"] },
-  vidrift:    { subServers: ["Orion", "Lyra", "Vela", "Titan", "BigBang"], dubs: ["English", "Hindi", "Anime", "Multi-Audio"], caps: ["5 Internal Lanes", "No Sandbox Error", "AI Ad-Shield", "Native Sheets"] },
-  vidbolt:    { subServers: ["VidBolt Auto", "Hindi Dub Fast", "Multi-Audio HD"], dubs: ["Hindi", "English", "Tamil", "Telugu", "Anime"], caps: ["2s Fast Load", "Multi-Language", "AI Ad-Zone Shield"] },
-  vidlink:    { subServers: ["VidLink Fast", "Backup HD"], dubs: ["English", "Hindi", "Multi-Sub", "Anime"], caps: ["Fast Multi-Server", "Same-Day HD", "AI Ad-Zone Shield"] }
+  vidcore:     { subServers: ["VidCore Alpha", "VidCore Beta"], dubs: ["Hindi", "English", "Multi-Audio", "Anime"], caps: ["0-Ad Clean", "0% Sandbox", "Same-Day HD", "iOS + Android"] },
+  auto_direct: { subServers: ["Direct 0-Ad Proxy HLS"], dubs: ["Hindi", "English", "Multi-Audio"], caps: ["Jio+Airtel Bypass", "0% Ads", "0% Sandbox", "Native Apple Player"] },
+  vidrock:     { subServers: ["VidRock Atlas", "Astra HLS", "Orion HLS"], dubs: ["Hindi", "English", "Original"], caps: ["Jio+Airtel Bypass", "0% Ads", "0% Sandbox", "1080p HLS"] },
+  bingeapi:    { subServers: ["13x Auto Failover Servers"], dubs: ["Hindi", "English", "Tamil", "Telugu", "Anime"], caps: ["0-Ad Clean", "0% Sandbox", "Same-Day HD/4K"] },
+  vidfast:     { subServers: ["Alpha", "Beta", "Gamma"], dubs: ["English", "Hindi", "Original"], caps: ["1080p Clean HD", "0% Sandbox", "Auto-Next Ep"] },
+  vidlink:     { subServers: ["VidLink Fast", "Backup HD"], dubs: ["Hindi", "English", "Multi-Sub", "Anime"], caps: ["Fast Multi-Server", "0% Sandbox", "AI Shield"] },
+  vidbolt:     { subServers: ["VidBolt Auto", "Hindi Dub Fast"], dubs: ["Hindi", "English", "Tamil", "Telugu", "Anime"], caps: ["Hindi Dub", "0% Sandbox", "AI Shield"] },
+  nontongo:    { subServers: ["Hindi Server", "Dual Audio Server"], dubs: ["Hindi", "English", "Tamil", "Telugu"], caps: ["Hindi + Dual Audio", "0% Sandbox", "AI Shield"] }
 };
 
 const SERVERS = [
-  // ---- #1–#5 ZERO-AD SAME-DAY MULTI-LANGUAGE & ANIME SERVERS (NO SANDBOX ERROR · CLEAN LIKE BINGEAPI!) ----
-  { id: "bingeapi",   name: "BingeAPI",    tag: "#1 0-Ad · 13x Auto",     clean: true, zeroAd: true,  aiShield: false, isGf: false, directApi: false, sandbox: false, iosRank: 1,  pcRank: 1,  url: (t,id,s,e) => t==='tv' ? `https://bingeapi.st/embed/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}?color=FF2D55&autoplay=1` : `https://bingeapi.st/embed/movie/${id}?color=FF2D55&autoplay=1` },
-  { id: "vidking",    name: "VidKing",     tag: "#2 0-Ad · Multi+Anime",  clean: true, zeroAd: true,  aiShield: false, isGf: false, directApi: false, sandbox: false, iosRank: 2,  pcRank: 2,  url: (t,id,s,e) => t==='tv' ? `https://www.vidking.net/embed/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}?color=FF2D55&autoPlay=true&nextEpisode=true&episodeSelector=true` : `https://www.vidking.net/embed/movie/${id}?color=FF2D55&autoPlay=true` },
-  { id: "videasy",    name: "Videasy",     tag: "#3 0-Ad · Hindi+Anime",  clean: true, zeroAd: true,  aiShield: false, isGf: false, directApi: false, sandbox: false, iosRank: 3,  pcRank: 3,  url: (t,id,s,e) => t==='tv' ? `https://player.videasy.net/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}?color=FF2D55&nextEpisode=true&episodeSelector=true&overlay=true` : `https://player.videasy.net/movie/${id}?color=FF2D55&overlay=true` },
-  { id: "vidcore",    name: "VidCore",     tag: "#4 0-Ad · Same-Day HD",  clean: true, zeroAd: true,  aiShield: false, isGf: false, directApi: false, sandbox: false, iosRank: 4,  pcRank: 4,  url: (t,id,s,e) => t==='tv' ? `https://vidcore.net/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}?autoPlay=true&theme=FF2D55&nextButton=true&autoNext=true` : `https://vidcore.net/movie/${id}?autoPlay=true&theme=FF2D55` },
-  { id: "vidsrcwiki", name: "VidSrc.wiki", tag: "#5 0-Ad · Multi-Sub",    clean: true, zeroAd: true,  aiShield: false, isGf: false, directApi: false, sandbox: false, iosRank: 5,  pcRank: 5,  url: (t,id,s,e) => t==='tv' ? `https://vidsrc.wiki/embed/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}` : `https://vidsrc.wiki/embed/movie/${id}` },
+  // ---- #1–#4 PROVEN WORKING 0-AD & JIO/AIRTEL/VI ZERO-SANDBOX SERVERS ----
+  { id: "vidcore",     name: "VidCore",     tag: "#1 0-Ad · Hindi+HD",    clean: true, zeroAd: true,  aiShield: false, isGf: false, directApi: false, sandbox: false, iosRank: 1, pcRank: 1, url: (t,id,s,e) => t==='tv' ? `https://vidcore.net/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}?autoPlay=true&theme=FF2D55&nextButton=true&autoNext=true` : `https://vidcore.net/movie/${id}?autoPlay=true&theme=FF2D55` },
+  { id: "auto_direct", name: "Direct 0-Ad", tag: "#2 Jio/Airtel · 0-Ad",  clean: true, zeroAd: true,  aiShield: false, isGf: false, directApi: true,  provider: "auto_fast", sandbox: false, iosRank: 2, pcRank: 2, url: () => "" },
+  { id: "vidrock",     name: "VidRock HLS", tag: "#3 Direct 1080p · 0-Ad",clean: true, zeroAd: true,  aiShield: false, isGf: false, directApi: true,  provider: "vidrock",   sandbox: false, iosRank: 3, pcRank: 3, url: () => "" },
+  { id: "bingeapi",    name: "BingeAPI",    tag: "#4 0-Ad · 13x Auto",    clean: true, zeroAd: true,  aiShield: false, isGf: false, directApi: false, sandbox: false, iosRank: 4, pcRank: 4, url: (t,id,s,e) => t==='tv' ? `https://bingeapi.st/embed/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}?color=FF2D55&autoplay=1` : `https://bingeapi.st/embed/movie/${id}?color=FF2D55&autoplay=1` },
 
-  // ---- #6–#10 MULTI-LANGUAGE / HINDI / ANIME SERVERS WITH INTEGRATED HTV AI AD-ZONE SHIELD (ZERO SANDBOX ERROR!) ----
-  { id: "vidplus",    name: "VidPlus",     tag: "Multi-Sub · AI Shield",  clean: true, zeroAd: false, aiShield: true,  isGf: false, directApi: false, sandbox: false, iosRank: 6,  pcRank: 6,  url: (t,id,s,e) => t==='tv' ? `https://player.vidplus.to/embed/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}?autoplay=true&primarycolor=FF2D55&nextbutton=true` : `https://player.vidplus.to/embed/movie/${id}?autoplay=true&primarycolor=FF2D55` },
-  { id: "nontongo",   name: "Nontongo",    tag: "Hindi Dub · AI Shield",  clean: true, zeroAd: false, aiShield: true,  isGf: false, directApi: false, sandbox: false, iosRank: 7,  pcRank: 7,  url: (t,id,s,e) => t==='tv' ? `https://www.nontongo.win/embed/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}` : `https://www.nontongo.win/embed/movie/${id}` },
-  { id: "vidrift",    name: "VidRift",     tag: "5x Lanes · No Sandbox",  clean: true, zeroAd: false, aiShield: true,  isGf: false, directApi: false, sandbox: false, iosRank: 8,  pcRank: 8,  url: (t,id,s,e,title,anilistId) => buildVidRiftUrl(t, id, s, e, title, anilistId) },
-  { id: "vidbolt",    name: "VidBolt",     tag: "Hindi HD · AI Shield",   clean: true, zeroAd: false, aiShield: true,  isGf: false, directApi: false, sandbox: false, iosRank: 9,  pcRank: 9,  url: (t,id,s,e,title,anilistId,imdbId,resumeSec,malId,forceMuted) => buildVidBoltUrl(t, id, s, e, title, anilistId, malId, resumeSec, forceMuted) },
-  { id: "vidlink",    name: "VidLink",     tag: "Multi-HD · AI Shield",   clean: true, zeroAd: false, aiShield: true,  isGf: false, directApi: false, sandbox: false, iosRank: 10, pcRank: 10, url: (t,id,s,e) => t==='tv' ? `https://vidlink.pro/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}?primaryColor=FF2D55&autoplay=true` : `https://vidlink.pro/movie/${id}?primaryColor=FF2D55&autoplay=true` }
+  // ---- #5–#8 PROVEN MULTI-SERVER BACKUPS (STRICTLY ZERO SANDBOX ON ANDROID & iOS!) ----
+  { id: "vidfast",     name: "VidFast",     tag: "#5 1080p Clean HD",     clean: true, zeroAd: false, aiShield: true,  isGf: false, directApi: false, sandbox: false, iosRank: 5, pcRank: 5, url: (t,id,s,e,title,anilistId,imdbId,resumeSec) => buildVidFastVcUrl(t, id, s, e, resumeSec) },
+  { id: "vidlink",     name: "VidLink",     tag: "#6 Fast Multi-HD",      clean: true, zeroAd: false, aiShield: true,  isGf: false, directApi: false, sandbox: false, iosRank: 6, pcRank: 6, url: (t,id,s,e) => t==='tv' ? `https://vidlink.pro/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}?primaryColor=FF2D55&autoplay=true` : `https://vidlink.pro/movie/${id}?primaryColor=FF2D55&autoplay=true` },
+  { id: "vidbolt",     name: "VidBolt",     tag: "#7 Hindi Dub · Anime",  clean: true, zeroAd: false, aiShield: true,  isGf: false, directApi: false, sandbox: false, iosRank: 7, pcRank: 7, url: (t,id,s,e,title,anilistId,imdbId,resumeSec,malId,forceMuted) => buildVidBoltUrl(t, id, s, e, title, anilistId, malId, resumeSec, forceMuted) },
+  { id: "nontongo",    name: "Nontongo",    tag: "#8 Hindi + Dual Audio", clean: true, zeroAd: false, aiShield: true,  isGf: false, directApi: false, sandbox: false, iosRank: 8, pcRank: 8, url: (t,id,s,e) => t==='tv' ? `https://www.nontongo.win/embed/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}` : `https://www.nontongo.win/embed/movie/${id}` }
 ];
 
 const DEFAULT_IOS_CONTROL = {
@@ -3552,7 +3548,7 @@ const DEFAULT_IOS_CONTROL = {
   stopAllServers: false,
   serversPausedMsg: "Video servers are temporarily paused for an update. Please check back in a few minutes.",
   disabledServers: {},
-  defaultServer: "bingeapi",
+  defaultServer: "vidcore",
   sponsorStaySec: 10,
   adCooldownMin: 0,
   adGateMode: "sponsor",
@@ -3585,8 +3581,8 @@ function getActiveServers() {
 
 function getDefaultServerIndex() {
   const list = getActiveServers();
-  const rawDef = (iosControl && iosControl.defaultServer) || "bingeapi";
-  const defId = (!rawDef || rawDef === "vidbolt" || rawDef === "vidrift" || rawDef === "screenscape" || rawDef === "vs_orion" || rawDef === "ghostflix" || rawDef === "primary_hd") ? "bingeapi" : rawDef;
+  const rawDef = (iosControl && iosControl.defaultServer) || "vidcore";
+  const defId = (!rawDef || rawDef === "vidbolt" || rawDef === "vidrift" || rawDef === "bingeapi" || rawDef === "screenscape" || rawDef === "vs_orion" || rawDef === "ghostflix" || rawDef === "primary_hd") ? "vidcore" : rawDef;
   const idx = list.findIndex(s => s.id === defId);
   return idx >= 0 ? idx : 0;
 }
@@ -3712,27 +3708,38 @@ function openAndroidApkWebsite() {
   window.__htvAllowExternalOpen = true; try { window.open(url, "_blank", "noopener"); } finally { setTimeout(() => { window.__htvAllowExternalOpen = false; }, 300); }
 }
 
-// ==================== VERCEL JIO / AIRTEL BYPASS ENGINE ====================
+// ==================== JIO / AIRTEL / VI FULL ISP BYPASS ENGINE (v10.4) ====================
+const CF_CUSTOM_BASE = "https://hannutv.cc.cd";
 const CF_MEDIA_BASE = "https://hannutv-ios.pages.dev";
 
+function isOwnEdgeOrigin() {
+  try {
+    if (location.protocol !== "https:") return false;
+    const h = (location.hostname || "").toLowerCase();
+    if (!h || h === "localhost" || h.endsWith(".github.io") || h.endsWith(".blogspot.com")) return false;
+    if (/hannutv-iosn\.vercel\.app/i.test(h)) return false;
+    return true;
+  } catch { return false; }
+}
+
 function getCfMediaBase() {
-  if (location.hostname.endsWith(".pages.dev")) return location.origin;
-  return CF_MEDIA_BASE;
+  const custom = (localStorage.getItem("htv_vercel_url") || "").trim().replace(/\/+$/, "");
+  if (custom && /^https?:\/\//i.test(custom) && !/hannutv-iosn\.vercel\.app/i.test(custom)) return custom;
+  // Priority 1: User's OWN custom domain (e.g. https://hannutv.cc.cd) — NEVER blocked by Jio or Airtel!
+  if (isOwnEdgeOrigin()) return location.origin.replace(/\/+$/, "");
+  return CF_CUSTOM_BASE;
 }
 
 function getVercelBase() {
   const isDeadVercel = (u) => /hannutv-iosn\.vercel\.app/i.test(u);
   const custom = (localStorage.getItem("htv_vercel_url") || "").trim().replace(/\/+$/, "");
   if (custom && /^https?:\/\//i.test(custom) && !isDeadVercel(custom)) return custom;
-  if (location.hostname.endsWith(".vercel.app") && !isDeadVercel(location.origin)) {
-    return location.origin;
-  }
+  // Priority 1: Always prefer current HTTPS edge origin (hannutv.cc.cd / vercel.app / pages.dev) so Jio & Airtel never hit blocked *.pages.dev!
+  if (isOwnEdgeOrigin()) return location.origin.replace(/\/+$/, "");
   const fb = (liveConfig.vercelProxyUrl || "").trim().replace(/\/+$/, "");
-  if (fb && /^https?:\/\//i.test(fb) && !isDeadVercel(fb) && !/\.github\.io/i.test(fb)) return fb;
-  if (location.hostname.endsWith(".pages.dev") || window.__vercelApiOk) {
-    return location.origin;
-  }
-  return CF_MEDIA_BASE;
+  if (fb && /^https?:\/\//i.test(fb) && !isDeadVercel(fb) && !/\.github\.io/i.test(fb) && !/\.pages\.dev/i.test(fb)) return fb;
+  if (window.__vercelApiOk) return location.origin.replace(/\/+$/, "");
+  return CF_CUSTOM_BASE;
 }
 
 function updateVercelUi() {
@@ -3743,19 +3750,19 @@ function updateVercelUi() {
   if (inp && !inp.value) inp.value = localStorage.getItem("htv_vercel_url") || "";
   if (base) {
     if (badge) { badge.textContent = "ACTIVE"; badge.className = "badge green"; }
-    if (hint) hint.textContent = "Jio/Airtel Bypass ON via " + base.replace(/^https?:\/\//, "");
+    if (hint) hint.textContent = "Jio/Airtel/Vi Bypass ON via " + base.replace(/^https?:\/\//, "");
   } else {
     if (badge) { badge.textContent = "DIRECT"; badge.className = "badge"; }
-    if (hint) hint.textContent = "Deploy on Vercel (or paste your Vercel URL) for 100% Jio/Airtel bypass";
+    if (hint) hint.textContent = "Paste custom proxy URL for 100% Jio/Airtel bypass";
   }
 }
 
 function saveCustomVercelUrl() {
   const raw = (document.getElementById("vercelUrlInput").value || "").trim().replace(/\/+$/, "");
-  if (!/^https?:\/\//i.test(raw)) { toast("Enter full URL like https://hannutv.vercel.app"); return; }
+  if (!/^https?:\/\//i.test(raw)) { toast("Enter full URL like https://hannutv.cc.cd"); return; }
   localStorage.setItem("htv_vercel_url", raw);
   updateVercelUi();
-  toast("Vercel Jio/Airtel Proxy saved! Reloading catalog...");
+  toast("Jio/Airtel Proxy saved! Reloading catalog...");
   initHome();
 }
 
@@ -3764,21 +3771,21 @@ function clearCustomVercelUrl() {
   const inp = document.getElementById("vercelUrlInput");
   if (inp) inp.value = "";
   updateVercelUi();
-  toast("Reset to Auto Vercel detection");
+  toast("Reset to Auto Jio/Airtel Bypass");
 }
 
-// Dedicated Jio TMDB/Image Bypass Proxy Resolver (Player/Rotate 100% untouched)
-window.__htvJioImgProxy = false;
+// Dedicated Jio / Airtel TMDB & Image Bypass Proxy Resolver (NEVER routes custom domain to blocked *.pages.dev!)
+window.__htvJioImgProxy = true;
 window.__htvOriginTmdbDead = false;
 
 function getTmdbJioProxyBase() {
-  if (location.hostname.endsWith(".pages.dev")) return location.origin;
   const isDeadVercel = (u) => /hannutv-iosn\.vercel\.app/i.test(u);
   const custom = (localStorage.getItem("htv_vercel_url") || "").trim().replace(/\/+$/, "");
   if (custom && /^https?:\/\//i.test(custom) && !isDeadVercel(custom) && !/\.github\.io/i.test(custom)) return custom;
+  if (isOwnEdgeOrigin() && !window.__htvOriginTmdbDead) return location.origin.replace(/\/+$/, "");
   const fb = (liveConfig && liveConfig.vercelProxyUrl ? liveConfig.vercelProxyUrl : "").trim().replace(/\/+$/, "");
-  if (fb && /^https?:\/\//i.test(fb) && !isDeadVercel(fb) && !/\.github\.io/i.test(fb)) return fb;
-  return CF_MEDIA_BASE;
+  if (fb && /^https?:\/\//i.test(fb) && !isDeadVercel(fb) && !/\.github\.io/i.test(fb) && !/\.pages\.dev/i.test(fb)) return fb;
+  return CF_CUSTOM_BASE;
 }
 
 function toJioSafeImgUrl(rawUrl) {
@@ -4021,32 +4028,18 @@ function switchToZeroAdServer() {
 }
 
 function lockPopupsOnCurrentServer() {
-  if (!currentPlay || currentPlay.mode !== "tmdb") return;
-  const list = getActiveServers();
-  const srv = list[currentPlay.serverIdx];
-  if (!srv) return;
-  const map = getSavedSandboxMap();
-  map[srv.id] = true;
-  try { localStorage.setItem("htv_srv_sandbox_v103", JSON.stringify(map)); } catch {}
-  hidePopupGuardAlert();
-  loadSelectedServer();
-  toast(`Hard Sandbox Lock ON for ${srv.name}`);
+  switchToZeroAdServer();
 }
 
 function toggleServerPopupLock() {
   if (!currentPlay || currentPlay.mode !== "tmdb") return;
   const list = getActiveServers();
   const srv = list[currentPlay.serverIdx];
-  if (!srv) return;
-  const nextVal = !isSandboxActiveForServer(srv);
-  const map = getSavedSandboxMap();
-  map[srv.id] = nextVal;
-  try { localStorage.setItem("htv_srv_sandbox_v103", JSON.stringify(map)); } catch {}
-  hidePopupGuardAlert();
-  loadSelectedServer();
-  toast(nextVal
-    ? `Hard Sandbox ON for ${srv.name} — if "Sandbox Detected" appears, tap again for AI Shield mode`
-    : `AI Shield Mode ON for ${srv.name} (Zero Sandbox Error)`);
+  if (srv && !srv.zeroAd) {
+    switchToZeroAdServer();
+  } else {
+    toast("Zero-Sandbox Mode Active · 0-Ad Clean Server!");
+  }
 }
 
 function hidePopupGuardAlert() {
@@ -4259,30 +4252,17 @@ function recreatePlayerIframe(useSandbox, srvObj) {
   ifr.setAttribute("mozallowfullscreen", "");
   ifr.setAttribute("playsinline", "");
   ifr.setAttribute("loading", "eager");
-  // Strip referrer on ad-prone embeds so ad-network affiliate/popunder tokens fail pre-open!
-  ifr.setAttribute("referrerpolicy", (srvObj && srvObj.aiShield) ? "no-referrer" : "strict-origin-when-cross-origin");
-  if (useSandbox) {
-    ifr.setAttribute("sandbox", STRICT_ZERO_POPUP_SANDBOX);
-  }
+  ifr.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+  // 100% ZERO-SANDBOX GUARANTEE: Never attach `sandbox` attribute to #playerIframe on Android or iOS!
   if (vid && vid.parentNode === stage) stage.insertBefore(ifr, vid);
   else stage.appendChild(ifr);
   return ifr;
 }
 
-// Per-Server Sandbox Memory (v103: ALL servers default to sandbox:false -> ZERO "Sandbox Detected" errors!)
+// 100% Zero-Sandbox Guarantee (Overrides Firebase globalPopupSandbox & old localStorage so Sandbox Error can NEVER happen!)
 let forceSandboxThisSrv = false;
-function getSavedSandboxMap() {
-  try { return JSON.parse(localStorage.getItem("htv_srv_sandbox_v103") || "{}"); } catch { return {}; }
-}
-function isSandboxActiveForServer(srvObj) {
-  if (!srvObj || srvObj.directApi) return false;
-  const saved = getSavedSandboxMap();
-  if (Object.prototype.hasOwnProperty.call(saved, srvObj.id)) {
-    return Boolean(saved[srvObj.id]);
-  }
-  if (iosControl && iosControl.globalPopupSandbox === true) return true;
-  return Boolean(srvObj.sandbox === true || forceSandboxThisSrv);
-}
+function getSavedSandboxMap() { return {}; }
+function isSandboxActiveForServer(srvObj) { return false; }
 
 // Host Synthetic-Click & Popup-Anchor Killer (blocks any host-level 2nd tab hijack during PLAYER_SHIELD!)
 ["click", "auxclick"].forEach(evType => {
@@ -4436,14 +4416,18 @@ function __getTmdbCandidates(path) {
     out.push({ url, headers: headers || {}, isOrigin: Boolean(isOrigin) });
   };
 
-  const cfBase = getTmdbJioProxyBase();
-  if (cfBase) add(`${cfBase}/api/tmdb?path=${encodeURIComponent(path)}`, {}, false);
-
-  if (!window.__htvOriginTmdbDead && location.protocol === "https:" && !location.hostname.endsWith(".github.io") && !location.hostname.endsWith(".blogspot.com")) {
-    const sameBase = location.origin.replace(/\/+$/, "");
-    if (sameBase !== cfBase) add(`${sameBase}/api/tmdb?path=${encodeURIComponent(path)}`, {}, true);
+  const ep = `/api/tmdb?path=${encodeURIComponent(path)}`;
+  // 1. Same-origin custom domain (hannutv.cc.cd) -> works on Jio, Airtel & Vi!
+  if (!window.__htvOriginTmdbDead && isOwnEdgeOrigin()) {
+    add(location.origin.replace(/\/+$/, "") + ep, {}, true);
   }
-
+  // 2. Primary Jio/Airtel unblocked proxy
+  const cfBase = getTmdbJioProxyBase();
+  if (cfBase) add(cfBase + ep, {}, false);
+  // 3. Secondary CF custom domain & pages.dev backup
+  add(CF_CUSTOM_BASE + ep, {}, false);
+  add(CF_MEDIA_BASE + ep, {}, false);
+  // 4. Direct TMDB fallback (for Wi-Fi / Vi / non-India)
   add(TMDB_API + path, { Authorization: "Bearer " + TMDB_TOKEN, Accept: "application/json" }, false);
   return out;
 }
@@ -8164,8 +8148,8 @@ function playDirectStreamChoice(srvName, idx) {
       // Never leave a broken crossed-out <video> icon on screen -> cleanly auto-switch to working #1 Brave-Shield VidRift!
       stopNativeVideo();
       const allList = getActiveServers();
-      const baIdx = allList.findIndex(x => x.id === "bingeapi");
-      const targetIdx = (baIdx >= 0 && currentPlay.serverIdx !== baIdx) ? baIdx : ((currentPlay.serverIdx + 1) % allList.length);
+      const vcIdx = allList.findIndex(x => x.id === "vidcore");
+      const targetIdx = (vcIdx >= 0 && currentPlay.serverIdx !== vcIdx) ? vcIdx : ((currentPlay.serverIdx + 1) % allList.length);
       if (targetIdx !== currentPlay.serverIdx) {
         currentPlay.serverIdx = targetIdx;
         renderServerPills();
@@ -8641,7 +8625,8 @@ function hpSyncMuteUi(isMuted) {
     btn.classList.toggle("muted-alert", hpMuted);
   }
   const inIosNative = document.body.classList.contains("hp-ios-av-fs") || document.getElementById("playerStage")?.classList.contains("hp-ios-native-stage") || document.getElementById("playerStage")?.classList.contains("hp-real-fs-pass");
-  const showFloat = hpMuted && !hpPreloadActive && !inIosNative && document.getElementById("playerOverlay")?.classList.contains("open");
+  // Never float the red unmute banner over embed iframes (each embed player like VidCore has its own native sound control!)
+  const showFloat = !hpIsIframeMode && hpMuted && !hpPreloadActive && !inIosNative && document.getElementById("playerOverlay")?.classList.contains("open");
   if (flt) flt.classList.toggle("show", Boolean(showFloat));
 }
 
@@ -8926,7 +8911,7 @@ async function fetchClientDirectStreamsFallback(mediaType, tmdbId, season, episo
             isMp4: false,
             isMkv: false,
             playableOnIos: true,
-            _directClient: true,
+            _directClient: false,
             headers: { Referer: "https://vidrock.net/", Origin: "https://vidrock.net" }
           });
         }
@@ -10678,12 +10663,12 @@ async function loadDirectApiServer(srv) {
 
     if (!streams.length) {
       if (ldr) ldr.classList.remove("show");
-      if (srv.id === "auto_direct") {
+      if (srv.id === "auto_direct" || srv.id === "vidrock") {
         const allList = getActiveServers();
-        const bIdx = allList.findIndex(x => x.id === "bingeapi");
-        if (bIdx >= 0) {
-          toast("Direct servers had no match — auto-switching to BingeAPI (Zero-Ad)...");
-          currentPlay.serverIdx = bIdx;
+        const vcIdx = allList.findIndex(x => x.id === "vidcore");
+        if (vcIdx >= 0 && currentPlay.serverIdx !== vcIdx) {
+          toast(`${srv.name} had no match — auto-switching to VidCore (0-Ad HD)...`);
+          currentPlay.serverIdx = vcIdx;
           renderServerPills();
           loadSelectedServer();
           return;
