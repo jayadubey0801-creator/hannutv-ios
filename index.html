@@ -9,22 +9,24 @@
 <meta name="mobile-web-app-capable" content="yes" />
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 <meta http-equiv="Pragma" content="no-cache" />
-<meta name="theme-color" content="#0A0810" />
+<meta name="theme-color" content="#050508" />
 <title>HANNUTV — HD Movies, OTT Originals, Series &amp; Live TV</title>
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-<link rel="preconnect" href="https://vidstuck.cc" crossorigin />
-<link rel="preconnect" href="https://bingeapi.st" crossorigin />
-<link rel="preconnect" href="https://player.vidplus.to" crossorigin />
-<link rel="preconnect" href="https://www.vidking.net" crossorigin />
-<link rel="preconnect" href="https://embedmaster.link" crossorigin />
-<link rel="preconnect" href="https://vidbolt.pro" crossorigin />
-<link rel="preconnect" href="https://embed.vidrift.net" crossorigin />
-<link rel="preconnect" href="https://vidfast.vc" crossorigin />
-<link rel="preconnect" href="https://vidcore.net" crossorigin />
-<link rel="preconnect" href="https://vidlink.pro" crossorigin />
-<link rel="preconnect" href="https://www.nontongo.win" crossorigin />
+<link rel="preconnect" href="https://hannutv-ios.pages.dev" crossorigin />
+<link rel="preconnect" href="https://hannutv-54545-default-rtdb.firebaseio.com" crossorigin />
+<link rel="dns-prefetch" href="https://vidstuck.cc" />
+<link rel="dns-prefetch" href="https://bingeapi.st" />
+<link rel="dns-prefetch" href="https://player.vidplus.to" />
+<link rel="dns-prefetch" href="https://www.vidking.net" />
+<link rel="dns-prefetch" href="https://embedmaster.link" />
+<link rel="dns-prefetch" href="https://vidbolt.pro" />
+<link rel="dns-prefetch" href="https://embed.vidrift.net" />
+<link rel="dns-prefetch" href="https://vidfast.vc" />
+<link rel="dns-prefetch" href="https://vidcore.net" />
+<link rel="dns-prefetch" href="https://vidlink.pro" />
+<link rel="dns-prefetch" href="https://www.nontongo.win" />
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js" defer></script>
 <style>
   :root {
@@ -2356,6 +2358,447 @@
     color: #e2e8f0;
   }
 
+  /* ==================== APPLE TV+ / iOS 18 PREMIUM HOME SCREEN UI ==================== */
+  :root {
+    --bg: #050508;
+    --bg2: #0C0C12;
+    --surface: #13131C;
+    --surface-hi: #1C1C28;
+    --glass: rgba(8, 8, 12, 0.72);
+    --border: rgba(255, 255, 255, 0.085);
+    --border-hi: rgba(255, 255, 255, 0.17);
+  }
+
+  body {
+    background:
+      radial-gradient(ellipse 92% 46% at 50% -10%, rgba(255, 45, 85, 0.16) 0%, rgba(124, 58, 237, 0.08) 38%, rgba(5, 5, 8, 0) 72%),
+      #050508;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Frosted iOS 18 Glass Topbar */
+  .topbar {
+    background: rgba(7, 7, 11, 0.72);
+    backdrop-filter: blur(28px) saturate(190%);
+    -webkit-backdrop-filter: blur(28px) saturate(190%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.34);
+  }
+  .brand-logo {
+    width: 35px; height: 35px;
+    border-radius: 11px;
+    border: 1px solid rgba(255, 45, 85, 0.65);
+    box-shadow: 0 4px 18px rgba(255, 45, 85, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  }
+  .brand-text {
+    font-size: 18.5px;
+    font-weight: 900;
+    letter-spacing: -0.3px;
+  }
+  .install-pill {
+    height: 34px;
+    padding: 0 14px;
+    background: linear-gradient(135deg, #FF2D55 0%, #FF5E3A 100%);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: 0 6px 18px rgba(255, 45, 85, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    transition: transform .18s cubic-bezier(.22,1,.36,1), box-shadow .18s ease;
+  }
+  .icon-btn {
+    width: 36px; height: 36px;
+    background: rgba(255, 255, 255, 0.075);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    transition: transform .16s cubic-bezier(.22,1,.36,1), background .16s ease;
+  }
+  .icon-btn:active { transform: scale(0.9); background: rgba(255, 255, 255, 0.16); }
+
+  /* Sleek Glass Announcement Bar */
+  .ann-bar {
+    margin: 10px 14px 6px;
+    padding: 11px 15px;
+    border-radius: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.26);
+    letter-spacing: -0.1px;
+  }
+
+  /* iOS Notification & Dual Install Glass Strip on Home */
+  #view-home .ios-notif-bar {
+    margin: 10px 14px 6px;
+    padding: 12px 14px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, rgba(255, 45, 85, 0.16), rgba(99, 102, 241, 0.16));
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  }
+  #view-home .ios-notif-cta {
+    box-shadow: 0 4px 14px rgba(255, 45, 85, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  }
+  #view-home .dash-install-bar {
+    gap: 10px;
+    padding: 10px 14px 8px;
+  }
+  #view-home .dash-inst-btn {
+    height: 42px;
+    border-radius: 14px;
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: -0.1px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    transition: transform .18s cubic-bezier(.22,1,.36,1), filter .18s ease;
+  }
+  #view-home .dash-inst-btn.android {
+    background: linear-gradient(135deg, rgba(22, 163, 74, 0.92), rgba(16, 128, 61, 0.96));
+    box-shadow: 0 8px 22px rgba(22, 163, 74, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.26);
+  }
+  #view-home .dash-inst-btn.ios {
+    background: linear-gradient(135deg, #FF2D55 0%, #FF5E3A 100%);
+    box-shadow: 0 8px 22px rgba(255, 45, 85, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  }
+
+  /* Apple TV+ Cinematic Hero Showcase */
+  #view-home .hero {
+    height: 432px;
+    margin: 6px 12px 4px;
+    width: calc(100% - 24px);
+    border-radius: 26px;
+    background: linear-gradient(155deg, #161322 0%, #09080E 100%);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    box-shadow: 0 22px 48px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  }
+  @media (min-width: 680px) {
+    #view-home .hero { height: 472px; border-radius: 28px; }
+  }
+  #view-home .hero-bg {
+    transform: scale(1.015);
+    transition: opacity .5s ease, transform 6s ease-out;
+  }
+  #view-home .hero-shade {
+    background:
+      linear-gradient(180deg, rgba(5, 5, 8, 0.28) 0%, rgba(5, 5, 8, 0.08) 28%, rgba(5, 5, 8, 0.62) 60%, rgba(5, 5, 8, 0.96) 89%, #07070B 100%),
+      radial-gradient(circle at 20% 88%, rgba(255, 45, 85, 0.18) 0%, transparent 55%);
+  }
+  #view-home .hero-content {
+    left: 18px; right: 18px; bottom: 18px;
+  }
+  #view-home .hero-tags { gap: 6px; margin-bottom: 10px; }
+  #view-home .hero-tags .badge {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 4px 9px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.13);
+    backdrop-filter: blur(14px) saturate(160%);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    letter-spacing: 0.45px;
+  }
+  #view-home .hero-tags .badge.red {
+    background: linear-gradient(135deg, #FF2D55, #FF4D4D);
+    border-color: rgba(255, 255, 255, 0.22);
+    box-shadow: 0 4px 12px rgba(255, 45, 85, 0.35);
+  }
+  #view-home .hero-tags .badge.gold {
+    background: rgba(251, 191, 36, 0.16);
+    border-color: rgba(251, 191, 36, 0.38);
+  }
+  #view-home .hero-tags .badge.green {
+    background: rgba(52, 211, 153, 0.16);
+    border-color: rgba(52, 211, 153, 0.38);
+  }
+  #view-home .hero-title {
+    font-size: 29px;
+    font-weight: 900;
+    line-height: 1.08;
+    letter-spacing: -0.65px;
+    margin-bottom: 7px;
+    text-shadow: 0 6px 24px rgba(0, 0, 0, 0.85);
+  }
+  #view-home .hero-desc {
+    font-size: 12.8px;
+    color: rgba(244, 244, 250, 0.84);
+    line-height: 1.44;
+    margin-bottom: 16px;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+  }
+  #view-home .hero-btns { gap: 9px; }
+  #view-home .btn-play {
+    height: 46px;
+    border-radius: 15px;
+    background: linear-gradient(135deg, #FF2D55 0%, #FF5E3A 100%);
+    border: 1px solid rgba(255, 255, 255, 0.26);
+    font-size: 14.5px;
+    font-weight: 800;
+    letter-spacing: -0.15px;
+    box-shadow: 0 10px 26px rgba(255, 45, 85, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.34);
+    transition: transform .18s cubic-bezier(.22,1,.36,1), box-shadow .18s ease;
+  }
+  #view-home .btn-play:active { transform: scale(0.95); }
+  #view-home .btn-ghost {
+    height: 46px;
+    border-radius: 15px;
+    background: rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    font-size: 13.5px;
+    font-weight: 700;
+    transition: transform .18s cubic-bezier(.22,1,.36,1), background .18s ease;
+  }
+  #view-home .btn-ghost:active { transform: scale(0.95); background: rgba(255, 255, 255, 0.22); }
+  #view-home .hero-dots { gap: 6px; margin-top: 14px; }
+  #view-home .hero-dot {
+    width: 6px; height: 5px;
+    background: rgba(255, 255, 255, 0.3);
+    transition: width .3s cubic-bezier(.22,1,.36,1), background .25s ease;
+  }
+  #view-home .hero-dot.on {
+    width: 24px;
+    background: #fff;
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.65);
+  }
+
+  /* Curated Apple TV+ Section Headers */
+  #view-home .sec-head {
+    padding: 20px 14px 11px;
+  }
+  #view-home .sec-head h2 {
+    font-size: 17.5px;
+    font-weight: 800;
+    letter-spacing: -0.35px;
+    color: #FAFAFE;
+    gap: 8px;
+  }
+  #view-home .sec-head h2::before {
+    content: "";
+    width: 3.5px;
+    height: 16px;
+    border-radius: 99px;
+    background: linear-gradient(180deg, #FF2D55, #FF5E3A);
+    box-shadow: 0 0 10px rgba(255, 45, 85, 0.55);
+    flex-shrink: 0;
+  }
+  #view-home .sec-head .see-all {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.86);
+    background: rgba(255, 255, 255, 0.075);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    padding: 5px 11px;
+    border-radius: 99px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transition: transform .15s ease, background .15s ease;
+  }
+  #view-home .sec-head .see-all:active { transform: scale(0.94); background: rgba(255, 255, 255, 0.14); }
+  #view-home .rail {
+    gap: 11px;
+    padding: 2px 14px 10px;
+  }
+
+  /* Elevated iOS Squircle Poster Cards */
+  #view-home .poster-card {
+    width: 124px;
+    transition: transform .2s cubic-bezier(.22,1,.36,1);
+  }
+  #view-home .poster-card:active { transform: scale(0.945); }
+  #view-home .poster-art {
+    width: 124px;
+    height: 186px;
+    border-radius: 16px;
+    background: #12121B;
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.56), 0 2px 6px rgba(0, 0, 0, 0.4);
+  }
+  #view-home .poster-art::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -18px 24px rgba(0, 0, 0, 0.28);
+  }
+  #view-home .poster-fallback {
+    background: linear-gradient(145deg, #1E1A2E 0%, #0D0B14 100%);
+    color: rgba(255, 255, 255, 0.22);
+  }
+  #view-home .p-tag {
+    top: 7px; left: 7px;
+    font-size: 9px; font-weight: 800;
+    padding: 3px 7px; border-radius: 7px;
+    background: rgba(10, 10, 16, 0.68);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  #view-home .p-tag.live {
+    background: linear-gradient(135deg, #FF2D55, #FF5E3A);
+    border-color: rgba(255, 255, 255, 0.24);
+  }
+  #view-home .p-rate {
+    bottom: 7px; right: 7px;
+    font-size: 10px; font-weight: 800;
+    padding: 3px 7px; border-radius: 8px;
+    background: rgba(10, 10, 16, 0.72);
+    border: 1px solid rgba(251, 191, 36, 0.28);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  #view-home .p-rank {
+    bottom: 7px; left: 7px;
+    font-size: 12px; font-weight: 900;
+    padding: 3px 8px; border-radius: 8px;
+    background: rgba(12, 12, 20, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  #view-home .p-rank.top3 {
+    background: linear-gradient(135deg, #FF2D55, #FF6B35);
+    border-color: rgba(255, 255, 255, 0.3);
+    box-shadow: 0 4px 14px rgba(255, 45, 85, 0.5);
+  }
+  #view-home .p-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: -0.15px;
+    margin-top: 7px;
+    color: rgba(250, 250, 254, 0.95);
+  }
+  #view-home .p-meta {
+    font-size: 10.8px;
+    color: rgba(162, 158, 182, 0.85);
+    margin-top: 2px;
+  }
+
+  /* Shimmer Skeleton Cards (Cold Jio Load Polish) */
+  .poster-skel {
+    width: 124px;
+    flex-shrink: 0;
+    pointer-events: none;
+  }
+  .poster-skel-art {
+    width: 124px;
+    height: 186px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: linear-gradient(110deg, #12121B 25%, #1D1D2C 45%, #12121B 65%);
+    background-size: 220% 100%;
+    animation: htvSkelShimmer 1.35s ease-in-out infinite;
+  }
+  .poster-skel-line {
+    height: 10px;
+    width: 82%;
+    margin-top: 8px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.07);
+  }
+  .poster-skel-sub {
+    height: 8px;
+    width: 46%;
+    margin-top: 5px;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.045);
+  }
+  @keyframes htvSkelShimmer {
+    0% { background-position: 100% 0; }
+    100% { background-position: -100% 0; }
+  }
+
+  /* Apple TV+ Up Next Continue Watching & Watchlist Glass Card */
+  #view-home .cw-card {
+    width: 204px;
+    transition: transform .18s cubic-bezier(.22,1,.36,1);
+  }
+  #view-home .cw-card:active { transform: scale(0.95); }
+  #view-home .cw-art {
+    width: 204px; height: 114px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  }
+  #view-home .cw-bar { height: 3.5px; background: rgba(255, 255, 255, 0.2); }
+  #view-home .cw-bar-fill {
+    background: linear-gradient(90deg, #FF2D55, #FF5E3A);
+    box-shadow: 0 0 10px rgba(255, 45, 85, 0.7);
+  }
+  #view-home .wl-empty-card {
+    padding: 15px 16px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.025));
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+
+  /* Premium Frosted OTT Tiles & Studio Capsules */
+  #view-home .ott-tile {
+    width: 100px;
+    transition: transform .18s cubic-bezier(.22,1,.36,1);
+  }
+  #view-home .ott-tile:active { transform: scale(0.93); }
+  #view-home .ott-box {
+    width: 100px; height: 66px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  }
+  #view-home .ott-box .ott-glow { opacity: 0.28; }
+  #view-home .ott-box img {
+    width: 46px; height: 46px;
+    border-radius: 12px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
+  }
+  #view-home .ott-name {
+    font-size: 11px; font-weight: 700;
+    color: rgba(244, 244, 252, 0.9);
+  }
+  #view-home .studio-pill {
+    height: 48px;
+    padding: 0 17px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.055);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    transition: transform .18s cubic-bezier(.22,1,.36,1);
+  }
+  #view-home .studio-pill:active { transform: scale(0.94); }
+  #view-home .studio-dot { box-shadow: 0 0 10px currentColor; }
+
+  /* Frosted iOS 18 Glass Bottom Navigation */
+  .bottom-nav {
+    background: rgba(8, 8, 13, 0.8);
+    backdrop-filter: blur(30px) saturate(200%);
+    -webkit-backdrop-filter: blur(30px) saturate(200%);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.45);
+  }
+  .nav-btn {
+    border-radius: 14px;
+    transition: color .18s ease, transform .15s ease;
+  }
+  .nav-btn.on::before {
+    content: "";
+    position: absolute;
+    top: 4px;
+    width: 46px;
+    height: 28px;
+    border-radius: 99px;
+    background: rgba(255, 45, 85, 0.15);
+    z-index: -1;
+  }
+
 </style>
 </head>
 <body>
@@ -2433,7 +2876,7 @@
   </div>
 
   <section class="hero" id="heroSec">
-    <img class="hero-bg" id="heroBg" alt="" />
+    <img class="hero-bg" id="heroBg" alt="" onerror="imgProxyFallback(this)" />
     <div class="hero-shade"></div>
     <div class="hero-content">
       <div class="hero-tags" id="heroTags"></div>
@@ -2792,7 +3235,7 @@
 <div class="sheet-bg" id="detailModal" onclick="if(event.target===this)closeDetail()">
   <div class="sheet" id="detailSheet">
     <div class="sheet-hero">
-      <img id="dtBackdrop" alt="" />
+      <img id="dtBackdrop" alt="" onerror="imgProxyFallback(this)" />
       <div class="sheet-hero-shade"></div>
       <button class="sheet-close" onclick="closeDetail()">&times;</button>
     </div>
@@ -3790,17 +4233,64 @@ function clearCustomVercelUrl() {
   toast("Reset to Auto Vercel detection");
 }
 
-function imgProxyFallback(imgEl) {
-  if (!imgEl || imgEl.dataset.proxied === "1") { imgEl?.remove(); return; }
-  const base = getCfMediaBase() || getVercelBase();
-  const src = imgEl.getAttribute("src") || "";
-  const m = src.match(/image\.tmdb\.org\/t\/p(\/[^?#]+)/);
-  if (base && m) {
-    imgEl.dataset.proxied = "1";
-    imgEl.src = `${base}/api/img?path=${encodeURIComponent(m[1])}`;
-  } else {
-    imgEl.remove();
+// Dedicated Jio TMDB/Image Bypass Proxy Resolver (NEVER touches video player functions!)
+window.__htvJioImgProxy = false;
+window.__htvOriginTmdbDead = false;
+
+function getTmdbJioProxyBase() {
+  if (location.hostname.endsWith(".pages.dev")) return location.origin;
+  const isDeadVercel = (u) => /hannutv-iosn\.vercel\.app/i.test(u);
+  const custom = (localStorage.getItem("htv_vercel_url") || "").trim().replace(/\/+$/, "");
+  if (custom && /^https?:\/\//i.test(custom) && !isDeadVercel(custom) && !/\.github\.io/i.test(custom)) return custom;
+  const fb = (liveConfig && liveConfig.vercelProxyUrl ? liveConfig.vercelProxyUrl : "").trim().replace(/\/+$/, "");
+  if (fb && /^https?:\/\//i.test(fb) && !isDeadVercel(fb) && !/\.github\.io/i.test(fb)) return fb;
+  return CF_MEDIA_BASE;
+}
+
+function toJioSafeImgUrl(rawUrl) {
+  if (!rawUrl) return "";
+  if (window.__htvJioImgProxy) {
+    const m = String(rawUrl).match(/image\.tmdb\.org\/t\/p(\/[^?#]+)/);
+    if (m) {
+      const base = getTmdbJioProxyBase();
+      if (base) return `${base}/api/img?path=${encodeURIComponent(m[1])}`;
+    }
   }
+  return rawUrl;
+}
+
+function imgProxyFallback(imgEl) {
+  if (!imgEl) return;
+  const keepDom = Boolean(imgEl.id === "heroBg" || imgEl.id === "dtBackdrop" || imgEl.id === "adFsBackdrop");
+  const src = imgEl.getAttribute("src") || "";
+  const tries = parseInt(imgEl.dataset.imgTries || "0", 10) || 0;
+  if (tries >= 2) {
+    if (keepDom) { imgEl.style.opacity = "0"; } else { imgEl.remove(); }
+    return;
+  }
+  const mDirect = src.match(/image\.tmdb\.org\/t\/p(\/[^?#]+)/);
+  if (mDirect) {
+    const base = getTmdbJioProxyBase();
+    if (base) {
+      window.__htvJioImgProxy = true;
+      imgEl.dataset.imgTries = String(tries + 1);
+      imgEl.dataset.proxied = "1";
+      imgEl.src = `${base}/api/img?path=${encodeURIComponent(mDirect[1])}`;
+      return;
+    }
+  }
+  const mProx = src.match(/\/api\/img\?path=([^&]+)/);
+  if (mProx && tries < 2) {
+    try {
+      const origPath = decodeURIComponent(mProx[1]);
+      if (origPath.startsWith("/")) {
+        imgEl.dataset.imgTries = String(tries + 1);
+        imgEl.src = "https://image.tmdb.org/t/p" + origPath;
+        return;
+      }
+    } catch {}
+  }
+  if (keepDom) { imgEl.style.opacity = "0"; } else { imgEl.remove(); }
 }
 
 // ==================== AUTO-PHASE ADSTERRA + POST-AD ADSHIELD ENGINE (v4.8) ====================
@@ -4284,19 +4774,109 @@ function toast(msg) {
 function getList(k) { try { return JSON.parse(localStorage.getItem(k) || "[]"); } catch { return []; } }
 function setList(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 
-async function tmdbGet(path) {
-  const vBase = getCfMediaBase() || getVercelBase();
-  if (vBase) {
-    try {
-      const vr = await fetch(`${vBase}/api/tmdb?path=${encodeURIComponent(path)}`);
-      if (vr.ok) return await vr.json();
-    } catch {}
+const __tmdbMemCache = new Map();
+const __tmdbInFlight = new Map();
+const TMDB_CACHE_TTL_MS = 10 * 60 * 1000;
+
+function __getTmdbCandidates(path) {
+  const out = [];
+  const seen = new Set();
+  const add = (url, headers, isOrigin) => {
+    if (!url || seen.has(url)) return;
+    seen.add(url);
+    out.push({ url, headers: headers || {}, isOrigin: Boolean(isOrigin) });
+  };
+
+  // 1. Primary Jio Bypass Edge Proxy (works on .github.io, hannutv.cc.cd, and .pages.dev!)
+  const cfBase = getTmdbJioProxyBase();
+  if (cfBase) add(`${cfBase}/api/tmdb?path=${encodeURIComponent(path)}`, {}, false);
+
+  // 2. Same-origin /api/tmdb if custom domain happens to run edge functions (auto-disabled if 404)
+  if (!window.__htvOriginTmdbDead && location.protocol === "https:" && !location.hostname.endsWith(".github.io") && !location.hostname.endsWith(".blogspot.com")) {
+    const sameBase = location.origin.replace(/\/+$/, "");
+    if (sameBase !== cfBase) add(`${sameBase}/api/tmdb?path=${encodeURIComponent(path)}`, {}, true);
   }
-  const res = await fetch(TMDB_API + path, {
-    headers: { Authorization: "Bearer " + TMDB_TOKEN, Accept: "application/json" }
+
+  // 3. Direct TMDB API (instant on Airtel/Vi, automatic fallback if edge proxy is slow)
+  add(TMDB_API + path, { Authorization: "Bearer " + TMDB_TOKEN, Accept: "application/json" }, false);
+  return out;
+}
+
+function __raceTmdbEndpoints(candidates, timeoutMs) {
+  return new Promise((resolve, reject) => {
+    if (!candidates.length) { reject(new Error("No TMDB endpoints")); return; }
+    let settled = false;
+    let remaining = candidates.length;
+    const ctrls = [];
+
+    candidates.forEach(c => {
+      const ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+      ctrls.push(ctrl);
+      const tid = setTimeout(() => { try { ctrl && ctrl.abort(); } catch {} }, timeoutMs);
+
+      fetch(c.url, {
+        headers: c.headers,
+        cache: "default",
+        signal: ctrl ? ctrl.signal : undefined
+      }).then(async r => {
+        clearTimeout(tid);
+        if (!r.ok) {
+          if (c.isOrigin && (r.status === 404 || r.status === 405)) window.__htvOriginTmdbDead = true;
+          throw new Error("HTTP " + r.status);
+        }
+        const json = await r.json();
+        if (!json || typeof json !== "object" || json.error) throw new Error("Bad TMDB payload");
+        if (!settled) {
+          settled = true;
+          ctrls.forEach(x => { if (x && x !== ctrl) { try { x.abort(); } catch {} } });
+          resolve(json);
+        }
+      }).catch(() => {
+        clearTimeout(tid);
+        remaining--;
+        if (!settled && remaining <= 0) reject(new Error("All TMDB routes failed"));
+      });
+    });
   });
-  if (!res.ok) throw new Error("TMDB " + res.status);
-  return res.json();
+}
+
+async function tmdbGet(path) {
+  const now = Date.now();
+  const cached = __tmdbMemCache.get(path);
+  if (cached && (now - cached.ts) < TMDB_CACHE_TTL_MS) return cached.data;
+
+  try {
+    const rawS = sessionStorage.getItem("htv_tc_" + path);
+    if (rawS) {
+      const parsed = JSON.parse(rawS);
+      if (parsed && parsed.data && (now - (parsed.ts || 0)) < TMDB_CACHE_TTL_MS) {
+        __tmdbMemCache.set(path, parsed);
+        return parsed.data;
+      }
+    }
+  } catch {}
+
+  if (__tmdbInFlight.has(path)) return __tmdbInFlight.get(path);
+
+  const task = (async () => {
+    const candidates = __getTmdbCandidates(path);
+    let data = null;
+    try {
+      data = await __raceTmdbEndpoints(candidates, 5500);
+    } catch {
+      await new Promise(r => setTimeout(r, 350));
+      data = await __raceTmdbEndpoints(__getTmdbCandidates(path), 7500);
+    }
+    const entry = { ts: Date.now(), data };
+    __tmdbMemCache.set(path, entry);
+    try { sessionStorage.setItem("htv_tc_" + path, JSON.stringify(entry)); } catch {}
+    return data;
+  })().finally(() => {
+    __tmdbInFlight.delete(path);
+  });
+
+  __tmdbInFlight.set(path, task);
+  return task;
 }
 
 function normTmdbItem(m, forcedType) {
@@ -4308,8 +4888,8 @@ function normTmdbItem(m, forcedType) {
     title: (m.title || m.name || "Untitled").trim(),
     year: String(m.release_date || m.first_air_date || "").slice(0, 4),
     rating: m.vote_average ? Number(m.vote_average).toFixed(1) : "",
-    poster: m.poster_path ? TMDB_IMG + "w342" + m.poster_path : "",
-    backdrop: m.backdrop_path ? TMDB_IMG + "w780" + m.backdrop_path : "",
+    poster: m.poster_path ? toJioSafeImgUrl(TMDB_IMG + "w342" + m.poster_path) : "",
+    backdrop: m.backdrop_path ? toJioSafeImgUrl(TMDB_IMG + "w780" + m.backdrop_path) : "",
     overview: (m.overview || "").trim()
   };
 }
@@ -4844,11 +5424,30 @@ async function fetchMissingPosterForCard(it, cardEl) {
       const art = cardEl.querySelector(".poster-art");
       if (art && !art.querySelector("img")) {
         const img = document.createElement("img");
-        img.src = url;
+        img.onerror = function() { imgProxyFallback(this); };
+        img.src = toJioSafeImgUrl(url);
         img.loading = "lazy";
         art.appendChild(img);
       }
     }
+  } catch {}
+}
+
+function __getFbTmdbCacheMap() {
+  try { return JSON.parse(localStorage.getItem("htv_fb_tmdb_map_v1") || "{}") || {}; } catch { return {}; }
+}
+function __saveFbTmdbCacheItem(cacheKey, item) {
+  if (!cacheKey || !item || !item.tmdbId) return;
+  try {
+    const map = __getFbTmdbCacheMap();
+    map[cacheKey] = {
+      tmdbId: item.tmdbId, mediaType: item.mediaType, title: item.title,
+      year: item.year || "", rating: item.rating || "",
+      poster: item.poster || "", backdrop: item.backdrop || "", overview: item.overview || ""
+    };
+    const keys = Object.keys(map);
+    if (keys.length > 120) keys.slice(0, keys.length - 120).forEach(k => delete map[k]);
+    localStorage.setItem("htv_fb_tmdb_map_v1", JSON.stringify(map));
   } catch {}
 }
 
@@ -4872,23 +5471,102 @@ async function openFbDashboardItem(it) {
     }
     return;
   }
-  toast("Opening " + it.name + "...");
-  try {
+
+  const cacheKey = (it.imdb && it.imdb.startsWith("tt")) ? it.imdb : (String(it.type || "movie") + ":" + String(it.name || "").trim().toLowerCase());
+  const cached = __getFbTmdbCacheMap()[cacheKey];
+  if (cached && cached.tmdbId) {
+    const readyItem = Object.assign({}, cached, {
+      poster: cached.poster || it.poster || "",
+      backdrop: cached.backdrop || it.poster || "",
+      _adsOverride: wantAds
+    });
+    openTitleDetail(readyItem);
+    return;
+  }
+
+  // Open Detail Modal IMMEDIATELY (0ms lag on Jio!) while resolving TMDB ID in background
+  const reqToken = "fb_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+  const placeholder = {
+    tmdbId: "",
+    mediaType: it.type === "series" ? "tv" : "movie",
+    title: it.name || "Untitled",
+    year: it.year || "",
+    rating: it.rating || "",
+    poster: it.poster || "",
+    backdrop: it.poster || "",
+    overview: "Loading details...",
+    _adsOverride: wantAds,
+    _fbResolveToken: reqToken
+  };
+
+  currentDetail = Object.assign({}, placeholder);
+  const _db = document.getElementById("dtBackdrop");
+  if (_db) { _db.dataset.imgTries = "0"; _db.style.opacity = "1"; _db.src = toJioSafeImgUrl(placeholder.backdrop || placeholder.poster || ""); }
+  document.getElementById("dtTitle").textContent = placeholder.title;
+  document.getElementById("dtMeta").textContent = [placeholder.rating ? "★ " + placeholder.rating : "", placeholder.year, placeholder.mediaType === "tv" ? "Web Series" : "Movie"].filter(Boolean).join("  ·  ");
+  document.getElementById("dtOverview").textContent = "Loading details...";
+  document.getElementById("dtEpisodesWrap").style.display = "none";
+  document.getElementById("dtCastWrap").style.display = "none";
+  document.getElementById("dtRelatedWrap").style.display = "none";
+  document.getElementById("dtWatchBtn").innerHTML = placeholder.mediaType === "tv" ? "&#9654; Watch S1 E1" : "&#9654; Watch Now";
+  lockBodyScroll();
+  document.getElementById("detailModal").classList.add("open");
+  document.getElementById("detailSheet").scrollTop = 0;
+
+  const resolvePromise = (async () => {
     let found = null;
     if (it.imdb && it.imdb.startsWith("tt")) {
-      const f = await tmdbGet(`/find/${encodeURIComponent(it.imdb)}?external_source=imdb_id`);
-      const arr = it.type === "series" ? (f.tv_results || f.movie_results) : (f.movie_results || f.tv_results);
-      if (arr && arr.length) found = normTmdbItem(arr[0], it.type === "series" ? "tv" : "movie");
+      try {
+        const f = await tmdbGet(`/find/${encodeURIComponent(it.imdb)}?external_source=imdb_id`);
+        const arr = it.type === "series" ? (f.tv_results || f.movie_results) : (f.movie_results || f.tv_results);
+        if (arr && arr.length) found = normTmdbItem(arr[0], it.type === "series" ? "tv" : "movie");
+      } catch {}
     }
+    if (!found && it.name) {
+      try {
+        const q = await tmdbGet(`/search/multi?query=${encodeURIComponent(it.name)}&include_adult=false`);
+        const hit = (q.results || []).find(r => r.media_type === "movie" || r.media_type === "tv");
+        if (hit) found = normTmdbItem(hit);
+      } catch {}
+    }
+    if (found) {
+      found._adsOverride = wantAds;
+      __saveFbTmdbCacheItem(cacheKey, found);
+    }
+    return found;
+  })();
+
+  // If user taps Watch Now immediately before background resolve finishes, wait seamlessly and launch!
+  document.getElementById("dtWatchBtn").onclick = async () => {
+    toast("Preparing stream...");
+    const resolved = await resolvePromise;
+    if (resolved && resolved.tmdbId) {
+      closeDetail();
+      runWithAdGate(wantAds, resolved.title, () => openTmdbPlayer(resolved, 1, 1), { item: resolved, season: 1, episode: 1 });
+    } else {
+      toast("Title not found right now — tap Retry");
+    }
+  };
+  document.getElementById("dtDownloadBtn").onclick = async () => {
+    const resolved = await resolvePromise;
+    if (resolved && resolved.tmdbId) showDownloadSheet(resolved, 1, 1);
+  };
+
+  try {
+    const found = await resolvePromise;
     if (!found) {
-      const q = await tmdbGet(`/search/multi?query=${encodeURIComponent(it.name)}&include_adult=false`);
-      const hit = (q.results || []).find(r => r.media_type === "movie" || r.media_type === "tv");
-      if (hit) found = normTmdbItem(hit);
+      if (currentDetail && currentDetail._fbResolveToken === reqToken) {
+        document.getElementById("dtOverview").textContent = "Unable to load title details right now. Please tap again.";
+      }
+      return;
     }
-    if (found) { found._adsOverride = wantAds; openTitleDetail(found); }
-    else toast("Title not found right now");
+    if (currentDetail && currentDetail._fbResolveToken === reqToken && document.getElementById("detailModal").classList.contains("open")) {
+      openTitleDetail(found);
+    }
   } catch {
-    toast("Could not load title details");
+    if (currentDetail && currentDetail._fbResolveToken === reqToken) {
+      document.getElementById("dtOverview").textContent = "Network slow — please close and try again.";
+    }
   }
 }
 
@@ -6056,36 +6734,119 @@ function switchTab(name) {
 }
 
 // ==================== HOME DATA & HERO ====================
+function renderRailSkeletons(elId, count) {
+  const el = document.getElementById(elId);
+  if (!el || el.children.length > 0) return;
+  el.innerHTML = Array.from({ length: count || 6 }, () =>
+    '<div class="poster-skel"><div class="poster-skel-art"></div><div class="poster-skel-line"></div><div class="poster-skel-sub"></div></div>'
+  ).join("");
+}
+
+function __applyHomeHeroList(list) {
+  if (!list || !list.length) return;
+  heroList = list;
+  showHeroSlide(0);
+  clearInterval(heroTimer);
+  heroTimer = setInterval(() => showHeroSlide((heroIdx + 1) % heroList.length), 8500);
+}
+
 async function initHome() {
   renderOttRails();
   fetchOfficialOttLogos();
   renderContinueWatching();
   renderHomeWatchlist();
+
+  // 1. Instant 0ms Home Render from Local Cache (Jio Cold-Start Protection!)
+  let hasCachedHero = false;
+  let cachedPack = {};
   try {
-    const [tr, inMov, inTv, glMov, glTv, anime] = await Promise.all([
-      tmdbGet("/trending/all/day?language=en-US"),
-      tmdbGet("/discover/movie?with_origin_country=IN&sort_by=popularity.desc&language=en-US"),
-      tmdbGet("/discover/tv?with_origin_country=IN&sort_by=popularity.desc&language=en-US"),
-      tmdbGet("/movie/popular?language=en-US"),
-      tmdbGet("/tv/popular?language=en-US"),
-      tmdbGet("/discover/tv?with_genres=16&with_origin_country=JP&sort_by=popularity.desc&language=en-US")
-    ]);
-
-    heroList = (tr.results || []).filter(x => (x.media_type === "movie" || x.media_type === "tv") && x.backdrop_path).slice(0, 6).map(x => normTmdbItem(x));
-    if (heroList.length) {
-      showHeroSlide(0);
-      clearInterval(heroTimer);
-      heroTimer = setInterval(() => showHeroSlide((heroIdx + 1) % heroList.length), 8500);
+    const raw = localStorage.getItem("htv_home_cache_v2");
+    if (raw) {
+      const c = JSON.parse(raw);
+      if (c && (Date.now() - (c.ts || 0)) < 24 * 3600 * 1000) {
+        cachedPack = c;
+        if (Array.isArray(c.hero) && c.hero.length) {
+          __applyHomeHeroList(c.hero);
+          hasCachedHero = true;
+        }
+        if (Array.isArray(c.inMov) && c.inMov.length) renderPosterRail("railIndiaMovies", c.inMov);
+        if (Array.isArray(c.inTv) && c.inTv.length) renderPosterRail("railIndiaTv", c.inTv);
+        if (Array.isArray(c.glMov) && c.glMov.length) renderPosterRail("railGlobalMovies", c.glMov);
+        if (Array.isArray(c.glTv) && c.glTv.length) renderPosterRail("railGlobalTv", c.glTv);
+        if (Array.isArray(c.anime) && c.anime.length) renderPosterRail("railAnime", c.anime);
+      }
     }
+  } catch {}
 
-    renderPosterRail("railIndiaMovies", (inMov.results || []).map(x => normTmdbItem(x, "movie")));
-    renderPosterRail("railIndiaTv", (inTv.results || []).map(x => normTmdbItem(x, "tv")));
-    renderPosterRail("railGlobalMovies", (glMov.results || []).map(x => normTmdbItem(x, "movie")));
-    renderPosterRail("railGlobalTv", (glTv.results || []).map(x => normTmdbItem(x, "tv")));
-    renderPosterRail("railAnime", (anime.results || []).map(x => normTmdbItem(x, "tv")));
-  } catch {
-    document.getElementById("heroTitle").textContent = "Unable to load catalog";
-    document.getElementById("heroDesc").textContent = "Please check your internet connection and refresh.";
+  // Show smooth iOS shimmer skeletons only in rails that have no cached posters yet
+  ["railIndiaMovies", "railIndiaTv", "railGlobalMovies", "railGlobalTv", "railAnime"].forEach(id => renderRailSkeletons(id, 6));
+
+  // 2. Progressive Independent Loading (1 slow/failed Jio call NEVER blocks Hero or other rows!)
+  const freshPack = {
+    ts: Date.now(),
+    hero: cachedPack.hero || [],
+    inMov: cachedPack.inMov || [],
+    inTv: cachedPack.inTv || [],
+    glMov: cachedPack.glMov || [],
+    glTv: cachedPack.glTv || [],
+    anime: cachedPack.anime || []
+  };
+
+  let heroLoaded = false;
+
+  const jobs = [
+    tmdbGet("/trending/all/day?language=en-US").then(tr => {
+      const list = (tr.results || []).filter(x => (x.media_type === "movie" || x.media_type === "tv") && x.backdrop_path).slice(0, 6).map(x => normTmdbItem(x));
+      if (list.length) {
+        freshPack.hero = list;
+        heroLoaded = true;
+        __applyHomeHeroList(list);
+      }
+    }),
+    tmdbGet("/discover/movie?with_origin_country=IN&sort_by=popularity.desc&language=en-US").then(d => {
+      const list = (d.results || []).map(x => normTmdbItem(x, "movie"));
+      if (list.length) { freshPack.inMov = list; renderPosterRail("railIndiaMovies", list); }
+    }),
+    tmdbGet("/discover/tv?with_origin_country=IN&sort_by=popularity.desc&language=en-US").then(d => {
+      const list = (d.results || []).map(x => normTmdbItem(x, "tv"));
+      if (list.length) { freshPack.inTv = list; renderPosterRail("railIndiaTv", list); }
+    }),
+    tmdbGet("/movie/popular?language=en-US").then(d => {
+      const list = (d.results || []).map(x => normTmdbItem(x, "movie"));
+      if (list.length) { freshPack.glMov = list; renderPosterRail("railGlobalMovies", list); }
+    }),
+    tmdbGet("/tv/popular?language=en-US").then(d => {
+      const list = (d.results || []).map(x => normTmdbItem(x, "tv"));
+      if (list.length) { freshPack.glTv = list; renderPosterRail("railGlobalTv", list); }
+    }),
+    tmdbGet("/discover/tv?with_genres=16&with_origin_country=JP&sort_by=popularity.desc&language=en-US").then(d => {
+      const list = (d.results || []).map(x => normTmdbItem(x, "tv"));
+      if (list.length) { freshPack.anime = list; renderPosterRail("railAnime", list); }
+    })
+  ];
+
+  const results = await Promise.allSettled(jobs);
+  const anyOk = results.some(r => r.status === "fulfilled");
+
+  // If Trending failed on Jio but Indian Movies / Worldwide Movies succeeded, promote them into Hero so Hero NEVER stays blank!
+  if (!heroLoaded && !hasCachedHero) {
+    const fallbackHero = [...freshPack.inMov, ...freshPack.glMov].filter(x => x && (x.backdrop || x.poster)).slice(0, 6);
+    if (fallbackHero.length) {
+      freshPack.hero = fallbackHero;
+      __applyHomeHeroList(fallbackHero);
+      heroLoaded = true;
+    }
+  }
+
+  if (anyOk) {
+    try { localStorage.setItem("htv_home_cache_v2", JSON.stringify(freshPack)); } catch {}
+  } else if (!hasCachedHero && !heroLoaded) {
+    document.getElementById("heroTitle").textContent = "Tap to Retry Catalog";
+    document.getElementById("heroDesc").textContent = "Jio network took too long to respond. Tap Watch Now or pull down to retry.";
+    document.getElementById("heroWatchBtn").onclick = () => {
+      document.getElementById("heroTitle").textContent = "Reconnecting...";
+      initHome();
+    };
   }
 }
 
@@ -6093,7 +6854,7 @@ function showHeroSlide(idx) {
   if (!heroList.length) return;
   heroIdx = idx;
   const it = heroList[idx];
-  document.getElementById("heroBg").src = it.backdrop || it.poster;
+  const _hb = document.getElementById("heroBg"); if (_hb) { _hb.dataset.imgTries = "0"; _hb.style.opacity = "1"; _hb.src = toJioSafeImgUrl(it.backdrop || it.poster || ""); }
   document.getElementById("heroTitle").textContent = it.title;
   document.getElementById("heroDesc").textContent = it.overview || "Stream free in Full HD with Stealth Shield Multi-Audio HD servers.";
   document.getElementById("heroTags").innerHTML = `
@@ -6201,7 +6962,7 @@ function renderContinueWatching() {
     c.className = "cw-card";
     c.innerHTML = `
       <div class="cw-art">
-        <img src="${esc(it.backdrop || it.poster || "")}" loading="lazy" onerror="this.style.display='none'"/>
+        <img src="${esc(toJioSafeImgUrl(it.backdrop || it.poster || ""))}" loading="lazy" onerror="imgProxyFallback(this)"/>
         <div class="cw-shade"></div>
         <div class="cw-info">
           <div class="cw-name">${esc(it.title)}</div>
@@ -6610,7 +7371,7 @@ function toggleIptvFav(url) {
 // ==================== TITLE DETAIL SHEET ====================
 async function openTitleDetail(baseItem) {
   currentDetail = Object.assign({}, baseItem);
-  document.getElementById("dtBackdrop").src = baseItem.backdrop || baseItem.poster || "";
+  const _db1 = document.getElementById("dtBackdrop"); if (_db1) { _db1.dataset.imgTries = "0"; _db1.style.opacity = "1"; _db1.src = toJioSafeImgUrl(baseItem.backdrop || baseItem.poster || ""); }
   document.getElementById("dtTitle").textContent = baseItem.title;
   document.getElementById("dtMeta").textContent = [baseItem.rating ? "★ " + baseItem.rating : "", baseItem.year, baseItem.mediaType === "tv" ? "Web Series" : "Movie"].filter(Boolean).join("  ·  ");
   document.getElementById("dtOverview").textContent = baseItem.overview || "Loading details...";
@@ -6657,7 +7418,7 @@ async function openTitleDetail(baseItem) {
     });
     currentDetail.related = Array.from(relMap.values()).slice(0, 18);
 
-    document.getElementById("dtBackdrop").src = currentDetail.backdrop || currentDetail.poster;
+    const _db2 = document.getElementById("dtBackdrop"); if (_db2) { _db2.dataset.imgTries = "0"; _db2.style.opacity = "1"; _db2.src = toJioSafeImgUrl(currentDetail.backdrop || currentDetail.poster || ""); }
     const rt = kind === "movie" ? (full.runtime ? `${Math.floor(full.runtime/60)}h ${full.runtime%60}m` : "") : `${currentDetail.totalSeasons} Season${currentDetail.totalSeasons>1?"s":""}`;
     document.getElementById("dtMeta").textContent = [currentDetail.rating ? "★ " + currentDetail.rating : "", currentDetail.year, rt, currentDetail.genres.slice(0, 3).join(", ")].filter(Boolean).join("  ·  ");
     document.getElementById("dtOverview").textContent = currentDetail.overview || "Watch free in Full HD on HANNUTV.";
@@ -6694,7 +7455,7 @@ async function loadSeasonEpisodesInto(railId, item, seasonNum, activeEp, fromDet
       const img = ep.still_path ? TMDB_IMG + "w300" + ep.still_path : (item.backdrop || item.poster || "");
       card.innerHTML = `
         <div class="ep-thumb">
-          ${img ? `<img src="${esc(img)}" loading="lazy"/>` : ""}
+          ${img ? `<img src="${esc(toJioSafeImgUrl(img))}" loading="lazy" onerror="imgProxyFallback(this)"/>` : ""}
           <div class="ep-play-ico">&#9654;</div>
         </div>
         <div class="ep-name">E${ep.episode_number} &middot; ${esc(ep.name || "Episode " + ep.episode_number)}</div>
