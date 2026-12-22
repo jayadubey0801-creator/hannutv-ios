@@ -3782,22 +3782,24 @@ function getTmdbJioProxyBase() {
   const isDeadVercel = (u) => /hannutv-iosn\.vercel\.app/i.test(u);
   const custom = (localStorage.getItem("htv_vercel_url") || "").trim().replace(/\/+$/, "");
   if (custom && /^https?:\/\//i.test(custom) && !isDeadVercel(custom) && !/\.github\.io/i.test(custom)) return custom;
-  if (isOwnEdgeOrigin() && !window.__htvOriginTmdbDead) return location.origin.replace(/\/+$/, "");
   const fb = (liveConfig && liveConfig.vercelProxyUrl ? liveConfig.vercelProxyUrl : "").trim().replace(/\/+$/, "");
-  if (fb && /^https?:\/\//i.test(fb) && !isDeadVercel(fb) && !/\.github\.io/i.test(fb) && !/\.pages\.dev/i.test(fb)) return fb;
+  if (fb && /^https?:\/\//i.test(fb) && !isDeadVercel(fb) && !/\.github\.io/i.test(fb)) return fb;
+  if (isOwnEdgeOrigin() && !window.__htvOriginTmdbDead) return location.origin.replace(/\/+$/, "");
   return CF_CUSTOM_BASE;
 }
 
 function toJioSafeImgUrl(rawUrl) {
   if (!rawUrl) return "";
+  const s = String(rawUrl);
+  if (s.includes("wsrv.nl/")) return s;
   if (window.__htvJioImgProxy) {
-    const m = String(rawUrl).match(/image\.tmdb\.org\/t\/p(\/[^?#]+)/);
+    const m = s.match(/image\.tmdb\.org\/t\/p(\/[^?#]+)/);
     if (m) {
-      const base = getTmdbJioProxyBase();
-      if (base) return `${base}/api/img?path=${encodeURIComponent(m[1])}`;
+      // Zero-quota global WebP image proxy (works on Jio, Airtel & Vi with 0 Cloudflare Worker requests!)
+      return `https://wsrv.nl/?url=${encodeURIComponent("image.tmdb.org/t/p" + m[1])}&output=webp&q=82`;
     }
   }
-  return rawUrl;
+  return s;
 }
 
 function imgProxyFallback(imgEl) {
@@ -3805,31 +3807,51 @@ function imgProxyFallback(imgEl) {
   const keepDom = Boolean(imgEl.id === "heroBg" || imgEl.id === "dtBackdrop" || imgEl.id === "adFsBackdrop");
   const src = imgEl.getAttribute("src") || "";
   const tries = parseInt(imgEl.dataset.imgTries || "0", 10) || 0;
-  if (tries >= 2) {
+  if (tries >= 3) {
     if (keepDom) { imgEl.style.opacity = "0"; } else { imgEl.remove(); }
     return;
   }
-  const mDirect = src.match(/image\.tmdb\.org\/t\/p(\/[^?#]+)/);
-  if (mDirect) {
-    const base = getTmdbJioProxyBase();
-    if (base) {
-      window.__htvJioImgProxy = true;
-      imgEl.dataset.imgTries = String(tries + 1);
-      imgEl.dataset.proxied = "1";
-      imgEl.src = `${base}/api/img?path=${encodeURIComponent(mDirect[1])}`;
-      return;
+  let tmdbPath = "";
+  const mWsrv = src.match(/wsrv\.nl\/\?url=([^&]+)/);
+  if (mWsrv) {
+    try {
+      const dec = decodeURIComponent(mWsrv[1]);
+      const mm = dec.match(/image\.tmdb\.org\/t\/p(\/[^?#]+)/);
+      if (mm) tmdbPath = mm[1];
+    } catch {}
+  }
+  if (!tmdbPath) {
+    const mDirect = src.match(/image\.tmdb\.org\/t\/p(\/[^?#]+)/);
+    if (mDirect) tmdbPath = mDirect[1];
+  }
+  if (!tmdbPath) {
+    const mProx = src.match(/\/api\/img\?path=([^&]+)/);
+    if (mProx) {
+      try {
+        const dec = decodeURIComponent(mProx[1]);
+        if (dec.startsWith("/")) tmdbPath = dec;
+      } catch {}
     }
   }
-  const mProx = src.match(/\/api\/img\?path=([^&]+)/);
-  if (mProx && tries < 2) {
-    try {
-      const origPath = decodeURIComponent(mProx[1]);
-      if (origPath.startsWith("/")) {
-        imgEl.dataset.imgTries = String(tries + 1);
-        imgEl.src = "https://image.tmdb.org/t/p" + origPath;
+
+  if (tmdbPath) {
+    imgEl.dataset.imgTries = String(tries + 1);
+    if (!src.includes("wsrv.nl/") && tries === 0) {
+      imgEl.src = `https://wsrv.nl/?url=${encodeURIComponent("image.tmdb.org/t/p" + tmdbPath)}&output=webp&q=82`;
+      return;
+    }
+    if (!src.includes("/api/img?path=") && tries <= 1) {
+      const base = getTmdbJioProxyBase();
+      if (base) {
+        imgEl.dataset.proxied = "1";
+        imgEl.src = `${base}/api/img?path=${encodeURIComponent(tmdbPath)}`;
         return;
       }
-    } catch {}
+    }
+    if (!src.includes("https://image.tmdb.org/t/p")) {
+      imgEl.src = "https://image.tmdb.org/t/p" + tmdbPath;
+      return;
+    }
   }
   if (keepDom) { imgEl.style.opacity = "0"; } else { imgEl.remove(); }
 }
@@ -4405,81 +4427,133 @@ function setList(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } cat
 
 const __tmdbMemCache = new Map();
 const __tmdbInFlight = new Map();
-const TMDB_CACHE_TTL_MS = 10 * 60 * 1000;
+const __tmdbDeadHosts = new Map();
+const TMDB_CACHE_TTL_MS = 60 * 60 * 1000;
+const TMDB_SEARCH_TTL_MS = 15 * 60 * 1000;
+const TMDB_LS_KEY = "htv_tmdb_lc_v2";
+
+function __readTmdbLs(path, ttl) {
+  try {
+    const map = JSON.parse(localStorage.getItem(TMDB_LS_KEY) || "{}");
+    const hit = map && map[path];
+    if (hit && hit.data && (Date.now() - (hit.ts || 0)) < ttl) return hit;
+  } catch {}
+  return null;
+}
+
+function __writeTmdbLs(path, entry) {
+  try {
+    const map = JSON.parse(localStorage.getItem(TMDB_LS_KEY) || "{}") || {};
+    map[path] = entry;
+    const keys = Object.keys(map);
+    if (keys.length > 75) {
+      keys.sort((a, b) => (map[a]?.ts || 0) - (map[b]?.ts || 0));
+      keys.slice(0, keys.length - 65).forEach(k => delete map[k]);
+    }
+    localStorage.setItem(TMDB_LS_KEY, JSON.stringify(map));
+  } catch {}
+}
+
+function __isSameCfAccount(baseA, baseB) {
+  const norm = u => String(u || "").toLowerCase().replace(/^https?:\/\//, "").replace(/\/+$/, "");
+  const a = norm(baseA), b = norm(baseB);
+  if (!a || !b) return false;
+  if (a === b) return true;
+  const pair = new Set(["hannutv.cc.cd", "hannutv-ios.pages.dev"]);
+  return pair.has(a) && pair.has(b);
+}
 
 function __getTmdbCandidates(path) {
   const out = [];
-  const seen = new Set();
-  const add = (url, headers, isOrigin) => {
-    if (!url || seen.has(url)) return;
-    seen.add(url);
-    out.push({ url, headers: headers || {}, isOrigin: Boolean(isOrigin) });
+  const seenBases = [];
+  const now = Date.now();
+
+  const addProxy = (base, isOrigin) => {
+    const clean = String(base || "").trim().replace(/\/+$/, "");
+    if (!clean || !/^https?:\/\//i.test(clean)) return;
+    if (/\.github\.io/i.test(clean) || /hannutv-iosn\.vercel\.app/i.test(clean)) return;
+    const deadUntil = __tmdbDeadHosts.get(clean) || 0;
+    if (deadUntil > now) return;
+    if (seenBases.some(prev => __isSameCfAccount(prev, clean))) return;
+    seenBases.push(clean);
+    out.push({
+      url: `${clean}/api/tmdb?path=${encodeURIComponent(path)}`,
+      base: clean,
+      headers: {},
+      isOrigin: Boolean(isOrigin)
+    });
   };
 
-  const ep = `/api/tmdb?path=${encodeURIComponent(path)}`;
-  // 1. Same-origin custom domain (hannutv.cc.cd) -> works on Jio, Airtel & Vi!
+  const custom = (localStorage.getItem("htv_vercel_url") || "").trim().replace(/\/+$/, "");
+  if (custom) addProxy(custom, false);
+  const fb = (liveConfig && liveConfig.vercelProxyUrl ? liveConfig.vercelProxyUrl : "").trim().replace(/\/+$/, "");
+  if (fb) addProxy(fb, false);
+
   if (!window.__htvOriginTmdbDead && isOwnEdgeOrigin()) {
-    add(location.origin.replace(/\/+$/, "") + ep, {}, true);
+    addProxy(location.origin.replace(/\/+$/, ""), true);
   }
-  // 2. Primary Jio/Airtel unblocked proxy
-  const cfBase = getTmdbJioProxyBase();
-  if (cfBase) add(cfBase + ep, {}, false);
-  // 3. Secondary CF custom domain & pages.dev backup
-  add(CF_CUSTOM_BASE + ep, {}, false);
-  add(CF_MEDIA_BASE + ep, {}, false);
-  // 4. Direct TMDB fallback (for Wi-Fi / Vi / non-India)
-  add(TMDB_API + path, { Authorization: "Bearer " + TMDB_TOKEN, Accept: "application/json" }, false);
+  addProxy(CF_CUSTOM_BASE, false);
+
+  out.push({
+    url: TMDB_API + path,
+    base: "direct",
+    headers: { Authorization: "Bearer " + TMDB_TOKEN, Accept: "application/json" },
+    isOrigin: false
+  });
   return out;
 }
 
-function __raceTmdbEndpoints(candidates, timeoutMs) {
-  return new Promise((resolve, reject) => {
-    if (!candidates.length) { reject(new Error("No TMDB endpoints")); return; }
-    let settled = false;
-    let remaining = candidates.length;
-    const ctrls = [];
-
-    candidates.forEach(c => {
-      const ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
-      ctrls.push(ctrl);
-      const tid = setTimeout(() => { try { ctrl && ctrl.abort(); } catch {} }, timeoutMs);
-
-      fetch(c.url, {
+async function __tryTmdbSequential(candidates, timeoutMs) {
+  let lastErr = new Error("All TMDB routes failed");
+  for (const c of candidates) {
+    const ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    const tid = setTimeout(() => { try { ctrl && ctrl.abort(); } catch {} }, timeoutMs);
+    try {
+      const r = await fetch(c.url, {
         headers: c.headers,
         cache: "default",
         signal: ctrl ? ctrl.signal : undefined
-      }).then(async r => {
-        clearTimeout(tid);
-        if (!r.ok) {
-          if (c.isOrigin && (r.status === 404 || r.status === 405)) window.__htvOriginTmdbDead = true;
-          throw new Error("HTTP " + r.status);
-        }
-        const json = await r.json();
-        if (!json || typeof json !== "object" || json.error) throw new Error("Bad TMDB payload");
-        if (!settled) {
-          settled = true;
-          ctrls.forEach(x => { if (x && x !== ctrl) { try { x.abort(); } catch {} } });
-          resolve(json);
-        }
-      }).catch(() => {
-        clearTimeout(tid);
-        remaining--;
-        if (!settled && remaining <= 0) reject(new Error("All TMDB routes failed"));
       });
-    });
-  });
+      clearTimeout(tid);
+      if (!r.ok) {
+        if (c.base !== "direct" && (r.status === 404 || r.status === 405 || r.status === 429 || r.status === 503)) {
+          __tmdbDeadHosts.set(c.base, Date.now() + 120000);
+          if (c.isOrigin && (r.status === 404 || r.status === 405)) window.__htvOriginTmdbDead = true;
+        }
+        lastErr = new Error("HTTP " + r.status);
+        continue;
+      }
+      const json = await r.json();
+      if (!json || typeof json !== "object" || json.error) {
+        lastErr = new Error("Bad TMDB payload");
+        continue;
+      }
+      return json;
+    } catch (e) {
+      clearTimeout(tid);
+      lastErr = e;
+    }
+  }
+  throw lastErr;
 }
 
 async function tmdbGet(path) {
   const now = Date.now();
+  const ttl = path.startsWith("/search/") ? TMDB_SEARCH_TTL_MS : TMDB_CACHE_TTL_MS;
   const cached = __tmdbMemCache.get(path);
-  if (cached && (now - cached.ts) < TMDB_CACHE_TTL_MS) return cached.data;
+  if (cached && (now - cached.ts) < ttl) return cached.data;
+
+  const lsHit = __readTmdbLs(path, ttl);
+  if (lsHit) {
+    __tmdbMemCache.set(path, lsHit);
+    return lsHit.data;
+  }
 
   try {
     const rawS = sessionStorage.getItem("htv_tc_" + path);
     if (rawS) {
       const parsed = JSON.parse(rawS);
-      if (parsed && parsed.data && (now - (parsed.ts || 0)) < TMDB_CACHE_TTL_MS) {
+      if (parsed && parsed.data && (now - (parsed.ts || 0)) < ttl) {
         __tmdbMemCache.set(path, parsed);
         return parsed.data;
       }
@@ -4489,17 +4563,17 @@ async function tmdbGet(path) {
   if (__tmdbInFlight.has(path)) return __tmdbInFlight.get(path);
 
   const task = (async () => {
-    const candidates = __getTmdbCandidates(path);
     let data = null;
     try {
-      data = await __raceTmdbEndpoints(candidates, 5500);
+      data = await __tryTmdbSequential(__getTmdbCandidates(path), 4500);
     } catch {
-      await new Promise(r => setTimeout(r, 350));
-      data = await __raceTmdbEndpoints(__getTmdbCandidates(path), 7500);
+      await new Promise(r => setTimeout(r, 300));
+      data = await __tryTmdbSequential(__getTmdbCandidates(path), 6500);
     }
     const entry = { ts: Date.now(), data };
     __tmdbMemCache.set(path, entry);
     try { sessionStorage.setItem("htv_tc_" + path, JSON.stringify(entry)); } catch {}
+    __writeTmdbLs(path, entry);
     return data;
   })().finally(() => {
     __tmdbInFlight.delete(path);
@@ -4570,15 +4644,29 @@ function renderOttRails() {
 
 async function fetchOfficialOttLogos() {
   try {
+    const raw = localStorage.getItem("htv_ott_logos_v2");
+    if (raw) {
+      const c = JSON.parse(raw);
+      if (c && c.map && Object.keys(c.map).length && (Date.now() - (c.ts || 0)) < 24 * 3600 * 1000) {
+        Object.assign(ottLogoMap, c.map);
+        renderOttRails();
+        return;
+      }
+    }
+  } catch {}
+  try {
     const [inP, usP] = await Promise.all([
       tmdbGet("/watch/providers/movie?language=en-US&watch_region=IN").catch(() => null),
       tmdbGet("/watch/providers/movie?language=en-US&watch_region=US").catch(() => null)
     ]);
     [...(usP?.results || []), ...(inP?.results || [])].forEach(p => {
       if (p && p.provider_id && p.logo_path) {
-        ottLogoMap[p.provider_id] = TMDB_IMG + "w154" + p.logo_path;
+        ottLogoMap[p.provider_id] = toJioSafeImgUrl(TMDB_IMG + "w154" + p.logo_path);
       }
     });
+    if (Object.keys(ottLogoMap).length) {
+      try { localStorage.setItem("htv_ott_logos_v2", JSON.stringify({ ts: Date.now(), map: ottLogoMap })); } catch {}
+    }
     renderOttRails();
   } catch {}
 }
@@ -6406,11 +6494,13 @@ async function initHome() {
 
   let hasCachedHero = false;
   let cachedPack = {};
+  let cacheIsFresh = false;
   try {
     const raw = localStorage.getItem("htv_home_cache_v2");
     if (raw) {
       const c = JSON.parse(raw);
-      if (c && (Date.now() - (c.ts || 0)) < 24 * 3600 * 1000) {
+      const age = Date.now() - (c?.ts || 0);
+      if (c && age < 24 * 3600 * 1000) {
         cachedPack = c;
         if (Array.isArray(c.hero) && c.hero.length) {
           __applyHomeHeroList(c.hero);
@@ -6421,9 +6511,13 @@ async function initHome() {
         if (Array.isArray(c.glMov) && c.glMov.length) renderPosterRail("railGlobalMovies", c.glMov);
         if (Array.isArray(c.glTv) && c.glTv.length) renderPosterRail("railGlobalTv", c.glTv);
         if (Array.isArray(c.anime) && c.anime.length) renderPosterRail("railAnime", c.anime);
+        if (age < 45 * 60 * 1000 && hasCachedHero && c.inMov?.length && c.glMov?.length) {
+          cacheIsFresh = true;
+        }
       }
     }
   } catch {}
+  if (cacheIsFresh) return;
 
   const freshPack = {
     ts: Date.now(),
@@ -7051,8 +7145,8 @@ async function openTitleDetail(baseItem) {
     currentDetail.overview = full.overview || currentDetail.overview;
     currentDetail.genres = (full.genres || []).map(g => g.name);
     currentDetail.totalSeasons = Math.max(1, full.number_of_seasons || 1);
-    currentDetail.backdrop = full.backdrop_path ? TMDB_IMG + "w780" + full.backdrop_path : currentDetail.backdrop;
-    currentDetail.poster = full.poster_path ? TMDB_IMG + "w500" + full.poster_path : currentDetail.poster;
+    currentDetail.backdrop = full.backdrop_path ? toJioSafeImgUrl(TMDB_IMG + "w780" + full.backdrop_path) : currentDetail.backdrop;
+    currentDetail.poster = full.poster_path ? toJioSafeImgUrl(TMDB_IMG + "w500" + full.poster_path) : currentDetail.poster;
     currentDetail.cast = (full.credits?.cast || []).slice(0, 20);
     const relMap = new Map();
     [...(full.recommendations?.results || []), ...(full.similar?.results || [])].forEach(r => {
@@ -7216,7 +7310,6 @@ async function openTmdbPlayer(item, season, episode, opts) {
   updatePlayerWatchlistBtn();
   renderServerPills();
   loadSelectedServer();
-  runBackgroundDeepAnalyzer();
   startAmbientEngine(currentPlay, false);
   mountBanner("adPlayer");
 
@@ -7447,7 +7540,7 @@ function sendVidRiftNextUpInfo() {
   if (nextEp) {
     const nextPayload = { season: s, episode: nextEp.episode_number };
     if (nextEp.name) nextPayload.name = nextEp.name;
-    if (nextEp.still_path) nextPayload.still = TMDB_IMG + "w300" + nextEp.still_path;
+    if (nextEp.still_path) nextPayload.still = toJioSafeImgUrl(TMDB_IMG + "w300" + nextEp.still_path);
     sendToVidRift({ type: "vidrift:nextup-info", next: nextPayload });
   } else {
     sendToVidRift({ type: "vidrift:nextup-info", next: null });
@@ -7948,8 +8041,6 @@ function showIframeUrl(url, srvName, srvObj) {
   };
   setTimeout(() => ldr.classList.remove("show"), 1300);
   ifr.src = url;
-  runBackgroundDeepAnalyzer();
-  if (!srvObj || srvObj.id !== "vidrift") fetchDeepServerDubs(srvObj);
 }
 
 let activeDirectStreams = [];
@@ -11090,7 +11181,7 @@ function renderCastRail(railId, cast) {
   cast.forEach(c => {
     const div = document.createElement("div");
     div.className = "cast-item";
-    const img = c.profile_path ? TMDB_IMG + "w185" + c.profile_path : "";
+    const img = c.profile_path ? toJioSafeImgUrl(TMDB_IMG + "w185" + c.profile_path) : "";
     div.innerHTML = `
       <div class="cast-avatar">${img ? `<img src="${esc(img)}" loading="lazy" onerror="imgProxyFallback(this)"/>` : esc((c.name || "?")[0])}</div>
       <div class="cast-name">${esc(c.name)}</div>
@@ -11109,7 +11200,7 @@ async function openActorProfile(personId, name) {
   document.getElementById("actorModal").classList.add("open");
   try {
     const p = await tmdbGet(`/person/${personId}?language=en-US&append_to_response=combined_credits`);
-    const photo = p.profile_path ? TMDB_IMG + "w342" + p.profile_path : "";
+    const photo = p.profile_path ? toJioSafeImgUrl(TMDB_IMG + "w342" + p.profile_path) : "";
     const uniq = new Map();
     (p.combined_credits?.cast || []).forEach(c => {
       if ((c.media_type === "movie" || c.media_type === "tv") && c.poster_path) {
@@ -11318,15 +11409,8 @@ function closeInstallModal() { document.getElementById("installModal").classList
         localStorage.setItem(k, "true");
       });
     } catch {}
-    fetch(`${vb}/api/ghostflix?warmup=1`, { cache: "no-store" })
-      .then(r => r.ok ? r.json() : null)
-      .then(j => {
-        if (j && j.ok) {
-          if (vb === location.origin) window.__vercelApiOk = true;
-          window.__gfWarmed = true;
-          updateVercelUi();
-        }
-      }).catch(() => {});
+    if (vb === location.origin) window.__vercelApiOk = true;
+    updateVercelUi();
   })();
   if (DEVICE.isIOS) document.body.classList.add("is-ios");
   applyAdShieldToIframe();
