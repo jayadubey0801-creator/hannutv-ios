@@ -11108,5 +11108,103 @@ function closeInstallModal() { document.getElementById("installModal").classList
   setInterval(syncFirebaseAll, 15000);
 })();
 </script>
+<script>
+/* iOS: Apple ka original video player (tap + rotate), unmuted */
+(function () {
+  if (!DEVICE.isIOS) return;
+  const V = () => document.getElementById("playerVideo");
+  const isOpen = () => document.getElementById("playerOverlay")?.classList.contains("open");
+  const isLand = () => window.matchMedia("(orientation: landscape)").matches;
+  let token = 0;
+
+  function hideGate() { document.getElementById("iosGate")?.remove(); }
+
+  // iOS sirf user ke tap par fullscreen kholta hai, isliye poori screen ek button hai
+  function showGate(onTap) {
+    hideGate();
+    const g = document.createElement("button");
+    g.id = "iosGate";
+    g.textContent = "▶ Tap karo — iPhone Player";
+    g.style.cssText = "position:fixed;inset:0;z-index:2147483647;width:100%;border:0;background:rgba(0,0,0,.82);color:#fff;font-size:20px;font-weight:700";
+    g.onclick = e => { e.stopPropagation(); hideGate(); onTap(); };
+    document.body.appendChild(g);
+  }
+
+  function openApplePlayer() {
+    const v = V();
+    if (!v || v.webkitDisplayingFullscreen) return;
+    v.muted = false;
+    v.volume = 1;
+    hpSyncMuteUi(false);
+    v.play().catch(() => {});
+    try {
+      setIosNativeAvFsState(true);
+      v.webkitEnterFullscreen();
+    } catch {
+      setIosNativeAvFsState(false);
+      toast("Video load ho raha hai, dobara tap karo");
+    }
+  }
+
+  function gateWhenReady() {
+    const mine = ++token;
+    let tries = 0;
+    (function check() {
+      if (mine !== token || !isOpen()) return;
+      const v = V();
+      if (!hpIsIframeMode && v && v.readyState >= 1) return showGate(openApplePlayer);
+      if (++tries < 60) setTimeout(check, 250);
+    })();
+  }
+
+  const original = hpUnifiedRotateFullscreen;
+  hpUnifiedRotateFullscreen = function () {
+    const v = V();
+    const stage = document.getElementById("playerStage");
+    if (!v || !stage) return original();
+    if (!hpIsIframeMode) {
+      if (v.readyState >= 1) return openApplePlayer();
+      return gateWhenReady();
+    }
+    if (stage.classList.contains("hp-ios-native-stage")) return original();
+    if (hpRotateMirrorReady && v.readyState >= 2) return original();
+
+    const resumeAt = Number(vidboltState.time) || Number(vidriftState && vidriftState.currentTime) || 0;
+    const tryDirect = () => {
+      const list = hpBgAnalyzed.streams || [];
+      const p = pickLanguageLockedNativeStream(list, hpLockedDubLang || "");
+      if (!p.stream || !handoffEmbedToVidRockNativeRotate(list, p.idx, resumeAt, false)) return false;
+      gateWhenReady();
+      return true;
+    };
+    if (tryDirect()) return;
+    if (hpBgAnalyzePromise && hpBgScanInProgress) {
+      toast("iPhone player taiyar ho raha hai...");
+      const mine = ++token;
+      Promise.race([hpBgAnalyzePromise, new Promise(r => setTimeout(r, 6000))])
+        .catch(() => {})
+        .then(() => {
+          if (mine === token && isOpen() && hpIsIframeMode && !tryDirect()) original();
+        });
+      return;
+    }
+    original();
+  };
+
+  function onRotate() {
+    setTimeout(() => {
+      const v = V();
+      if (!isLand() || !isOpen()) return hideGate();
+      if (!v || v.webkitDisplayingFullscreen) return;
+      showGate(hpIsIframeMode ? () => hpUnifiedRotateFullscreen() : openApplePlayer);
+    }, 450);
+  }
+  window.addEventListener("orientationchange", onRotate);
+  V()?.addEventListener("webkitbeginfullscreen", () => { token++; hideGate(); });
+  document.addEventListener("click", e => {
+    if (e.target.closest && e.target.closest('[onclick*="closePlayer"]')) { token++; hideGate(); }
+  }, true);
+})();
+</script>
 </body>
 </html>
