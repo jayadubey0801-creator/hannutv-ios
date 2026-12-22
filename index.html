@@ -2114,81 +2114,6 @@
   }
   #playerStage.hp-real-fs-pass .hp-iframe-shield { display: none !important; pointer-events: none !important; }
   #playerStage.hp-real-fs-pass .hp-hud { pointer-events: none !important; opacity: 0 !important; }
-
-  /* ==================== DEEP iOS NATIVE AVPLAYER / ZERO-HUD FULLSCREEN MODE ==================== */
-  /* While watching in Apple iOS AVPlayer or Native Embed Fullscreen, HANNUTV custom HUD is 100% HIDDEN! */
-  body.hp-ios-av-fs #hpHud,
-  body.hp-ios-av-fs #hpIframeShield,
-  body.hp-ios-av-fs #hpUnmuteFloat,
-  body.hp-ios-av-fs .fs-exit-btn,
-  body.hp-ios-av-fs .hp-real-fs-pill,
-  #playerStage.hp-ios-av-fs #hpHud,
-  #playerStage.hp-ios-av-fs #hpIframeShield,
-  #playerStage.hp-ios-av-fs #hpUnmuteFloat,
-  #playerStage.hp-ios-av-fs .fs-exit-btn,
-  #playerStage.hp-ios-av-fs .hp-real-fs-pill {
-    display: none !important;
-    opacity: 0 !important;
-    pointer-events: none !important;
-  }
-  #playerStage.hp-ios-native-stage {
-    position: fixed !important;
-    inset: 0 !important;
-    top: 0 !important;
-    left: 0 !important;
-    width: 100vw !important;
-    height: 100dvh !important;
-    max-width: none !important;
-    max-height: none !important;
-    min-height: 0 !important;
-    aspect-ratio: auto !important;
-    transform: none !important;
-    z-index: 960 !important;
-    background: #000 !important;
-  }
-  #playerStage.hp-ios-native-stage #hpHud,
-  #playerStage.hp-ios-native-stage #hpIframeShield,
-  #playerStage.hp-ios-native-stage #hpUnmuteFloat {
-    display: none !important;
-    opacity: 0 !important;
-    pointer-events: none !important;
-  }
-  #playerStage.hp-ios-native-stage video,
-  #playerStage.hp-ios-native-stage iframe {
-    width: 100% !important;
-    height: 100% !important;
-    pointer-events: auto !important;
-  }
-  #playerStage.hp-ios-native-stage .hp-ios-exit-mini {
-    display: inline-flex !important;
-  }
-  .hp-ios-exit-mini {
-    display: none;
-    position: fixed;
-    top: calc(10px + env(safe-area-inset-top, 0px));
-    right: calc(12px + env(safe-area-inset-right, 0px));
-    z-index: 990;
-    align-items: center;
-    gap: 5px;
-    padding: 6px 11px;
-    border-radius: 99px;
-    background: rgba(10, 8, 16, 0.72);
-    border: 1px solid rgba(255, 255, 255, 0.24);
-    color: #fff;
-    font-size: 11px;
-    font-weight: 800;
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    transition: opacity 0.35s ease;
-    pointer-events: auto !important;
-  }
-  .hp-ios-exit-mini.faded { opacity: 0.28; }
-  .hp-ios-exit-mini:active { opacity: 1; }
-  #playerStage.hp-real-fs-pass #hpUnmuteFloat {
-    display: none !important;
-    pointer-events: none !important;
-  }
-
   /* 100% SHIELD-LOCKED LANDSCAPE FULLSCREEN FOR LOCKED DUB EMBEDS (ENTIRE IFRAME BLOCKED — ZERO POPUP ADS!) */
   body.is-ios #playerStage.hp-shielded-fs-rot,
   #playerStage.hp-shielded-fs-rot {
@@ -2433,7 +2358,7 @@
   </div>
 
   <section class="hero" id="heroSec">
-    <img class="hero-bg" id="heroBg" alt="" onerror="imgProxyFallback(this)" />
+    <img class="hero-bg" id="heroBg" alt="" />
     <div class="hero-shade"></div>
     <div class="hero-content">
       <div class="hero-tags" id="heroTags"></div>
@@ -2792,7 +2717,7 @@
 <div class="sheet-bg" id="detailModal" onclick="if(event.target===this)closeDetail()">
   <div class="sheet" id="detailSheet">
     <div class="sheet-hero">
-      <img id="dtBackdrop" alt="" onerror="imgProxyFallback(this)" />
+      <img id="dtBackdrop" alt="" />
       <div class="sheet-hero-shade"></div>
       <button class="sheet-close" onclick="closeDetail()">&times;</button>
     </div>
@@ -2848,9 +2773,8 @@
 
   <div class="player-stage" id="playerStage">
     <button class="fs-exit-btn" onclick="exitPlayerFullscreen()">&#10005; Exit Fullscreen</button>
-    <button class="hp-ios-exit-mini" id="hpIosExitMini" onclick="event.stopPropagation();exitPlayerFullscreen()">&#10005; Back</button>
     <iframe id="playerIframe" allow="accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen *; gyroscope; picture-in-picture; web-share" allowfullscreen webkitallowfullscreen mozallowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
-    <video id="playerVideo" playsinline webkit-playsinline x-webkit-airplay="allow" style="display:none;"></video>
+    <video id="playerVideo" playsinline webkit-playsinline style="display:none;" crossorigin="anonymous"></video>
     <div class="hp-iframe-shield" id="hpIframeShield" onclick="onHpStageTap(event)"></div>
     <div class="hp-mkv-card" id="hpMkvCard">
       <div style="font-size:13.5px;font-weight:900;color:#fff;" id="hpMkvTitle">Direct MKV File Ready</div>
@@ -2864,7 +2788,7 @@
     <div class="hp-seek-flash left" id="hpFlashLeft">&#8634; 10s</div>
     <div class="hp-seek-flash right" id="hpFlashRight">10s &#8635;</div>
     <button class="hp-unmute-float" id="hpUnmuteFloat" onclick="event.stopPropagation();hpSetMuted(false,true)">&#128263; Sound Muted &middot; Tap to Unmute &#128266;</button>
-    <div class="hp-real-fs-pill" id="hpRealFsPill" onclick="event.stopPropagation()"><span>Tap &#x26F6; bottom-right for Apple iOS Player</span><button onclick="exitPlayerFullscreen()">Back</button></div>
+    <div class="hp-real-fs-pill" id="hpRealFsPill" onclick="event.stopPropagation()"><span>&#9974; Tap Server's Fullscreen Icon to Rotate</span><button onclick="exitRealServerRotatePass()">Lock</button></div>
     <div class="hp-hud" id="hpHud" onclick="onHpStageTap(event)">
       <div class="hp-top" onclick="event.stopPropagation()">
         <div style="display:flex;align-items:center;gap:5px;">
@@ -3595,8 +3519,7 @@ function getActiveServers() {
   const dis = (iosControl && iosControl.disabledServers && typeof iosControl.disabledServers === "object")
     ? iosControl.disabledServers
     : {};
-  const hasBackendApi = Boolean(getVercelBase());
-  const allAvail = SERVERS.filter(s => (!s.onlyType || s.onlyType === mt) && !dis[s.id] && (hasBackendApi || !s.directApi || s.id === "vidrock"));
+  const allAvail = SERVERS.filter(s => (!s.onlyType || s.onlyType === mt) && !dis[s.id]);
   const isIos = (typeof DEVICE !== "undefined" && DEVICE.isIOS);
   return allAvail.slice().sort((a, b) => {
     const ra = isIos ? (a.iosRank || 99) : (a.pcRank || a.iosRank || 99);
@@ -3746,12 +3669,15 @@ function getVercelBase() {
   const isDeadVercel = (u) => /hannutv-iosn\.vercel\.app/i.test(u);
   const custom = (localStorage.getItem("htv_vercel_url") || "").trim().replace(/\/+$/, "");
   if (custom && /^https?:\/\//i.test(custom) && !isDeadVercel(custom)) return custom;
+  // If opened on a live *.vercel.app host, use current Vercel origin for Node.js extractors
   if (location.hostname.endsWith(".vercel.app") && !isDeadVercel(location.origin)) {
     return location.origin;
   }
+  // Prefer configured live Vercel Extractor URL from Firebase (keeps VidRock/FlixTrz/MoviesDrive/Rotate 100% Vercel!)
   const fb = (liveConfig.vercelProxyUrl || "").trim().replace(/\/+$/, "");
-  if (fb && /^https?:\/\//i.test(fb) && !isDeadVercel(fb) && !/\.github\.io/i.test(fb)) return fb;
-  if (location.hostname.endsWith(".pages.dev") || window.__vercelApiOk) {
+  if (fb && /^https?:\/\//i.test(fb) && !isDeadVercel(fb)) return fb;
+  // Fallback to current Cloudflare Pages / HTTPS origin
+  if (location.hostname.endsWith(".pages.dev") || window.__vercelApiOk || (location.protocol === "https:" && !location.hostname.endsWith(".github.io") && !location.hostname.endsWith(".blogspot.com"))) {
     return location.origin;
   }
   return CF_MEDIA_BASE;
@@ -3789,64 +3715,17 @@ function clearCustomVercelUrl() {
   toast("Reset to Auto Vercel detection");
 }
 
-// Dedicated Jio TMDB/Image Bypass Proxy Resolver (Player/Rotate 100% untouched)
-window.__htvJioImgProxy = false;
-window.__htvOriginTmdbDead = false;
-
-function getTmdbJioProxyBase() {
-  if (location.hostname.endsWith(".pages.dev")) return location.origin;
-  const isDeadVercel = (u) => /hannutv-iosn\.vercel\.app/i.test(u);
-  const custom = (localStorage.getItem("htv_vercel_url") || "").trim().replace(/\/+$/, "");
-  if (custom && /^https?:\/\//i.test(custom) && !isDeadVercel(custom) && !/\.github\.io/i.test(custom)) return custom;
-  const fb = (liveConfig && liveConfig.vercelProxyUrl ? liveConfig.vercelProxyUrl : "").trim().replace(/\/+$/, "");
-  if (fb && /^https?:\/\//i.test(fb) && !isDeadVercel(fb) && !/\.github\.io/i.test(fb)) return fb;
-  return CF_MEDIA_BASE;
-}
-
-function toJioSafeImgUrl(rawUrl) {
-  if (!rawUrl) return "";
-  if (window.__htvJioImgProxy) {
-    const m = String(rawUrl).match(/image\.tmdb\.org\/t\/p(\/[^?#]+)/);
-    if (m) {
-      const base = getTmdbJioProxyBase();
-      if (base) return `${base}/api/img?path=${encodeURIComponent(m[1])}`;
-    }
-  }
-  return rawUrl;
-}
-
 function imgProxyFallback(imgEl) {
-  if (!imgEl) return;
-  const keepDom = Boolean(imgEl.id === "heroBg" || imgEl.id === "dtBackdrop" || imgEl.id === "adFsBackdrop");
+  if (!imgEl || imgEl.dataset.proxied === "1") { imgEl?.remove(); return; }
+  const base = getCfMediaBase() || getVercelBase();
   const src = imgEl.getAttribute("src") || "";
-  const tries = parseInt(imgEl.dataset.imgTries || "0", 10) || 0;
-  if (tries >= 2) {
-    if (keepDom) { imgEl.style.opacity = "0"; } else { imgEl.remove(); }
-    return;
+  const m = src.match(/image\.tmdb\.org\/t\/p(\/[^?#]+)/);
+  if (base && m) {
+    imgEl.dataset.proxied = "1";
+    imgEl.src = `${base}/api/img?path=${encodeURIComponent(m[1])}`;
+  } else {
+    imgEl.remove();
   }
-  const mDirect = src.match(/image\.tmdb\.org\/t\/p(\/[^?#]+)/);
-  if (mDirect) {
-    const base = getTmdbJioProxyBase();
-    if (base) {
-      window.__htvJioImgProxy = true;
-      imgEl.dataset.imgTries = String(tries + 1);
-      imgEl.dataset.proxied = "1";
-      imgEl.src = `${base}/api/img?path=${encodeURIComponent(mDirect[1])}`;
-      return;
-    }
-  }
-  const mProx = src.match(/\/api\/img\?path=([^&]+)/);
-  if (mProx && tries < 2) {
-    try {
-      const origPath = decodeURIComponent(mProx[1]);
-      if (origPath.startsWith("/")) {
-        imgEl.dataset.imgTries = String(tries + 1);
-        imgEl.src = "https://image.tmdb.org/t/p" + origPath;
-        return;
-      }
-    } catch {}
-  }
-  if (keepDom) { imgEl.style.opacity = "0"; } else { imgEl.remove(); }
 }
 
 // ==================== AUTO-PHASE ADSTERRA + POST-AD ADSHIELD ENGINE (v4.8) ====================
@@ -4039,28 +3918,16 @@ function runFastFocusSnapback() {
   });
 }
 
-function isIosNativePlayerActive() {
-  if (!DEVICE.isIOS) return false;
-  const stage = document.getElementById("playerStage");
-  const vid = document.getElementById("playerVideo");
-  return Boolean(
-    document.body.classList.contains("hp-ios-av-fs") ||
-    (stage && (stage.classList.contains("hp-ios-native-stage") || stage.classList.contains("hp-real-fs-pass") || stage.classList.contains("hp-ios-av-fs"))) ||
-    (vid && vid.webkitDisplayingFullscreen)
-  );
-}
-
 window.addEventListener("blur", () => {
   const playerOpen = document.getElementById("playerOverlay")?.classList.contains("open");
   if (!playerOpen || window.__htvShieldPhase !== "PLAYER_SHIELD" || window.__htvAllowExternalOpen) return;
-  if (isIosNativePlayerActive()) return;
   const activeEl = document.activeElement;
   if (activeEl && activeEl.closest && activeEl.closest("#adPlayer")) return;
   const tappedRecently = (Date.now() - botLastPlayerTap) < 3000;
   if (tappedRecently) {
     clearTimeout(botSnapTimer);
     botSnapTimer = setTimeout(() => {
-      if (document.hidden && !isIosNativePlayerActive()) {
+      if (document.hidden) {
         botPopupsCaught++;
         runFastFocusSnapback();
         showPopupGuardAlert(botPopupsCaught);
@@ -4070,7 +3937,7 @@ window.addEventListener("blur", () => {
 });
 
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible" && document.getElementById("playerOverlay")?.classList.contains("open") && !isIosNativePlayerActive()) {
+  if (document.visibilityState === "visible" && document.getElementById("playerOverlay")?.classList.contains("open")) {
     runFastFocusSnapback();
   }
 });
@@ -4342,106 +4209,19 @@ function toast(msg) {
 function getList(k) { try { return JSON.parse(localStorage.getItem(k) || "[]"); } catch { return []; } }
 function setList(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 
-const __tmdbMemCache = new Map();
-const __tmdbInFlight = new Map();
-const TMDB_CACHE_TTL_MS = 10 * 60 * 1000;
-
-function __getTmdbCandidates(path) {
-  const out = [];
-  const seen = new Set();
-  const add = (url, headers, isOrigin) => {
-    if (!url || seen.has(url)) return;
-    seen.add(url);
-    out.push({ url, headers: headers || {}, isOrigin: Boolean(isOrigin) });
-  };
-
-  const cfBase = getTmdbJioProxyBase();
-  if (cfBase) add(`${cfBase}/api/tmdb?path=${encodeURIComponent(path)}`, {}, false);
-
-  if (!window.__htvOriginTmdbDead && location.protocol === "https:" && !location.hostname.endsWith(".github.io") && !location.hostname.endsWith(".blogspot.com")) {
-    const sameBase = location.origin.replace(/\/+$/, "");
-    if (sameBase !== cfBase) add(`${sameBase}/api/tmdb?path=${encodeURIComponent(path)}`, {}, true);
-  }
-
-  add(TMDB_API + path, { Authorization: "Bearer " + TMDB_TOKEN, Accept: "application/json" }, false);
-  return out;
-}
-
-function __raceTmdbEndpoints(candidates, timeoutMs) {
-  return new Promise((resolve, reject) => {
-    if (!candidates.length) { reject(new Error("No TMDB endpoints")); return; }
-    let settled = false;
-    let remaining = candidates.length;
-    const ctrls = [];
-
-    candidates.forEach(c => {
-      const ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
-      ctrls.push(ctrl);
-      const tid = setTimeout(() => { try { ctrl && ctrl.abort(); } catch {} }, timeoutMs);
-
-      fetch(c.url, {
-        headers: c.headers,
-        cache: "default",
-        signal: ctrl ? ctrl.signal : undefined
-      }).then(async r => {
-        clearTimeout(tid);
-        if (!r.ok) {
-          if (c.isOrigin && (r.status === 404 || r.status === 405)) window.__htvOriginTmdbDead = true;
-          throw new Error("HTTP " + r.status);
-        }
-        const json = await r.json();
-        if (!json || typeof json !== "object" || json.error) throw new Error("Bad TMDB payload");
-        if (!settled) {
-          settled = true;
-          ctrls.forEach(x => { if (x && x !== ctrl) { try { x.abort(); } catch {} } });
-          resolve(json);
-        }
-      }).catch(() => {
-        clearTimeout(tid);
-        remaining--;
-        if (!settled && remaining <= 0) reject(new Error("All TMDB routes failed"));
-      });
-    });
-  });
-}
-
 async function tmdbGet(path) {
-  const now = Date.now();
-  const cached = __tmdbMemCache.get(path);
-  if (cached && (now - cached.ts) < TMDB_CACHE_TTL_MS) return cached.data;
-
-  try {
-    const rawS = sessionStorage.getItem("htv_tc_" + path);
-    if (rawS) {
-      const parsed = JSON.parse(rawS);
-      if (parsed && parsed.data && (now - (parsed.ts || 0)) < TMDB_CACHE_TTL_MS) {
-        __tmdbMemCache.set(path, parsed);
-        return parsed.data;
-      }
-    }
-  } catch {}
-
-  if (__tmdbInFlight.has(path)) return __tmdbInFlight.get(path);
-
-  const task = (async () => {
-    const candidates = __getTmdbCandidates(path);
-    let data = null;
+  const vBase = getCfMediaBase() || getVercelBase();
+  if (vBase) {
     try {
-      data = await __raceTmdbEndpoints(candidates, 5500);
-    } catch {
-      await new Promise(r => setTimeout(r, 350));
-      data = await __raceTmdbEndpoints(__getTmdbCandidates(path), 7500);
-    }
-    const entry = { ts: Date.now(), data };
-    __tmdbMemCache.set(path, entry);
-    try { sessionStorage.setItem("htv_tc_" + path, JSON.stringify(entry)); } catch {}
-    return data;
-  })().finally(() => {
-    __tmdbInFlight.delete(path);
+      const vr = await fetch(`${vBase}/api/tmdb?path=${encodeURIComponent(path)}`);
+      if (vr.ok) return await vr.json();
+    } catch {}
+  }
+  const res = await fetch(TMDB_API + path, {
+    headers: { Authorization: "Bearer " + TMDB_TOKEN, Accept: "application/json" }
   });
-
-  __tmdbInFlight.set(path, task);
-  return task;
+  if (!res.ok) throw new Error("TMDB " + res.status);
+  return res.json();
 }
 
 function normTmdbItem(m, forcedType) {
@@ -4453,8 +4233,8 @@ function normTmdbItem(m, forcedType) {
     title: (m.title || m.name || "Untitled").trim(),
     year: String(m.release_date || m.first_air_date || "").slice(0, 4),
     rating: m.vote_average ? Number(m.vote_average).toFixed(1) : "",
-    poster: m.poster_path ? toJioSafeImgUrl(TMDB_IMG + "w342" + m.poster_path) : "",
-    backdrop: m.backdrop_path ? toJioSafeImgUrl(TMDB_IMG + "w780" + m.backdrop_path) : "",
+    poster: m.poster_path ? TMDB_IMG + "w342" + m.poster_path : "",
+    backdrop: m.backdrop_path ? TMDB_IMG + "w780" + m.backdrop_path : "",
     overview: (m.overview || "").trim()
   };
 }
@@ -4989,30 +4769,11 @@ async function fetchMissingPosterForCard(it, cardEl) {
       const art = cardEl.querySelector(".poster-art");
       if (art && !art.querySelector("img")) {
         const img = document.createElement("img");
-        img.onerror = function() { imgProxyFallback(this); };
-        img.src = toJioSafeImgUrl(url);
+        img.src = url;
         img.loading = "lazy";
         art.appendChild(img);
       }
     }
-  } catch {}
-}
-
-function __getFbTmdbCacheMap() {
-  try { return JSON.parse(localStorage.getItem("htv_fb_tmdb_map_v1") || "{}") || {}; } catch { return {}; }
-}
-function __saveFbTmdbCacheItem(cacheKey, item) {
-  if (!cacheKey || !item || !item.tmdbId) return;
-  try {
-    const map = __getFbTmdbCacheMap();
-    map[cacheKey] = {
-      tmdbId: item.tmdbId, mediaType: item.mediaType, title: item.title,
-      year: item.year || "", rating: item.rating || "",
-      poster: item.poster || "", backdrop: item.backdrop || "", overview: item.overview || ""
-    };
-    const keys = Object.keys(map);
-    if (keys.length > 120) keys.slice(0, keys.length - 120).forEach(k => delete map[k]);
-    localStorage.setItem("htv_fb_tmdb_map_v1", JSON.stringify(map));
   } catch {}
 }
 
@@ -5036,100 +4797,23 @@ async function openFbDashboardItem(it) {
     }
     return;
   }
-
-  const cacheKey = (it.imdb && it.imdb.startsWith("tt")) ? it.imdb : (String(it.type || "movie") + ":" + String(it.name || "").trim().toLowerCase());
-  const cached = __getFbTmdbCacheMap()[cacheKey];
-  if (cached && cached.tmdbId) {
-    const readyItem = Object.assign({}, cached, {
-      poster: cached.poster || it.poster || "",
-      backdrop: cached.backdrop || it.poster || "",
-      _adsOverride: wantAds
-    });
-    openTitleDetail(readyItem);
-    return;
-  }
-
-  const reqToken = "fb_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
-  const placeholder = {
-    tmdbId: "",
-    mediaType: it.type === "series" ? "tv" : "movie",
-    title: it.name || "Untitled",
-    year: it.year || "",
-    rating: it.rating || "",
-    poster: it.poster || "",
-    backdrop: it.poster || "",
-    overview: "Loading details...",
-    _adsOverride: wantAds,
-    _fbResolveToken: reqToken
-  };
-
-  currentDetail = Object.assign({}, placeholder);
-  const _db = document.getElementById("dtBackdrop");
-  if (_db) { _db.dataset.imgTries = "0"; _db.style.opacity = "1"; _db.src = toJioSafeImgUrl(placeholder.backdrop || placeholder.poster || ""); }
-  document.getElementById("dtTitle").textContent = placeholder.title;
-  document.getElementById("dtMeta").textContent = [placeholder.rating ? "★ " + placeholder.rating : "", placeholder.year, placeholder.mediaType === "tv" ? "Web Series" : "Movie"].filter(Boolean).join("  ·  ");
-  document.getElementById("dtOverview").textContent = "Loading details...";
-  document.getElementById("dtEpisodesWrap").style.display = "none";
-  document.getElementById("dtCastWrap").style.display = "none";
-  document.getElementById("dtRelatedWrap").style.display = "none";
-  document.getElementById("dtWatchBtn").innerHTML = placeholder.mediaType === "tv" ? "&#9654; Watch S1 E1" : "&#9654; Watch Now";
-  lockBodyScroll();
-  document.getElementById("detailModal").classList.add("open");
-  document.getElementById("detailSheet").scrollTop = 0;
-
-  const resolvePromise = (async () => {
+  toast("Opening " + it.name + "...");
+  try {
     let found = null;
     if (it.imdb && it.imdb.startsWith("tt")) {
-      try {
-        const f = await tmdbGet(`/find/${encodeURIComponent(it.imdb)}?external_source=imdb_id`);
-        const arr = it.type === "series" ? (f.tv_results || f.movie_results) : (f.movie_results || f.tv_results);
-        if (arr && arr.length) found = normTmdbItem(arr[0], it.type === "series" ? "tv" : "movie");
-      } catch {}
+      const f = await tmdbGet(`/find/${encodeURIComponent(it.imdb)}?external_source=imdb_id`);
+      const arr = it.type === "series" ? (f.tv_results || f.movie_results) : (f.movie_results || f.tv_results);
+      if (arr && arr.length) found = normTmdbItem(arr[0], it.type === "series" ? "tv" : "movie");
     }
-    if (!found && it.name) {
-      try {
-        const q = await tmdbGet(`/search/multi?query=${encodeURIComponent(it.name)}&include_adult=false`);
-        const hit = (q.results || []).find(r => r.media_type === "movie" || r.media_type === "tv");
-        if (hit) found = normTmdbItem(hit);
-      } catch {}
-    }
-    if (found) {
-      found._adsOverride = wantAds;
-      __saveFbTmdbCacheItem(cacheKey, found);
-    }
-    return found;
-  })();
-
-  document.getElementById("dtWatchBtn").onclick = async () => {
-    toast("Preparing stream...");
-    const resolved = await resolvePromise;
-    if (resolved && resolved.tmdbId) {
-      closeDetail();
-      runWithAdGate(wantAds, resolved.title, () => openTmdbPlayer(resolved, 1, 1), { item: resolved, season: 1, episode: 1 });
-    } else {
-      toast("Title not found right now — tap Retry");
-    }
-  };
-  document.getElementById("dtDownloadBtn").onclick = async () => {
-    const resolved = await resolvePromise;
-    if (resolved && resolved.tmdbId) showDownloadSheet(resolved, 1, 1);
-  };
-
-  try {
-    const found = await resolvePromise;
     if (!found) {
-      if (currentDetail && currentDetail._fbResolveToken === reqToken) {
-        document.getElementById("dtOverview").textContent = "Unable to load title details right now. Please tap again.";
-      }
-      return;
+      const q = await tmdbGet(`/search/multi?query=${encodeURIComponent(it.name)}&include_adult=false`);
+      const hit = (q.results || []).find(r => r.media_type === "movie" || r.media_type === "tv");
+      if (hit) found = normTmdbItem(hit);
     }
-    if (currentDetail && currentDetail._fbResolveToken === reqToken && document.getElementById("detailModal").classList.contains("open")) {
-      openTitleDetail(found);
-    }
+    if (found) { found._adsOverride = wantAds; openTitleDetail(found); }
+    else toast("Title not found right now");
   } catch {
-    if (currentDetail && currentDetail._fbResolveToken === reqToken) {
-      document.getElementById("dtOverview").textContent = "Network slow — please close and try again.";
-    }
+    toast("Could not load title details");
   }
 }
 
@@ -6105,54 +5789,11 @@ function startAdGatePreload(spec) {
     setAdPreloadBadge(null);
     return;
   }
-  const mType = spec.item.mediaType === "tv" ? "tv" : "movie";
-  const sNum = spec.season || 1;
-  const eNum = spec.episode || 1;
-  const key = `${mType}:${spec.item.tmdbId}:${sNum}:${eNum}`;
-
-  // On iPhone/iPad (iOS): NEVER mount a muted iframe behind Ad Gate (Apple WebKit permanently blocks cross-origin postMessage unmute!).
-  // Instead, silently pre-discover Direct 0-Ad HLS streams in background so Watch Now starts UNMUTED with Apple iOS AVPlayer ready!
-  if (DEVICE.isIOS) {
-    setAdPreloadBadge("loading", "⚡ Preparing Direct iOS Apple Player Stream...");
-    const vb = getVercelBase();
-    if (vb) {
-      const q = new URLSearchParams({
-        provider: "deep_all",
-        type: mType,
-        id: String(spec.item.tmdbId),
-        season: String(sNum),
-        episode: String(eNum),
-        title: spec.item.title || "",
-        year: spec.item.year || ""
-      });
-      fetch(`${vb}/api/direct-streams?${q.toString()}`, { cache: "no-store" })
-        .then(r => r.ok ? r.json() : null)
-        .then(d => {
-          const streams = (d && Array.isArray(d.streams)) ? d.streams : [];
-          if (streams.length) {
-            hpBgAnalyzed = {
-              tmdbKey: key,
-              dubLanguages: Array.isArray(d.dubLanguages) ? d.dubLanguages : [],
-              dubCatalog: Array.isArray(d.dubCatalog) ? d.dubCatalog : [],
-              streams
-            };
-            setAdPreloadBadge("ready", "✅ iOS Apple Player Stream Ready (Unmuted)!");
-          } else {
-            setAdPreloadBadge("ready", "✅ HD Stream Ready (Unmuted)!");
-          }
-        })
-        .catch(() => setAdPreloadBadge("ready", "✅ HD Stream Ready!"));
-    } else {
-      setAdPreloadBadge("ready", "✅ HD Stream Ready!");
-    }
-    return;
-  }
-
   hpPreloadActive = true;
-  hpPreloadKey = key;
+  hpPreloadKey = `${spec.item.mediaType === "tv" ? "tv" : "movie"}:${spec.item.tmdbId}:${spec.season || 1}:${spec.episode || 1}`;
   setAdPreloadBadge("loading", "⚡ Preloading Movie in Background (1000x Fast Start)...");
   // Mount & pre-buffer movie silently behind #adGate (z-index 120 behind #adGate z-index 450)!
-  openTmdbPlayer(spec.item, sNum, eNum, { silentPreload: true });
+  openTmdbPlayer(spec.item, spec.season || 1, spec.episode || 1, { silentPreload: true });
 }
 
 function resumePreloadedMovieNow() {
@@ -6340,105 +5981,36 @@ function switchTab(name) {
 }
 
 // ==================== HOME DATA & HERO ====================
-function __applyHomeHeroList(list) {
-  if (!list || !list.length) return;
-  heroList = list;
-  showHeroSlide(0);
-  clearInterval(heroTimer);
-  heroTimer = setInterval(() => showHeroSlide((heroIdx + 1) % heroList.length), 8500);
-}
-
 async function initHome() {
   renderOttRails();
   fetchOfficialOttLogos();
   renderContinueWatching();
   renderHomeWatchlist();
-
-  let hasCachedHero = false;
-  let cachedPack = {};
   try {
-    const raw = localStorage.getItem("htv_home_cache_v2");
-    if (raw) {
-      const c = JSON.parse(raw);
-      if (c && (Date.now() - (c.ts || 0)) < 24 * 3600 * 1000) {
-        cachedPack = c;
-        if (Array.isArray(c.hero) && c.hero.length) {
-          __applyHomeHeroList(c.hero);
-          hasCachedHero = true;
-        }
-        if (Array.isArray(c.inMov) && c.inMov.length) renderPosterRail("railIndiaMovies", c.inMov);
-        if (Array.isArray(c.inTv) && c.inTv.length) renderPosterRail("railIndiaTv", c.inTv);
-        if (Array.isArray(c.glMov) && c.glMov.length) renderPosterRail("railGlobalMovies", c.glMov);
-        if (Array.isArray(c.glTv) && c.glTv.length) renderPosterRail("railGlobalTv", c.glTv);
-        if (Array.isArray(c.anime) && c.anime.length) renderPosterRail("railAnime", c.anime);
-      }
+    const [tr, inMov, inTv, glMov, glTv, anime] = await Promise.all([
+      tmdbGet("/trending/all/day?language=en-US"),
+      tmdbGet("/discover/movie?with_origin_country=IN&sort_by=popularity.desc&language=en-US"),
+      tmdbGet("/discover/tv?with_origin_country=IN&sort_by=popularity.desc&language=en-US"),
+      tmdbGet("/movie/popular?language=en-US"),
+      tmdbGet("/tv/popular?language=en-US"),
+      tmdbGet("/discover/tv?with_genres=16&with_origin_country=JP&sort_by=popularity.desc&language=en-US")
+    ]);
+
+    heroList = (tr.results || []).filter(x => (x.media_type === "movie" || x.media_type === "tv") && x.backdrop_path).slice(0, 6).map(x => normTmdbItem(x));
+    if (heroList.length) {
+      showHeroSlide(0);
+      clearInterval(heroTimer);
+      heroTimer = setInterval(() => showHeroSlide((heroIdx + 1) % heroList.length), 8500);
     }
-  } catch {}
 
-  const freshPack = {
-    ts: Date.now(),
-    hero: cachedPack.hero || [],
-    inMov: cachedPack.inMov || [],
-    inTv: cachedPack.inTv || [],
-    glMov: cachedPack.glMov || [],
-    glTv: cachedPack.glTv || [],
-    anime: cachedPack.anime || []
-  };
-
-  let heroLoaded = false;
-
-  const jobs = [
-    tmdbGet("/trending/all/day?language=en-US").then(tr => {
-      const list = (tr.results || []).filter(x => (x.media_type === "movie" || x.media_type === "tv") && x.backdrop_path).slice(0, 6).map(x => normTmdbItem(x));
-      if (list.length) {
-        freshPack.hero = list;
-        heroLoaded = true;
-        __applyHomeHeroList(list);
-      }
-    }),
-    tmdbGet("/discover/movie?with_origin_country=IN&sort_by=popularity.desc&language=en-US").then(d => {
-      const list = (d.results || []).map(x => normTmdbItem(x, "movie"));
-      if (list.length) { freshPack.inMov = list; renderPosterRail("railIndiaMovies", list); }
-    }),
-    tmdbGet("/discover/tv?with_origin_country=IN&sort_by=popularity.desc&language=en-US").then(d => {
-      const list = (d.results || []).map(x => normTmdbItem(x, "tv"));
-      if (list.length) { freshPack.inTv = list; renderPosterRail("railIndiaTv", list); }
-    }),
-    tmdbGet("/movie/popular?language=en-US").then(d => {
-      const list = (d.results || []).map(x => normTmdbItem(x, "movie"));
-      if (list.length) { freshPack.glMov = list; renderPosterRail("railGlobalMovies", list); }
-    }),
-    tmdbGet("/tv/popular?language=en-US").then(d => {
-      const list = (d.results || []).map(x => normTmdbItem(x, "tv"));
-      if (list.length) { freshPack.glTv = list; renderPosterRail("railGlobalTv", list); }
-    }),
-    tmdbGet("/discover/tv?with_genres=16&with_origin_country=JP&sort_by=popularity.desc&language=en-US").then(d => {
-      const list = (d.results || []).map(x => normTmdbItem(x, "tv"));
-      if (list.length) { freshPack.anime = list; renderPosterRail("railAnime", list); }
-    })
-  ];
-
-  const results = await Promise.allSettled(jobs);
-  const anyOk = results.some(r => r.status === "fulfilled");
-
-  if (!heroLoaded && !hasCachedHero) {
-    const fallbackHero = [...freshPack.inMov, ...freshPack.glMov].filter(x => x && (x.backdrop || x.poster)).slice(0, 6);
-    if (fallbackHero.length) {
-      freshPack.hero = fallbackHero;
-      __applyHomeHeroList(fallbackHero);
-      heroLoaded = true;
-    }
-  }
-
-  if (anyOk) {
-    try { localStorage.setItem("htv_home_cache_v2", JSON.stringify(freshPack)); } catch {}
-  } else if (!hasCachedHero && !heroLoaded) {
+    renderPosterRail("railIndiaMovies", (inMov.results || []).map(x => normTmdbItem(x, "movie")));
+    renderPosterRail("railIndiaTv", (inTv.results || []).map(x => normTmdbItem(x, "tv")));
+    renderPosterRail("railGlobalMovies", (glMov.results || []).map(x => normTmdbItem(x, "movie")));
+    renderPosterRail("railGlobalTv", (glTv.results || []).map(x => normTmdbItem(x, "tv")));
+    renderPosterRail("railAnime", (anime.results || []).map(x => normTmdbItem(x, "tv")));
+  } catch {
     document.getElementById("heroTitle").textContent = "Unable to load catalog";
     document.getElementById("heroDesc").textContent = "Please check your internet connection and refresh.";
-    document.getElementById("heroWatchBtn").onclick = () => {
-      document.getElementById("heroTitle").textContent = "Reconnecting...";
-      initHome();
-    };
   }
 }
 
@@ -6446,7 +6018,7 @@ function showHeroSlide(idx) {
   if (!heroList.length) return;
   heroIdx = idx;
   const it = heroList[idx];
-  const _hb = document.getElementById("heroBg"); if (_hb) { _hb.dataset.imgTries = "0"; _hb.style.opacity = "1"; _hb.src = toJioSafeImgUrl(it.backdrop || it.poster || ""); }
+  document.getElementById("heroBg").src = it.backdrop || it.poster;
   document.getElementById("heroTitle").textContent = it.title;
   document.getElementById("heroDesc").textContent = it.overview || "Stream free in Full HD with Stealth Shield Multi-Audio HD servers.";
   document.getElementById("heroTags").innerHTML = `
@@ -6554,7 +6126,7 @@ function renderContinueWatching() {
     c.className = "cw-card";
     c.innerHTML = `
       <div class="cw-art">
-        <img src="${esc(toJioSafeImgUrl(it.backdrop || it.poster || ""))}" loading="lazy" onerror="imgProxyFallback(this)"/>
+        <img src="${esc(it.backdrop || it.poster || "")}" loading="lazy" onerror="this.style.display='none'"/>
         <div class="cw-shade"></div>
         <div class="cw-info">
           <div class="cw-name">${esc(it.title)}</div>
@@ -6963,7 +6535,7 @@ function toggleIptvFav(url) {
 // ==================== TITLE DETAIL SHEET ====================
 async function openTitleDetail(baseItem) {
   currentDetail = Object.assign({}, baseItem);
-  const _db1 = document.getElementById("dtBackdrop"); if (_db1) { _db1.dataset.imgTries = "0"; _db1.style.opacity = "1"; _db1.src = toJioSafeImgUrl(baseItem.backdrop || baseItem.poster || ""); }
+  document.getElementById("dtBackdrop").src = baseItem.backdrop || baseItem.poster || "";
   document.getElementById("dtTitle").textContent = baseItem.title;
   document.getElementById("dtMeta").textContent = [baseItem.rating ? "★ " + baseItem.rating : "", baseItem.year, baseItem.mediaType === "tv" ? "Web Series" : "Movie"].filter(Boolean).join("  ·  ");
   document.getElementById("dtOverview").textContent = baseItem.overview || "Loading details...";
@@ -7010,7 +6582,7 @@ async function openTitleDetail(baseItem) {
     });
     currentDetail.related = Array.from(relMap.values()).slice(0, 18);
 
-    const _db2 = document.getElementById("dtBackdrop"); if (_db2) { _db2.dataset.imgTries = "0"; _db2.style.opacity = "1"; _db2.src = toJioSafeImgUrl(currentDetail.backdrop || currentDetail.poster || ""); }
+    document.getElementById("dtBackdrop").src = currentDetail.backdrop || currentDetail.poster;
     const rt = kind === "movie" ? (full.runtime ? `${Math.floor(full.runtime/60)}h ${full.runtime%60}m` : "") : `${currentDetail.totalSeasons} Season${currentDetail.totalSeasons>1?"s":""}`;
     document.getElementById("dtMeta").textContent = [currentDetail.rating ? "★ " + currentDetail.rating : "", currentDetail.year, rt, currentDetail.genres.slice(0, 3).join(", ")].filter(Boolean).join("  ·  ");
     document.getElementById("dtOverview").textContent = currentDetail.overview || "Watch free in Full HD on HANNUTV.";
@@ -7047,7 +6619,7 @@ async function loadSeasonEpisodesInto(railId, item, seasonNum, activeEp, fromDet
       const img = ep.still_path ? TMDB_IMG + "w300" + ep.still_path : (item.backdrop || item.poster || "");
       card.innerHTML = `
         <div class="ep-thumb">
-          ${img ? `<img src="${esc(toJioSafeImgUrl(img))}" loading="lazy" onerror="imgProxyFallback(this)"/>` : ""}
+          ${img ? `<img src="${esc(img)}" loading="lazy"/>` : ""}
           <div class="ep-play-ico">&#9654;</div>
         </div>
         <div class="ep-name">E${ep.episode_number} &middot; ${esc(ep.name || "Episode " + ep.episode_number)}</div>
@@ -7882,7 +7454,8 @@ function showIframeUrl(url, srvName, srvObj) {
   const ifr = recreatePlayerIframe(useSandbox);
   ifr.style.display = "block";
   setHpIframeMode(true, srvObj || { id: "embed", name: srvName });
-  hpSyncMuteUi(Boolean(hpPreloadActive));
+  // On iPhone Safari, autoplay embeds start muted — reflect that honestly & show 1-tap Unmute pill!
+  hpSyncMuteUi(hpPreloadActive || DEVICE.isIOS);
   document.getElementById("playerLoaderTxt").textContent = `Connecting to ${srvName}...`;
   ldr.classList.add("show");
   hpHandoffRollback = null;
@@ -7891,7 +7464,7 @@ function showIframeUrl(url, srvName, srvObj) {
   const _ct = document.getElementById("hpCurTime"); if (_ct) _ct.textContent = "0:00";
   const _dt = document.getElementById("hpDurTime"); if (_dt) _dt.textContent = "0:00";
   vidriftState = null;
-  vidboltState = { paused: false, time: 0, duration: 0, muted: Boolean(hpPreloadActive) };
+  vidboltState = { paused: false, time: 0, duration: 0, muted: hpPreloadActive || DEVICE.isIOS };
   hpIframeOptions = { servers: [], audio: [], quality: [], subs: [], speed: [] };
   renderDeepAnalyzerBar();
   armBlackScreenWatchdog(srvObj);
@@ -7941,7 +7514,7 @@ function buildDirectPlayableUrl(streamObj, forcedAudioLang) {
   const ua = hdrs["User-Agent"] || hdrs["user-agent"] || "";
   const aud = String(forcedAudioLang || streamObj._forcedAudio || "").trim();
   // Route HLS or header-protected streams through /api/hls-proxy so iPhone Safari & Chrome play with exact Referer + Cookie + Selected Audio!
-  if (vb && !streamObj._directClient && (streamObj.isHls || ref || ck)) {
+  if (vb && (streamObj.isHls || ref || ck)) {
     let u = `${vb}/api/hls-proxy?u=${encodeURIComponent(streamObj.url)}`;
     if (ref) u += `&ref=${encodeURIComponent(ref)}`;
     if (org) u += `&org=${encodeURIComponent(org)}`;
@@ -8018,11 +7591,6 @@ function playDirectStreamChoice(srvName, idx) {
   if (vid) vid.style.display = "block";
   setHpIframeMode(false, null);
   setHpActive(true);
-  if (DEVICE.isIOS && vid) {
-    // Permanent Apple iOS Native <video> Player (ZERO custom HANNUTV HUD over Apple's player!)
-    setIosNativeAvFsState(true);
-    vid.controls = true;
-  }
   const ml = document.getElementById("hpModeLabel");
   if (ml) ml.textContent = `${(s.provider || srvName).toUpperCase()} · 0-AD`;
   const qb = document.getElementById("hpQualBtn"); if (qb) qb.textContent = s.quality || "HD";
@@ -8087,17 +7655,15 @@ function playDirectStreamChoice(srvName, idx) {
     }
   };
 
-  // Stall Watchdog: generous 14s on iOS AVPlayer / Jio mobile data so Apple AVPlayer NEVER gets killed while buffering!
+  // 5.5s Black-Screen / Frozen-Frame Stall Watchdog (catches links that load metadata 0:01/2:29:02 but show black screen!)
   const startCT = Number(vid.currentTime) || 0;
-  const stallMs = DEVICE.isIOS ? 14000 : 6500;
   directStallTimer = setTimeout(() => {
     if (myToken !== directPlayToken || directPlaybackStarted) return;
-    if (DEVICE.isIOS && vid.webkitDisplayingFullscreen && vid.readyState >= 2) return;
-    const advanced = (Number(vid.currentTime) || 0) > startCT + 0.25 && !vid.paused && vid.readyState >= 2;
+    const advanced = (Number(vid.currentTime) || 0) > startCT + 0.25 && !vid.paused && vid.readyState >= 3;
     if (!advanced) {
       tryNextOrToast();
     }
-  }, stallMs);
+  }, 5500);
 
   vid.muted = hpPreloadActive ? true : false;
   hpSyncMuteUi(vid.muted);
@@ -8146,17 +7712,6 @@ function playDirectStreamChoice(srvName, idx) {
     vid.play().catch(() => {});
   }
 
-  if (hpPendingAutoEnterFs && DEVICE.isIOS) {
-    const _enterWhenPlayable = () => {
-      if (myToken !== directPlayToken || !hpPendingAutoEnterFs) return;
-      if (vid.readyState < 2 || vid.videoWidth <= 0) return;
-      hpPendingAutoEnterFs = false;
-      triggerVidRockNativeRotateOnVideo(vid, hpPendingRotateResume);
-      hpPendingRotateResume = 0;
-    };
-    vid.onloadeddata = _enterWhenPlayable;
-    vid.oncanplay = _enterWhenPlayable;
-  }
   vid.onplaying = () => {
     if (myToken !== directPlayToken) return;
     directPlaybackStarted = true;
@@ -8217,15 +7772,7 @@ function setHpActive(on) {
   const stage = document.getElementById("playerStage");
   const vid = document.getElementById("playerVideo");
   if (stage) stage.classList.toggle("hp-active", Boolean(on));
-  if (DEVICE.isIOS && !hpIsIframeMode && on) {
-    setIosNativeAvFsState(true);
-    if (vid) vid.controls = true;
-    closeHpMenu();
-    return;
-  }
-  if (vid && !document.body.classList.contains("hp-ios-av-fs") && !stage?.classList.contains("hp-ios-native-stage")) {
-    vid.controls = false;
-  }
+  if (vid) vid.controls = false;
   closeHpMenu();
   if (on) {
     hpLocked = false;
@@ -8254,7 +7801,6 @@ function setHpIframeMode(on, srvObj) {
     tpBtn.innerHTML = "&#128737; Shield ON";
   }
   if (hpIsIframeMode) {
-    setIosNativeAvFsState(false);
     setHpActive(true);
     if (ml) ml.textContent = `${(srvObj && srvObj.name) ? srvObj.name.toUpperCase() : "HANNUTV"} · SHIELD`;
     const pb = document.getElementById("hpPlayBtn");
@@ -8291,7 +7837,6 @@ function pulseHpIframeTouch(customMs, customMsg) {
 function showHpHudTemp() {
   const hud = document.getElementById("hpHud");
   if (!hud) return;
-  if (document.body.classList.contains("hp-ios-av-fs") || document.getElementById("playerStage")?.classList.contains("hp-ios-native-stage")) return;
   hud.classList.remove("hp-hide");
   clearTimeout(hpHideTimer);
   const vid = document.getElementById("playerVideo");
@@ -8528,15 +8073,14 @@ function hpSyncMuteUi(isMuted) {
     btn.innerHTML = hpMuted ? "&#128263; Unmute" : "&#128266; Sound";
     btn.classList.toggle("muted-alert", hpMuted);
   }
-  const inIosNative = document.body.classList.contains("hp-ios-av-fs") || document.getElementById("playerStage")?.classList.contains("hp-ios-native-stage") || document.getElementById("playerStage")?.classList.contains("hp-real-fs-pass");
-  const showFloat = hpMuted && !hpPreloadActive && !inIosNative && document.getElementById("playerOverlay")?.classList.contains("open");
+  const showFloat = hpMuted && !hpPreloadActive && document.getElementById("playerOverlay")?.classList.contains("open");
   if (flt) flt.classList.toggle("show", Boolean(showFloat));
 }
 
 function hpSetMuted(wantMuted, fromUserTap) {
   const m = Boolean(wantMuted);
+  hpSyncMuteUi(m);
   if (!hpIsIframeMode) {
-    hpSyncMuteUi(m);
     const vid = document.getElementById("playerVideo");
     if (vid) {
       vid.muted = m;
@@ -8549,44 +8093,61 @@ function hpSetMuted(wantMuted, fromUserTap) {
   }
 
   const sid = hpActiveIframeSrv ? hpActiveIframeSrv.id : "";
-
-  // On iOS Safari: if user taps Unmute while watching an iframe, first check for a REAL verified pre-staged direct HLS stream (100% real sound + Apple iOS AVPlayer + 0% popups!).
-  if (fromUserTap && !m && DEVICE.isIOS && !hpPreloadActive) {
-    const _v = document.getElementById("playerVideo");
-    const _realDirectReady = Boolean(
-      hpRotateMirrorReady &&
-      hpPrestagedRotateStream &&
-      _v &&
-      _v.readyState >= 2 &&
-      _v.videoWidth > 0 &&
-      !(currentPlay && currentPlay._failedDirectUrls && currentPlay._failedDirectUrls.has(hpPrestagedRotateStream.url))
-    );
-    if (_realDirectReady && hpBgAnalyzed.streams && hpBgAnalyzed.streams.length) {
-      const picked = pickLanguageLockedNativeStream(hpBgAnalyzed.streams, hpLockedDubLang || "");
-      if (picked.stream && picked.stream.url === hpPrestagedRotateStream.url) {
-        const rAt = Number(vidboltState.time) || Number(vidriftState && vidriftState.currentTime) || 0;
-        if (handoffEmbedToVidRockNativeRotate(hpBgAnalyzed.streams, picked.idx, rAt, false)) {
-          hpSyncMuteUi(false);
-          toast("🔊 Sound ON — Apple iOS Native Player!");
-          return;
-        }
-      }
-    }
-    // Otherwise: send unmute command AND temporarily let user's tap reach the iframe's own speaker button (iOS WebKit requires a direct inside-iframe gesture to unmute cross-origin video!)
-    sendToEmbedServer(sid, "unmute");
-    hpSyncMuteUi(false);
-    pulseHpIframeTouch(4500, "Tap speaker icon 🔇 bottom-left inside player for Sound");
-    return;
-  }
-
-  hpSyncMuteUi(m);
   vidboltState.muted = m;
   sendToEmbedServer(sid, m ? "mute" : "unmute");
   if (!m) {
     setTimeout(() => { if (hpIsIframeMode && !hpMuted) sendToEmbedServer(sid, "unmute"); }, 220);
   }
-  if (sid === "vidrift" && vidriftState) vidriftState.muted = m;
-  if (fromUserTap) toast(m ? "🔇 Video Muted" : "🔊 Sound Unmuted!");
+
+  if (sid === "vidbolt") {
+    if (fromUserTap) {
+      if (!m && DEVICE.isIOS && !hpPreloadActive) {
+        // On iOS Safari, if VidBolt cross-origin unmute stays muted, upgrade cleanly to Verified Native 0-Ad Audio (ZERO popup ads!)
+        setTimeout(() => {
+          if (hpIsIframeMode && hpActiveIframeSrv && hpActiveIframeSrv.id === "vidbolt" && vidboltState && vidboltState.muted === true) {
+            const picked = pickBestNativeRotateStream(hpBgAnalyzed.streams);
+            if (picked.stream) {
+              const rAt = Number(vidboltState.time) || 0;
+              handoffEmbedToVidRockNativeRotate(hpBgAnalyzed.streams, picked.idx, rAt, false);
+              toast("🔊 Sound Unmuted (0-Ad Native Audio)!");
+              return;
+            }
+          }
+        }, 550);
+      }
+      toast(m ? "🔇 Video Muted" : "🔊 Sound Unmuted!");
+    }
+  } else if (sid === "vidfast" || sid === "vidlink" || sid === "vidplus") {
+    // ZERO-AD UNMUTE ON VIDFAST / VIDLINK / VIDPLUS:
+    // NEVER drop the shield (prevents mgcrs.aomrad.com popunder ads 100%!).
+    // On iOS Safari where cross-origin iframes cannot unmute via postMessage, seamlessly switch audio to Verified Native 0-Ad stream!
+    if (fromUserTap && !m && DEVICE.isIOS && !hpPreloadActive) {
+      const picked = pickBestNativeRotateStream(hpBgAnalyzed.streams);
+      if (picked.stream) {
+        const rAt = Number(vidboltState.time) || 0;
+        if (handoffEmbedToVidRockNativeRotate(hpBgAnalyzed.streams, picked.idx, rAt, false)) {
+          toast(`🔊 ${hpActiveIframeSrv ? hpActiveIframeSrv.name : "HD"} Unmuted (0-Ad Native Audio)!`);
+          showHpHudTemp();
+          return;
+        }
+      }
+    }
+    if (fromUserTap) toast(m ? "🔇 Video Muted (Shield Locked)" : "🔊 Sound Unmuted (0-Ad Shield)!");
+  } else if (sid === "vidrift") {
+    if (vidriftState) vidriftState.muted = m;
+    if (fromUserTap) toast(m ? "🔇 Video Muted" : "🔊 Sound Unmuted!");
+  } else if (fromUserTap) {
+    // For remaining embeds on iOS: prefer Verified Native 0-Ad unmute over dropping shield!
+    if (!m && DEVICE.isIOS && !hpPreloadActive) {
+      const picked = pickBestNativeRotateStream(hpBgAnalyzed.streams);
+      if (picked.stream && handoffEmbedToVidRockNativeRotate(hpBgAnalyzed.streams, picked.idx, Number(vidboltState.time) || 0, false)) {
+        toast("🔊 Sound Unmuted (0-Ad Native Audio)!");
+        showHpHudTemp();
+        return;
+      }
+    }
+    toast(m ? "🔇 Video Muted (Shield Locked)" : "🔊 Sound Unmuted (Shield Locked)!");
+  }
   showHpHudTemp();
 }
 
@@ -8647,19 +8208,6 @@ function hpRequestRealElementFs(el) {
   }
 }
 
-let hpIosExitFadeTimer = null;
-
-function setIosNativeAvFsState(on) {
-  const active = Boolean(on);
-  const stage = document.getElementById("playerStage");
-  const vid = document.getElementById("playerVideo");
-  document.body.classList.toggle("hp-ios-av-fs", active);
-  if (stage) stage.classList.toggle("hp-ios-av-fs", active);
-  if (vid && DEVICE.isIOS && !hpIsIframeMode) {
-    vid.controls = active;
-  }
-}
-
 function sendRealServerFullscreenCmd(enter) {
   try {
     const ifr = document.getElementById("playerIframe");
@@ -8674,10 +8222,7 @@ function sendRealServerFullscreenCmd(enter) {
       sendToVidRift({ type: enter ? "vidrift:fullscreen" : "vidrift:exit-fullscreen" });
     } else {
       w.postMessage({ type: enter ? "fullscreen" : "exitFullscreen", fullscreen: Boolean(enter) }, "*");
-      w.postMessage({ type: enter ? "enterFullscreen" : "exitFullscreen" }, "*");
       w.postMessage({ command: enter ? "fullscreen" : "exitFullscreen" }, "*");
-      w.postMessage({ action: enter ? "fullscreen" : "exitFullscreen" }, "*");
-      if (enter) w.postMessage({ type: "PLAYER_COMMAND", command: "fullscreen" }, "*");
     }
   } catch {}
 }
@@ -8686,197 +8231,72 @@ function enterRealServerRotatePass() {
   const stage = document.getElementById("playerStage");
   if (!stage) return;
   clearTimeout(hpRealFsPassTimer);
-  clearTimeout(hpIosExitFadeTimer);
   closeHpMenu();
-  document.body.classList.add("hp-fs-mode");
-  stage.classList.remove("hp-shielded-fs-rot", "hp-shield-on");
-  stage.classList.add("hp-real-fs-pass", "hp-ios-native-stage");
-  const exitMini = document.getElementById("hpIosExitMini");
-  if (exitMini) {
-    exitMini.classList.remove("faded");
-    hpIosExitFadeTimer = setTimeout(() => exitMini.classList.add("faded"), 2800);
-  }
-  // Auto-hide the tiny hint pill after 3.2s so ZERO HANNUTV UI sits on top of the video while watching!
-  const pill = document.getElementById("hpRealFsPill");
-  if (pill) {
-    pill.style.display = "inline-flex";
-    hpRealFsPassTimer = setTimeout(() => {
-      if (pill) pill.style.display = "none";
-    }, 3200);
-  }
+  stage.classList.add("hp-real-fs-pass");
+  hpRealFsPassTimer = setTimeout(() => exitRealServerRotatePass(true), 12000);
 }
 
 function exitRealServerRotatePass(silent) {
   clearTimeout(hpRealFsPassTimer);
-  clearTimeout(hpIosExitFadeTimer);
   hpRealFsPassTimer = null;
-  hpIosExitFadeTimer = null;
   const stage = document.getElementById("playerStage");
-  const pill = document.getElementById("hpRealFsPill");
-  const exitMini = document.getElementById("hpIosExitMini");
-  if (pill) pill.style.display = "";
-  if (exitMini) exitMini.classList.remove("faded");
-  document.body.classList.remove("hp-fs-mode", "hp-ios-av-fs");
-  if (stage) {
-    stage.classList.remove("hp-real-fs-pass", "hp-ios-native-stage", "hp-ios-av-fs");
-    if (hpIsIframeMode) stage.classList.add("hp-shield-on");
-  }
+  if (stage) stage.classList.remove("hp-real-fs-pass");
   if (!silent) showHpHudTemp();
-}
-
-function enterIosNativeEmbedFullscreen(stage) {
-  if (!stage) return;
-  // 100% HIDE HANNUTV custom player HUD & shield, expand clean fullscreen stage, and fire embed's native iOS AVPlayer fullscreen!
-  enterRealServerRotatePass();
-  sendRealServerFullscreenCmd(true);
 }
 
 function pickBestNativeRotateStream(list) {
   if (!Array.isArray(list) || !list.length) return { stream: null, idx: -1 };
-  const failed = (currentPlay && currentPlay._failedDirectUrls) ? currentPlay._failedDirectUrls : new Set();
+  // 1. If we ALREADY verified a LIVE working stream URL for this exact movie/episode -> return THAT exact index (skips dead Link #1/#2)!
   if (currentPlay && currentPlay.tmdbId) {
     const cKey = `${currentPlay.mediaType}:${currentPlay.tmdbId}:${currentPlay.season || 1}:${currentPlay.episode || 1}`;
     const verUrl = hpVerifiedStreamUrls[cKey];
-    if (verUrl && !failed.has(verUrl)) {
+    if (verUrl) {
       const vIdx = list.findIndex(s => s && s.url === verUrl);
       if (vIdx >= 0) return { stream: list[vIdx], idx: vIdx };
     }
   }
-  if (hpRotateMirrorReady && hpPrestagedRotateStream && !failed.has(hpPrestagedRotateStream.url) && hpPrestagedRotateIdx >= 0 && list[hpPrestagedRotateIdx] && list[hpPrestagedRotateIdx].url === hpPrestagedRotateStream.url) {
+  if (hpRotateMirrorReady && hpPrestagedRotateStream && hpPrestagedRotateIdx >= 0 && list[hpPrestagedRotateIdx] && list[hpPrestagedRotateIdx].url === hpPrestagedRotateStream.url) {
     return { stream: list[hpPrestagedRotateIdx], idx: hpPrestagedRotateIdx };
   }
+  const failed = (currentPlay && currentPlay._failedDirectUrls) ? currentPlay._failedDirectUrls : new Set();
+  // 2. Otherwise pick first un-failed HLS / MP4 playable on iOS AVPlayer!
   let idx = list.findIndex(s => s && s.url && !failed.has(s.url) && s.isHls);
   if (idx < 0) idx = list.findIndex(s => s && s.url && !failed.has(s.url) && s.isMp4);
   if (idx < 0 && !DEVICE.isIOS) idx = list.findIndex(s => s && s.url && !failed.has(s.url));
+  if (idx < 0) idx = list.findIndex(s => s && s.url && (s.isHls || s.isMp4));
   return idx >= 0 ? { stream: list[idx], idx } : { stream: null, idx: -1 };
 }
 
-// DEEP CLIENT-SIDE DIRECT HLS EXTRACTOR (Runs from user's own iPhone/Residential IP when backend has 0 streams or on GitHub Pages!)
-const _VR_HEX_KEY = "7f3e9c2a8b5d1f4e6a9c3b7d2e5f8a1c4b6d9e2f5a8c1b4d7e9f2a5c8b1d4e7f";
-async function _clientDecryptVidRockUrl(b64url) {
-  try {
-    if (!b64url || typeof crypto === "undefined" || !crypto.subtle) return "";
-    let s = String(b64url).replace(/-/g, "+").replace(/_/g, "/");
-    while (s.length % 4) s += "=";
-    const bin = atob(s);
-    const bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    if (bytes.length <= 28) return "";
-    const iv = bytes.slice(0, 12);
-    const ctAndTag = bytes.slice(12);
-    const keyBytes = new Uint8Array(32);
-    for (let i = 0; i < 32; i++) keyBytes[i] = parseInt(_VR_HEX_KEY.substr(i * 2, 2), 16);
-    const key = await crypto.subtle.importKey("raw", keyBytes, { name: "AES-GCM" }, false, ["decrypt"]);
-    const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ctAndTag);
-    const url = new TextDecoder("utf-8").decode(plain);
-    return /^https?:\/\//i.test(url) ? url : "";
-  } catch {
-    return "";
-  }
-}
-
-async function fetchClientDirectStreamsFallback(mediaType, tmdbId, season, episode) {
-  const out = [];
-  const isTv = (mediaType === "tv");
-  const sNum = Math.max(1, Number(season) || 1);
-  const eNum = Math.max(1, Number(episode) || 1);
-
-  const tryFetchJson = async (url, ms) => {
-    const ctrl = new AbortController();
-    const tid = setTimeout(() => { try { ctrl.abort(); } catch {} }, ms || 3800);
-    try {
-      const r = await fetch(url, { signal: ctrl.signal });
-      return r.ok ? await r.json() : null;
-    } catch { return null; }
-    finally { clearTimeout(tid); }
-  };
-
-  const jobs = [
-    // 1. VidRock direct JSON + native WebCrypto AES-GCM decryption from user's own iPhone IP
-    (async () => {
-      const ep = isTv ? `https://vidrock.net/api/tv/${tmdbId}/${sNum}/${eNum}` : `https://vidrock.net/api/movie/${tmdbId}`;
-      const d = await tryFetchJson(ep, 4000);
-      if (!d || typeof d !== "object" || d.error) return;
-      for (const k of Object.keys(d)) {
-        const ent = d[k];
-        if (!ent || !ent.url) continue;
-        const dec = /^https?:\/\//i.test(ent.url) ? ent.url : await _clientDecryptVidRockUrl(ent.url);
-        if (dec) {
-          out.push({
-            provider: "vidrock",
-            serverLabel: k,
-            languages: ["Original"],
-            audioVerified: false,
-            name: `VidRock · ${k}`,
-            title: `VidRock ${k}`,
-            quality: "1080p",
-            size: "HLS",
-            url: dec,
-            isHls: true,
-            isMp4: false,
-            isMkv: false,
-            playableOnIos: true,
-            headers: { Referer: "https://vidrock.net/", Origin: "https://vidrock.net" }
-          });
-        }
-      }
-    })(),
-    // 2. Flixtrz direct adaptive HLS from user's own iPhone IP
-    (async () => {
-      const ep = isTv ? `https://flixtrz.com/api/stream/tv/${tmdbId}/${sNum}/${eNum}` : `https://flixtrz.com/api/stream/movie/${tmdbId}`;
-      const d = await tryFetchJson(ep, 3800);
-      if (d && typeof d.url === "string" && /^https?:\/\//i.test(d.url)) {
-        out.push({
-          provider: "flixtrz",
-          serverLabel: d.sourceLabel || "Flixtrz",
-          languages: ["Original"],
-          audioVerified: false,
-          name: "Flixtrz · 1080p",
-          title: "Flixtrz Adaptive HLS",
-          quality: "1080p",
-          size: "HLS",
-          url: d.url,
-          isHls: true,
-          isMp4: false,
-          isMkv: false,
-          playableOnIos: true,
-          headers: { Referer: "https://flixtrz.com/", Origin: "https://flixtrz.com" }
-        });
-      }
-    })()
-  ];
-
-  await Promise.allSettled(jobs);
-  return out;
-}
-
 // DEEP LIVE PRE-STAGE VERIFIER:
-// Silently preloads Direct HLS/MP4 on hidden <video> while embed plays so 1-tap Rotate launches Apple's Native iOS AVPlayer at 0ms!
+// Silently probes Direct HLS/MP4 candidates one-by-one on hidden <video> while embed plays.
+// Skips dead Link #1/#2 automatically and ONLY marks hpRotateMirrorReady = true once loadeddata/canplay proves real video frames exist!
 function prestageVidRockRotateMirror() {
   if (!hpIsIframeMode || !currentPlay || currentPlay.mode !== "tmdb") return;
   const vid = document.getElementById("playerVideo");
   const streams = hpBgAnalyzed.streams || [];
   if (!vid || !streams.length) return;
 
-  const failedSet = (currentPlay && currentPlay._failedDirectUrls) ? currentPlay._failedDirectUrls : new Set();
   const canNativeHls = Boolean(vid.canPlayType("application/vnd.apple.mpegurl"));
   const candidates = [];
   streams.forEach((s, i) => {
-    if (!s || !s.url || failedSet.has(s.url)) return;
+    if (!s || !s.url) return;
     if (s.isMp4 || (s.isHls && canNativeHls)) candidates.push({ s, i });
   });
   if (!candidates.length) {
-    hpPrestagedRotateStream = null;
-    hpRotateMirrorReady = false;
+    // Non-Safari desktop/Android with Hls.js: pick best stream ready for handoff
+    const p = pickBestNativeRotateStream(streams);
+    if (p.stream) { hpPrestagedRotateStream = p.stream; hpPrestagedRotateIdx = p.idx; hpRotateMirrorReady = false; }
     return;
   }
 
-  if (hpRotateMirrorReady && hpPrestagedRotateStream && !failedSet.has(hpPrestagedRotateStream.url) && vid.readyState >= 2 && vid.videoWidth > 0) return;
+  // If already verified and loaded for this title, don't re-probe!
+  if (hpRotateMirrorReady && hpPrestagedRotateStream && vid.readyState >= 2) return;
 
   const myProbe = ++hpPrestageProbeToken;
   const cKey = `${currentPlay.mediaType}:${currentPlay.tmdbId}:${currentPlay.season || 1}:${currentPlay.episode || 1}`;
   hpRotateMirrorReady = false;
 
+  // Put previously verified working URL first if cached
   const cachedUrl = hpVerifiedStreamUrls[cKey];
   if (cachedUrl) {
     const ci = candidates.findIndex(c => c.s.url === cachedUrl);
@@ -8894,7 +8314,6 @@ function prestageVidRockRotateMirror() {
     let tmr = null;
     const cleanup = () => {
       if (tmr) { clearTimeout(tmr); tmr = null; }
-      vid.onloadedmetadata = null;
       vid.onloadeddata = null;
       vid.oncanplay = null;
       vid.onerror = null;
@@ -8909,12 +8328,7 @@ function prestageVidRockRotateMirror() {
     };
     const markVerified = () => {
       if (done || myProbe !== hpPrestageProbeToken || !hpIsIframeMode) return;
-      // CRITICAL: Require REAL decoded video frames (readyState >= 2 & videoWidth > 0) so broken --:-- playlists NEVER hijack VidBolt!
-      if (vid.readyState < 2 || vid.videoWidth <= 0) return;
-      if (isFinite(vid.duration) && vid.duration > 0 && vid.duration < 30) {
-        failAndNext();
-        return;
-      }
+      // Reject fake <90s error/placeholder clips for full movies!
       if (currentPlay.mediaType === "movie" && isFinite(vid.duration) && vid.duration > 0 && vid.duration < 90) {
         failAndNext();
         return;
@@ -8928,20 +8342,16 @@ function prestageVidRockRotateMirror() {
     };
 
     try {
-      vid.setAttribute("playsinline", "");
-      vid.setAttribute("webkit-playsinline", "");
-      vid.playsInline = true;
       vid.dataset.hpPrestageUrl = playUrl;
       vid.preload = "auto";
       vid.muted = true;
       vid.classList.add("hp-vid-prestage");
-      vid.onloadedmetadata = null;
       vid.onloadeddata = markVerified;
       vid.oncanplay = markVerified;
       vid.onerror = failAndNext;
       vid.src = playUrl;
       vid.load();
-      tmr = setTimeout(failAndNext, 7500);
+      tmr = setTimeout(failAndNext, 4200);
     } catch {
       failAndNext();
     }
@@ -8962,47 +8372,27 @@ function triggerVidRockNativeRotateOnVideo(vid, resumeAt) {
     else vid.addEventListener("loadedmetadata", applySeek, { once: true });
   }
 
-  // Exact Apple iOS AVPlayer Native Video Player (100% Hides HANNUTV Custom HUD while watching fullscreen!)
+  // Exact VidRock iOS Apple AVPlayer Native Hardware Landscape Rotate!
   if (DEVICE.isIOS && typeof vid.webkitEnterFullscreen === "function") {
-    const stage = document.getElementById("playerStage");
-    setIosNativeAvFsState(true);
     try {
-      vid.removeAttribute("playsinline");
-      vid.removeAttribute("webkit-playsinline");
-      vid.playsInline = false;
-      if (vid.readyState >= 1) {
-        vid.play().catch(() => {});
+      if (vid.readyState >= 2) {
         vid.webkitEnterFullscreen();
         return true;
       }
-      // Stream still buffering: show ONLY clean Apple native <video controls> (ZERO HANNUTV HUD!) & auto-enter AVPlayer on ready
-      if (stage) {
-        document.body.classList.add("hp-fs-mode");
-        stage.classList.add("hp-ios-native-stage");
-      }
-      vid.controls = true;
+      // Wait for real video data before calling webkitEnterFullscreen so iOS AVPlayer NEVER opens a black screen!
       const onReady = () => {
-        vid.removeEventListener("loadedmetadata", onReady);
         vid.removeEventListener("loadeddata", onReady);
         vid.removeEventListener("canplay", onReady);
         try { vid.webkitEnterFullscreen(); } catch {}
       };
-      vid.addEventListener("loadedmetadata", onReady, { once: true });
       vid.addEventListener("loadeddata", onReady, { once: true });
       vid.addEventListener("canplay", onReady, { once: true });
-      vid.play().catch(() => {});
+      if (vid.readyState >= 1) { try { vid.webkitEnterFullscreen(); } catch {} }
       return true;
-    } catch {
-      if (stage) {
-        document.body.classList.add("hp-fs-mode");
-        stage.classList.add("hp-ios-native-stage");
-      }
-      vid.controls = true;
-      return true;
-    }
+    } catch {}
   }
 
-  // Android / Desktop -> Exact Real Native <video> Fullscreen + Real Hardware Landscape Lock!
+  // Android / Desktop -> Exact VidRock Real Native <video> Fullscreen + Real Hardware Landscape Lock!
   hpRequestRealElementFs(vid).then(() => {
     hpLockRealLandscape();
   }).catch(() => {
@@ -9021,25 +8411,19 @@ function handoffEmbedToVidRockNativeRotate(streamList, pickIdx, resumeAt, enterF
   const ldr = document.getElementById("playerLoader");
   if (!vid) return false;
 
+  // Cancel any in-flight background pre-stage probe cleanly
   hpPrestageProbeToken++;
-  vid.onloadedmetadata = null;
   vid.onloadeddata = null;
   vid.oncanplay = null;
 
+  // Save rollback snapshot BEFORE closing embed iframe (guarantees ZERO dead black screen if all direct links fail on a rare series!)
   const prevSrv = hpActiveIframeSrv;
   const prevUrl = (ifr && ifr.src && ifr.src !== "about:blank") ? ifr.src : "";
   if (prevUrl) {
-    let rbUrl = prevUrl;
-    if (resumeAt > 5) {
-      try {
-        const u = new URL(prevUrl);
-        u.searchParams.set("startAt", String(Math.floor(resumeAt)));
-        rbUrl = u.toString();
-      } catch {}
-    }
-    hpHandoffRollback = { srv: prevSrv, url: rbUrl, name: (prevSrv && prevSrv.name) || "Server", wantFs };
+    hpHandoffRollback = { srv: prevSrv, url: prevUrl, name: (prevSrv && prevSrv.name) || "Server", wantFs };
   }
 
+  // Pause & detach embed iframe cleanly so audio never doubles
   if (prevSrv) {
     sendToEmbedServer(prevSrv.id, "pause");
   }
@@ -9051,11 +8435,11 @@ function handoffEmbedToVidRockNativeRotate(streamList, pickIdx, resumeAt, enterF
   hpCurrentSrvName = srvName;
 
   const playUrl = buildDirectPlayableUrl(s);
+  // ONLY take the 0ms instant pre-staged path when the stream was ACTUALLY VERIFIED playable (readyState >= 2)!
   const alreadyVerifiedAndReady = Boolean(
     hpRotateMirrorReady &&
     vid.dataset.hpPrestageUrl === playUrl &&
     vid.readyState >= 2 &&
-    vid.videoWidth > 0 &&
     (s.isMp4 || vid.canPlayType("application/vnd.apple.mpegurl"))
   );
 
@@ -9071,7 +8455,7 @@ function handoffEmbedToVidRockNativeRotate(streamList, pickIdx, resumeAt, enterF
   const qb = document.getElementById("hpQualBtn");
   if (qb) qb.textContent = s.quality || "HD";
   const dubTxt = Array.isArray(s.languages) && s.languages.length ? ` · ${s.languages.slice(0, 2).join("/")}` : "";
-  document.getElementById("plHeadSub").textContent = `HANNUTV · ${(s.provider || srvName).toUpperCase()} · ${s.quality || "HD"}${dubTxt} · iOS AVPlayer`;
+  document.getElementById("plHeadSub").textContent = `HANNUTV · ${(s.provider || srvName).toUpperCase()} · ${s.quality || "HD"}${dubTxt} · Native Rotate`;
   hpLoadAutoSubtitles(s.subtitles || []);
 
   if (alreadyVerifiedAndReady) {
@@ -9082,6 +8466,7 @@ function handoffEmbedToVidRockNativeRotate(streamList, pickIdx, resumeAt, enterF
     hpSyncMuteUi(false);
     hpRotateMirrorReady = false;
 
+    // ALWAYS attach error + 4.5s stall failover EVEN on the instant prestaged path so black screen is IMPOSSIBLE!
     let verifiedPlaying = false;
     const baseT = Number(vid.currentTime) || 0;
     const failoverFromStaged = () => {
@@ -9101,16 +8486,15 @@ function handoffEmbedToVidRockNativeRotate(streamList, pickIdx, resumeAt, enterF
     };
     const stagedStallTmr = setTimeout(() => {
       if (myTok !== directPlayToken || verifiedPlaying) return;
-      if (DEVICE.isIOS && vid.webkitDisplayingFullscreen && vid.readyState >= 2) return;
       if (!((Number(vid.currentTime) || 0) > baseT + 0.25 && !vid.paused)) failoverFromStaged();
-    }, DEVICE.isIOS ? 14000 : 6000);
+    }, 4500);
     vid.onplaying = () => {
       if (myTok !== directPlayToken) return;
       verifiedPlaying = true;
       clearTimeout(stagedStallTmr);
       hpHandoffRollback = null;
       startAmbientEngine(currentPlay, true);
-      if (!document.body.classList.contains("hp-ios-av-fs")) showHpHudTemp();
+      showHpHudTemp();
     };
     vid.onerror = () => { clearTimeout(stagedStallTmr); failoverFromStaged(); };
 
@@ -9122,18 +8506,9 @@ function handoffEmbedToVidRockNativeRotate(streamList, pickIdx, resumeAt, enterF
     return true;
   }
 
+  // Otherwise load via full playDirectStreamChoice (with error + 5.5s stall failover + rollback safety net!)
   hpPendingRotateResume = resumeAt > 2 ? resumeAt : 0;
   hpPendingAutoEnterFs = wantFs;
-  if (wantFs && DEVICE.isIOS) {
-    // Keep HANNUTV custom HUD completely hidden while stream loads into native Apple video player!
-    setIosNativeAvFsState(true);
-    const stage = document.getElementById("playerStage");
-    if (stage) {
-      document.body.classList.add("hp-fs-mode");
-      stage.classList.add("hp-ios-native-stage");
-    }
-    vid.controls = true;
-  }
   playDirectStreamChoice(srvName, pickIdx);
   return true;
 }
@@ -9144,12 +8519,14 @@ function applyShieldedFsRotGeometry() {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   if (vw > vh) {
+    // Device already held sideways in landscape -> full viewport without extra 90deg twist!
     stage.style.top = "0px";
     stage.style.left = "0px";
     stage.style.width = vw + "px";
     stage.style.height = vh + "px";
     stage.style.transform = "none";
   } else {
+    // Portrait iPhone -> pixel-exact 90deg full-viewport landscape WITH 100% IFRAME SHIELD LOCKED (0% POPUP ADS!)
     stage.style.top = (vh / 2) + "px";
     stage.style.left = (vw / 2) + "px";
     stage.style.width = vh + "px";
@@ -9195,21 +8572,28 @@ function pickLanguageLockedNativeStream(list, lockedLang) {
 
 function rotateWithIframeFullyBlocked(stage) {
   if (!stage) return;
-  // On iOS: NEVER show HANNUTV's custom rotated HUD! Always hand off cleanly to iOS Native Player!
-  if (DEVICE.isIOS) {
-    enterIosNativeEmbedFullscreen(stage);
-    return;
-  }
+  // NEVER drop #hpIframeShield — keep entire third-party iframe 100% BLOCKED so ZERO popup ads can ever open!
   exitRealServerRotatePass(true);
   stage.classList.remove("hp-shield-off");
   if (hpIsIframeMode) stage.classList.add("hp-shield-on");
-  hpRequestRealElementFs(stage).then(() => {
-    hpLockRealLandscape();
-  }).catch(() => {
-    document.body.classList.add("hp-fs-mode");
-    stage.classList.add("hp-shielded-fs-rot");
-    applyShieldedFsRotGeometry();
-  });
+
+  if (!DEVICE.isIOS) {
+    // Android / Desktop: Real OS Fullscreen on #playerStage (wraps iframe + our 100% shield + HUD!) + Hardware Landscape Lock!
+    hpRequestRealElementFs(stage).then(() => {
+      hpLockRealLandscape();
+    }).catch(() => {
+      document.body.classList.add("hp-fs-mode");
+      stage.classList.add("hp-shielded-fs-rot");
+      applyShieldedFsRotGeometry();
+    });
+    showHpHudTemp();
+    return;
+  }
+
+  // iPhone Safari: Shield-Locked Fullscreen Rotate — keeps chosen dub playing + ENTIRE iframe 100% BLOCKED (0% popup ads!)
+  document.body.classList.add("hp-fs-mode");
+  stage.classList.add("hp-shielded-fs-rot");
+  applyShieldedFsRotGeometry();
   showHpHudTemp();
 }
 
@@ -9217,14 +8601,18 @@ function hpUnifiedRotateFullscreen() {
   const stage = document.getElementById("playerStage");
   if (!stage) return;
 
-  // If already in fullscreen -> exit cleanly back to portrait player
-  if (hpGetRealFsElement() || stage.classList.contains("css-fullscreen") || stage.classList.contains("hp-shielded-fs-rot") || stage.classList.contains("hp-ios-native-stage") || stage.classList.contains("hp-real-fs-pass")) {
+  // If already in fullscreen or shielded rotated fullscreen -> exit cleanly
+  if (hpGetRealFsElement() || stage.classList.contains("css-fullscreen") || stage.classList.contains("hp-shielded-fs-rot")) {
     exitPlayerFullscreen();
     return;
   }
+  if (stage.classList.contains("hp-real-fs-pass")) {
+    exitRealServerRotatePass(false);
+    return;
+  }
 
-  // 1. ALREADY ON NATIVE <video> SERVER (VidRock / Auto 0-Ad / VixSrc / NetMirror / Castle / IPTV):
-  //    Direct Apple iOS AVPlayer Native Fullscreen (ZERO HANNUTV HUD while watching!)
+  // 1. ALREADY ON NATIVE <video> SERVER (VidRock / Auto 0-Ad / VixSrc / NetMirror / Castle / IPTV / etc.):
+  //    Exact VidRock Apple AVPlayer / Real OS Native Fullscreen Rotate!
   if (!hpIsIframeMode) {
     const vid = document.getElementById("playerVideo");
     if (vid) {
@@ -9233,56 +8621,38 @@ function hpUnifiedRotateFullscreen() {
     }
   }
 
-  // 2. EMBED IFRAME SERVERS (VidBolt / VidPlus / VidRift / VidFast / VidLink / BingeAPI / Nontongo):
+  // 2. EMBED IFRAME SERVERS:
+  //    - If a verified direct HLS stream matches our locked dub (or no dub locked yet) -> VidRock Native <video> Rotate!
+  //    - If user locked a specific dub (e.g. Hindi) and direct HLS doesn't have Hindi -> NEVER flip to Tamil & NEVER uncover iframe!
+  //      Rotate with ENTIRE IFRAME 100% BLOCKED (ZERO popup ads!).
   const resumeAt = Number(vidboltState.time) || Number(vidriftState && vidriftState.currentTime) || 0;
   const lockedLang = hpLockedDubLang || "";
 
-  // 2A. On iOS: ONLY hand off to <video> if a VERIFIED pre-staged Direct HLS/MP4 stream is ALREADY ready (readyState >= 1)!
-  //     That guarantees synchronous Apple iOS AVPlayer launch (vid.webkitEnterFullscreen) with ZERO black screen & ZERO VidBolt 0:00 reset!
-  const _preVid = document.getElementById("playerVideo");
-  const _preReadyOnIos = Boolean(
-    hpRotateMirrorReady &&
-    hpPrestagedRotateStream &&
-    _preVid &&
-    _preVid.readyState >= 2 &&
-    _preVid.videoWidth > 0 &&
-    !(currentPlay && currentPlay._failedDirectUrls && currentPlay._failedDirectUrls.has(hpPrestagedRotateStream.url))
-  );
-
-  if (DEVICE.isIOS) {
-    if (_preReadyOnIos && hpBgAnalyzed.streams && hpBgAnalyzed.streams.length) {
-      const picked = pickLanguageLockedNativeStream(hpBgAnalyzed.streams, lockedLang);
-      if (picked.stream && picked.stream.url === hpPrestagedRotateStream.url && handoffEmbedToVidRockNativeRotate(hpBgAnalyzed.streams, picked.idx, resumeAt, true)) {
-        return;
-      }
-    }
-    // No pre-verified direct HLS stream ready yet: NEVER kill or restart the running embed from 0:00!
-    // Keep current video playing seamlessly, drop shield & HUD, and let Apple's native iOS player open cleanly.
-    enterIosNativeEmbedFullscreen(stage);
-    return;
-  }
-
-  // Android / Desktop: full direct-HLS handoff + native fullscreen
+  // 2A. Instant 1-tap VidRock Native Rotate if verified language-matched HLS stream is ready!
   if (hpBgAnalyzed.streams && hpBgAnalyzed.streams.length) {
     const picked = pickLanguageLockedNativeStream(hpBgAnalyzed.streams, lockedLang);
-    if (picked.stream && handoffEmbedToVidRockNativeRotate(hpBgAnalyzed.streams, picked.idx, resumeAt, true)) {
+    if (picked.stream && handoffEmbedToVidRockNativeRotate(hpBgAnalyzed.streams, picked.idx, resumeAt)) {
+      return;
+    }
+    if (lockedLang) {
+      rotateWithIframeFullyBlocked(stage);
       return;
     }
   }
   if (!lockedLang && window.__htvSniffedStream && window.__htvSniffedStream.url) {
     const sn = window.__htvSniffedStream;
     const snObj = { url: sn.url, isHls: true, quality: "HD", provider: (hpActiveIframeSrv && hpActiveIframeSrv.name) || "Direct", headers: { Referer: sn.ref || "", Origin: sn.origin || "" } };
-    if (handoffEmbedToVidRockNativeRotate([snObj], 0, resumeAt, true)) return;
+    if (handoffEmbedToVidRockNativeRotate([snObj], 0, resumeAt)) return;
   }
 
-  // 2C. Android / Desktop: wait briefly for background direct HLS if scanning, else OS fullscreen
+  // 2B. If background direct-stream scan is still finishing, wait briefly and re-check with strict language lock
   if (hpBgAnalyzePromise && hpBgScanInProgress && currentPlay && currentPlay.mode === "tmdb") {
     toast(lockedLang ? `Rotating in ${hpCanonicalLangName(lockedLang)}...` : "Preparing Native Rotate...");
-    Promise.race([hpBgAnalyzePromise, new Promise(r => setTimeout(r, 2200))]).then(() => {
+    Promise.race([hpBgAnalyzePromise, new Promise(r => setTimeout(r, 2500))]).then(() => {
       if (!hpIsIframeMode) return;
       const picked = pickLanguageLockedNativeStream(hpBgAnalyzed.streams, lockedLang);
       if (picked.stream) {
-        handoffEmbedToVidRockNativeRotate(hpBgAnalyzed.streams, picked.idx, resumeAt, true);
+        handoffEmbedToVidRockNativeRotate(hpBgAnalyzed.streams, picked.idx, resumeAt);
         return;
       }
       rotateWithIframeFullyBlocked(stage);
@@ -9290,32 +8660,22 @@ function hpUnifiedRotateFullscreen() {
     return;
   }
 
+  // 2C. Fallback: NEVER uncover iframe (0% popup ads!) — rotate with entire iframe 100% blocked!
   rotateWithIframeFullyBlocked(stage);
 }
 
 function toggleLandscapeRotate() { hpUnifiedRotateFullscreen(); }
 function hpSmartFullscreen() { hpUnifiedRotateFullscreen(); }
 
-let _hpWasLandscapeInFs = false;
 function syncRotationWithDeviceOrientation() {
   const stage = document.getElementById("playerStage");
   if (!stage) return;
-  const isLand = window.innerWidth > window.innerHeight;
-  const playerOpen = document.getElementById("playerOverlay")?.classList.contains("open");
-  if (playerOpen && DEVICE.isIOS && isLand && !hpIsIframeMode) {
-    const vid = document.getElementById("playerVideo");
-    if (vid && vid.readyState >= 2 && typeof vid.webkitEnterFullscreen === "function" && !vid.webkitDisplayingFullscreen) {
-      try {
-        setIosNativeAvFsState(true);
-        vid.webkitEnterFullscreen();
-      } catch {}
-    }
-  }
-  // NEVER auto-call exitPlayerFullscreen() on orientationchange on iOS — ONLY user tapping Apple × or Back should exit Apple AVPlayer!
-  if (isLand && (stage.classList.contains("hp-ios-native-stage") || stage.classList.contains("hp-real-fs-pass"))) {
-    _hpWasLandscapeInFs = true;
-    const pill = document.getElementById("hpRealFsPill");
-    if (pill) pill.style.display = "none";
+  if (stage.classList.contains("hp-real-fs-pass") && window.innerHeight > window.innerWidth) {
+    setTimeout(() => {
+      if (stage.classList.contains("hp-real-fs-pass") && window.innerHeight > window.innerWidth) {
+        exitRealServerRotatePass(true);
+      }
+    }, 600);
   }
 }
 window.addEventListener("orientationchange", () => setTimeout(syncRotationWithDeviceOrientation, 260));
@@ -9341,53 +8701,31 @@ async function runBackgroundDeepAnalyzer() {
   renderDeepAnalyzerBar();
 
   const vb = getVercelBase() || ((location.protocol === "https:" && !location.hostname.endsWith(".github.io")) ? location.origin : "");
+  if (!vb) { hpBgScanInProgress = false; return; }
   const runFetch = (async () => {
     try {
-      let foundStreams = [];
-      let dubLanguages = [];
-      let dubCatalog = [];
-
-      // Tier 1 & 2: Backend /api/direct-streams (Vercel Node.js Split OR Cloudflare Pages)
-      if (vb) {
-        try {
-          const q = new URLSearchParams({
-            provider: "deep_all",
-            type: currentPlay.mediaType === "tv" ? "tv" : "movie",
-            id: String(currentPlay.tmdbId),
-            season: String(currentPlay.season || 1),
-            episode: String(currentPlay.episode || 1),
-            title: currentPlay.title || "",
-            year: currentPlay.year || ""
-          });
-          const r = await fetch(`${vb}/api/direct-streams?${q.toString()}`, { cache: "no-store" });
-          if (r.ok) {
-            const d = await r.json();
-            foundStreams = Array.isArray(d.streams) ? d.streams : [];
-            dubLanguages = Array.isArray(d.dubLanguages) ? d.dubLanguages : [];
-            dubCatalog = Array.isArray(d.dubCatalog) ? d.dubCatalog : [];
-          }
-        } catch {}
-      }
-
-      // Tier 3: Client-side iPhone Residential IP fallback (runs on GitHub Pages OR when Cloudflare IP has no iOS HLS!)
-      const hasIosPlayable = foundStreams.some(s => s && s.url && (s.isHls || s.isMp4));
-      if (!hasIosPlayable) {
-        const clientStreams = await fetchClientDirectStreamsFallback(
-          currentPlay.mediaType === "tv" ? "tv" : "movie",
-          currentPlay.tmdbId,
-          currentPlay.season || 1,
-          currentPlay.episode || 1
-        );
-        if (clientStreams.length) {
-          foundStreams = clientStreams.concat(foundStreams);
-        }
-      }
-
+      const q = new URLSearchParams({
+        provider: "deep_all",
+        type: currentPlay.mediaType === "tv" ? "tv" : "movie",
+        id: String(currentPlay.tmdbId),
+        season: String(currentPlay.season || 1),
+        episode: String(currentPlay.episode || 1),
+        title: currentPlay.title || "",
+        year: currentPlay.year || ""
+      });
+      const r = await fetch(`${vb}/api/direct-streams?${q.toString()}`, { cache: "no-store" });
+      if (!r.ok) return;
+      const d = await r.json();
       if (!currentPlay || `${currentPlay.mediaType}:${currentPlay.tmdbId}:${currentPlay.season || 1}:${currentPlay.episode || 1}` !== key) return;
-      hpBgAnalyzed = { tmdbKey: key, dubLanguages, dubCatalog, streams: foundStreams };
+      hpBgAnalyzed = {
+        tmdbKey: key,
+        dubLanguages: Array.isArray(d.dubLanguages) ? d.dubLanguages : [],
+        dubCatalog: Array.isArray(d.dubCatalog) ? d.dubCatalog : [],
+        streams: Array.isArray(d.streams) ? d.streams : []
+      };
       hpBgScanInProgress = false;
       renderDeepAnalyzerBar();
-      if (foundStreams.length) prestageVidRockRotateMirror();
+      prestageVidRockRotateMirror();
     } catch {
       hpBgScanInProgress = false;
       renderDeepAnalyzerBar();
@@ -9578,7 +8916,7 @@ async function fetchDeepServerDubs(srvObj) {
   renderDeepAnalyzerBar();
 
   const vb = getVercelBase() || ((location.protocol === "https:" && !location.hostname.endsWith(".github.io")) ? location.origin : "");
-  if (!vb) { hpServerDubsCache[key].loading = false; renderDeepAnalyzerBar(); return; }
+  if (!vb) { hpServerDubsCache[key].loading = false; return; }
   try {
     const q = new URLSearchParams({
       id: String(currentPlay.tmdbId),
@@ -10301,29 +9639,8 @@ function updateHpIframeTimeline(cur, dur, isPaused) {
     clearTimeout(hpHideTimer);
     document.getElementById("hpHud")?.classList.remove("hp-hide");
   });
-  vid.addEventListener("webkitbeginfullscreen", () => {
-    setIosNativeAvFsState(true);
-    const stage = document.getElementById("playerStage");
-    if (stage) stage.classList.remove("hp-ios-native-stage");
-  });
   vid.addEventListener("webkitendfullscreen", () => {
-    vid.setAttribute("playsinline", "");
-    vid.setAttribute("webkit-playsinline", "");
-    vid.playsInline = true;
-    const stage = document.getElementById("playerStage");
-    document.body.classList.remove("hp-fs-mode");
-    if (stage) stage.classList.remove("hp-ios-native-stage", "hp-real-fs-pass");
-    if (DEVICE.isIOS && !hpIsIframeMode) {
-      // Keep Apple's original iOS native <video controls> permanent — ZERO custom HANNUTV HUD!
-      setIosNativeAvFsState(true);
-      vid.controls = true;
-      return;
-    }
-    setIosNativeAvFsState(false);
-    if (!hpIsIframeMode) {
-      vid.controls = false;
-      showHpHudTemp();
-    }
+    if (!hpIsIframeMode) showHpHudTemp();
   });
   try {
     if (vid.audioTracks && typeof vid.audioTracks.addEventListener === "function") {
@@ -10373,20 +9690,8 @@ async function loadDirectApiServer(srv) {
 
   const vb = getVercelBase() || ((location.protocol === "https:" && !location.hostname.endsWith(".github.io")) ? location.origin : "");
   if (!vb) {
-    const clientStreams = await fetchClientDirectStreamsFallback(
-      currentPlay.mediaType === "tv" ? "tv" : "movie",
-      currentPlay.tmdbId,
-      currentPlay.season || 1,
-      currentPlay.episode || 1
-    );
-    if (clientStreams.length) {
-      activeDirectStreams = clientStreams;
-      activeDirectIdx = 0;
-      playDirectStreamChoice(srv.name, 0);
-      return;
-    }
     if (ldr) ldr.classList.remove("show");
-    toast("Switching to fast embed server...");
+    toast("Deploy on Vercel to use Direct Extractors — switching to BingeAPI...");
     switchNextServer();
     return;
   }
@@ -10498,14 +9803,7 @@ function playNativeHlsOrVideo(url) {
   ifr.src = "about:blank";
   ifr.style.display = "none";
   vid.style.display = "block";
-  setHpIframeMode(false, null);
   setHpActive(true);
-  if (DEVICE.isIOS && vid) {
-    setIosNativeAvFsState(true);
-    vid.controls = true;
-    vid.muted = false;
-    vid.volume = 1;
-  }
   ldr.classList.add("show");
   document.getElementById("playerLoaderTxt").textContent = "Buffering Live Stream...";
   if (vid.canPlayType("application/vnd.apple.mpegurl")) { vid.src = url; vid.play().catch(() => {}); }
@@ -10564,26 +9862,14 @@ function togglePlayerFullscreen() {
 function exitPlayerFullscreen() {
   exitRealServerRotatePass(true);
   const stage = document.getElementById("playerStage");
-  const vid = document.getElementById("playerVideo");
-  if (vid) {
-    vid.setAttribute("playsinline", "");
-    vid.setAttribute("webkit-playsinline", "");
-    vid.playsInline = true;
-  }
-  if (vid && !hpIsIframeMode) {
-    try { if (typeof vid.webkitExitFullscreen === "function" && vid.webkitDisplayingFullscreen) vid.webkitExitFullscreen(); } catch {}
-  }
   document.body.classList.remove("hp-fs-mode");
   if (stage) {
-    stage.classList.remove("css-fullscreen", "hp-shielded-fs-rot", "hp-ios-native-stage", "hp-real-fs-pass");
-    ["top", "left", "right", "bottom", "width", "height", "transform"].forEach(p => stage.style.removeProperty(p));
-  }
-  if (DEVICE.isIOS && !hpIsIframeMode) {
-    setIosNativeAvFsState(true);
-    if (vid) vid.controls = true;
-  } else {
-    setIosNativeAvFsState(false);
-    if (vid && !hpIsIframeMode) vid.controls = false;
+    stage.classList.remove("css-fullscreen", "hp-shielded-fs-rot");
+    stage.style.top = "";
+    stage.style.left = "";
+    stage.style.width = "";
+    stage.style.height = "";
+    stage.style.transform = "";
   }
   if (hpIsIframeMode) sendRealServerFullscreenCmd(false);
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
@@ -11026,12 +10312,12 @@ function closeInstallModal() { document.getElementById("installModal").classList
   // Auto-wipe legacy PWA caches so v3.6 loads immediately!
   if ("caches" in window) {
     caches.keys().then(keys => keys.forEach(k => {
-      if (k.startsWith("hannutv-pwa-") && k !== "hannutv-pwa-v11.5-ios") caches.delete(k);
+      if (k.startsWith("hannutv-pwa-") && k !== "hannutv-pwa-v10.9.5") caches.delete(k);
     })).catch(() => {});
   }
   // Register Zero-HTML-Cache Service Worker + Periodic Background Sync for Lock-Screen Notifications
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-    navigator.serviceWorker.register("./sw.js?v=1150ios", { updateViaCache: "none" }).then(reg => {
+    navigator.serviceWorker.register("./sw.js?v=1095", { updateViaCache: "none" }).then(reg => {
       swReg = reg;
       reg.update().catch(() => {});
       if (reg.periodicSync && "Notification" in window && Notification.permission === "granted") {
@@ -11068,7 +10354,7 @@ function closeInstallModal() { document.getElementById("installModal").classList
       .then(r => r.ok ? r.json() : null)
       .then(j => {
         if (j && j.ok) {
-          if (vb === location.origin) window.__vercelApiOk = true;
+          window.__vercelApiOk = true;
           window.__gfWarmed = true;
           updateVercelUi();
         }
@@ -11106,61 +10392,6 @@ function closeInstallModal() { document.getElementById("installModal").classList
   setInterval(() => pingFirebaseAnalytics(false), 20000);
   setInterval(pollBroadcasts, 15000);
   setInterval(syncFirebaseAll, 15000);
-})();
-</script>
-<script>
-/* iPhone: ghumao = full screen. Server/stream ko bilkul nahi chhedta. */
-(function () {
-  if (!DEVICE.isIOS) return;
-  const V = () => document.getElementById("playerVideo");
-  const isOpen = () => document.getElementById("playerOverlay")?.classList.contains("open");
-  const isLand = () => window.matchMedia("(orientation: landscape)").matches;
-  let auto = false, timer = null;
-  const hideGate = () => document.getElementById("iosGate")?.remove();
-
-  function unmute() {
-    const v = V();
-    if (hpIsIframeMode || !v) return;
-    v.muted = false; v.volume = 1; hpSyncMuteUi(false);
-  }
-  // Apna <video> (direct link): Apple ka player ek tap mangta hai
-  function showGate() {
-    hideGate();
-    const g = document.createElement("button");
-    g.id = "iosGate";
-    g.textContent = "▶ Tap karo — iPhone Player";
-    g.style.cssText = "position:fixed;inset:0;z-index:2147483647;width:100%;border:0;background:rgba(0,0,0,.82);color:#fff;font-size:20px;font-weight:700";
-    g.onclick = e => {
-      e.stopPropagation(); hideGate(); unmute();
-      const v = V();
-      v.play().catch(() => {});
-      try { setIosNativeAvFsState(true); v.webkitEnterFullscreen(); }
-      catch { setIosNativeAvFsState(false); toast("Video load ho raha hai, ek pal baad ghumao"); }
-    };
-    document.body.appendChild(g);
-  }
-  function onRotate() {
-    clearTimeout(timer);
-    timer = setTimeout(() => {
-      const stage = document.getElementById("playerStage");
-      const v = V();
-      if (!stage) return;
-      if (isOpen() && isLand()) {
-        if (hpIsIframeMode) {
-          if (!stage.classList.contains("hp-real-fs-pass")) { enterRealServerRotatePass(); auto = true; }
-          const pill = document.getElementById("hpRealFsPill");
-          if (pill) pill.style.display = "none";
-        } else if (v && v.readyState >= 1 && !v.webkitDisplayingFullscreen) showGate();
-      } else {
-        hideGate();
-        if (auto) { auto = false; exitRealServerRotatePass(); }
-      }
-    }, 350);
-  }
-  window.addEventListener("orientationchange", onRotate);
-  window.addEventListener("resize", onRotate);
-  const original = hpUnifiedRotateFullscreen;
-  hpUnifiedRotateFullscreen = function () { unmute(); return original(); };
 })();
 </script>
 </body>
