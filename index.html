@@ -6111,25 +6111,47 @@ function startAdGatePreload(spec) {
   const key = `${mType}:${spec.item.tmdbId}:${sNum}:${eNum}`;
 
   // On iPhone/iPad (iOS): NEVER mount a muted iframe behind Ad Gate!
-  // Pre-discover ALL 12+ Direct HLS/MP4 sources in parallel (iPhone-IP VidRock/Flixtrz + deep_all + NetMirror OTT + MovieBox MP4)
-  // so "Watch Now ▶" and 1-Click Fullscreen launch Apple's ORIGINAL iOS AVPlayer UNMUTED with 0% ads!
+  // Pre-discover VidRock Direct iPhone-IP HLS (_directClient:true) + backend streams in parallel so "Watch Now ▶" opens UNMUTED in Apple's iOS Player at 0ms!
   if (DEVICE.isIOS) {
-    setAdPreloadBadge("loading", "⚡ Preparing Direct iOS Apple Player (0-Ad)...");
-    fetchAllDirectStreamsMerged(mType, spec.item.tmdbId, sNum, eNum, spec.item.title || "", spec.item.year || "")
-      .then(res => {
-        if (res && res.streams && res.streams.length) {
-          hpBgAnalyzed = {
-            tmdbKey: key,
-            dubLanguages: res.dubLanguages || [],
-            dubCatalog: res.dubCatalog || [],
-            streams: res.streams
-          };
-          setAdPreloadBadge("ready", "✅ iOS Apple Player Ready (Unmuted · 0-Ad)!");
-        } else {
-          setAdPreloadBadge("ready", "✅ HD Stream Ready (Unmuted)!");
-        }
-      })
-      .catch(() => setAdPreloadBadge("ready", "✅ HD Stream Ready!"));
+    setAdPreloadBadge("loading", "⚡ Preparing Direct iOS VidRock Apple Player...");
+    const vb = getVercelBase();
+    const clientJob = fetchClientDirectStreamsFallback(mType, spec.item.tmdbId, sNum, eNum).catch(() => []);
+    const backendJob = vb ? (async () => {
+      try {
+        const q = new URLSearchParams({
+          provider: "deep_all",
+          type: mType,
+          id: String(spec.item.tmdbId),
+          season: String(sNum),
+          episode: String(eNum),
+          title: spec.item.title || "",
+          year: spec.item.year || ""
+        });
+        const r = await fetch(`${vb}/api/direct-streams?${q.toString()}`, { cache: "no-store" });
+        return r.ok ? await r.json() : null;
+      } catch { return null; }
+    })() : Promise.resolve(null);
+
+    Promise.all([clientJob, backendJob]).then(([clientStreams, d]) => {
+      const beStreams = (d && Array.isArray(d.streams)) ? d.streams : [];
+      const merged = [];
+      const seen = new Set();
+      // Put iPhone-IP direct VidRock/Flixtrz streams FIRST (0 proxy 403, direct Apple AVPlayer unmuted!)
+      (Array.isArray(clientStreams) ? clientStreams : []).concat(beStreams).forEach(st => {
+        if (st && st.url && !seen.has(st.url)) { seen.add(st.url); merged.push(st); }
+      });
+      if (merged.length) {
+        hpBgAnalyzed = {
+          tmdbKey: key,
+          dubLanguages: (d && Array.isArray(d.dubLanguages)) ? d.dubLanguages : [],
+          dubCatalog: (d && Array.isArray(d.dubCatalog)) ? d.dubCatalog : [],
+          streams: merged
+        };
+        setAdPreloadBadge("ready", "✅ iOS VidRock Apple Player Ready (Unmuted)!");
+      } else {
+        setAdPreloadBadge("ready", "✅ HD Stream Ready (Unmuted)!");
+      }
+    }).catch(() => setAdPreloadBadge("ready", "✅ HD Stream Ready!"));
     return;
   }
 
@@ -8103,15 +8125,14 @@ function playDirectStreamChoice(srvName, idx) {
         curVid.playsInline = true;
         curVid.style.display = "none";
       }
-      const _st = document.getElementById("playerStage");
       if (rb.keptAlive && curIfr && curIfr.src && curIfr.src !== "about:blank") {
         curIfr.style.display = "block";
         setHpIframeMode(true, rb.srv || null);
         if (rb.srv) sendToEmbedServer(rb.srv.id, "play");
-        if (rb.wantFs && _st) rotateWithIframeFullyBlocked(_st);
+        if (rb.wantFs) enterRealServerRotatePass();
       } else {
         showIframeUrl(rb.url, rb.name || srvName, rb.srv || null);
-        if (rb.wantFs && _st) rotateWithIframeFullyBlocked(_st);
+        if (rb.wantFs) enterRealServerRotatePass();
       }
     } else if (s.isMkv) {
       showMkvFallbackCard(s, srvName);
@@ -8796,8 +8817,9 @@ function exitRealServerRotatePass(silent) {
 
 function enterIosNativeEmbedFullscreen(stage) {
   if (!stage) return;
-  // NEVER drop shield onto an unsandboxed ad-popping iframe — use 0-Ad 1-Click Shield-Locked Fullscreen!
-  rotateWithIframeFullyBlocked(stage);
+  // 100% HIDE HANNUTV custom player HUD & shield, expand clean fullscreen stage, and fire embed's native iOS AVPlayer fullscreen!
+  enterRealServerRotatePass();
+  sendRealServerFullscreenCmd(true);
 }
 
 function pickBestNativeRotateStream(list) {
@@ -8921,65 +8943,8 @@ async function fetchClientDirectStreamsFallback(mediaType, tmdbId, season, episo
   return out;
 }
 
-// DEEP 4-SOURCE PARALLEL DIRECT STREAM COLLECTOR (iPhone-IP VidRock/Flixtrz + deep_all + NetMirror Indian OTT + MovieBox Direct MP4)
-async function fetchAllDirectStreamsMerged(mediaType, tmdbId, season, episode, title, year) {
-  const vb = getVercelBase() || ((location.protocol === "https:" && !location.hostname.endsWith(".github.io")) ? location.origin : "");
-  const isTv = (mediaType === "tv");
-  const sNum = Math.max(1, Number(season) || 1);
-  const eNum = Math.max(1, Number(episode) || 1);
-
-  const fetchProv = async (provName) => {
-    if (!vb) return null;
-    try {
-      const q = new URLSearchParams({
-        provider: provName,
-        type: isTv ? "tv" : "movie",
-        id: String(tmdbId),
-        season: String(sNum),
-        episode: String(eNum),
-        title: title || "",
-        year: year || ""
-      });
-      const ctrl = new AbortController();
-      const tid = setTimeout(() => { try { ctrl.abort(); } catch {} }, 6500);
-      try {
-        const r = await fetch(`${vb}/api/direct-streams?${q.toString()}`, { cache: "no-store", signal: ctrl.signal });
-        return r.ok ? await r.json() : null;
-      } finally { clearTimeout(tid); }
-    } catch { return null; }
-  };
-
-  const [clientStreams, deepData, nmData, mbData] = await Promise.all([
-    fetchClientDirectStreamsFallback(isTv ? "tv" : "movie", tmdbId, sNum, eNum).catch(() => []),
-    fetchProv("deep_all"),
-    fetchProv("netmirror"),
-    fetchProv("moviebox")
-  ]);
-
-  const dubLanguages = (deepData && Array.isArray(deepData.dubLanguages)) ? deepData.dubLanguages : [];
-  const dubCatalog = (deepData && Array.isArray(deepData.dubCatalog)) ? deepData.dubCatalog : [];
-
-  // Order: 1) iPhone-IP direct VidRock/Flixtrz -> 2) deep_all -> 3) NetMirror (Prime/Netflix/Hotstar HLS) -> 4) MovieBox (Direct MP4!)
-  const rawList = []
-    .concat(Array.isArray(clientStreams) ? clientStreams : [])
-    .concat(deepData && Array.isArray(deepData.streams) ? deepData.streams : [])
-    .concat(nmData && Array.isArray(nmData.streams) ? nmData.streams : [])
-    .concat(mbData && Array.isArray(mbData.streams) ? mbData.streams : []);
-
-  const seen = new Set();
-  const streams = [];
-  rawList.forEach(s => {
-    if (s && s.url && !seen.has(s.url)) {
-      seen.add(s.url);
-      streams.push(s);
-    }
-  });
-  return { streams, dubLanguages, dubCatalog };
-}
-
-// BACKGROUND BOT PRE-WARMER ON #playerVideo:
-// While user watches portrait on ANY embed server, silently pre-buffers & decodes Frame 0 (muted + playsinline -> immediate pause)
-// so 1 SINGLE CLICK on Fullscreen launches Apple's ORIGINAL iOS AVPlayer at 0ms UNMUTED with 0% popup ads!
+// NATIVE <video> PRE-WARMER (NO JS fetch() CORS probe — Apple <video> plays direct iPhone-IP HLS without CORS!)
+// Silently pre-warms VidRock/Direct HLS metadata in #playerVideo so 1-tap Rotate opens Apple's original iOS AVPlayer at 0ms UNMUTED!
 function prestageVidRockRotateMirror() {
   if (!hpIsIframeMode || !currentPlay || currentPlay.mode !== "tmdb") return;
   const vid = document.getElementById("playerVideo");
@@ -9013,26 +8978,25 @@ function prestageVidRockRotateMirror() {
 
   function probeNext(pos) {
     if (myProbe !== hpPrestageProbeToken || !hpIsIframeMode || !currentPlay) return;
-    if (pos >= candidates.length || pos >= 10) return;
+    if (pos >= candidates.length || pos >= 6) return;
     const { s, i } = candidates[pos];
     const playUrl = buildDirectPlayableUrl(s);
     if (!playUrl) { probeNext(pos + 1); return; }
 
     let done = false;
     let tmr = null;
-    let metaReady = false;
     const cleanup = () => {
       if (tmr) { clearTimeout(tmr); tmr = null; }
       vid.onloadedmetadata = null;
       vid.onloadeddata = null;
       vid.oncanplay = null;
-      vid.onplaying = null;
       vid.onerror = null;
     };
     const onRealError = () => {
       if (done || myProbe !== hpPrestageProbeToken) return;
       done = true;
       cleanup();
+      // Only mark failed if genuine <video> error (and try proxy fallback first if it was directClient!)
       if (s.isHls && s._directClient && !s._triedProxyFallback) {
         s._triedProxyFallback = true;
         s._directClient = false;
@@ -9047,18 +9011,10 @@ function prestageVidRockRotateMirror() {
       if (done || myProbe !== hpPrestageProbeToken) return;
       done = true;
       cleanup();
-      try { vid.pause(); } catch {}
-      // If metadata loaded before timeout, keep it ready as valid warm candidate!
-      if (metaReady && vid.readyState >= 1) {
-        hpPrestagedRotateStream = s;
-        hpPrestagedRotateIdx = i;
-        hpRotateMirrorReady = true;
-        hpVerifiedStreamUrls[cKey] = s.url;
-        return;
-      }
+      // NEVER poison _failedDirectUrls on hidden-preload timeout (iPhone cellular may defer background video!)
       probeNext(pos + 1);
     };
-    const lockWarmReady = () => {
+    const markVerified = () => {
       if (done || myProbe !== hpPrestageProbeToken || !hpIsIframeMode) return;
       if (vid.readyState < 1) return;
       if (isFinite(vid.duration) && vid.duration > 0 && vid.duration < 30) {
@@ -9067,7 +9023,6 @@ function prestageVidRockRotateMirror() {
       }
       done = true;
       cleanup();
-      try { vid.pause(); } catch {}
       hpPrestagedRotateStream = s;
       hpPrestagedRotateIdx = i;
       hpRotateMirrorReady = true;
@@ -9079,27 +9034,18 @@ function prestageVidRockRotateMirror() {
       vid.setAttribute("webkit-playsinline", "");
       vid.playsInline = true;
       vid.dataset.hpPrestageUrl = playUrl;
-      vid.preload = "auto";
+      vid.preload = "metadata";
       vid.muted = true;
-      vid.volume = 0;
       vid.classList.add("hp-vid-prestage");
       vid.style.setProperty("width", "160px", "important");
       vid.style.setProperty("height", "90px", "important");
-      vid.onloadedmetadata = () => {
-        if (done || myProbe !== hpPrestageProbeToken || !hpIsIframeMode) return;
-        if (isFinite(vid.duration) && vid.duration > 0 && vid.duration < 30) { onRealError(); return; }
-        metaReady = true;
-        // Silently trigger Frame 0 decode so readyState reaches >= 2 on iPhone Safari cellular!
-        const p = vid.play();
-        if (p && typeof p.catch === "function") p.catch(() => lockWarmReady());
-      };
-      vid.onloadeddata = lockWarmReady;
-      vid.oncanplay = lockWarmReady;
-      vid.onplaying = lockWarmReady;
+      vid.onloadedmetadata = markVerified;
+      vid.onloadeddata = markVerified;
+      vid.oncanplay = markVerified;
       vid.onerror = onRealError;
       vid.src = playUrl;
       vid.load();
-      tmr = setTimeout(onSlowTimeout, 5000);
+      tmr = setTimeout(onSlowTimeout, 5500);
     } catch {
       onSlowTimeout();
     }
@@ -9362,20 +9308,14 @@ function pickLanguageLockedNativeStream(list, lockedLang) {
 
 function rotateWithIframeFullyBlocked(stage) {
   if (!stage) return;
-  // 100% ZERO-AD, 1-CLICK SHIELD-LOCKED FULLSCREEN (NEVER drops shield onto unsandboxed popup-ad iframe!)
-  exitRealServerRotatePass(true);
-  stage.classList.remove("hp-shield-off");
-  if (hpIsIframeMode) {
-    stage.classList.add("hp-shield-on");
-    sendRealServerFullscreenCmd(true);
-  }
+  // On iOS: NEVER show HANNUTV's custom rotated HUD! Always hand off cleanly to iOS Native Player!
   if (DEVICE.isIOS) {
-    document.body.classList.add("hp-fs-mode");
-    stage.classList.add("hp-shielded-fs-rot");
-    applyShieldedFsRotGeometry();
-    showHpHudTemp();
+    enterIosNativeEmbedFullscreen(stage);
     return;
   }
+  exitRealServerRotatePass(true);
+  stage.classList.remove("hp-shield-off");
+  if (hpIsIframeMode) stage.classList.add("hp-shield-on");
   hpRequestRealElementFs(stage).then(() => {
     hpLockRealLandscape();
   }).catch(() => {
@@ -9545,17 +9485,43 @@ async function runBackgroundDeepAnalyzer() {
       let dubLanguages = [];
       let dubCatalog = [];
 
-      const mergedRes = await fetchAllDirectStreamsMerged(
+      // Run Backend /api/direct-streams AND iPhone Residential IP direct extractors IN PARALLEL so IP-locked CDNs ALWAYS have a live stream!
+      const backendJob = (async () => {
+        if (!vb) return null;
+        try {
+          const q = new URLSearchParams({
+            provider: "deep_all",
+            type: currentPlay.mediaType === "tv" ? "tv" : "movie",
+            id: String(currentPlay.tmdbId),
+            season: String(currentPlay.season || 1),
+            episode: String(currentPlay.episode || 1),
+            title: currentPlay.title || "",
+            year: currentPlay.year || ""
+          });
+          const r = await fetch(`${vb}/api/direct-streams?${q.toString()}`, { cache: "no-store" });
+          return r.ok ? await r.json() : null;
+        } catch { return null; }
+      })();
+      const clientJob = fetchClientDirectStreamsFallback(
         currentPlay.mediaType === "tv" ? "tv" : "movie",
         currentPlay.tmdbId,
         currentPlay.season || 1,
-        currentPlay.episode || 1,
-        currentPlay.title || "",
-        currentPlay.year || ""
-      );
-      foundStreams = mergedRes.streams || [];
-      dubLanguages = mergedRes.dubLanguages || [];
-      dubCatalog = mergedRes.dubCatalog || [];
+        currentPlay.episode || 1
+      ).catch(() => []);
+
+      const [d, clientStreams] = await Promise.all([backendJob, clientJob]);
+      const beStreams = (d && Array.isArray(d.streams)) ? d.streams : [];
+      if (d) {
+        dubLanguages = Array.isArray(d.dubLanguages) ? d.dubLanguages : [];
+        dubCatalog = Array.isArray(d.dubCatalog) ? d.dubCatalog : [];
+      }
+      // Put iPhone-IP direct VidRock/Flixtrz streams FIRST so Apple's native iOS AVPlayer plays directly from user's IP (ZERO proxy 403!)
+      const ordered = (Array.isArray(clientStreams) ? clientStreams : []).concat(beStreams);
+      const seenUrls = new Set();
+      foundStreams = [];
+      ordered.forEach(x => {
+        if (x && x.url && !seenUrls.has(x.url)) { seenUrls.add(x.url); foundStreams.push(x); }
+      });
 
       if (!currentPlay || `${currentPlay.mediaType}:${currentPlay.tmdbId}:${currentPlay.season || 1}:${currentPlay.episode || 1}` !== key) return;
       hpBgAnalyzed = { tmdbKey: key, dubLanguages, dubCatalog, streams: foundStreams };
@@ -10558,17 +10524,15 @@ async function loadDirectApiServer(srv) {
 
   // 1. INSTANT 0ms SYNCHRONOUS LAUNCH if pre-discovered streams already exist (keeps iOS user-tap gesture alive -> 100% UNMUTED!)
   if (hpBgAnalyzed.tmdbKey === _vKey && Array.isArray(hpBgAnalyzed.streams) && hpBgAnalyzed.streams.length) {
-    let primaryList = [];
-    if (prov === "vidrock" || prov === "flixtrz" || prov === "netmirror" || prov === "moviebox") {
-      primaryList = hpBgAnalyzed.streams.filter(s => s && s.url && String(s.provider || "").toLowerCase() === prov);
+    let instantList = [];
+    if (prov === "vidrock" || prov === "flixtrz") {
+      instantList = hpBgAnalyzed.streams.filter(s => s && s.url && String(s.provider || "").toLowerCase() === prov);
+      if (!instantList.length && prov === "vidrock") {
+        instantList = hpBgAnalyzed.streams.filter(s => s && s.url && (s.isHls || s.isMp4));
+      }
     } else if (prov === "auto_fast") {
-      primaryList = hpBgAnalyzed.streams.filter(s => s && s.url);
+      instantList = hpBgAnalyzed.streams.filter(s => s && s.url);
     }
-    // Always append remaining playable HLS/MP4 streams from other providers as seamless failover tail (ZERO dead ends!)
-    const backupTail = hpBgAnalyzed.streams.filter(s => s && s.url && (s.isHls || s.isMp4) && !primaryList.some(p => p.url === s.url));
-    const instantList = (prov === "vidrock" || prov === "auto_fast")
-      ? primaryList.concat(backupTail)
-      : (primaryList.length ? primaryList.concat(backupTail) : []);
     if (instantList.length) {
       activeDirectStreams = instantList.slice();
       const _vUrl = hpVerifiedStreamUrls[_vKey];
