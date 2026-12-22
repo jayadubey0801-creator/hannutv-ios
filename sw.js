@@ -1,4 +1,4 @@
-const CACHE = 'hannutv-pwa-v11.5-ios';
+const CACHE = 'hannutv-pwa-v11.6-ios';
 const STATIC_ASSETS = ['./manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 const FIREBASE_DB = 'https://hannutv-54545-default-rtdb.firebaseio.com';
 const SEEN_CACHE = 'hannutv-seen-meta';
