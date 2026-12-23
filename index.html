@@ -14,16 +14,21 @@
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-<link rel="preconnect" href="https://vidstuck.cc" crossorigin />
-<link rel="preconnect" href="https://bingeapi.st" crossorigin />
-<link rel="preconnect" href="https://player.vidplus.to" crossorigin />
-<link rel="preconnect" href="https://www.vidking.net" crossorigin />
-<link rel="preconnect" href="https://embedmaster.link" crossorigin />
-<link rel="preconnect" href="https://vidbolt.pro" crossorigin />
+<link rel="dns-prefetch" href="//embed.vidrift.net" />
 <link rel="preconnect" href="https://embed.vidrift.net" crossorigin />
-<link rel="preconnect" href="https://vidfast.vc" crossorigin />
-<link rel="preconnect" href="https://vidcore.net" crossorigin />
+<link rel="dns-prefetch" href="//vidlink.pro" />
 <link rel="preconnect" href="https://vidlink.pro" crossorigin />
+<link rel="dns-prefetch" href="//vidcore.net" />
+<link rel="preconnect" href="https://vidcore.net" crossorigin />
+<link rel="dns-prefetch" href="//vidfast.vc" />
+<link rel="preconnect" href="https://vidfast.vc" crossorigin />
+<link rel="dns-prefetch" href="//vidbolt.pro" />
+<link rel="preconnect" href="https://vidbolt.pro" crossorigin />
+<link rel="dns-prefetch" href="//player.vidplus.to" />
+<link rel="preconnect" href="https://player.vidplus.to" crossorigin />
+<link rel="dns-prefetch" href="//bingeapi.st" />
+<link rel="preconnect" href="https://bingeapi.st" crossorigin />
+<link rel="dns-prefetch" href="//www.nontongo.win" />
 <link rel="preconnect" href="https://www.nontongo.win" crossorigin />
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js" defer></script>
 <style>
@@ -2379,7 +2384,7 @@
     <div class="brand-logo">
       <img src="./icon-192.png" alt="HANNUTV" class="brand-logo-img" />
     </div>
-    <div class="brand-text">HANNU<span>TV</span><b style="font-size:9px;font-weight:900;background:rgba(52,211,153,0.2);color:var(--green);border:1px solid rgba(52,211,153,0.45);padding:1px 5px;border-radius:5px;vertical-align:middle;margin-left:5px;">v10.0</b></div>
+    <div class="brand-text">HANNU<span>TV</span><b style="font-size:9px;font-weight:900;background:rgba(52,211,153,0.2);color:var(--green);border:1px solid rgba(52,211,153,0.45);padding:1px 5px;border-radius:5px;vertical-align:middle;margin-left:5px;">v10.1</b></div>
   </div>
   <div class="top-actions">
     <button class="install-pill" id="topInstallBtn" onclick="onSmartInstallClick()">
@@ -3314,7 +3319,7 @@
 
 <script>
 // ==================== CONSTANTS & LIVE CONFIG ====================
-const APP_VERSION = "10.0.0";
+const APP_VERSION = "10.1.0";
 const FIREBASE_DB = "https://hannutv-54545-default-rtdb.firebaseio.com";
 const TMDB_API = "https://api.themoviedb.org/3";
 const TMDB_IMG = "https://image.tmdb.org/t/p/";
@@ -3326,7 +3331,7 @@ const ADSTERRA_POPUNDER_SRC = "https://aarems.org/1/f04e66d7753c7e25067f885176bb
 const DEFAULT_CONFIG = {
   adsEnabled: true,
   bannersEnabled: true,
-  popunderEnabled: true,
+  popunderEnabled: false,
   iptvTabAds: false,
   vercelProxyUrl: "",
   adDurationSec: 5,
@@ -3467,8 +3472,8 @@ function buildVidBoltUrl(t, id, s, e, title, anilistId, malId, resumeSec, forceM
   return `${base}?${params.toString()}`;
 }
 
-// Clean VidFast.vc builder with autoPlay, theme, nextButton, autoNext & startAt resume
-function buildVidFastVcUrl(t, id, s, e, resumeSec) {
+// Clean VidFast.vc builder with autoPlay, theme, nextButton, autoNext, muted preload & startAt resume
+function buildVidFastVcUrl(t, id, s, e, resumeSec, forceMuted) {
   const base = t === "tv"
     ? `https://vidfast.vc/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}`
     : `https://vidfast.vc/movie/${id}`;
@@ -3479,6 +3484,7 @@ function buildVidFastVcUrl(t, id, s, e, resumeSec) {
     "poster=true",
     "chromecast=false"
   ];
+  if (forceMuted) params.push("muted=true");
   if (t === "tv") {
     params.push("nextButton=true", "autoNext=true");
   }
@@ -3488,9 +3494,9 @@ function buildVidFastVcUrl(t, id, s, e, resumeSec) {
   return `${base}?${params.join("&")}`;
 }
 
-// Clean Official VidRift Builder (minimal params to avoid cross-origin/logo/desktop stalls)
+// Official VidRift iOS + Mobile Embed Builder (mobileSheets=true, playsinline=1, autoplay=1, startAt, muted preload)
 const VIDRIFT_ORIGIN = "https://embed.vidrift.net";
-function buildVidRiftUrl(t, id, s, e, title, anilistId) {
+function buildVidRiftUrl(t, id, s, e, title, anilistId, resumeSec, forceMuted) {
   let base = "";
   if (anilistId || t === "anilist") {
     base = `${VIDRIFT_ORIGIN}/embed/anilist/${anilistId || id}/${Math.max(1, e || 1)}`;
@@ -3503,8 +3509,14 @@ function buildVidRiftUrl(t, id, s, e, title, anilistId) {
   params.set("download", "1");
   params.set("brand", "HANNUTV");
   params.set("brandColor", "#FF2D55");
+  params.set("autoplay", "1");
+  if (forceMuted) params.set("muted", "true");
+  if (resumeSec && resumeSec > 10) params.set("startAt", String(Math.floor(resumeSec)));
   const isMobile = (typeof DEVICE !== "undefined" && (DEVICE.isIOS || DEVICE.isAndroid));
-  if (isMobile) params.set("mobileSheets", "true");
+  if (isMobile) {
+    params.set("mobileSheets", "true");
+    params.set("playsinline", "1");
+  }
   return `${base}?${params.toString()}`;
 }
 
@@ -3530,28 +3542,32 @@ function buildEdgePrimaryUrl(t, id, s, e, srvKey) {
 
 // Deep Per-Server Capability & Internal Options Map (Auto-Analyzed in PWA!)
 const SERVER_PROFILES = {
+  vidrift:     { subServers: ["Orion", "Atlas", "Vega", "Nova"], dubs: ["Hindi", "English", "Multi-Audio", "Anime"], caps: ["iOS Native Sheets", "0-Ad Clean", "0% Sandbox", "Fast 1080p/4K"] },
+  vidlink:     { subServers: ["VidLink Fast", "Backup HD"], dubs: ["Hindi", "English", "Multi-Sub", "Anime"], caps: ["Fast Multi-Server", "0% Sandbox", "AI Shield"] },
   vidcore:     { subServers: ["VidCore Alpha", "VidCore Beta"], dubs: ["Hindi", "English", "Multi-Audio", "Anime"], caps: ["0-Ad Clean", "0% Sandbox", "Same-Day HD", "iOS + Android"] },
+  vidfast:     { subServers: ["Alpha", "Beta", "Gamma"], dubs: ["English", "Hindi", "Original"], caps: ["1080p Clean HD", "0% Sandbox", "Auto-Next Ep"] },
+  vidbolt:     { subServers: ["VidBolt Auto", "Hindi Dub Fast"], dubs: ["Hindi", "English", "Tamil", "Telugu", "Anime"], caps: ["Hindi Dub", "0% Sandbox", "AI Shield"] },
+  vidplus:     { subServers: ["VidPlus HD", "Multi-Sub"], dubs: ["Hindi", "English", "Multi-Sub"], caps: ["Fast Multi-Sub", "0% Sandbox", "AI Shield"] },
+  bingeapi:    { subServers: ["13x Auto Failover Servers"], dubs: ["Hindi", "English", "Tamil", "Telugu", "Anime"], caps: ["0-Ad Clean", "0% Sandbox", "Same-Day HD/4K"] },
   auto_direct: { subServers: ["Direct 0-Ad Proxy HLS"], dubs: ["Hindi", "English", "Multi-Audio"], caps: ["Jio+Airtel Bypass", "0% Ads", "0% Sandbox", "Native Apple Player"] },
   vidrock:     { subServers: ["VidRock Atlas", "Astra HLS", "Orion HLS"], dubs: ["Hindi", "English", "Original"], caps: ["Jio+Airtel Bypass", "0% Ads", "0% Sandbox", "1080p HLS"] },
-  bingeapi:    { subServers: ["13x Auto Failover Servers"], dubs: ["Hindi", "English", "Tamil", "Telugu", "Anime"], caps: ["0-Ad Clean", "0% Sandbox", "Same-Day HD/4K"] },
-  vidfast:     { subServers: ["Alpha", "Beta", "Gamma"], dubs: ["English", "Hindi", "Original"], caps: ["1080p Clean HD", "0% Sandbox", "Auto-Next Ep"] },
-  vidlink:     { subServers: ["VidLink Fast", "Backup HD"], dubs: ["Hindi", "English", "Multi-Sub", "Anime"], caps: ["Fast Multi-Server", "0% Sandbox", "AI Shield"] },
-  vidbolt:     { subServers: ["VidBolt Auto", "Hindi Dub Fast"], dubs: ["Hindi", "English", "Tamil", "Telugu", "Anime"], caps: ["Hindi Dub", "0% Sandbox", "AI Shield"] },
   nontongo:    { subServers: ["Hindi Server", "Dual Audio Server"], dubs: ["Hindi", "English", "Tamil", "Telugu"], caps: ["Hindi + Dual Audio", "0% Sandbox", "AI Shield"] }
 };
 
 const SERVERS = [
-  // ---- #1–#3 PRIORITY SERVERS: BINGEAPI -> VIDLINK -> VIDBOLT ----
-  { id: "bingeapi",    name: "BingeAPI",    tag: "#1 0-Ad · 13x Auto",    clean: true, zeroAd: true,  aiShield: false, isGf: false, directApi: false, sandbox: false, iosRank: 1, pcRank: 1, url: (t,id,s,e) => t==='tv' ? `https://bingeapi.st/embed/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}?color=FF2D55&autoplay=1` : `https://bingeapi.st/embed/movie/${id}?color=FF2D55&autoplay=1` },
-  { id: "vidlink",     name: "VidLink",     tag: "#2 Fast Multi-HD",      clean: true, zeroAd: false, aiShield: true,  isGf: false, directApi: false, sandbox: false, iosRank: 2, pcRank: 2, url: (t,id,s,e) => t==='tv' ? `https://vidlink.pro/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}?primaryColor=FF2D55&autoplay=true` : `https://vidlink.pro/movie/${id}?primaryColor=FF2D55&autoplay=true` },
-  { id: "vidbolt",     name: "VidBolt",     tag: "#3 Hindi Dub · Anime",  clean: true, zeroAd: false, aiShield: true,  isGf: false, directApi: false, sandbox: false, iosRank: 3, pcRank: 3, url: (t,id,s,e,title,anilistId,imdbId,resumeSec,malId,forceMuted) => buildVidBoltUrl(t, id, s, e, title, anilistId, malId, resumeSec, forceMuted) },
+  // ---- #1–#5 ULTRA-FAST PRIORITY SERVERS: VIDRIFT (iOS OFFICIAL) -> VIDLINK -> VIDCORE -> VIDFAST -> VIDBOLT ----
+  { id: "vidrift",     name: "VidRift",     tag: "#1 iOS Fast · 0-Ad",    clean: true, zeroAd: true,  aiShield: false, isGf: false, directApi: false, sandbox: false, iosRank: 1, pcRank: 1, url: (t,id,s,e,title,anilistId,imdbId,resumeSec,malId,forceMuted) => buildVidRiftUrl(t, id, s, e, title, anilistId, resumeSec, forceMuted) },
+  { id: "vidlink",     name: "VidLink",     tag: "#2 Fast Multi-HD",      clean: true, zeroAd: false, aiShield: true,  isGf: false, directApi: false, sandbox: false, iosRank: 2, pcRank: 2, url: (t,id,s,e,title,anilistId,imdbId,resumeSec,malId,forceMuted) => (t==='tv' ? `https://vidlink.pro/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}?primaryColor=FF2D55&autoplay=true` : `https://vidlink.pro/movie/${id}?primaryColor=FF2D55&autoplay=true`) + (forceMuted ? "&muted=true" : "") },
+  { id: "vidcore",     name: "VidCore",     tag: "#3 0-Ad · Hindi+HD",    clean: true, zeroAd: true,  aiShield: false, isGf: false, directApi: false, sandbox: false, iosRank: 3, pcRank: 3, url: (t,id,s,e,title,anilistId,imdbId,resumeSec,malId,forceMuted) => (t==='tv' ? `https://vidcore.net/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}?autoPlay=true&theme=FF2D55&nextButton=true&autoNext=true` : `https://vidcore.net/movie/${id}?autoPlay=true&theme=FF2D55`) + (forceMuted ? "&muted=true" : "") },
+  { id: "vidfast",     name: "VidFast",     tag: "#4 1080p Clean HD",     clean: true, zeroAd: false, aiShield: true,  isGf: false, directApi: false, sandbox: false, iosRank: 4, pcRank: 4, url: (t,id,s,e,title,anilistId,imdbId,resumeSec,malId,forceMuted) => buildVidFastVcUrl(t, id, s, e, resumeSec, forceMuted) },
+  { id: "vidbolt",     name: "VidBolt",     tag: "#5 Hindi Dub · Anime",  clean: true, zeroAd: false, aiShield: true,  isGf: false, directApi: false, sandbox: false, iosRank: 5, pcRank: 5, url: (t,id,s,e,title,anilistId,imdbId,resumeSec,malId,forceMuted) => buildVidBoltUrl(t, id, s, e, title, anilistId, malId, resumeSec, forceMuted) },
 
-  // ---- #4–#8 BACKUP SERVERS (STRICTLY ZERO SANDBOX ON ANDROID & iOS!) ----
-  { id: "vidcore",     name: "VidCore",     tag: "#4 0-Ad · Hindi+HD",    clean: true, zeroAd: true,  aiShield: false, isGf: false, directApi: false, sandbox: false, iosRank: 4, pcRank: 4, url: (t,id,s,e) => t==='tv' ? `https://vidcore.net/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}?autoPlay=true&theme=FF2D55&nextButton=true&autoNext=true` : `https://vidcore.net/movie/${id}?autoPlay=true&theme=FF2D55` },
-  { id: "auto_direct", name: "Direct 0-Ad", tag: "#5 Jio/Airtel · 0-Ad",  clean: true, zeroAd: true,  aiShield: false, isGf: false, directApi: true,  provider: "auto_fast", sandbox: false, iosRank: 5, pcRank: 5, url: () => "" },
-  { id: "vidrock",     name: "VidRock HLS", tag: "#6 Direct 1080p · 0-Ad",clean: true, zeroAd: true,  aiShield: false, isGf: false, directApi: true,  provider: "vidrock",   sandbox: false, iosRank: 6, pcRank: 6, url: () => "" },
-  { id: "vidfast",     name: "VidFast",     tag: "#7 1080p Clean HD",     clean: true, zeroAd: false, aiShield: true,  isGf: false, directApi: false, sandbox: false, iosRank: 7, pcRank: 7, url: (t,id,s,e,title,anilistId,imdbId,resumeSec) => buildVidFastVcUrl(t, id, s, e, resumeSec) },
-  { id: "nontongo",    name: "Nontongo",    tag: "#8 Hindi + Dual Audio", clean: true, zeroAd: false, aiShield: true,  isGf: false, directApi: false, sandbox: false, iosRank: 8, pcRank: 8, url: (t,id,s,e) => t==='tv' ? `https://www.nontongo.win/embed/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}` : `https://www.nontongo.win/embed/movie/${id}` }
+  // ---- #6–#10 BACKUP SERVERS (STRICTLY ZERO SANDBOX ON ANDROID & iOS!) ----
+  { id: "vidplus",     name: "VidPlus",     tag: "#6 Fast Multi-Sub",     clean: true, zeroAd: false, aiShield: true,  isGf: false, directApi: false, sandbox: false, iosRank: 6, pcRank: 6, url: (t,id,s,e,title,anilistId,imdbId,resumeSec,malId,forceMuted) => (t==='tv' ? `https://player.vidplus.to/embed/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}?autoplay=true&primarycolor=FF2D55` : `https://player.vidplus.to/embed/movie/${id}?autoplay=true&primarycolor=FF2D55`) + (forceMuted ? "&muted=true" : "") },
+  { id: "bingeapi",    name: "BingeAPI",    tag: "#7 0-Ad · 13x Backup",  clean: true, zeroAd: true,  aiShield: false, isGf: false, directApi: false, sandbox: false, iosRank: 7, pcRank: 7, url: (t,id,s,e,title,anilistId,imdbId,resumeSec,malId,forceMuted) => (t==='tv' ? `https://bingeapi.st/embed/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}?color=FF2D55&autoplay=1` : `https://bingeapi.st/embed/movie/${id}?color=FF2D55&autoplay=1`) + (forceMuted ? "&muted=1" : "") },
+  { id: "auto_direct", name: "Direct 0-Ad", tag: "#8 Jio/Airtel · 0-Ad",  clean: true, zeroAd: true,  aiShield: false, isGf: false, directApi: true,  provider: "auto_fast", sandbox: false, iosRank: 8, pcRank: 8, url: () => "" },
+  { id: "vidrock",     name: "VidRock HLS", tag: "#9 Direct 1080p · 0-Ad",clean: true, zeroAd: true,  aiShield: false, isGf: false, directApi: true,  provider: "vidrock",   sandbox: false, iosRank: 9, pcRank: 9, url: () => "" },
+  { id: "nontongo",    name: "Nontongo",    tag: "#10 Hindi + Dual Audio",clean: true, zeroAd: false, aiShield: true,  isGf: false, directApi: false, sandbox: false, iosRank: 10, pcRank: 10, url: (t,id,s,e) => t==='tv' ? `https://www.nontongo.win/embed/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}` : `https://www.nontongo.win/embed/movie/${id}` }
 ];
 
 const DEFAULT_IOS_CONTROL = {
@@ -3567,7 +3583,7 @@ const DEFAULT_IOS_CONTROL = {
   stopAllServers: false,
   serversPausedMsg: "Video servers are temporarily paused for an update. Please check back in a few minutes.",
   disabledServers: {},
-  defaultServer: "bingeapi",
+  defaultServer: "vidrift",
   sponsorStaySec: 10,
   adCooldownMin: 0,
   adGateMode: "sponsor",
@@ -3600,11 +3616,13 @@ function getActiveServers() {
 
 function getDefaultServerIndex() {
   const list = getActiveServers();
-  const rawDef = (iosControl && iosControl.defaultServer) || "bingeapi";
-  const idx = list.findIndex(s => s.id === rawDef);
+  const rawDef = (iosControl && iosControl.defaultServer) || "vidrift";
+  // Prefer ultra-fast VidRift over legacy slow bingeapi default
+  const effectiveDef = (!rawDef || rawDef === "bingeapi") ? "vidrift" : rawDef;
+  const idx = list.findIndex(s => s.id === effectiveDef);
   if (idx >= 0) return idx;
-  const fbIdx = list.findIndex(s => s.id === "bingeapi");
-  return fbIdx >= 0 ? fbIdx : 0;
+  const vrIdx = list.findIndex(s => s.id === "vidrift");
+  return vrIdx >= 0 ? vrIdx : 0;
 }
 
 const GENRES_MOVIE = [
@@ -4313,6 +4331,7 @@ function recreatePlayerIframe(useSandbox, srvObj) {
   ifr.setAttribute("mozallowfullscreen", "");
   ifr.setAttribute("playsinline", "");
   ifr.setAttribute("loading", "eager");
+  ifr.setAttribute("fetchpriority", "high");
   ifr.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
   // 100% ZERO-SANDBOX GUARANTEE: Never attach `sandbox` attribute to #playerIframe on Android or iOS!
   if (vid && vid.parentNode === stage) stage.insertBefore(ifr, vid);
@@ -6271,19 +6290,13 @@ function mountBanner(containerId) {
 
 let __htvPopunderLoaded = false;
 function mountAdsterraPopunder() {
-  if (__htvPopunderLoaded) return;
-  if (!liveConfig.adsEnabled || liveConfig.popunderEnabled === false) return;
-  if (window.__adBlockLocked) return;
-  if (document.getElementById("htvAdsterraPopunder")) { __htvPopunderLoaded = true; return; }
+  // Disabled global document popunder so clicking movie posters NEVER triggers a surprise ad tab!
+  // All Adsterra monetization runs cleanly inside the 15s Sponsor Gate (6 Anti-Adblock Smartlinks) + 320x50 Banners.
   try {
-    const sc = document.createElement("script");
-    sc.id = "htvAdsterraPopunder";
-    sc.setAttribute("data-cfasync", "false");
-    sc.async = true;
-    sc.src = ADSTERRA_POPUNDER_SRC;
-    (document.head || document.body).appendChild(sc);
-    __htvPopunderLoaded = true;
+    const oldSc = document.getElementById("htvAdsterraPopunder");
+    if (oldSc) oldSc.remove();
   } catch {}
+  __htvPopunderLoaded = false;
 }
 
 function mountAllAdBanners() {
@@ -6772,19 +6785,31 @@ function triggerPreloadAutoPause(curSec) {
   if (!hpPreloadActive || hpPreloadPausedAtOne) return;
   hpPreloadPausedAtOne = true;
   clearTimeout(hpPreloadTimer);
-  // Auto-pause movie right at ~1s so it waits pre-buffered & instant-ready!
-  if (hpIsIframeMode && hpActiveIframeSrv) {
-    if (hpActiveIframeSrv.id === "vidbolt") {
-      sendToVidBolt("pause");
-      vidboltState.paused = true;
-    } else if (hpActiveIframeSrv.id === "vidrift") {
-      sendToVidRift({ type: "vidrift:pause" });
-      if (vidriftState) vidriftState.paused = true;
+  // Auto-pause preloaded movie right at ~1s on BOTH iOS & Android so it waits pre-buffered & instant-ready!
+  const doPause = () => {
+    if (!hpPreloadActive) return;
+    if (hpIsIframeMode && hpActiveIframeSrv) {
+      const sid = hpActiveIframeSrv.id;
+      if (sid === "vidrift") {
+        sendToVidRift({ type: "vidrift:mute" });
+        sendToVidRift({ type: "vidrift:pause" });
+        if (vidriftState) vidriftState.paused = true;
+      } else if (sid === "vidbolt") {
+        sendToVidBolt("mute");
+        sendToVidBolt("pause");
+        vidboltState.paused = true;
+      } else {
+        sendToEmbedServer(sid, "mute");
+        sendToEmbedServer(sid, "pause");
+        vidboltState.paused = true;
+      }
+    } else {
+      const vid = document.getElementById("playerVideo");
+      if (vid && !vid.paused) try { vid.pause(); } catch {}
     }
-  } else {
-    const vid = document.getElementById("playerVideo");
-    if (vid && !vid.paused) try { vid.pause(); } catch {}
-  }
+  };
+  doPause();
+  setTimeout(doPause, 650);
   const secLbl = curSec && curSec >= 1 ? hpFmtTime(curSec) : "0:01";
   setAdPreloadBadge("ready", `✅ Movie Pre-Loaded & Paused at ${secLbl} — Instant 0s Play Ready!`);
 }
@@ -6803,11 +6828,14 @@ function startAdGatePreload(spec) {
   const eNum = spec.episode || 1;
   const key = `${mType}:${spec.item.tmdbId}:${sNum}:${eNum}`;
 
-  // On iPhone/iPad (iOS): NEVER mount a muted iframe behind Ad Gate!
-  // Pre-discover ALL 12+ Direct HLS/MP4 sources in parallel (iPhone-IP VidRock/Flixtrz + deep_all + NetMirror OTT + MovieBox MP4)
-  // so "Watch Now ▶" and 1-Click Fullscreen launch Apple's ORIGINAL iOS AVPlayer UNMUTED with 0% ads!
-  if (DEVICE.isIOS) {
-    setAdPreloadBadge("loading", "⚡ Preparing Direct iOS Apple Player (0-Ad)...");
+  // Mount & pre-buffer movie silently behind #adGate on BOTH iOS & Android/Web so it pauses ready at ~0:01!
+  hpPreloadActive = true;
+  hpPreloadKey = key;
+  setAdPreloadBadge("loading", "⚡ Preloading Movie in Background (Auto-Pauses Ready)...");
+  openTmdbPlayer(spec.item, sNum, eNum, { silentPreload: true });
+
+  // Also warm up direct HLS streams in parallel without blocking the iframe preload
+  if (typeof fetchAllDirectStreamsMerged === "function") {
     fetchAllDirectStreamsMerged(mType, spec.item.tmdbId, sNum, eNum, spec.item.title || "", spec.item.year || "")
       .then(res => {
         if (res && res.streams && res.streams.length) {
@@ -6817,20 +6845,9 @@ function startAdGatePreload(spec) {
             dubCatalog: res.dubCatalog || [],
             streams: res.streams
           };
-          setAdPreloadBadge("ready", "✅ iOS Apple Player Ready (Unmuted · 0-Ad)!");
-        } else {
-          setAdPreloadBadge("ready", "✅ HD Stream Ready (Unmuted)!");
         }
-      })
-      .catch(() => setAdPreloadBadge("ready", "✅ HD Stream Ready!"));
-    return;
+      }).catch(() => {});
   }
-
-  hpPreloadActive = true;
-  hpPreloadKey = key;
-  setAdPreloadBadge("loading", "⚡ Preloading Movie in Background (1000x Fast Start)...");
-  // Mount & pre-buffer movie silently behind #adGate (z-index 120 behind #adGate z-index 450)!
-  openTmdbPlayer(spec.item, sNum, eNum, { silentPreload: true });
 }
 
 function resumePreloadedMovieNow() {
@@ -6838,35 +6855,42 @@ function resumePreloadedMovieNow() {
   hpPreloadPausedAtOne = false;
   clearTimeout(hpPreloadTimer);
   setAdPreloadBadge(null);
-  // Real user click gesture from "Watch Now ▶" -> Unmute & Resume immediately from 0:01!
+  // Real user tap on "Watch Now ▶" -> Unmute & Resume immediately with 0-second loading wait!
   hpSetMuted(false, true);
-  if (hpIsIframeMode && hpActiveIframeSrv) {
-    if (hpActiveIframeSrv.id === "vidbolt") {
-      sendToVidBolt("unmute");
-      sendToVidBolt("setMuted", { muted: false });
-      sendToVidBolt("volume", { volume: 1, value: 1 });
-      sendToVidBolt("play");
-      vidboltState.paused = false;
-      setTimeout(() => { sendToVidBolt("unmute"); sendToVidBolt("play"); }, 350);
-    } else if (hpActiveIframeSrv.id === "vidrift") {
-      sendToVidRift({ type: "vidrift:unmute" });
-      sendToVidRift({ type: "vidrift:volume", volume: 1 });
-      sendToVidRift({ type: "vidrift:play" });
-      if (vidriftState) vidriftState.paused = false;
-      setTimeout(() => { sendToVidRift({ type: "vidrift:unmute" }); sendToVidRift({ type: "vidrift:play" }); }, 350);
+  const doResume = () => {
+    if (hpIsIframeMode && hpActiveIframeSrv) {
+      const sid = hpActiveIframeSrv.id;
+      if (sid === "vidrift") {
+        sendToVidRift({ type: "vidrift:unmute" });
+        sendToVidRift({ type: "vidrift:volume", volume: 1 });
+        sendToVidRift({ type: "vidrift:play" });
+        if (vidriftState) vidriftState.paused = false;
+      } else if (sid === "vidbolt") {
+        sendToVidBolt("unmute");
+        sendToVidBolt("setMuted", { muted: false });
+        sendToVidBolt("volume", { volume: 1, value: 1 });
+        sendToVidBolt("play");
+        vidboltState.paused = false;
+      } else {
+        sendToEmbedServer(sid, "unmute");
+        sendToEmbedServer(sid, "play");
+        vidboltState.paused = false;
+      }
+    } else {
+      const vid = document.getElementById("playerVideo");
+      if (vid) {
+        vid.muted = false;
+        vid.volume = 1;
+        vid.play().catch(() => {});
+      }
     }
-  } else {
-    const vid = document.getElementById("playerVideo");
-    if (vid) {
-      vid.muted = false;
-      vid.volume = 1;
-      vid.play().catch(() => {});
-    }
-  }
+  };
+  doResume();
+  setTimeout(doResume, 350);
   const pb = document.getElementById("hpPlayBtn");
   if (pb) pb.innerHTML = "&#10074;&#10074;";
   showHpHudTemp();
-  toast("⚡ Instant Resume — Zero Loading Wait!");
+  toast("⚡ Instant Resume — Preloaded & Unmuted!");
 }
 
 function runWithAdGate(itemAdsOn, label, onDone, preloadSpec) {
@@ -8445,7 +8469,7 @@ window.addEventListener("message", ev => {
       if (typeof payload.muted === "boolean") hpSyncMuteUi(payload.muted);
       const cur = Number(payload.currentTime) || 0;
       const dur = Number(payload.duration) || 0;
-      if (hpPreloadActive && !hpPreloadPausedAtOne && cur >= 0.8) triggerPreloadAutoPause(cur);
+      if (hpPreloadActive && !hpPreloadPausedAtOne && cur >= 0.5) triggerPreloadAutoPause(cur);
       if (cur > 0 && dur > 0) { updateHpIframeTimeline(cur, dur, Boolean(payload.paused)); persistLiveProgress(cur, dur, (cur / dur) * 100, payload.season, payload.episode); }
       return;
     }
@@ -8453,7 +8477,7 @@ window.addEventListener("message", ev => {
       markServerAlive();
       const cur = Number(payload.currentTime) || 0;
       const dur = Number(payload.duration) || 0;
-      if (hpPreloadActive && !hpPreloadPausedAtOne && cur >= 0.8) triggerPreloadAutoPause(cur);
+      if (hpPreloadActive && !hpPreloadPausedAtOne && cur >= 0.5) triggerPreloadAutoPause(cur);
       if (cur > 0 && dur > 0) { updateHpIframeTimeline(cur, dur, Boolean(payload.paused)); persistLiveProgress(cur, dur, (cur / dur) * 100, payload.season, payload.episode); }
       return;
     }
@@ -8495,6 +8519,7 @@ window.addEventListener("message", ev => {
     const cur = Number(d.currentTime || d.watched) || 0;
     const dur = Number(d.duration) || 0;
     const isP = d.event === "pause" ? true : (d.event === "play" || d.event === "timeupdate" ? false : undefined);
+    if (hpPreloadActive && !hpPreloadPausedAtOne && cur >= 0.5) triggerPreloadAutoPause(cur);
     if (cur > 0 || dur > 0 || typeof isP === "boolean") {
       updateHpIframeTimeline(cur, dur, isP);
       if (cur > 0 && dur > 0) persistLiveProgress(cur, dur, (cur / dur) * 100, d.season, d.episode);
@@ -8582,7 +8607,7 @@ function armBlackScreenWatchdog(srvObj) {
   hpServerResponded = false;
   if (!srvObj) return;
 
-  // Clean non-intrusive backup rescue ONLY if VidBolt stays completely dead/black after 8.5s
+  // Smart fast failover if VidBolt stays completely dead after 6.5s -> switch cleanly to VidRift (never slow BingeAPI!)
   if (srvObj.id === "vidbolt") {
     hpBlackWatchdog = setTimeout(() => {
       if (hpServerResponded || !hpIsIframeMode || !currentPlay || currentPlay.mode !== "tmdb") return;
@@ -8591,13 +8616,13 @@ function armBlackScreenWatchdog(srvObj) {
       if (!cur || cur.id !== "vidbolt") return;
       if (autoFailoverCount < 1 && list.length > 1) {
         autoFailoverCount++;
-        const baIdx = list.findIndex(x => x.id === "bingeapi");
-        currentPlay.serverIdx = baIdx >= 0 ? baIdx : ((currentPlay.serverIdx + 1) % list.length);
+        const vrIdx = list.findIndex(x => x.id === "vidrift");
+        currentPlay.serverIdx = vrIdx >= 0 ? vrIdx : ((currentPlay.serverIdx + 1) % list.length);
         renderServerPills();
         loadSelectedServer();
-        if (!hpPreloadActive) toast(`VidBolt unavailable — switched to ${list[currentPlay.serverIdx].name}`);
+        if (!hpPreloadActive) toast(`VidBolt slow — switched to ${list[currentPlay.serverIdx].name}`);
       }
-    }, 8500);
+    }, 6500);
   }
 }
 
@@ -8613,7 +8638,7 @@ function showIframeUrl(url, srvName, srvObj) {
   setHpIframeMode(true, srvObj || { id: "embed", name: srvName });
   renderAiZoneShields(srvObj || null);
   hpSyncMuteUi(Boolean(hpPreloadActive));
-  document.getElementById("playerLoaderTxt").textContent = `Connecting to ${srvName}...`;
+  document.getElementById("playerLoaderTxt").textContent = `Fast-Loading ${srvName}...`;
   ldr.classList.add("show");
   hpHandoffRollback = null;
   if (currentPlay) currentPlay._vidplusBackupTried = false;
@@ -8634,14 +8659,17 @@ function showIframeUrl(url, srvName, srvObj) {
       if (hpPreloadActive) {
         sendToVidRift({ type: "vidrift:mute" });
         sendToVidRift({ type: "vidrift:play" });
+        clearTimeout(hpPreloadTimer);
+        hpPreloadTimer = setTimeout(() => triggerPreloadAutoPause(1), 2400);
       }
-    }
-    if (srvObj && srvObj.id === "vidbolt") {
+    } else if (srvObj && srvObj.id === "vidbolt") {
       setTimeout(() => {
         if (hpPreloadActive) {
           sendToVidBolt("mute");
           sendToVidBolt("setMuted", { muted: true });
           sendToVidBolt("play");
+          clearTimeout(hpPreloadTimer);
+          hpPreloadTimer = setTimeout(() => triggerPreloadAutoPause(1), 2200);
         } else {
           sendToVidBolt("play");
           if (!DEVICE.isIOS) {
@@ -8649,10 +8677,18 @@ function showIframeUrl(url, srvName, srvObj) {
             sendToVidBolt("setMuted", { muted: false });
           }
         }
-      }, 450);
+      }, 300);
+    } else if (hpPreloadActive && srvObj) {
+      // Universal preload auto-pause for VidLink / VidCore / VidFast / VidPlus / BingeAPI!
+      setTimeout(() => {
+        sendToEmbedServer(srvObj.id, "mute");
+        sendToEmbedServer(srvObj.id, "play");
+      }, 350);
+      clearTimeout(hpPreloadTimer);
+      hpPreloadTimer = setTimeout(() => triggerPreloadAutoPause(1), 2600);
     }
   };
-  setTimeout(() => ldr.classList.remove("show"), 1300);
+  setTimeout(() => ldr.classList.remove("show"), 700);
   ifr.src = url;
 }
 
@@ -11989,7 +12025,7 @@ function closeInstallModal() { document.getElementById("installModal").classList
   }
   // Register Zero-HTML-Cache Service Worker + Periodic Background Sync for Lock-Screen Notifications
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-    navigator.serviceWorker.register("./sw.js?v=1200ios", { updateViaCache: "none" }).then(reg => {
+    navigator.serviceWorker.register("./sw.js?v=1210ios", { updateViaCache: "none" }).then(reg => {
       swReg = reg;
       reg.update().catch(() => {});
       if (reg.periodicSync && "Notification" in window && Notification.permission === "granted") {
