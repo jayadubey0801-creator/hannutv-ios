@@ -1583,15 +1583,15 @@
   /* 10-Second Tap to Open Sponsorship Card */
   .sponsor-gate-card {
     width: 100%;
-    border-radius: 18px;
-    background: linear-gradient(155deg, rgba(32,22,46,0.96), rgba(16,12,24,0.98));
-    border: 1.5px solid rgba(255, 45, 85, 0.5);
-    padding: 15px 14px;
+    border-radius: 22px;
+    background: linear-gradient(155deg, rgba(40,22,52,0.98), rgba(16,11,26,0.99));
+    border: 2px solid rgba(255, 45, 85, 0.82);
+    padding: 20px 16px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 10px;
-    box-shadow: 0 14px 40px rgba(0,0,0,0.65);
+    gap: 12px;
+    box-shadow: 0 0 34px rgba(255, 45, 85, 0.28), 0 16px 44px rgba(0,0,0,0.72);
   }
   .sponsor-warn-box {
     display: none;
@@ -1623,24 +1623,37 @@
   .sponsor-timer-fill.done {
     background: linear-gradient(90deg, #10B981, #34D399);
   }
+  @keyframes htvSponsorPulse {
+    0%, 100% { box-shadow: 0 10px 28px rgba(255,45,85,0.52), 0 0 0 0 rgba(255,45,85,0.45); transform: scale(1); }
+    50% { box-shadow: 0 12px 34px rgba(255,94,58,0.68), 0 0 0 7px rgba(255,45,85,0); transform: scale(1.015); }
+  }
   .sponsor-tap-btn {
     width: 100%;
-    height: 48px;
-    border-radius: 14px;
+    min-height: 70px;
+    height: auto;
+    padding: 14px 18px;
+    border-radius: 16px;
     background: linear-gradient(90deg, var(--accent), var(--accent2));
     color: #fff;
-    font-size: 14.5px;
+    font-size: 16.5px;
     font-weight: 900;
+    line-height: 1.25;
+    text-align: center;
     text-decoration: none;
     display: inline-flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    box-shadow: 0 8px 24px rgba(255,45,85,0.46);
+    gap: 4px;
+    box-shadow: 0 10px 28px rgba(255,45,85,0.52);
+    animation: htvSponsorPulse 2s ease-in-out infinite;
   }
+  .sponsor-tap-btn .sp-btn-main { font-size: 17px; font-weight: 900; letter-spacing: 0.2px; }
+  .sponsor-tap-btn .sp-btn-sub { font-size: 12px; font-weight: 800; opacity: 0.94; }
   .sponsor-tap-btn.verified {
     background: linear-gradient(90deg, #16A34A, #10B981);
-    box-shadow: 0 8px 24px rgba(16,185,129,0.46);
+    box-shadow: 0 10px 28px rgba(16,185,129,0.52);
+    animation: none;
   }
   .sponsor-tap-btn:active { transform: scale(0.97); }
   .ad-fs-rich {
@@ -3044,9 +3057,9 @@
 
         <!-- STRICT 10-SECOND CLICK TO CHECK SPONSOR CARD (OPENS DIRECTLY IN NEW TAB, ZERO AUTO-SKIP!) -->
         <div class="sponsor-gate-card" id="adFsBlockedBox">
-          <div style="font-size:15px;font-weight:900;color:#fff;">Click to Check Sponsor</div>
-          <div style="font-size:12px;color:rgba(248,247,252,0.86);line-height:1.45;" id="sponsorStayMsg">
-            Click the button below to open the sponsor in a new tab and watch for <b>only 10 seconds</b>. Returning early will reset the timer.
+          <div style="font-size:18.5px;font-weight:900;color:#fff;letter-spacing:-0.1px;">Check Sponsor Before Watching Movie</div>
+          <div style="font-size:13.2px;color:rgba(248,247,252,0.9);line-height:1.48;" id="sponsorStayMsg">
+            Tap the big button below to <b>check our sponsor for only 10 seconds</b> before watching your movie. Returning early will reset the timer.
           </div>
 
           <!-- Red Warning shown when user comes back BEFORE 10 seconds! -->
@@ -3055,10 +3068,11 @@
           <div class="sponsor-timer-track">
             <div class="sponsor-timer-fill" id="sponsorTimerFill"></div>
           </div>
-          <div style="font-size:11px;font-weight:800;color:var(--amber);" id="sponsorStayStat">Watch Sponsor: Only 10 seconds required</div>
+          <div style="font-size:12px;font-weight:800;color:var(--amber);" id="sponsorStayStat">Before Watching Movie: Only 10 seconds Sponsor Check</div>
 
-          <a class="sponsor-tap-btn" id="adUnlockSmartlinkBtn" href="https://asiafilm.org/4/cd38115c48f65acb2f111de1cdc402e5" target="_blank" rel="noopener noreferrer" onclick="onTapOpenSponsorship(event)">
-            Click to Check Sponsor &middot; Watch Only 10s &#8599;
+          <a class="sponsor-tap-btn" id="adUnlockSmartlinkBtn" href="https://asiafilm.org/4/cd38115c48f65acb2f111de1cdc402e5" target="_blank" rel="noopener" onclick="onTapOpenSponsorship(event)">
+            <span class="sp-btn-main">&#9654; Click to Watch Movie</span>
+            <span class="sp-btn-sub">Before Watching, Check Sponsor (10s) &#8599;</span>
           </a>
         </div>
       </div>
@@ -3152,7 +3166,7 @@
       </div>
       <div class="step-item">
         <div class="step-num">1</div>
-        <div class="step-txt" id="instStep1Txt">Safari ke bottom bar me beech wale <b>Share (&#8593;)</b> icon par tap karo.</div>
+        <div class="step-txt" id="instStep1Txt">Safari ke bottom bar me right side <b>&#8226;&#8226;&#8226;</b> (ya <b>Share &#8593;</b>) par tap karo, phir <b>Share</b> chuno.</div>
       </div>
       <div class="step-item">
         <div class="step-num">2</div>
@@ -3317,6 +3331,8 @@ const DEFAULT_CONFIG = {
   smartlink1: "https://asiafilm.org/4/cd38115c48f65acb2f111de1cdc402e5",
   smartlink2: "https://asiafilm.org/4/4d454525b12b624de4c11ab30df727f9",
   smartlink3: "",
+  smartlink4: "",
+  smartlink5: "",
   adRotateMode: "round",
   bannedUids: {},
   telegramUrl: "https://t.me/HANNUTV",
@@ -3885,10 +3901,14 @@ function isOwnAdsterraUrl(u) {
   const s = String(u).toLowerCase();
   if (s.includes("asiafilm.org") || s.includes("highrevenueformat.com") || s.includes("highperformanceformat.com") || s.includes("bancadeltempoidea.org") || s.includes("/api/adframe")) return true;
   try {
-    const h1 = liveConfig.smartlink1 ? new URL(liveConfig.smartlink1).hostname.toLowerCase() : "";
-    const h2 = liveConfig.smartlink2 ? new URL(liveConfig.smartlink2).hostname.toLowerCase() : "";
-    if (h1 && s.includes(h1)) return true;
-    if (h2 && s.includes(h2)) return true;
+    const allSl = [liveConfig.smartlink1, liveConfig.smartlink2, liveConfig.smartlink3, liveConfig.smartlink4, liveConfig.smartlink5];
+    for (let i = 0; i < allSl.length; i++) {
+      const uSl = allSl[i];
+      if (uSl && /^https?:\/\//i.test(uSl)) {
+        const h = new URL(uSl).hostname.toLowerCase();
+        if (h && s.includes(h)) return true;
+      }
+    }
   } catch {}
   return false;
 }
@@ -3914,7 +3934,7 @@ function setAdShieldPhase(phase) {
 function copyAdsterraWhitelist() {
   const hosts = ["asiafilm.org", "highrevenueformat.com", "highperformanceformat.com", "bancadeltempoidea.org"];
   try {
-    [liveConfig.smartlink1, liveConfig.smartlink2].forEach(u => {
+    [liveConfig.smartlink1, liveConfig.smartlink2, liveConfig.smartlink3, liveConfig.smartlink4, liveConfig.smartlink5].forEach(u => {
       if (u && u.startsWith("http")) {
         const h = new URL(u).hostname.toLowerCase();
         if (h && !hosts.includes(h)) hosts.unshift(h);
@@ -4477,7 +4497,10 @@ function __isSameCfAccount(baseA, baseB) {
   return a === b;
 }
 
-// ==================== SEQUENTIAL MULTI-PROXY AUTO-SWITCH ENGINE (UNLIMITED ADMIN DOMAINS, ZERO NEW TABS!) ====================
+// ==================== PROTECTED MULTI-PROXY AUTO-SWITCH ENGINE (v10.5) ====================
+// Authoritative domain list lives in /config/proxyRegistry.json (ADMIN-WRITE ONLY, clients READ-ONLY!).
+// Runtime status/counters/logs live in /config/proxyState.json (PATCH/POST/atomic increment ONLY — NEVER full PUT!).
+// This guarantees NO old or stale user browser can EVER wipe out api5, api6, or any newly added domain!
 const DEFAULT_PROXY_SLOTS = [
   { id: "api1", label: "Account #1 (api1)", url: "https://api1.hannutv.cc.cd", enabled: true, quotaFull: false, quotaLimit: 100000, usedCount: 0 },
   { id: "api2", label: "Account #2 (api2)", url: "https://api2.hannutv.cc.cd", enabled: true, quotaFull: false, quotaLimit: 100000, usedCount: 0 },
@@ -4485,24 +4508,28 @@ const DEFAULT_PROXY_SLOTS = [
   { id: "api4", label: "Account #4 (api4)", url: "https://api4.hannutv.cc.cd", enabled: true, quotaFull: false, quotaLimit: 100000, usedCount: 0 }
 ];
 
+let __serverUtcDateCache = "";
+
 function __utcTodayStr() {
-  return new Date().toISOString().slice(0, 10); // Resets automatically at 00:00 UTC = 05:30 AM IST!
+  return __serverUtcDateCache || new Date().toISOString().slice(0, 10);
 }
 
-let htvProxyPool = {
-  activeIndex: 0,
-  autoSwitch: true,
-  resetDate: __utcTodayStr(),
-  slots: DEFAULT_PROXY_SLOTS.map(s => Object.assign({}, s)),
-  lastSwitchAt: 0,
-  lastSwitchReason: "",
-  switchLog: []
-};
-
-const __proxyErrStreak = new Map();
+function __updateServerUtcDateFromRes(res) {
+  try {
+    const hdr = res && res.headers && res.headers.get && res.headers.get("Date");
+    if (hdr) {
+      const dt = new Date(hdr);
+      if (!isNaN(dt.getTime())) __serverUtcDateCache = dt.toISOString().slice(0, 10);
+    }
+  } catch {}
+}
 
 function __normalizeProxyUrl(u) {
   return String(u || "").trim().replace(/\/+$/, "");
+}
+
+function __proxyKey(u) {
+  return __normalizeProxyUrl(u).toLowerCase().replace(/^https?:\/\//, "").replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
 }
 
 function __isBlockedHost(cleanUrl) {
@@ -4512,29 +4539,29 @@ function __isBlockedHost(cleanUrl) {
   return false;
 }
 
-function __applyDailyUtcResetIfNeeded(poolObj) {
-  if (!poolObj || !Array.isArray(poolObj.slots)) return false;
-  const today = __utcTodayStr();
-  let changed = false;
-  if (poolObj.resetDate && poolObj.resetDate !== today) {
-    poolObj.resetDate = today;
-    poolObj.activeIndex = 0;
-    poolObj.slots = poolObj.slots.map(s => Object.assign({}, s, {
-      quotaFull: false,
-      usedCount: 0,
-      usedDate: today,
-      lastError: ""
-    }));
-    changed = true;
-  } else if (!poolObj.resetDate) {
-    poolObj.resetDate = today;
-  }
-  return changed;
+function __normalizeSwitchLog(raw) {
+  if (!raw) return [];
+  const arr = Array.isArray(raw) ? raw.filter(Boolean) : (typeof raw === "object" ? Object.values(raw).filter(Boolean) : []);
+  return arr.sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0)).slice(0, 25);
 }
+
+let htvProxyPool = {
+  activeIndex: 0,
+  activeUrl: DEFAULT_PROXY_SLOTS[0].url,
+  autoSwitch: true,
+  resetDate: __utcTodayStr(),
+  slots: DEFAULT_PROXY_SLOTS.map(s => Object.assign({}, s)),
+  lastSwitchAt: 0,
+  lastSwitchReason: "",
+  switchLog: []
+};
+
+const __proxyErrStreak = new Map();
+const __proxyHitBatch = new Map(); // safeKey -> unsynced local hit delta
 
 function __loadLocalProxyPool() {
   try {
-    const raw = localStorage.getItem("htv_proxy_pool_v2");
+    const raw = localStorage.getItem("htv_proxy_pool_v3");
     if (raw) {
       const p = JSON.parse(raw);
       if (p && Array.isArray(p.slots) && p.slots.length) {
@@ -4548,7 +4575,6 @@ function __loadLocalProxyPool() {
             usedCount: 0
           }, s))
         });
-        __applyDailyUtcResetIfNeeded(htvProxyPool);
       }
     }
   } catch {}
@@ -4556,15 +4582,80 @@ function __loadLocalProxyPool() {
 __loadLocalProxyPool();
 
 function __saveLocalProxyPool() {
-  try { localStorage.setItem("htv_proxy_pool_v2", JSON.stringify(htvProxyPool)); } catch {}
+  try { localStorage.setItem("htv_proxy_pool_v3", JSON.stringify(htvProxyPool)); } catch {}
+}
+
+function __mergeRegistryAndState(reg, st, legacyPool) {
+  const baseObj = (reg && Array.isArray(reg.slots) && reg.slots.length) ? reg : (legacyPool && Array.isArray(legacyPool.slots) && legacyPool.slots.length ? legacyPool : null);
+  if (!baseObj) return null;
+
+  const autoSwitch = (reg && typeof reg.autoSwitch === "boolean")
+    ? reg.autoSwitch
+    : ((legacyPool && typeof legacyPool.autoSwitch === "boolean") ? legacyPool.autoSwitch : true);
+  const resetDate = (st && st.resetDate) || (reg && reg.resetDate) || (legacyPool && legacyPool.resetDate) || __utcTodayStr();
+  const stateSlotsMap = (st && st.slots && typeof st.slots === "object") ? st.slots : {};
+  const today = __utcTodayStr();
+  const stateIsStaleDay = Boolean(st && st.resetDate && __serverUtcDateCache && st.resetDate !== today);
+
+  const mergedSlots = baseObj.slots.filter(Boolean).map((s, i) => {
+    const cleanUrl = __normalizeProxyUrl(s.url);
+    const key = __proxyKey(cleanUrl);
+    const rt = stateSlotsMap[key] || {};
+    const useRt = !stateIsStaleDay && (rt && typeof rt === "object");
+    const quotaFull = useRt && typeof rt.quotaFull === "boolean"
+      ? rt.quotaFull
+      : (!stateIsStaleDay && !reg ? Boolean(s.quotaFull) : false);
+    const usedDate = (useRt && rt.usedDate) || s.usedDate || today;
+    const usedCount = (usedDate === today || !__serverUtcDateCache)
+      ? Math.max(0, Number(useRt && rt.usedCount != null ? rt.usedCount : s.usedCount) || 0)
+      : 0;
+    return {
+      id: s.id || ("api" + (i + 1)),
+      label: s.label || ("Account #" + (i + 1)),
+      url: cleanUrl,
+      enabled: s.enabled !== false,
+      quotaLimit: Math.max(1000, Number(s.quotaLimit) || 100000),
+      quotaFull,
+      usedCount,
+      usedDate,
+      lastFailAt: (useRt && rt.lastFailAt) || s.lastFailAt || 0,
+      lastError: (useRt && rt.lastError) || s.lastError || ""
+    };
+  });
+
+  // Resolve activeIndex by activeUrl first (immune to index shifts when slots are added/removed!)
+  let activeIdx = 0;
+  const preferredUrl = __normalizeProxyUrl((st && st.activeUrl) || (legacyPool && legacyPool.activeUrl) || "");
+  if (preferredUrl) {
+    const found = mergedSlots.findIndex(s => s.url.toLowerCase() === preferredUrl.toLowerCase());
+    if (found >= 0) activeIdx = found;
+  } else if (legacyPool && typeof legacyPool.activeIndex === "number") {
+    activeIdx = Math.max(0, Math.min(mergedSlots.length - 1, legacyPool.activeIndex));
+  }
+
+  return {
+    activeIndex: activeIdx,
+    activeUrl: (mergedSlots[activeIdx] && mergedSlots[activeIdx].url) || "",
+    autoSwitch,
+    resetDate: __serverUtcDateCache || resetDate,
+    slots: mergedSlots,
+    lastSwitchAt: (st && st.lastSwitchAt) || (legacyPool && legacyPool.lastSwitchAt) || 0,
+    lastSwitchReason: (st && st.lastSwitchReason) || (legacyPool && legacyPool.lastSwitchReason) || "",
+    switchLog: __normalizeSwitchLog((st && st.switchLog) || (legacyPool && legacyPool.switchLog))
+  };
 }
 
 function getOrderedProxySlots() {
-  __applyDailyUtcResetIfNeeded(htvProxyPool);
   const slots = (htvProxyPool && Array.isArray(htvProxyPool.slots) && htvProxyPool.slots.length)
     ? htvProxyPool.slots
     : DEFAULT_PROXY_SLOTS;
-  const activeIdx = Math.max(0, Math.min(slots.length - 1, Number(htvProxyPool.activeIndex) || 0));
+  let activeIdx = 0;
+  if (htvProxyPool.activeUrl) {
+    const fi = slots.findIndex(s => __normalizeProxyUrl(s && s.url).toLowerCase() === __normalizeProxyUrl(htvProxyPool.activeUrl).toLowerCase());
+    if (fi >= 0) activeIdx = fi;
+  } else {
+    activeIdx = Math.max(0, Math.min(slots.length - 1, Number(htvProxyPool.activeIndex) || 0));
+  }
   const now = Date.now();
   const ordered = [];
   for (let off = 0; off < slots.length; off++) {
@@ -4574,7 +4665,7 @@ function getOrderedProxySlots() {
     const clean = __normalizeProxyUrl(s.url);
     if (__isBlockedHost(clean)) continue;
     if ((__tmdbDeadHosts.get(clean) || 0) > now) continue;
-    ordered.push({ idx, id: s.id || ("api" + (idx + 1)), label: s.label || ("Account #" + (idx + 1)), url: clean });
+    ordered.push({ idx, key: __proxyKey(clean), id: s.id || ("api" + (idx + 1)), label: s.label || ("Account #" + (idx + 1)), url: clean });
   }
   return ordered;
 }
@@ -4598,49 +4689,116 @@ function isKnownProxyPoolUrl(u) {
 }
 
 let __lastFailoverPushAt = 0;
+// SAFE FAILOVER WRITER: NEVER uses PUT on /config/proxyPool or touches /config/proxyRegistry!
+// Reads fresh registry + state first, then ONLY PATCHes /config/proxyState and POSTs a switchLog entry.
 async function __reportProxyFailoverToFirebase(failedSlot, nextSlot, reason) {
-  if (!failedSlot) return;
+  if (!failedSlot || !failedSlot.url) return;
   const now = Date.now();
-  const logEntry = {
-    ts: now,
-    from: failedSlot.label || failedSlot.id,
-    fromUrl: failedSlot.url,
-    to: nextSlot ? (nextSlot.label || nextSlot.id) : "Fallback / Direct",
-    toUrl: nextSlot ? nextSlot.url : "",
-    reason: reason || "Quota / HTTP limit",
-    uid: typeof getDeviceUid === "function" ? getDeviceUid() : "web"
-  };
-  htvProxyPool.resetDate = __utcTodayStr();
+  const failedKey = __proxyKey(failedSlot.url);
+  if (!failedKey) return;
+
+  // Update local memory immediately so THIS browser switches smoothly even before network write finishes
   htvProxyPool.lastSwitchAt = now;
-  htvProxyPool.lastSwitchReason = logEntry.reason;
-  if (nextSlot && typeof nextSlot.idx === "number") {
+  htvProxyPool.lastSwitchReason = reason || "Quota / HTTP limit";
+  if (nextSlot && nextSlot.url) {
     htvProxyPool.activeIndex = nextSlot.idx;
+    htvProxyPool.activeUrl = nextSlot.url;
   }
   if (htvProxyPool.slots[failedSlot.idx]) {
     htvProxyPool.slots[failedSlot.idx].quotaFull = true;
     htvProxyPool.slots[failedSlot.idx].lastFailAt = now;
-    htvProxyPool.slots[failedSlot.idx].lastError = logEntry.reason;
+    htvProxyPool.slots[failedSlot.idx].lastError = htvProxyPool.lastSwitchReason;
   }
-  htvProxyPool.switchLog = [logEntry].concat(Array.isArray(htvProxyPool.switchLog) ? htvProxyPool.switchLog : []).slice(0, 25);
   __saveLocalProxyPool();
   if (typeof updateVercelUi === "function") updateVercelUi();
 
-  if (now - __lastFailoverPushAt < 3000) return;
+  if (now - __lastFailoverPushAt < 5000) return;
   __lastFailoverPushAt = now;
+
   try {
-    await fetch(`${FIREBASE_DB}/config/proxyPool.json`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(htvProxyPool)
-    });
+    const [regR, stR] = await Promise.all([
+      fetch(`${FIREBASE_DB}/config/proxyRegistry.json?t=${now}`, { cache: "no-store" }).catch(() => null),
+      fetch(`${FIREBASE_DB}/config/proxyState.json?t=${now}`, { cache: "no-store" }).catch(() => null)
+    ]);
+    if (regR && regR.ok) __updateServerUtcDateFromRes(regR);
+    const freshReg = (regR && regR.ok) ? await regR.json() : null;
+    const freshSt = (stR && stR.ok) ? await stR.json() : null;
+
+    const freshSlots = (freshReg && Array.isArray(freshReg.slots) && freshReg.slots.length)
+      ? freshReg.slots.filter(Boolean)
+      : (htvProxyPool.slots || []);
+    const freshSlotObj = freshSlots.find(s => __proxyKey(s.url) === failedKey);
+    if (!freshSlotObj || freshSlotObj.enabled === false) return; // Admin removed or disabled it
+    if (freshReg && freshReg.autoSwitch === false) return;
+
+    // If another user already marked this slot full or already switched activeUrl away, skip duplicate write!
+    const freshStateSlot = (freshSt && freshSt.slots && freshSt.slots[failedKey]) || null;
+    if (freshStateSlot && freshStateSlot.quotaFull === true && freshSt.resetDate === __utcTodayStr()) return;
+
+    // Pick next healthy slot from the FRESH Admin registry
+    const freshIdx = freshSlots.findIndex(s => __proxyKey(s.url) === failedKey);
+    let chosenNext = null;
+    for (let off = 1; off <= freshSlots.length; off++) {
+      const c = freshSlots[(freshIdx + off) % freshSlots.length];
+      if (!c || c.enabled === false) continue;
+      const cUrl = __normalizeProxyUrl(c.url);
+      const cKey = __proxyKey(cUrl);
+      if (__isBlockedHost(cUrl) || cKey === failedKey) continue;
+      const cSt = (freshSt && freshSt.slots && freshSt.slots[cKey]) || null;
+      if (cSt && cSt.quotaFull === true && freshSt.resetDate === __utcTodayStr()) continue;
+      chosenNext = { label: c.label || c.id || cKey, url: cUrl };
+      break;
+    }
+
+    const logEntry = {
+      ts: now,
+      from: freshSlotObj.label || failedSlot.label || failedSlot.id,
+      fromUrl: failedSlot.url,
+      to: chosenNext ? chosenNext.label : "Fallback / Direct",
+      toUrl: chosenNext ? chosenNext.url : "",
+      reason: reason || "Quota / HTTP limit",
+      uid: typeof getDeviceUid === "function" ? getDeviceUid() : "web"
+    };
+
+    const statePatch = {
+      resetDate: __utcTodayStr(),
+      lastSwitchAt: now,
+      lastSwitchReason: logEntry.reason
+    };
+    if (chosenNext) statePatch.activeUrl = chosenNext.url;
+
+    await Promise.all([
+      fetch(`${FIREBASE_DB}/config/proxyState.json`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(statePatch)
+      }),
+      fetch(`${FIREBASE_DB}/config/proxyState/slots/${encodeURIComponent(failedKey)}.json`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          quotaFull: true,
+          lastFailAt: now,
+          lastError: logEntry.reason,
+          usedDate: __utcTodayStr()
+        })
+      }),
+      fetch(`${FIREBASE_DB}/config/proxyState/switchLog.json`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(logEntry)
+      })
+    ]);
   } catch {}
 }
 
 function markProxyFailedAndSwitch(failedBaseUrl, statusCode, isNetworkCorsError) {
   const cleanFailed = __normalizeProxyUrl(failedBaseUrl);
   if (!cleanFailed) return null;
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return null;
+  if (typeof document !== "undefined" && document.hidden) return null;
 
-  // For network/CORS errors (e.g. Cloudflare Error 1027 without CORS headers), require 2 quick strikes before marking quotaFull in Firebase
+  // For generic CORS/network errors (e.g. Cloudflare Error 1027 without CORS), require 2 strikes within 25s
   if (isNetworkCorsError) {
     const prev = __proxyErrStreak.get(cleanFailed) || { n: 0, ts: 0 };
     const streak = (Date.now() - prev.ts < 25000) ? (prev.n + 1) : 1;
@@ -4680,51 +4838,58 @@ function recordProxyHit(baseUrl) {
     if (!clean || !htvProxyPool || !Array.isArray(htvProxyPool.slots)) return;
     __proxyErrStreak.delete(clean);
     const today = __utcTodayStr();
+    const key = __proxyKey(clean);
     const idx = htvProxyPool.slots.findIndex(s => __normalizeProxyUrl(s && s.url) === clean);
-    if (idx < 0) return;
+    if (idx < 0 || !key) return;
     const sl = htvProxyPool.slots[idx];
-    if (sl.usedDate !== today) { sl.usedDate = today; sl.usedCount = 0; sl.quotaFull = false; }
+    if (sl.usedDate !== today) { sl.usedDate = today; sl.usedCount = 0; }
     sl.usedCount = (Number(sl.usedCount) || 0) + 1;
     __saveLocalProxyPool();
-    if (sl.usedCount % 10 === 0) {
-      fetch(`${FIREBASE_DB}/config/proxyPool/slots/${idx}.json`, {
+
+    const pending = (__proxyHitBatch.get(key) || 0) + 1;
+    if (pending >= 10) {
+      __proxyHitBatch.set(key, 0);
+      // Firebase RTDB atomic increment — concurrent users add cleanly instead of overwriting each other!
+      fetch(`${FIREBASE_DB}/config/proxyState/slots/${encodeURIComponent(key)}.json`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ usedDate: today, usedCount: sl.usedCount, lastPingAt: Date.now() })
+        body: JSON.stringify({
+          usedDate: today,
+          usedCount: { ".sv": { "increment": pending } },
+          lastPingAt: Date.now()
+        })
       }).catch(() => {});
+    } else {
+      __proxyHitBatch.set(key, pending);
     }
   } catch {}
 }
 
 async function syncProxyPoolFromFirebase() {
   try {
-    const r = await fetch(`${FIREBASE_DB}/config/proxyPool.json?t=${Date.now()}`, { cache: "no-store" });
-    if (!r.ok) return;
-    const d = await r.json();
-    if (!d || typeof d !== "object") return;
-    const prevActive = htvProxyPool.activeIndex;
-    const prevSlotsJson = JSON.stringify(htvProxyPool.slots);
-    const incomingSlots = Array.isArray(d.slots) && d.slots.length
-      ? d.slots.filter(Boolean).map((s, i) => Object.assign({
-          id: "api" + (i + 1),
-          label: "Account #" + (i + 1),
-          enabled: true,
-          quotaFull: false,
-          quotaLimit: 100000,
-          usedCount: 0
-        }, s))
-      : htvProxyPool.slots;
-    htvProxyPool = Object.assign({}, htvProxyPool, d, { slots: incomingSlots });
-    const didReset = __applyDailyUtcResetIfNeeded(htvProxyPool);
+    const ts = Date.now();
+    const [regR, stR, legR] = await Promise.all([
+      fetch(`${FIREBASE_DB}/config/proxyRegistry.json?t=${ts}`, { cache: "no-store" }).catch(() => null),
+      fetch(`${FIREBASE_DB}/config/proxyState.json?t=${ts}`, { cache: "no-store" }).catch(() => null),
+      fetch(`${FIREBASE_DB}/config/proxyPool.json?t=${ts}`, { cache: "no-store" }).catch(() => null)
+    ]);
+    if (regR && regR.ok) __updateServerUtcDateFromRes(regR);
+    else if (legR && legR.ok) __updateServerUtcDateFromRes(legR);
+
+    const reg = (regR && regR.ok) ? await regR.json() : null;
+    const st = (stR && stR.ok) ? await stR.json() : null;
+    const leg = (legR && legR.ok) ? await legR.json() : null;
+
+    const merged = __mergeRegistryAndState(reg, st, leg);
+    if (!merged) return;
+
+    const prevActive = htvProxyPool.activeUrl;
+    const prevSlotsJson = JSON.stringify(htvProxyPool.slots.map(s => [s.url, s.enabled, s.quotaFull]));
+    htvProxyPool = merged;
     __saveLocalProxyPool();
-    if (didReset) {
-      fetch(`${FIREBASE_DB}/config/proxyPool.json`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(htvProxyPool)
-      }).catch(() => {});
-    }
-    if (prevActive !== htvProxyPool.activeIndex || prevSlotsJson !== JSON.stringify(htvProxyPool.slots)) {
+    const newSlotsJson = JSON.stringify(htvProxyPool.slots.map(s => [s.url, s.enabled, s.quotaFull]));
+
+    if (prevActive !== htvProxyPool.activeUrl || prevSlotsJson !== newSlotsJson) {
       __tmdbDeadHosts.clear();
       if (typeof updateVercelUi === "function") updateVercelUi();
       if (!document.getElementById("htvGhMirrorWrap") && !heroList.length) initHome();
@@ -4732,10 +4897,11 @@ async function syncProxyPoolFromFirebase() {
   } catch {}
 }
 
-// Fetch a single endpoint cleanly with timeout
+// Fetch a single endpoint cleanly; NEVER triggers global failover on slow-net AbortError/timeout!
 async function __fetchOneTmdb(candidate, timeoutMs) {
   const ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
-  const tid = setTimeout(() => { try { ctrl && ctrl.abort(); } catch {} }, timeoutMs);
+  let timedOut = false;
+  const tid = setTimeout(() => { timedOut = true; try { ctrl && ctrl.abort(); } catch {} }, timeoutMs);
   try {
     const r = await fetch(candidate.url, {
       headers: candidate.headers || {},
@@ -4744,6 +4910,9 @@ async function __fetchOneTmdb(candidate, timeoutMs) {
     });
     clearTimeout(tid);
     if (!r.ok) {
+      const err = new Error("HTTP " + r.status);
+      err.isHttp = true;
+      err.status = r.status;
       if (candidate.base !== "direct") {
         if (candidate.isOrigin && (r.status === 404 || r.status === 405)) window.__htvOriginTmdbDead = true;
         if (r.status === 429 || r.status === 500 || r.status === 502 || r.status === 503 || r.status === 529) {
@@ -4752,7 +4921,7 @@ async function __fetchOneTmdb(candidate, timeoutMs) {
           __tmdbDeadHosts.set(candidate.base, Date.now() + 300000);
         }
       }
-      throw new Error("HTTP " + r.status);
+      throw err;
     }
     const json = await r.json();
     if (!json || typeof json !== "object" || json.error) throw new Error("Bad TMDB payload");
@@ -4760,14 +4929,16 @@ async function __fetchOneTmdb(candidate, timeoutMs) {
     return json;
   } catch (err) {
     clearTimeout(tid);
-    if (candidate.base !== "direct" && !(err && String(err.message || "").startsWith("HTTP "))) {
-      markProxyFailedAndSwitch(candidate.base, 0, true);
+    if (timedOut || (err && err.name === "AbortError")) {
+      const te = new Error("TIMEOUT");
+      te.isAbort = true;
+      throw te;
     }
     throw err;
   }
 }
 
-// Builds ordered sequential proxy list (NEVER hits all Cloudflare accounts in parallel — preserves standby quotas 100%!)
+// Builds ordered sequential proxy list (NEVER hits all Cloudflare accounts in parallel — preserves standby quotas!)
 function __getSequentialProxyList(path) {
   const list = [];
   const seen = [];
@@ -4786,19 +4957,15 @@ function __getSequentialProxyList(path) {
     });
   };
 
-  // 1. Explicit local user override (Settings) if set
   const custom = __normalizeProxyUrl(localStorage.getItem("htv_vercel_url"));
   if (custom) pushBase(custom, false);
 
-  // 2. Admin Panel Multi-Account Pool in exact sequential order (Active -> Next Standby -> ...)
   const poolSlots = getOrderedProxySlots();
   poolSlots.forEach(ps => pushBase(ps.url, false));
 
-  // 3. Legacy single Firebase proxy URL if configured
   const fb = __normalizeProxyUrl(liveConfig && liveConfig.vercelProxyUrl);
   if (fb) pushBase(fb, false);
 
-  // 4. Own edge origin (only if hosted on CF Pages / Vercel)
   if (!window.__htvOriginTmdbDead && isOwnEdgeOrigin()) {
     pushBase(location.origin, true);
   }
@@ -4807,8 +4974,8 @@ function __getSequentialProxyList(path) {
   return list;
 }
 
-// First tries Direct TMDB + ONLY the #1 Active Proxy (so standby accounts stay at 0 hits!).
-// If #1 Active Proxy fails (429 / 503 / Error 1027 / down), automatically steps sequentially to #2 -> #3 -> #4 -> any new domain!
+// First tries Direct TMDB + ONLY the #1 Active Proxy.
+// On non-abort CORS/network errors (e.g. Cloudflare Error 1027), verifies internet actually works via Direct/backup BEFORE marking proxy full!
 async function __fetchTmdbSequentialAutoSwitch(path, timeoutMs) {
   const directCand = {
     url: TMDB_API + path,
@@ -4817,22 +4984,34 @@ async function __fetchTmdbSequentialAutoSwitch(path, timeoutMs) {
     isOrigin: false
   };
   const proxies = __getSequentialProxyList(path);
+  let primaryProxyNetErr = null;
+  let directOk = false;
 
-  // Fast Path: Race Direct TMDB vs ONLY Active Proxy #1 (zero quota burned on Account #2, #3, #4!)
   if (proxies.length > 0) {
     try {
-      return await new Promise((resolve, reject) => {
+      const winner = await new Promise((resolve, reject) => {
         let settled = false;
         let left = 2;
-        [directCand, proxies[0]].forEach(c => {
-          __fetchOneTmdb(c, timeoutMs).then(data => {
-            if (!settled) { settled = true; resolve(data); }
-          }).catch(() => {
-            left--;
-            if (!settled && left <= 0) reject(new Error("Primary failed"));
-          });
+        __fetchOneTmdb(directCand, timeoutMs).then(data => {
+          directOk = true;
+          if (!settled) { settled = true; resolve(data); }
+        }).catch(() => {
+          left--;
+          if (!settled && left <= 0) reject(new Error("Primary failed"));
+        });
+        __fetchOneTmdb(proxies[0], timeoutMs).then(data => {
+          if (!settled) { settled = true; resolve(data); }
+        }).catch(err => {
+          if (err && !err.isHttp && !err.isAbort) primaryProxyNetErr = proxies[0].base;
+          left--;
+          if (!settled && left <= 0) reject(new Error("Primary failed"));
         });
       });
+      // Wait briefly if Direct won while proxy #1 had a hard CORS/network error so we can record a verified strike
+      if (directOk && primaryProxyNetErr) {
+        markProxyFailedAndSwitch(primaryProxyNetErr, 0, true);
+      }
+      return winner;
     } catch {}
   } else {
     try {
@@ -4840,10 +5019,13 @@ async function __fetchTmdbSequentialAutoSwitch(path, timeoutMs) {
     } catch {}
   }
 
-  // Sequential Auto-Switch Failover: Active #1 failed -> try #2, then #3, then #4, then any new Admin domain one by one!
+  // Sequential Auto-Switch Failover: try #2, #3, #4, #5... one by one
   for (let i = 1; i < proxies.length; i++) {
     try {
-      return await __fetchOneTmdb(proxies[i], timeoutMs);
+      const data = await __fetchOneTmdb(proxies[i], timeoutMs);
+      // Since a standby proxy SUCCEEDED, user internet is fine -> confirm strike on primaryProxyNetErr
+      if (primaryProxyNetErr) markProxyFailedAndSwitch(primaryProxyNetErr, 0, true);
+      return data;
     } catch {}
   }
   throw new Error("All TMDB routes failed");
@@ -5222,8 +5404,9 @@ async function syncFirebaseAll() {
       if (c && typeof c === "object") {
         const prevVercel = getVercelBase();
         liveConfig = Object.assign({}, DEFAULT_CONFIG, c);
-        if (!liveConfig.smartlink1 || !liveConfig.smartlink1.startsWith("http")) liveConfig.smartlink1 = DEFAULT_CONFIG.smartlink1;
-        if (!liveConfig.smartlink2 || !liveConfig.smartlink2.startsWith("http")) liveConfig.smartlink2 = DEFAULT_CONFIG.smartlink2;
+        const _hasAnySl = [liveConfig.smartlink1, liveConfig.smartlink2, liveConfig.smartlink3, liveConfig.smartlink4, liveConfig.smartlink5]
+          .some(u => u && /^https?:\/\//i.test(String(u).trim()));
+        if (!_hasAnySl) liveConfig.smartlink1 = DEFAULT_CONFIG.smartlink1;
         if (!liveConfig.instagramUrl || !liveConfig.instagramUrl.startsWith("http")) liveConfig.instagramUrl = DEFAULT_CONFIG.instagramUrl;
         if (!liveConfig.iptvM3uUrl || !liveConfig.iptvM3uUrl.startsWith("http")) liveConfig.iptvM3uUrl = DEFAULT_CONFIG.iptvM3uUrl;
         applySupportLinks();
@@ -5997,7 +6180,9 @@ function allowSupportExternal() {
 let SPONSOR_STAY_SEC = 10;
 
 function nextSmartlink() {
-  const links = [liveConfig.smartlink1, liveConfig.smartlink2, liveConfig.smartlink3].filter(u => u && u.startsWith("http"));
+  const links = [liveConfig.smartlink1, liveConfig.smartlink2, liveConfig.smartlink3, liveConfig.smartlink4, liveConfig.smartlink5]
+    .map(u => String(u || "").trim())
+    .filter(u => /^https?:\/\//i.test(u));
   if (!links.length) return DEFAULT_CONFIG.smartlink1;
   let idxPick = adRotateIdx % links.length;
   if (liveConfig.adRotateMode === "random" && links.length > 1) {
@@ -6042,29 +6227,41 @@ function buildBannerIframeHtml(notifyParentId) {
 function mountBanner(containerId) {
   const el = document.getElementById(containerId);
   if (!el) return;
-  // Mount live Adsterra 320x50 Banner ONLY inside the Movie Player (#adPlayer) — keep Home/Explore UI clean!
-  if (containerId !== "adPlayer" || !liveConfig.adsEnabled || liveConfig.bannersEnabled === false) {
+  if (!liveConfig.adsEnabled || liveConfig.bannersEnabled === false) {
     el.style.display = "none";
     el.innerHTML = "";
     return;
   }
-  const playerOpen = document.getElementById("playerOverlay")?.classList.contains("open");
-  if (!playerOpen) {
+  if (containerId === "adPlayer") {
+    if (!document.getElementById("playerOverlay")?.classList.contains("open")) {
+      el.style.display = "none";
+      el.innerHTML = "";
+      return;
+    }
+  } else if (containerId === "adHome1" || containerId === "adHome2") {
+    if (!document.getElementById("view-home")?.classList.contains("active")) return;
+  } else if (containerId === "adExplore") {
+    if (!document.getElementById("view-explore")?.classList.contains("active")) return;
+  } else if (containerId === "adSettings") {
+    if (!document.getElementById("view-settings")?.classList.contains("active")) return;
+  } else {
     el.style.display = "none";
     el.innerHTML = "";
     return;
   }
   el.style.display = "flex";
   if (el.querySelector("iframe")) return;
-  el.innerHTML = '<div class="ad-banner-lbl">Sponsored</div><div class="ad-banner-slot" id="adPlayerSlot"></div>';
-  const slot = el.querySelector("#adPlayerSlot");
+  const slotId = "adSlot_" + containerId;
+  el.innerHTML = `<div class="ad-banner-lbl">Sponsored</div><div class="ad-banner-slot" id="${slotId}"></div>`;
+  const slot = el.querySelector("#" + slotId);
   if (slot) {
     const ifr = document.createElement("iframe");
     ifr.width = "320";
     ifr.height = "50";
     ifr.scrolling = "no";
+    ifr.setAttribute("referrerpolicy", "no-referrer-when-downgrade");
     ifr.style.cssText = "border:0;width:320px;height:50px;display:block;background:transparent;";
-    ifr.srcdoc = buildBannerIframeHtml("pl1");
+    ifr.srcdoc = buildBannerIframeHtml(containerId);
     slot.appendChild(ifr);
   }
 }
@@ -6119,11 +6316,11 @@ function resetSponsorState(showEarlyWarn, stayedSec) {
   if (tapBtn) {
     tapBtn.href = freshUrl;
     tapBtn.target = "_blank";
-    tapBtn.rel = "noopener noreferrer";
+    tapBtn.rel = "noopener";
     tapBtn.classList.remove("verified");
-    tapBtn.textContent = showEarlyWarn
-      ? `Re-Open Sponsor (${SPONSOR_STAY_SEC}s Required) ↗`
-      : `Click to Check Sponsor · Watch Only ${SPONSOR_STAY_SEC}s ↗`;
+    tapBtn.innerHTML = showEarlyWarn
+      ? `<span class="sp-btn-main">&#9654; Re-Open Sponsor to Watch Movie</span><span class="sp-btn-sub">Full ${SPONSOR_STAY_SEC}s Sponsor Check Required &#8599;</span>`
+      : `<span class="sp-btn-main">&#9654; Click to Watch Movie</span><span class="sp-btn-sub">Before Watching, Check Sponsor (${SPONSOR_STAY_SEC}s) &#8599;</span>`;
   }
 
   if (showEarlyWarn) {
@@ -6183,7 +6380,7 @@ function completeSponsorVerification(actualWaitSec) {
     tapBtn.href = "#";
     tapBtn.removeAttribute("target");
     tapBtn.classList.add("verified");
-    tapBtn.textContent = "▶ Watch Movie Now";
+    tapBtn.innerHTML = `<span class="sp-btn-main">&#9654; Watch Movie Now</span><span class="sp-btn-sub">Sponsor Checked (${SPONSOR_STAY_SEC}s Complete) &#10003;</span>`;
   }
   toast("Sponsor Check Complete! Tap Watch Now ▶");
 }
@@ -6308,7 +6505,7 @@ let dnsCheckInFlight = false;
 
 // Passive proof: whenever a real live Adsterra sponsor ad renders, mark DNS as verified clean!
 window.addEventListener("message", ev => {
-  if (ev && ev.data && ev.data.type === "HTV_FS_AD_READY") {
+  if (ev && ev.data && ev.data.type === "HTV_FS_AD_READY" && ev.data.slot) {
     window.__htvLastCleanDnsAt = Date.now();
     if (window.__adBlockLocked) hideDnsBlockLock();
   }
@@ -6359,22 +6556,23 @@ function checkCosmeticAdBlockBait() {
       wrap.style.cssText = "position:fixed;left:0;top:0;width:2px;height:2px;overflow:hidden;pointer-events:none;opacity:0.01;z-index:-9999;";
       wrap.innerHTML =
         '<div class="adsbox ad-banner pub_300x250 textads ad-slot" id="google_ads_iframe_bait" style="width:300px;height:50px;display:block;">&nbsp;</div>' +
-        '<div class="ad-unit sponsored-ad google-ads adsbygoogle" id="ad_banner_bait_2" style="width:300px;height:50px;display:block;">&nbsp;</div>';
+        '<div class="ad-unit sponsored-ad google-ads adsbygoogle" id="ad_banner_bait_2" style="width:300px;height:50px;display:block;">&nbsp;</div>' +
+        '<div class="ad-container sponsored-content banner-ad" id="adsterra_slot_bait" style="width:300px;height:50px;display:block;">&nbsp;</div>';
       document.body.appendChild(wrap);
       setTimeout(() => {
         let blocked = false;
         try {
-          const b1 = wrap.children[0];
-          const b2 = wrap.children[1];
           const isExplicitlyHidden = el => {
-            if (!el) return true;
+            if (!el) return false;
             const cs = window.getComputedStyle(el);
             return cs.display === "none" || cs.visibility === "hidden";
           };
-          // Require BOTH bait elements to be explicitly hidden by an AdBlocker stylesheet
-          if (isExplicitlyHidden(b1) && isExplicitlyHidden(b2)) {
-            blocked = true;
+          // Require at least 2 of 3 bait elements to be explicitly hidden by an AdBlocker stylesheet
+          let hiddenCnt = 0;
+          for (let i = 0; i < wrap.children.length; i++) {
+            if (isExplicitlyHidden(wrap.children[i])) hiddenCnt++;
           }
+          if (hiddenCnt >= 2) blocked = true;
         } catch {}
         try { wrap.remove(); } catch {}
         resolve(blocked);
@@ -6417,36 +6615,41 @@ function hideDnsBlockLock() {
 }
 
 async function runSingleDnsVerification() {
-  // Step 1: Verify real external internet using Google static CDN (same edge network, NEVER blocked by AdGuard/NextDNS/Brave)
+  // Step 1: Verify real external internet using Google static CDN (never blocked by AdGuard/NextDNS/Brave)
   const extCtrl = await probeDnsEndpoint("https://www.gstatic.com/generate_204", 4500);
   if (extCtrl !== "ok") {
     return { conclusive: false, detected: false, domBlocked: false, dnsBlocked: false };
   }
 
-  // Step 2: Check Cosmetic AdBlock CSS + 4 independent core global ad-network domains
-  // (NEVER probes rotating Adsterra CDN domains which falsely fail/rate-limit on Jio/Airtel/UAE LTE!)
-  const [domBlocked, p1, p2, p3, p4] = await Promise.all([
+  // Step 2: Check Cosmetic AdBlock CSS + 4 core ad-network endpoints + 2 Adsterra hostnames (/robots.txt — never hits ad unit key!)
+  const [domBlocked, p1, p2, p3, p4, a1, a2] = await Promise.all([
     checkCosmeticAdBlockBait(),
     probeDnsEndpoint("https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js", 4800),
     probeDnsEndpoint("https://securepubads.g.doubleclick.net/tag/js/gpt.js", 4800),
     probeDnsEndpoint("https://adservice.google.com/adsid/integrator.js", 4800),
-    probeDnsEndpoint("https://www.googleadservices.com/pagead/conversion.js", 4800)
+    probeDnsEndpoint("https://www.googleadservices.com/pagead/conversion.js", 4800),
+    probeDnsEndpoint("https://www.highrevenueformat.com/robots.txt", 4000),
+    probeDnsEndpoint("https://www.highperformanceformat.com/robots.txt", 4000)
   ]);
 
-  const states = [p1, p2, p3, p4];
-  const anyTimeout = states.includes("timeout");
-  const allFourFastBlocked = states.every(s => s === "blocked");
+  const gStates = [p1, p2, p3, p4];
+  const gBlocked = gStates.filter(s => s === "blocked").length;
+  const gTimeouts = gStates.filter(s => s === "timeout").length;
+  const aBlocked = [a1, a2].filter(s => s === "blocked").length;
 
-  // If any probe timed out on slow LTE/Wi-Fi and cosmetic bait was NOT hidden -> inconclusive, do NOT lock!
-  if (!domBlocked && anyTimeout) {
+  // Catches AdGuard DNS, NextDNS, Pi-hole, ControlD, Brave Shields, uBlock & Adsterra-specific blockers
+  // while NEVER falsely locking normal Jio/Airtel/Vi users on slow LTE or single ISP hiccups!
+  const dnsBlocked = (gBlocked >= 3) || (gBlocked >= 2 && aBlocked >= 2);
+
+  if (!domBlocked && !dnsBlocked && gTimeouts >= 2) {
     return { conclusive: false, detected: false, domBlocked: false, dnsBlocked: false };
   }
 
   return {
     conclusive: true,
-    detected: domBlocked || allFourFastBlocked,
+    detected: domBlocked || dnsBlocked,
     domBlocked,
-    dnsBlocked: allFourFastBlocked
+    dnsBlocked
   };
 }
 
@@ -6466,8 +6669,8 @@ async function runAdGuardDnsCheck(isManual) {
     if (!window.__adBlockLocked && document.getElementById("playerOverlay")?.classList.contains("open")) {
       return false;
     }
-    // 3-minute clean cache so normal users are never hammered or rate-limited
-    if (!window.__adBlockLocked && (Date.now() - window.__htvLastCleanDnsAt) < 180000) {
+    // 60-second clean cache so mid-session Private DNS toggles are caught quickly without hammering LTE
+    if (!window.__adBlockLocked && (Date.now() - window.__htvLastCleanDnsAt) < 60000) {
       return false;
     }
   }
@@ -6701,7 +6904,7 @@ function runWithAdGate(itemAdsOn, label, onDone, preloadSpec) {
   if (stayMsgEl) {
     stayMsgEl.innerHTML = customSub
       ? esc(customSub.replace(/\{sec\}/gi, String(SPONSOR_STAY_SEC)))
-      : `Click the button below to open the sponsor in a new tab and watch for <b>only ${SPONSOR_STAY_SEC} seconds</b>.${iosControl.adEarlyResetStrict !== false ? " Returning early will reset the timer." : ""}`;
+      : `Tap the big button below to <b>check our sponsor for only ${SPONSOR_STAY_SEC} seconds</b> before watching your movie.${iosControl.adEarlyResetStrict !== false ? " Returning early will reset the timer." : ""}`;
   }
 
   htvTelemetryState.adGateActive = true;
@@ -6747,7 +6950,7 @@ function runWithAdGate(itemAdsOn, label, onDone, preloadSpec) {
 
 function onSkipAdClick() {
   if (!adCanSkip) {
-    toast(`Click "Click to Check Sponsor · Watch Only ${SPONSOR_STAY_SEC}s" first.`);
+    toast(`Tap "Click to Watch Movie · Check Sponsor (${SPONSOR_STAY_SEC}s)" first.`);
     return;
   }
   clearInterval(adTimerId);
@@ -6791,6 +6994,7 @@ function switchTab(name) {
   if (name === "iptv" && !iptvLoaded) loadIptvPlaylist(false);
   if (name === "search") renderRecentSearches();
   if (name === "settings") { renderPairedTv(); updateNotifStatusUi(); updateVercelUi(); updateHistoryAndWatchlistCounts(); }
+  mountAllAdBanners();
 }
 
 // ==================== HOME DATA & HERO ====================
@@ -11764,7 +11968,7 @@ function closeInstallModal() { document.getElementById("installModal").classList
   }
   // Register Zero-HTML-Cache Service Worker + Periodic Background Sync for Lock-Screen Notifications
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-    navigator.serviceWorker.register("./sw.js?v=1170ios", { updateViaCache: "none" }).then(reg => {
+    navigator.serviceWorker.register("./sw.js?v=1190ios", { updateViaCache: "none" }).then(reg => {
       swReg = reg;
       reg.update().catch(() => {});
       if (reg.periodicSync && "Notification" in window && Notification.permission === "granted") {
