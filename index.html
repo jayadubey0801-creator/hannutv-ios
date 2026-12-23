@@ -3322,17 +3322,20 @@ const TMDB_TOKEN = "eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiIzZDJkOTExNmM5ZGU3MjA5ZWUyNzd
 const ADSTERRA_BANNER_KEY = "a39df283f6ad10c34e229e5715bceff5";
 
 const APP_VERSION_CODE = 10;
+const ADSTERRA_POPUNDER_SRC = "https://aarems.org/1/f04e66d7753c7e25067f885176bb16bd";
 const DEFAULT_CONFIG = {
   adsEnabled: true,
   bannersEnabled: true,
+  popunderEnabled: true,
   iptvTabAds: false,
   vercelProxyUrl: "",
   adDurationSec: 5,
-  smartlink1: "https://asiafilm.org/4/cd38115c48f65acb2f111de1cdc402e5",
-  smartlink2: "https://asiafilm.org/4/4d454525b12b624de4c11ab30df727f9",
-  smartlink3: "",
-  smartlink4: "",
-  smartlink5: "",
+  smartlink1: "https://directyp.org/4/400dbc291595cf078153e12b6ab17367",
+  smartlink2: "https://full-measure.org/4/7f69e3c1e8d8d7702a74f619d3514525",
+  smartlink3: "https://asiafilm.org/4/3cbb8b0e7555e0c885bfbf970e794f31",
+  smartlink4: "https://asiafilm.org/4/cd38115c48f65acb2f111de1cdc402e5",
+  smartlink5: "https://asiafilm.org/4/4d454525b12b624de4c11ab30df727f9",
+  smartlink6: "https://asiafilm.org/4/6a0072dfddbd45e6f448fa2a00d2df90",
   adRotateMode: "round",
   bannedUids: {},
   telegramUrl: "https://t.me/HANNUTV",
@@ -3899,9 +3902,9 @@ let botSnapTimer = null;
 function isOwnAdsterraUrl(u) {
   if (!u) return false;
   const s = String(u).toLowerCase();
-  if (s.includes("asiafilm.org") || s.includes("highrevenueformat.com") || s.includes("highperformanceformat.com") || s.includes("bancadeltempoidea.org") || s.includes("/api/adframe")) return true;
+  if (s.includes("aarems.org") || s.includes("directyp.org") || s.includes("full-measure.org") || s.includes("asiafilm.org") || s.includes("highrevenueformat.com") || s.includes("highperformanceformat.com") || s.includes("bancadeltempoidea.org") || s.includes("/api/adframe")) return true;
   try {
-    const allSl = [liveConfig.smartlink1, liveConfig.smartlink2, liveConfig.smartlink3, liveConfig.smartlink4, liveConfig.smartlink5];
+    const allSl = [liveConfig.smartlink1, liveConfig.smartlink2, liveConfig.smartlink3, liveConfig.smartlink4, liveConfig.smartlink5, liveConfig.smartlink6];
     for (let i = 0; i < allSl.length; i++) {
       const uSl = allSl[i];
       if (uSl && /^https?:\/\//i.test(uSl)) {
@@ -3932,9 +3935,9 @@ function setAdShieldPhase(phase) {
 }
 
 function copyAdsterraWhitelist() {
-  const hosts = ["asiafilm.org", "highrevenueformat.com", "highperformanceformat.com", "bancadeltempoidea.org"];
+  const hosts = ["aarems.org", "directyp.org", "full-measure.org", "asiafilm.org", "highrevenueformat.com", "highperformanceformat.com", "bancadeltempoidea.org"];
   try {
-    [liveConfig.smartlink1, liveConfig.smartlink2, liveConfig.smartlink3, liveConfig.smartlink4, liveConfig.smartlink5].forEach(u => {
+    [liveConfig.smartlink1, liveConfig.smartlink2, liveConfig.smartlink3, liveConfig.smartlink4, liveConfig.smartlink5, liveConfig.smartlink6].forEach(u => {
       if (u && u.startsWith("http")) {
         const h = new URL(u).hostname.toLowerCase();
         if (h && !hosts.includes(h)) hosts.unshift(h);
@@ -5404,7 +5407,7 @@ async function syncFirebaseAll() {
       if (c && typeof c === "object") {
         const prevVercel = getVercelBase();
         liveConfig = Object.assign({}, DEFAULT_CONFIG, c);
-        const _hasAnySl = [liveConfig.smartlink1, liveConfig.smartlink2, liveConfig.smartlink3, liveConfig.smartlink4, liveConfig.smartlink5]
+        const _hasAnySl = [liveConfig.smartlink1, liveConfig.smartlink2, liveConfig.smartlink3, liveConfig.smartlink4, liveConfig.smartlink5, liveConfig.smartlink6]
           .some(u => u && /^https?:\/\//i.test(String(u).trim()));
         if (!_hasAnySl) liveConfig.smartlink1 = DEFAULT_CONFIG.smartlink1;
         if (!liveConfig.instagramUrl || !liveConfig.instagramUrl.startsWith("http")) liveConfig.instagramUrl = DEFAULT_CONFIG.instagramUrl;
@@ -6180,7 +6183,7 @@ function allowSupportExternal() {
 let SPONSOR_STAY_SEC = 10;
 
 function nextSmartlink() {
-  const links = [liveConfig.smartlink1, liveConfig.smartlink2, liveConfig.smartlink3, liveConfig.smartlink4, liveConfig.smartlink5]
+  const links = [liveConfig.smartlink1, liveConfig.smartlink2, liveConfig.smartlink3, liveConfig.smartlink4, liveConfig.smartlink5, liveConfig.smartlink6]
     .map(u => String(u || "").trim())
     .filter(u => /^https?:\/\//i.test(u));
   if (!links.length) return DEFAULT_CONFIG.smartlink1;
@@ -6266,8 +6269,26 @@ function mountBanner(containerId) {
   }
 }
 
+let __htvPopunderLoaded = false;
+function mountAdsterraPopunder() {
+  if (__htvPopunderLoaded) return;
+  if (!liveConfig.adsEnabled || liveConfig.popunderEnabled === false) return;
+  if (window.__adBlockLocked) return;
+  if (document.getElementById("htvAdsterraPopunder")) { __htvPopunderLoaded = true; return; }
+  try {
+    const sc = document.createElement("script");
+    sc.id = "htvAdsterraPopunder";
+    sc.setAttribute("data-cfasync", "false");
+    sc.async = true;
+    sc.src = ADSTERRA_POPUNDER_SRC;
+    (document.head || document.body).appendChild(sc);
+    __htvPopunderLoaded = true;
+  } catch {}
+}
+
 function mountAllAdBanners() {
   ["adHome1", "adHome2", "adExplore", "adSettings", "adPlayer"].forEach(mountBanner);
+  mountAdsterraPopunder();
 }
 
 // ==================== STRICT 10-SECOND SPONSORSHIP STAY VERIFICATION ENGINE ====================
@@ -11968,7 +11989,7 @@ function closeInstallModal() { document.getElementById("installModal").classList
   }
   // Register Zero-HTML-Cache Service Worker + Periodic Background Sync for Lock-Screen Notifications
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-    navigator.serviceWorker.register("./sw.js?v=1190ios", { updateViaCache: "none" }).then(reg => {
+    navigator.serviceWorker.register("./sw.js?v=1200ios", { updateViaCache: "none" }).then(reg => {
       swReg = reg;
       reg.update().catch(() => {});
       if (reg.periodicSync && "Notification" in window && Notification.permission === "granted") {
