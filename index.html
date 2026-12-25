@@ -3680,12 +3680,14 @@ function getActiveServers() {
 
 function getDefaultServerIndex() {
  const list = getActiveServers();
- // Permanent #1 starting server is always BingeAPI (unless explicitly disabled in Admin)
+ const rawDef = String((iosControl && iosControl.defaultServer) || "").trim().toLowerCase();
+ if (rawDef && rawDef !== "auto") {
+  const idx = list.findIndex(s => s.id === rawDef);
+  if (idx >= 0) return idx;
+ }
  const baIdx = list.findIndex(s => s.id === "bingeapi");
  if (baIdx >= 0) return baIdx;
- const rawDef = (iosControl && iosControl.defaultServer) || "auto_direct";
- const idx = list.findIndex(s => s.id === rawDef);
- return idx >= 0 ? idx : 0;
+ return 0;
 }
 
 const GENRES_MOVIE = [
@@ -5785,22 +5787,44 @@ function __saveFbTmdbCacheItem(cacheKey, item) {
 
 async function openFbDashboardItem(it) {
  const wantAds = it.ads !== false;
- if (it.type === "web" && it.url && it.url.startsWith("http")) {
- runWithAdGate(wantAds, it.name, () => window.open(it.url, "_blank"));
- return;
- }
- if (it.type === "gdrive" && it.url && it.url.startsWith("http")) {
- runWithAdGate(wantAds, it.name, () => openDirectPlayer(it.name, it.url, it.poster || ""));
+ const directLink = String(it.directUrl || it.url || "").trim();
+ const prefServer = (it.server && it.server !== "auto" && it.server !== "gdrive" && it.server !== "custom") ? String(it.server).trim().toLowerCase() : "";
+
+ if (it.type === "web" && directLink.startsWith("http")) {
+ runWithAdGate(wantAds, it.name, () => window.open(directLink, "_blank"));
  return;
  }
  if (it.type === "iptv") {
- if (it.url && it.url.startsWith("http")) {
- runWithAdGate(wantAds, it.name, () => openIptvPlayer({ name: it.name, url: it.url, logo: it.poster || "", group: "Live TV" }));
+ if (directLink.startsWith("http")) {
+ runWithAdGate(wantAds, it.name, () => openIptvPlayer({ name: it.name, url: directLink, logo: it.poster || "", group: "Live TV" }));
  } else {
  switchTab("iptv");
- document.getElementById("iptvSearchInput").value = it.url || it.name;
+ document.getElementById("iptvSearchInput").value = directLink || it.name;
  filterIptv();
  }
+ return;
+ }
+ // DIRECT PLAY LINK OVERRIDE (Works for GDrive, Direct .mp4/.m3u8, OR any Embed Link pasted in Admin!)
+ if (directLink.startsWith("http")) {
+ runWithAdGate(wantAds, it.name, () => openDirectPlayer(it.name, directLink, it.poster || "", it));
+ return;
+ }
+
+ // INSTANT TMDB ID SHORTCUT (Saved by Admin TMDB Auto-Search -> opens with exact chosen server!)
+ if (it.tmdbId && /^\d+$/.test(String(it.tmdbId).trim())) {
+ openTitleDetail({
+ tmdbId: String(it.tmdbId).trim(),
+ mediaType: it.type === "series" ? "tv" : "movie",
+ title: it.name || "Untitled",
+ year: it.year || "",
+ rating: it.rating || "",
+ poster: it.poster || "",
+ backdrop: it.backdrop || it.poster || "",
+ overview: "Loading details...",
+ imdbId: it.imdb || "",
+ _adsOverride: wantAds,
+ _preferredServer: prefServer
+ });
  return;
  }
 
@@ -5810,7 +5834,8 @@ async function openFbDashboardItem(it) {
  const readyItem = Object.assign({}, cached, {
  poster: cached.poster || it.poster || "",
  backdrop: cached.backdrop || it.poster || "",
- _adsOverride: wantAds
+ _adsOverride: wantAds,
+ _preferredServer: prefServer
  });
  openTitleDetail(readyItem);
  return;
@@ -5862,6 +5887,7 @@ async function openFbDashboardItem(it) {
  }
  if (found) {
  found._adsOverride = wantAds;
+ found._preferredServer = prefServer;
  __saveFbTmdbCacheItem(cacheKey, found);
  }
  return found;
@@ -8111,7 +8137,11 @@ async function openTmdbPlayer(item, season, episode, opts) {
  hpActiveAudioLabel = "";
  liveEdgeServers = [];
  liveEdgeActiveIdx = 0;
- currentPlay.serverIdx = getDefaultServerIndex();
+ const _prefSrvId = String(item._preferredServer || item.server || "").trim().toLowerCase();
+ const _actSrvList = getActiveServers();
+ const _prefSrvIdx = (_prefSrvId && _prefSrvId !== "auto") ? _actSrvList.findIndex(s => s.id === _prefSrvId) : -1;
+ currentPlay._preferredServer = _prefSrvId;
+ currentPlay.serverIdx = _prefSrvIdx >= 0 ? _prefSrvIdx : getDefaultServerIndex();
  saveWatchHistory(currentPlay);
  openPlayerShell(isSilentPreload);
  document.getElementById("plServerBox").style.display = "block";
@@ -8187,11 +8217,22 @@ function openIptvPlayer(ch) {
  mountBanner("adPlayer");
 }
 
-function openDirectPlayer(name, url, poster) {
+function openDirectPlayer(name, url, poster, meta) {
  if (window.__adBlockLocked) { runAdGuardDnsCheck(false); return; }
  if (isRemoteLockActive()) { applyRemoteIosControl(); return; }
  stopNativeVideo();
- currentPlay = { mode: "direct", title: name, streamUrl: url, poster, overview: "Direct HD Stream" };
+ const mInfo = (meta && typeof meta === "object") ? meta : {};
+ currentPlay = {
+ mode: "direct",
+ title: name || mInfo.name || "Direct Stream",
+ year: mInfo.year || "",
+ rating: mInfo.rating || "",
+ streamUrl: url,
+ poster: poster || mInfo.poster || "",
+ overview: "Direct HD Stream"
+ };
+ htvTelemetryState.watchingTitle = currentPlay.title;
+ htvTelemetryState.watchingServer = /drive\.google\.com/i.test(url) ? "Google Drive" : "Direct Link";
  openPlayerShell();
  document.getElementById("plServerBox").style.display = "none";
  document.getElementById("plNextEpBtn").style.display = "none";
@@ -8199,16 +8240,23 @@ function openDirectPlayer(name, url, poster) {
  document.getElementById("plEpisodesWrap").style.display = "none";
  document.getElementById("plCastWrap").style.display = "none";
  document.getElementById("plRelatedWrap").style.display = "none";
- document.getElementById("plHeadSub").textContent = "Direct HD Stream";
+ document.getElementById("plHeadSub").textContent = "Direct HD Stream · " + htvTelemetryState.watchingServer;
  if (/drive\.google\.com/i.test(url)) {
  const m = url.match(/\/d\/([^/]+)/) || url.match(/id=([^&]+)/);
- showIframeUrl(m ? `https://drive.google.com/file/d/${m[1]}/preview` : url, "Direct Stream");
+ showIframeUrl(m ? `https://drive.google.com/file/d/${m[1]}/preview` : url, "Google Drive", { id: "gdrive", name: "Google Drive", clean: true, zeroAd: true, aiShield: false, sandbox: false });
  startAmbientEngine(currentPlay, false);
- } else {
+ } else if (/\.(m3u8|mp4|webm|mkv|mov|m4v)(\?|$|#)/i.test(url) || /\/hls\/|videoplayback/i.test(url)) {
  playNativeHlsOrVideo(url);
  startAmbientEngine(currentPlay, true);
+ } else {
+ showIframeUrl(url, "Direct Link", { id: "direct_embed", name: "Direct Link", clean: true, zeroAd: true, aiShield: false, sandbox: false });
+ startAmbientEngine(currentPlay, false);
  }
  mountBanner("adPlayer");
+ setTimeout(() => {
+ logTelemetryEvent(`Playing ${currentPlay.title} (${htvTelemetryState.watchingServer})`);
+ pingFirebaseAnalytics(false);
+ }, 1000);
 }
 
 function openPlayerShell(isSilentPreload) {
@@ -11806,6 +11854,7 @@ function stopNativeVideo() {
 function reloadPlayerStream() {
  if (!currentPlay) return;
  if (currentPlay.mode === "tmdb") loadSelectedServer();
+ else if (currentPlay.mode === "direct" && currentPlay.streamUrl) openDirectPlayer(currentPlay.title, currentPlay.streamUrl, currentPlay.poster || "", currentPlay);
  else if (currentPlay.streamUrl) playNativeHlsOrVideo(currentPlay.streamUrl);
  toast("Reloading stream...");
 }
