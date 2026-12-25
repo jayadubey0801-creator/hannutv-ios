@@ -2489,10 +2489,10 @@
  }
  .hp-unmute-float {
  position: absolute;
- top: 44px;
+ top: 10px;
  left: 50%;
  transform: translateX(-50%);
- z-index: 19;
+ z-index: 28;
  display: none;
  align-items: center;
  gap: 6px;
@@ -3650,8 +3650,10 @@ function buildVidBoltUrl(t, id, s, e, title, anilistId, malId, resumeSec, forceM
  if (_iso) params.set("lang", _iso);
  }
  params.set("title", "false");
- if (forceMuted) params.set("muted", "true");
- // v10.5: Keep mobileSheets on Android; omit on iOS where VidBolt sheet bridge can stall/black-screen!
+ const isIosVb = (typeof DEVICE !== "undefined" && DEVICE.isIOS);
+ // iOS WebKit strictly blocks unmuted iframe autoplay (causing frozen 0:00 black screen!).
+ // Starting muted=true on iOS lets VidBolt auto-play immediately + user taps HANNUTV's 0-popup Unmute pill!
+ if (forceMuted || isIosVb) params.set("muted", "true");
  if (typeof DEVICE !== "undefined" && DEVICE.isAndroid) {
  params.set("mobileSheets", "true");
  params.set("landscape", "true");
@@ -3735,17 +3737,14 @@ function buildVidRiftUrl(t, id, s, e, title, anilistId, resumeSec, forceMuted) {
  const isIos = (typeof DEVICE !== "undefined" && DEVICE.isIOS);
  const isAndroid = (typeof DEVICE !== "undefined" && DEVICE.isAndroid);
  if (isIos) {
- // Official iOS WebKit spec:
- // - fs=parent lets HANNUTV handle fullscreen cleanly on iPhone
- // - autoplay=0 on direct open prevents iOS Safari unmuted-autoplay HLS deadlock on Orion!
+ // v10.8 iOS 11-27.3.1 VidRift Deep Fix:
+ // - autoplay=1 + muted=1 satisfies Apple WebKit autoplay policy so Atlas/Orion starts playing automatically!
+ // - User does NOT have to tap VidRift's popup-rigged Play button; tap HANNUTV's 0-popup Unmute pill instead!
+ // - fs=parent keeps fullscreen inside HANNUTV cleanly.
  params.set("fs", "parent");
  params.set("mobileSheets", "true");
- if (forceMuted) {
  params.set("muted", "1");
  params.set("autoplay", "1");
- } else {
- params.set("autoplay", "0");
- }
  } else {
  params.set("autoplay", "1");
  if (forceMuted) params.set("muted", "1");
@@ -3781,7 +3780,7 @@ const SERVER_PROFILES = {
  vidrock: { subServers: ["VidRock Atlas", "Astra HLS", "Orion HLS"], dubs: ["Hindi", "English", "Original"], caps: ["Jio+Airtel Bypass", "0% Ads", "0% Sandbox", "1080p HLS"] },
  vidlink: { subServers: ["VidLink Fast", "Backup HD"], dubs: ["Hindi", "English", "Multi-Sub", "Anime"], caps: ["Fast Multi-Server", "0% Sandbox", "AI Shield"] },
  vidbolt: { subServers: ["VidBolt Auto", "Hindi Dub Fast"], dubs: ["Hindi", "English", "Tamil", "Telugu", "Anime"], caps: ["Hindi Dub", "0% Sandbox", "AI Shield"] },
- vidrift: { subServers: ["Orion", "Titan", "Atlas", "Lyra", "BigBang"], dubs: ["Hindi", "English", "Multi-Audio", "Anime"], caps: ["iPhone 11+ Fixed", "fs=parent", "0-Ad Clean", "0% Sandbox"] },
+ vidrift: { subServers: ["Atlas", "Polaris", "Orion", "Titan", "Lyra", "Vela"], dubs: ["Hindi", "English", "Multi-Audio", "Anime"], caps: ["iPhone 11+ Fixed", "fs=parent", "0-Popup Unmute", "0% Sandbox"] },
  vidcore: { subServers: ["VidCore Alpha", "VidCore Beta"], dubs: ["Hindi", "English", "Multi-Audio", "Anime"], caps: ["0-Ad Clean", "0% Sandbox", "Same-Day HD", "iOS + Android"] },
  vidfast: { subServers: ["Alpha", "Beta", "Gamma"], dubs: ["English", "Hindi", "Original"], caps: ["1080p Clean HD", "0% Sandbox", "Auto-Next Ep"] },
  vidplus: { subServers: ["VidPlus HD", "Multi-Sub"], dubs: ["Hindi", "English", "Multi-Sub"], caps: ["Fast Multi-Sub", "0% Sandbox", "AI Shield"] },
@@ -6588,6 +6587,12 @@ function buildBannerIframeHtml(notifyParentId) {
 }
 
 let __htvNativeTimer = null;
+function buildNativeBannerIframeHtml() {
+ return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"><style>html,body{margin:0;padding:4px;background:#120e1b;color:#fff;font-family:-apple-system,sans-serif;overflow-x:hidden;}img{max-height:140px!important;object-fit:cover!important;border-radius:10px!important;}</style></head><body>`
+ + `<div id="${ADSTERRA_NATIVE_ID}"></div>`
+ + `<script async="async" data-cfasync="false" src="${ADSTERRA_NATIVE_SRC}"><\/script>`
+ + `</body></html>`;
+}
 function mountNativeBannerHome() {
  const el = document.getElementById("adHome1");
  if (!el) return;
@@ -6600,22 +6605,22 @@ function mountNativeBannerHome() {
  return;
  }
  if (!document.getElementById("view-home")?.classList.contains("active")) return;
+ if (document.getElementById("playerOverlay")?.classList.contains("open") || document.getElementById("adGate")?.classList.contains("open")) return;
  el.style.display = "flex";
- if (el.dataset.nativeLoaded === "1") return;
+ if (el.dataset.nativeLoaded === "1" && el.querySelector("iframe")) return;
  el.dataset.nativeLoaded = "1";
- el.innerHTML = `<div class="ad-banner-lbl">Sponsored</div><div class="htv-native-shell"><div id="${ADSTERRA_NATIVE_ID}"></div></div>`;
- // Defer script injection slightly so Hero & movie posters always load at full speed first
+ el.innerHTML = `<div class="ad-banner-lbl">Sponsored</div><div class="htv-native-shell" id="adHome1Shell"></div>`;
+ clearTimeout(__htvNativeTimer);
  __htvNativeTimer = setTimeout(() => {
  if (!liveConfig.adsEnabled || liveConfig.bannersEnabled === false) return;
- if (!document.getElementById(ADSTERRA_NATIVE_ID)) return;
- if (document.getElementById("htvAdsterraNativeScript")) return;
- const sc = document.createElement("script");
- sc.id = "htvAdsterraNativeScript";
- sc.async = true;
- sc.setAttribute("fetchpriority", "low");
- sc.setAttribute("data-cfasync", "false");
- sc.src = ADSTERRA_NATIVE_SRC;
- el.appendChild(sc);
+ if (document.getElementById("playerOverlay")?.classList.contains("open") || document.getElementById("adGate")?.classList.contains("open")) return;
+ const sh = document.getElementById("adHome1Shell");
+ if (!sh || sh.querySelector("iframe")) return;
+ const ifr = document.createElement("iframe");
+ ifr.style.cssText = "border:0;width:100%;height:260px;display:block;background:#120e1b;border-radius:10px;";
+ ifr.setAttribute("referrerpolicy", "no-referrer-when-downgrade");
+ ifr.srcdoc = buildNativeBannerIframeHtml();
+ sh.appendChild(ifr);
  }, 1200);
 }
 
@@ -6695,10 +6700,12 @@ function mountAdsterraPopunder() {
 let __htvGateBannerTimers = [];
 function pauseBackgroundBannersForOverlay() {
  // Free iPhone 11-17 WebKit RAM & 4G sockets immediately whenever Sponsor Gate or Movie Player is open!
- ["adHome2", "adHome3", "adHome4", "adHome5", "adHome6", "adExplore", "adSettings"].forEach(id => {
+ clearTimeout(__htvNativeTimer);
+ ["adHome1", "adHome2", "adHome3", "adHome4", "adHome5", "adHome6", "adExplore", "adSettings"].forEach(id => {
  const el = document.getElementById(id);
- if (el && el.querySelector("iframe")) {
+ if (el && (el.querySelector("iframe") || id === "adHome1")) {
  el.innerHTML = "";
+ if (id === "adHome1") el.dataset.nativeLoaded = "";
  }
  });
 }
@@ -6846,11 +6853,14 @@ function resetSponsorState(showEarlyWarn, stayedSec) {
 function saveActivePlayerSession(cp) {
  if (!cp) return;
  try {
+ const _sList = (typeof getActiveServers === "function") ? getActiveServers() : [];
+ const _curS = _sList[Number(cp.serverIdx) || 0] || null;
  const snap = {
  mode: cp.mode,
  ts: Date.now(),
  closed: false,
  serverIdx: Number(cp.serverIdx) || 0,
+ serverId: (_curS && _curS.id) ? _curS.id : "",
  season: Number(cp.season) || 1,
  episode: Number(cp.episode) || 1
  };
@@ -6937,7 +6947,7 @@ function completeSponsorVerification(actualWaitSec) {
  if (document.getElementById("adGate")?.classList.contains("open") && adCanSkip) {
  onSkipAdClick();
  }
- }, 160);
+ }, 60);
 }
 
 function onTapOpenSponsorship(ev) {
@@ -7040,7 +7050,7 @@ function handleSponsorReturn() {
  const gate = document.getElementById("adGate");
  if (!gate || !gate.classList.contains("open")) return;
  if (!sponsorArmed || sponsorVerified) return;
- // Wait 160ms so visibilityState settles cleanly on iOS SFSafariViewController dismiss
+ // Wait 60ms so visibilityState settles cleanly on iOS SFSafariViewController dismiss
  setTimeout(() => {
  if (!sponsorArmed || sponsorVerified || document.hidden) return;
  const tripSec = (Date.now() - sponsorLeftAt) / 1000;
@@ -7085,7 +7095,7 @@ function handleSponsorReturn() {
  toast(`${rem}s more required on sponsor tab!`);
  }
  }
- }, 180);
+ }, 60);
 }
 
 document.addEventListener("visibilitychange", () => {
@@ -8736,6 +8746,10 @@ function renderServerPills() {
  };
  wrap.appendChild(b);
  });
+ const activePill = wrap.querySelector(".srv-pill.on");
+ if (activePill && typeof activePill.scrollIntoView === "function") {
+ try { activePill.scrollIntoView({ inline: "center", block: "nearest", behavior: "auto" }); } catch {}
+ }
 }
 
 let screenScapeSyncTimer = null;
@@ -9015,9 +9029,16 @@ window.addEventListener("message", ev => {
  document.getElementById("playerLoader")?.classList.remove("show");
  if (hpPreloadActive && !hpPreloadPausedAtOne) {
  sendToVidBolt("mute");
+ sendToVidBolt("setMuted", { muted: true });
  sendToVidBolt("play");
  clearTimeout(hpPreloadTimer);
  hpPreloadTimer = setTimeout(() => triggerPreloadAutoPause(1), 1600);
+ } else if (DEVICE.isIOS) {
+ sendToVidBolt("mute");
+ sendToVidBolt("setMuted", { muted: true });
+ sendToVidBolt("play");
+ vidboltState.muted = true;
+ hpSyncMuteUi(true);
  }
  break;
  case "play":
@@ -9303,14 +9324,15 @@ function showIframeUrl(url, srvName, srvObj) {
  ifr.style.display = "block";
  setHpIframeMode(true, srvObj || { id: "embed", name: srvName });
  renderAiZoneShields(srvObj || null);
- hpSyncMuteUi(Boolean(hpPreloadActive));
+ const iosMutedStart = Boolean(DEVICE.isIOS && srvObj && (srvObj.id === "vidbolt" || srvObj.id === "vidrift"));
+ hpSyncMuteUi(Boolean(hpPreloadActive || iosMutedStart));
  document.getElementById("playerLoaderTxt").textContent = `Connecting ${srvName}...`;
  ldr.classList.add("show");
 
  // Arm spinner-only cap BEFORE setting ifr.src so fast onload is never overwritten!
  armBlackScreenWatchdog(srvObj, myLoadTok);
 
- // v10.6: Fire ifr.src IMMEDIATELY (0ms delay!) and NEVER auto-switch servers behind the user's back!
+ // v10.8: Instant 0ms iframe load + iOS VidBolt/VidRift Auto-Start & BigBang Stall Rescue!
  ifr.onload = () => {
  if (myLoadTok !== hpIframeLoadToken) return;
  if (!ifr.src || ifr.src === "about:blank") return;
@@ -9328,6 +9350,28 @@ function showIframeUrl(url, srvName, srvObj) {
  sendToVidRift({ type: "vidrift:play" });
  clearTimeout(hpPreloadTimer);
  hpPreloadTimer = setTimeout(() => triggerPreloadAutoPause(1), 2400);
+ } else if (DEVICE.isIOS) {
+ // Start muted playback cleanly via postMessage (avoids iOS autoplay deadlock + 1st-tap popup trap!)
+ setTimeout(() => {
+ if (myLoadTok !== hpIframeLoadToken) return;
+ sendToVidRift({ type: "vidrift:mute" });
+ sendToVidRift({ type: "vidrift:play" });
+ hpSyncMuteUi(true);
+ }, 350);
+ // BigBang 1 Stall Rescue: if VidRift has 0 progress after 8.5s on iOS, switch VidRift internal lane -> Atlas!
+ __htvVidRiftIosWatchdog = setTimeout(() => {
+ if (myLoadTok !== hpIframeLoadToken) return;
+ if (!hpIsIframeMode || !hpActiveIframeSrv || hpActiveIframeSrv.id !== "vidrift") return;
+ if (__vrIosRescueUsed || (vidriftState && Number(vidriftState.currentTime) > 1)) return;
+ __vrIosRescueUsed = true;
+ sendToVidRift({ type: "vidrift:mobile-option", option: "source", value: "atlas" });
+ setTimeout(() => {
+ if (myLoadTok !== hpIframeLoadToken) return;
+ sendToVidRift({ type: "vidrift:mute" });
+ sendToVidRift({ type: "vidrift:play" });
+ }, 900);
+ toast("VidRift switched to fast Atlas lane!");
+ }, 8500);
  }
  } else if (srvObj && srvObj.id === "vidbolt") {
  setTimeout(() => {
@@ -9338,12 +9382,17 @@ function showIframeUrl(url, srvName, srvObj) {
  sendToVidBolt("play");
  clearTimeout(hpPreloadTimer);
  hpPreloadTimer = setTimeout(() => triggerPreloadAutoPause(1), 2200);
+ } else if (DEVICE.isIOS) {
+ // On iOS, ALWAYS mute before play() so WebKit never freezes VidBolt at 0:00 black screen!
+ sendToVidBolt("mute");
+ sendToVidBolt("setMuted", { muted: true });
+ sendToVidBolt("play");
+ vidboltState.muted = true;
+ hpSyncMuteUi(true);
  } else {
  sendToVidBolt("play");
- if (!DEVICE.isIOS) {
  sendToVidBolt("unmute");
  sendToVidBolt("setMuted", { muted: false });
- }
  }
  }, 300);
  } else if (hpPreloadActive && srvObj) {
@@ -10086,8 +10135,9 @@ function hpSyncMuteUi(isMuted) {
  btn.classList.toggle("muted-alert", hpMuted);
  }
  const inIosNative = document.body.classList.contains("hp-ios-av-fs") || document.getElementById("playerStage")?.classList.contains("hp-ios-native-stage") || document.getElementById("playerStage")?.classList.contains("hp-real-fs-pass");
- // Never float the red unmute banner over embed iframes (each embed player like VidCore has its own native sound control!)
- const showFloat = !hpIsIframeMode && hpMuted && !hpPreloadActive && !inIosNative && document.getElementById("playerOverlay")?.classList.contains("open");
+ const _sid = (hpActiveIframeSrv && hpActiveIframeSrv.id) || "";
+ const iosEmbedUnmute = Boolean(hpIsIframeMode && DEVICE.isIOS && (_sid === "vidbolt" || _sid === "vidrift"));
+ const showFloat = (!hpIsIframeMode || iosEmbedUnmute) && hpMuted && !hpPreloadActive && !inIosNative && document.getElementById("playerOverlay")?.classList.contains("open");
  if (flt) flt.classList.toggle("show", Boolean(showFloat));
 }
 
@@ -10108,10 +10158,20 @@ function hpSetMuted(wantMuted, fromUserTap) {
 
  const sid = hpActiveIframeSrv ? hpActiveIframeSrv.id : "";
 
- // v10.6: Never hijack an embed iframe (BingeAPI / VidRift) to VidRock when unmuting!
+ // v10.8: Zero-Popup iOS Unmute + Play via postMessage (never triggers VidBolt/VidRift popup layer!)
  if (fromUserTap && !m && DEVICE.isIOS && !hpPreloadActive) {
  sendToEmbedServer(sid, "unmute");
+ sendToEmbedServer(sid, "play");
+ setTimeout(() => {
+ if (hpIsIframeMode && !hpMuted) {
+ sendToEmbedServer(sid, "unmute");
+ sendToEmbedServer(sid, "play");
+ }
+ }, 260);
+ vidboltState.muted = false;
+ if (sid === "vidrift" && vidriftState) vidriftState.muted = false;
  hpSyncMuteUi(false);
+ toast("🔊 Sound ON!");
  const _st = document.getElementById("playerStage");
  if (_st) { _st.classList.remove("hp-shield-on"); _st.classList.add("hp-shield-off"); }
  return;
@@ -12329,6 +12389,7 @@ function closePlayer(forceClose) {
  htvTelemetryState.watchingServer = "";
  pingFirebaseAnalytics(false);
  clearActivePlayerSession();
+ try { localStorage.removeItem("htv_resume_burst"); } catch {}
  document.getElementById("playerOverlay").classList.remove("open");
  setAdShieldPhase("IDLE");
  unlockBodyScrollIfNone();
@@ -12862,18 +12923,23 @@ function closeInstallModal() { document.getElementById("installModal").classList
  openIptvPlayer(s.ch);
  toast("Resumed Live TV!");
  } else if (s.mode === "tmdb" && s.item && s.item.tmdbId) {
- const itemCopy = Object.assign({}, s.item, { _adsOverride: false });
+ // Popup-Reload Loop Breaker: if iOS reloaded PWA 2+ times within 25s on VidBolt/VidRift due to popup ads,
+ // switch cleanly to 0-Ad BingeAPI so the user is NEVER trapped in an infinite popup -> reload loop!
+ let targetSrvId = s.serverId || "";
+ const nowMs = Date.now();
+ let burst = [];
+ try { burst = JSON.parse(localStorage.getItem("htv_resume_burst") || "[]").filter(t => (nowMs - Number(t)) < 25000); } catch { burst = []; }
+ burst.push(nowMs);
+ try { localStorage.setItem("htv_resume_burst", JSON.stringify(burst.slice(-5))); } catch {}
+ let brokeLoop = false;
+ if (burst.length >= 2 && (targetSrvId === "vidbolt" || targetSrvId === "vidrift")) {
+ targetSrvId = "bingeapi";
+ brokeLoop = true;
+ try { localStorage.removeItem("htv_resume_burst"); } catch {}
+ }
+ const itemCopy = Object.assign({}, s.item, { _adsOverride: false, _preferredServer: targetSrvId || "" });
  openTmdbPlayer(itemCopy, s.season || 1, s.episode || 1);
- if (typeof s.serverIdx === "number" && s.serverIdx > 0) {
- const list = getActiveServers();
- if (s.serverIdx < list.length) {
- currentPlay.serverIdx = s.serverIdx;
- saveActivePlayerSession(currentPlay);
- renderServerPills();
- loadSelectedServer();
- }
- }
- toast("Resumed your movie!");
+ toast(brokeLoop ? "Popup loop blocked · Switched to 0-Ad BingeAPI!" : "Resumed your movie!");
  }
  } else {
  clearActivePlayerSession();
