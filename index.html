@@ -1084,6 +1084,87 @@
  }
  .act-pill.primary { background: var(--accent); border-color: var(--accent); }
  .act-pill.dl { background: rgba(52,211,153,0.16); color: var(--green); border-color: rgba(52,211,153,0.4); }
+ .act-pill.support-8d {
+ background: linear-gradient(135deg, rgba(124,58,237,0.92) 0%, rgba(255,45,85,0.92) 55%, rgba(56,189,248,0.88) 100%);
+ border: 1px solid rgba(255,255,255,0.34);
+ color: #fff;
+ font-weight: 800;
+ padding: 0 13px 0 8px;
+ gap: 7px;
+ box-shadow: 0 6px 18px rgba(255,45,85,0.38), inset 0 1px 1px rgba(255,255,255,0.42), inset 0 -2px 5px rgba(10,8,16,0.35);
+ }
+ .cs-8d-ico {
+ width: 24px; height: 24px;
+ border-radius: 50%;
+ background: radial-gradient(circle at 30% 25%, #67E8F9 0%, #3B82F6 42%, #7C3AED 78%, #1E1B4B 100%);
+ border: 1px solid rgba(255,255,255,0.55);
+ display: inline-flex; align-items: center; justify-content: center;
+ flex-shrink: 0;
+ box-shadow: 0 3px 10px rgba(56,189,248,0.55), inset 0 2px 3px rgba(255,255,255,0.55), inset 0 -2px 4px rgba(0,0,0,0.45);
+ }
+ #contactSupportModal {
+ z-index: 260 !important;
+ align-items: center !important;
+ padding: 18px;
+ }
+ .cs-popup-card {
+ width: 100%;
+ max-width: 390px;
+ background: linear-gradient(160deg, #1b152a 0%, #110d1b 100%);
+ border: 1.5px solid rgba(255,45,85,0.42);
+ border-radius: 24px;
+ padding: 22px 18px 20px;
+ position: relative;
+ text-align: center;
+ box-shadow: 0 24px 64px rgba(0,0,0,0.82), 0 0 30px rgba(124,58,237,0.25);
+ animation: sheetUp .22s ease;
+ }
+ .cs-popup-emblem {
+ width: 60px; height: 60px;
+ margin: 0 auto 12px;
+ border-radius: 20px;
+ background: radial-gradient(circle at 28% 22%, #67E8F9 0%, #3B82F6 36%, #9333EA 70%, #FF2D55 100%);
+ border: 1.5px solid rgba(255,255,255,0.5);
+ display: flex; align-items: center; justify-content: center;
+ box-shadow: 0 10px 28px rgba(124,58,237,0.52), 0 0 18px rgba(56,189,248,0.35), inset 0 3px 6px rgba(255,255,255,0.55), inset 0 -4px 8px rgba(0,0,0,0.42);
+ }
+ .cs-social-list {
+ display: flex;
+ flex-direction: column;
+ gap: 10px;
+ margin-top: 16px;
+ }
+ .cs-social-btn {
+ display: flex;
+ align-items: center;
+ gap: 12px;
+ width: 100%;
+ padding: 12px 14px;
+ border-radius: 16px;
+ text-decoration: none;
+ color: #fff;
+ text-align: left;
+ border: 1px solid rgba(255,255,255,0.16);
+ transition: transform .14s ease;
+ }
+ .cs-social-btn:active { transform: scale(0.97); }
+ .cs-social-btn.tg {
+ background: linear-gradient(135deg, rgba(34,158,217,0.26), rgba(0,136,204,0.14));
+ border-color: rgba(34,158,217,0.55);
+ }
+ .cs-social-btn.ig {
+ background: linear-gradient(135deg, rgba(131,58,180,0.28), rgba(253,29,29,0.22), rgba(247,119,55,0.18));
+ border-color: rgba(253,29,29,0.52);
+ }
+ .cs-social-ico {
+ width: 44px; height: 44px;
+ border-radius: 14px;
+ display: flex; align-items: center; justify-content: center;
+ flex-shrink: 0;
+ box-shadow: 0 6px 16px rgba(0,0,0,0.4), inset 0 2px 3px rgba(255,255,255,0.35);
+ }
+ .cs-social-btn.tg .cs-social-ico { background: linear-gradient(145deg, #38BDF8, #0284C7); }
+ .cs-social-btn.ig .cs-social-ico { background: linear-gradient(135deg, #833AB4, #FD1D1D, #F77737); }
  .act-pill:active { transform: scale(0.95); }
 
  .desc-card {
@@ -3154,9 +3235,15 @@
 
  <!-- Player Action Pills -->
  <div class="act-pills" id="plActionPills">
- <button class="act-pill" id="plWatchlistBtn" onclick="togglePlayerWatchlist()">+ Save Watchlist</button>
+ <button class="act-pill support-8d" id="plContactBtn" onclick="openContactSupportModal()">
+ <span class="cs-8d-ico" aria-hidden="true">
+ <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+ </span>
+ <span>Contact Us</span>
+ </button>
  <button class="act-pill dl" id="plDownloadBtn" onclick="openDownloadFlow()">Download</button>
  <button class="act-pill primary" id="plCastBtn" onclick="castCurrentToTv()">Cast TV</button>
+ <button class="act-pill" id="plWatchlistBtn" onclick="togglePlayerWatchlist()">+ Save Watchlist</button>
  <button class="act-pill" id="plNextEpBtn" style="display:none;" onclick="playNextEpisode()">Next Ep</button>
  <button class="act-pill" onclick="openWatchlistModal()">My Watchlist</button>
  <button class="act-pill" onclick="shareCurrent()">Share</button>
@@ -3333,6 +3420,47 @@
  </div>
  <div class="vr-tabs-bar" id="vrSheetTabs" style="display:none;"></div>
  <div class="sheet-pad" style="padding-top:6px;" id="vrSheetBody"></div>
+ </div>
+</div>
+
+<!-- ==================== CUSTOMER SUPPORT / CONTACT US POPUP MODAL ==================== -->
+<div class="sheet-bg" id="contactSupportModal" onclick="if(event.target===this)closeContactSupportModal()">
+ <div class="cs-popup-card">
+ <button class="icon-btn" style="position:absolute;top:12px;right:12px;" onclick="closeContactSupportModal()" aria-label="Close">&times;</button>
+ <div class="cs-popup-emblem" aria-hidden="true">
+ <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M3 18v-6a9 9 0 0 1 18 0v6"/>
+ <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
+ <path d="M18 21a4 4 0 0 1-4 2h-2"/>
+ </svg>
+ </div>
+ <span class="badge green" style="margin-bottom:6px;display:inline-block;">24/7 Customer Support</span>
+ <h3 style="font-size:19px;font-weight:900;color:#fff;margin-top:2px;">Contact Us</h3>
+ <p style="font-size:12.5px;color:var(--muted);line-height:1.48;margin-top:5px;">
+ Koi bhi problem aa rahi ho, server issue ho ya movie request karni ho — Telegram ya Instagram par direct connect karein!
+ </p>
+ <div class="cs-social-list">
+ <a class="cs-social-btn tg" id="csPopTg" href="https://t.me/HANNUTV" target="_blank" rel="noopener" onclick="allowSupportExternal()">
+ <div class="cs-social-ico">
+ <svg width="23" height="23" viewBox="0 0 24 24" fill="#fff"><path d="M21.9 3.6c-.4-.3-1-.4-1.6-.1L2.6 10.6c-.9.4-.9 1.6.1 2l4.4 1.5 1.7 5.2c.2.7 1.1.9 1.6.4l2.5-2.5 4.6 3.4c.7.5 1.7.1 1.9-.7l2.9-14.7c.1-.7-.1-1.3-.4-1.6z"/></svg>
+ </div>
+ <div style="flex:1;min-width:0;">
+ <b style="display:block;font-size:14.5px;font-weight:900;">Telegram Support</b>
+ <small style="display:block;font-size:11.5px;color:#bae6fd;margin-top:2px;">Join @HANNUTV &middot; Fast Help &amp; Requests</small>
+ </div>
+ <span style="font-size:17px;font-weight:900;opacity:0.9;">&#8599;</span>
+ </a>
+ <a class="cs-social-btn ig" id="csPopIg" href="https://www.instagram.com/channel/wuriEC3Yt39mN1VG/" target="_blank" rel="noopener" onclick="allowSupportExternal()">
+ <div class="cs-social-ico">
+ <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="#fff" stroke="none"/></svg>
+ </div>
+ <div style="flex:1;min-width:0;">
+ <b style="display:block;font-size:14.5px;font-weight:900;">Instagram Support</b>
+ <small style="display:block;font-size:11.5px;color:#fecdd3;margin-top:2px;">Official HANNUTV Channel &middot; Connect Now</small>
+ </div>
+ <span style="font-size:17px;font-weight:900;opacity:0.9;">&#8599;</span>
+ </a>
+ </div>
  </div>
 </div>
 
@@ -3922,7 +4050,7 @@ window.addEventListener("beforeinstallprompt", e => {
 // ==================== MODAL SCROLL LOCK (APP-SHELL SAFE FOR iOS 11-27.3.1!) ====================
 let savedScrollY = 0;
 function anyModalOpen() {
- return ["playerOverlay", "detailModal", "hubModal", "downloadModal", "installModal", "notifModal", "actorModal", "updateModal", "historyModal", "watchlistModal", "vidriftSheetModal", "maintLock", "dnsBlockLock", "adGate"]
+ return ["playerOverlay", "detailModal", "hubModal", "downloadModal", "installModal", "notifModal", "actorModal", "updateModal", "historyModal", "watchlistModal", "vidriftSheetModal", "contactSupportModal", "maintLock", "dnsBlockLock", "adGate"]
  .some(id => document.getElementById(id)?.classList.contains("open"));
 }
 function syncHeavyOverlayRamGuard() {
@@ -4639,7 +4767,7 @@ function isSandboxActiveForServer(srvObj) { return false; }
  const a = ev.target && ev.target.closest ? ev.target.closest("a") : null;
  if (a && a.href && !isOwnAdsterraUrl(a.href)) {
  const insidePlayer = document.getElementById("playerOverlay")?.classList.contains("open");
- if (insidePlayer && (a.target === "_blank" || evType === "auxclick") && !a.closest("#downloadModal, #notifModal, #updateModal, #vidriftSheetModal")) {
+ if (insidePlayer && (a.target === "_blank" || evType === "auxclick") && !a.closest("#downloadModal, #notifModal, #updateModal, #vidriftSheetModal, #contactSupportModal")) {
  ev.preventDefault();
  ev.stopImmediatePropagation();
  botPopupsCaught++;
@@ -5895,9 +6023,20 @@ function applySupportLinks() {
  const tgUrl = liveConfig.telegramUrl || DEFAULT_CONFIG.telegramUrl;
  const igUrl = liveConfig.instagramUrl || DEFAULT_CONFIG.instagramUrl;
  const wbUrl = liveConfig.websiteUrl || DEFAULT_CONFIG.websiteUrl;
- ["supTgLink", "adSupTg"].forEach(id => { const el = document.getElementById(id); if (el) el.href = tgUrl; });
- ["supIgLink", "adSupIg"].forEach(id => { const el = document.getElementById(id); if (el) el.href = igUrl; });
+ ["supTgLink", "adSupTg", "csPopTg"].forEach(id => { const el = document.getElementById(id); if (el) el.href = tgUrl; });
+ ["supIgLink", "adSupIg", "csPopIg"].forEach(id => { const el = document.getElementById(id); if (el) el.href = igUrl; });
  ["supWebLink", "adSupWeb"].forEach(id => { const el = document.getElementById(id); if (el) el.href = wbUrl; });
+}
+
+function openContactSupportModal() {
+ applySupportLinks();
+ lockBodyScroll();
+ document.getElementById("contactSupportModal")?.classList.add("open");
+}
+
+function closeContactSupportModal() {
+ document.getElementById("contactSupportModal")?.classList.remove("open");
+ unlockBodyScrollIfNone();
 }
 
 function normFbList(node) {
