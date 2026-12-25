@@ -6395,48 +6395,30 @@ function mountNativeBannerHome() {
  el.style.display = "flex";
  if (el.dataset.nativeLoaded === "1") return;
  el.dataset.nativeLoaded = "1";
- el.innerHTML = `<div class="ad-banner-lbl">Sponsored</div><div style="width:100%;max-width:720px;min-height:90px;border-radius:12px;overflow:hidden;"><div id="${ADSTERRA_NATIVE_ID}"></div></div>`;
- // Defer script injection slightly so Hero & movie posters always load at full speed first
+ el.innerHTML = `<div class="ad-banner-lbl">Sponsored</div><div id="adNativeBox" style="width:100%;max-width:720px;height:110px;border-radius:12px;overflow:hidden;background:var(--surface);border:1px solid var(--border);"></div>`;
+ // Isolate Native Banner strictly inside its own sandboxed iframe so it can NEVER hijack Search, Settings, or page clicks!
  __htvNativeTimer = setTimeout(() => {
  if (!liveConfig.adsEnabled || liveConfig.bannersEnabled === false) return;
- if (!document.getElementById(ADSTERRA_NATIVE_ID)) return;
- if (document.getElementById("htvAdsterraNativeScript")) return;
- const sc = document.createElement("script");
- sc.id = "htvAdsterraNativeScript";
- sc.async = true;
- sc.setAttribute("fetchpriority", "low");
- sc.setAttribute("data-cfasync", "false");
- sc.src = ADSTERRA_NATIVE_SRC;
- el.appendChild(sc);
+ const box = document.getElementById("adNativeBox");
+ if (!box || box.querySelector("iframe")) return;
+ const ifr = document.createElement("iframe");
+ ifr.scrolling = "no";
+ ifr.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox");
+ ifr.setAttribute("referrerpolicy", "no-referrer-when-downgrade");
+ ifr.style.cssText = "border:0;width:100%;height:110px;display:block;background:transparent;";
+ ifr.srcdoc = `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><style>html,body{margin:0;padding:0;background:#181423;overflow:hidden;}</style></head><body><div id="${ADSTERRA_NATIVE_ID}"></div><script async="async" data-cfasync="false" src="${ADSTERRA_NATIVE_SRC}"><\/script></body></html>`;
+ box.appendChild(ifr);
  }, 1200);
 }
 
 let __htvSocialBarLoaded = false;
 let __htvSocialBarTimer = null;
 function mountAdsterraSocialBar() {
- if (!ADSTERRA_SOCIALBAR_SRC || !liveConfig.adsEnabled || liveConfig.bannersEnabled === false) {
+ // Permanently disabled top-level Social Bar script: Adsterra Social Bar injects global click-anywhere popunder hijacks (e.g. Search / Settings opening random ad tabs).
  clearTimeout(__htvSocialBarTimer);
  __htvSocialBarTimer = null;
  try { const oldSb = document.getElementById("htvAdsterraSocialBar"); if (oldSb) oldSb.remove(); } catch {}
  __htvSocialBarLoaded = false;
- return;
- }
- if (__htvSocialBarLoaded || __htvSocialBarTimer || document.getElementById("htvAdsterraSocialBar")) return;
- // Delay Social Bar by 3.5s after boot so page loads fast and users aren't hit immediately
- __htvSocialBarTimer = setTimeout(() => {
- __htvSocialBarTimer = null;
- if (!liveConfig.adsEnabled || liveConfig.bannersEnabled === false) return;
- if (document.getElementById("playerOverlay")?.classList.contains("open")) return;
- if (__htvSocialBarLoaded || document.getElementById("htvAdsterraSocialBar")) return;
- const sc = document.createElement("script");
- sc.id = "htvAdsterraSocialBar";
- sc.async = true;
- sc.setAttribute("fetchpriority", "low");
- sc.setAttribute("data-cfasync", "false");
- sc.src = ADSTERRA_SOCIALBAR_SRC;
- document.body.appendChild(sc);
- __htvSocialBarLoaded = true;
- }, 3500);
 }
 
 function mountBanner(containerId) {
@@ -6478,6 +6460,7 @@ function mountBanner(containerId) {
  ifr.width = "320";
  ifr.height = "50";
  ifr.scrolling = "no";
+ ifr.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox");
  ifr.setAttribute("referrerpolicy", "no-referrer-when-downgrade");
  ifr.style.cssText = "border:0;width:320px;height:50px;display:block;background:transparent;";
  ifr.srcdoc = buildBannerIframeHtml(containerId);
