@@ -60,31 +60,50 @@
  -webkit-tap-highlight-color: transparent;
  }
 
- /* CRITICAL SCROLL FIX: NEVER set overflow:hidden or overflow-y:auto on html! */
+ /* v10.7 NATIVE LOCKED APP-SHELL (iOS 11 -> iOS 27.3.1 ZERO FLOATING TOPBAR / ZERO NAV DRIFT!) */
  html {
  background: var(--bg);
  color: var(--text);
  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', Roboto, sans-serif;
- height: auto;
+ height: 100%;
+ width: 100%;
+ overflow: hidden;
  -webkit-text-size-adjust: 100%;
  }
 
  body {
  background: radial-gradient(circle at 50% -10%, #1d1229 0%, var(--bg) 52%);
  color: var(--text);
- min-height: 100dvh;
- overflow-x: clip;
- padding-top: calc(58px + var(--safe-top));
- padding-bottom: calc(82px + var(--safe-bottom));
- touch-action: pan-y;
+ position: fixed;
+ inset: 0;
+ width: 100%;
+ height: 100%;
+ height: 100dvh;
+ overflow: hidden;
+ display: flex;
+ flex-direction: column;
+ padding: 0;
+ margin: 0;
  }
 
- body.modal-open {
- overflow: hidden;
- position: fixed;
- left: 0;
- right: 0;
+ .app-scroll {
+ flex: 1 1 auto;
+ min-height: 0;
  width: 100%;
+ overflow-y: auto;
+ overflow-x: hidden;
+ -webkit-overflow-scrolling: touch;
+ overscroll-behavior-y: contain;
+ touch-action: pan-y;
+ padding-bottom: 18px;
+ }
+
+ body.modal-open .app-scroll {
+ overflow: hidden !important;
+ pointer-events: none !important;
+ }
+ body.heavy-overlay-open .app-scroll {
+ visibility: hidden !important;
  }
 
  button, input, select {
@@ -101,14 +120,13 @@
 
  /* ==================== PREMIUM TOP BAR (ZERO OVERLAP!) ==================== */
  .topbar {
- position: fixed;
- top: 0; left: 0; right: 0;
+ position: relative;
+ flex-shrink: 0;
+ width: 100%;
  z-index: 60;
  height: calc(58px + var(--safe-top));
  padding: var(--safe-top) 14px 0;
- background: var(--glass);
- backdrop-filter: blur(22px);
- -webkit-backdrop-filter: blur(22px);
+ background: rgba(14, 11, 22, 0.96);
  border-bottom: 1px solid var(--border);
  display: flex;
  align-items: center;
@@ -595,11 +613,9 @@
  .search-wrap {
  padding: 12px 14px 8px;
  position: sticky;
- top: calc(58px + var(--safe-top));
+ top: 0;
  z-index: 20;
- background: rgba(10,8,16,0.94);
- backdrop-filter: blur(12px);
- -webkit-backdrop-filter: blur(12px);
+ background: rgba(10,8,16,0.97);
  }
  .search-box {
  display: flex;
@@ -762,8 +778,39 @@
  z-index: 1;
  overflow: hidden;
  }
+ .ad-banner-wrap.ad-pending {
+ height: 0 !important;
+ min-height: 0 !important;
+ margin: 0 !important;
+ padding: 0 !important;
+ opacity: 0 !important;
+ pointer-events: none !important;
+ overflow: hidden !important;
+ }
+ .ad-banner-wrap.ad-filled {
+ height: auto !important;
+ opacity: 1 !important;
+ pointer-events: auto !important;
+ }
+ #adHome1 .htv-native-shell {
+ width: 100%;
+ max-width: 720px;
+ max-height: 290px;
+ overflow-y: auto;
+ overflow-x: hidden;
+ border-radius: 14px;
+ border: 1px solid var(--border);
+ background: var(--surface);
+ padding: 6px;
+ -webkit-overflow-scrolling: touch;
+ }
+ #adHome1 .htv-native-shell img {
+ max-height: 150px !important;
+ object-fit: cover !important;
+ border-radius: 10px !important;
+ }
  .ad-banner-wrap.gate-slot {
- margin: 1px 0;
+ margin: 2px 0;
  width: 100%;
  gap: 1px;
  flex-shrink: 0;
@@ -869,14 +916,13 @@
 
  /* ==================== BOTTOM NAVIGATION ==================== */
  .bottom-nav {
- position: fixed;
- left: 0; right: 0; bottom: 0;
+ position: relative;
+ flex-shrink: 0;
+ width: 100%;
  z-index: 60;
  height: calc(66px + var(--safe-bottom));
  padding: 4px 6px var(--safe-bottom);
- background: rgba(14, 11, 22, 0.94);
- backdrop-filter: blur(22px);
- -webkit-backdrop-filter: blur(22px);
+ background: rgba(14, 11, 22, 0.98);
  border-top: 1px solid var(--border);
  display: flex;
  align-items: center;
@@ -2536,6 +2582,7 @@
  <button style="color:var(--muted);font-size:18px;padding:2px 6px;" onclick="closeNotifToast()">&times;</button>
 </div>
 
+<div class="app-scroll" id="appScroll">
 <!-- Live Firebase Home Announcement -->
 <div class="ann-bar" id="annBar">
  <span id="annText"></span>
@@ -2887,6 +2934,7 @@
  <div class="ad-banner-wrap" id="adSettings"></div>
  </div>
 </section>
+</div><!-- /#appScroll -->
 
 <!-- ==================== BOTTOM NAVIGATION ==================== -->
 <nav class="bottom-nav">
@@ -3864,24 +3912,34 @@ window.addEventListener("beforeinstallprompt", e => {
  if (box) box.style.display = "block";
 });
 
-// ==================== MODAL SCROLL LOCK (PRESERVES SCROLL!) ====================
+// ==================== MODAL SCROLL LOCK (APP-SHELL SAFE FOR iOS 11-27.3.1!) ====================
 let savedScrollY = 0;
 function anyModalOpen() {
  return ["playerOverlay", "detailModal", "hubModal", "downloadModal", "installModal", "notifModal", "actorModal", "updateModal", "historyModal", "watchlistModal", "vidriftSheetModal", "maintLock", "dnsBlockLock", "adGate"]
  .some(id => document.getElementById(id)?.classList.contains("open"));
 }
+function syncHeavyOverlayRamGuard() {
+ const heavyOpen = Boolean(
+ document.getElementById("playerOverlay")?.classList.contains("open") ||
+ document.getElementById("adGate")?.classList.contains("open")
+ );
+ document.body.classList.toggle("heavy-overlay-open", heavyOpen);
+}
 function lockBodyScroll() {
- if (document.body.classList.contains("modal-open")) return;
- savedScrollY = window.scrollY || window.pageYOffset || 0;
+ const sc = document.getElementById("appScroll");
+ if (!document.body.classList.contains("modal-open")) {
+ savedScrollY = sc ? sc.scrollTop : (window.scrollY || 0);
  document.body.classList.add("modal-open");
- document.body.style.top = (-savedScrollY) + "px";
+ }
+ syncHeavyOverlayRamGuard();
 }
 function unlockBodyScrollIfNone() {
+ syncHeavyOverlayRamGuard();
  if (anyModalOpen()) return;
  if (!document.body.classList.contains("modal-open")) return;
  document.body.classList.remove("modal-open");
- document.body.style.top = "";
- window.scrollTo(0, savedScrollY);
+ const sc = document.getElementById("appScroll");
+ if (sc && Math.abs(sc.scrollTop - savedScrollY) > 2) sc.scrollTop = savedScrollY;
 }
 
 // ==================== SMART OS AUTO-DETECTION ====================
@@ -6545,7 +6603,7 @@ function mountNativeBannerHome() {
  el.style.display = "flex";
  if (el.dataset.nativeLoaded === "1") return;
  el.dataset.nativeLoaded = "1";
- el.innerHTML = `<div class="ad-banner-lbl">Sponsored</div><div style="width:100%;max-width:720px;min-height:90px;border-radius:12px;overflow:hidden;"><div id="${ADSTERRA_NATIVE_ID}"></div></div>`;
+ el.innerHTML = `<div class="ad-banner-lbl">Sponsored</div><div class="htv-native-shell"><div id="${ADSTERRA_NATIVE_ID}"></div></div>`;
  // Defer script injection slightly so Hero & movie posters always load at full speed first
  __htvNativeTimer = setTimeout(() => {
  if (!liveConfig.adsEnabled || liveConfig.bannersEnabled === false) return;
@@ -6608,6 +6666,8 @@ function mountBanner(containerId) {
  }
  el.style.display = "flex";
  if (el.querySelector("iframe")) return;
+ el.classList.add("ad-pending");
+ el.classList.remove("ad-filled");
  const slotId = "adSlot_" + containerId;
  el.innerHTML = `<div class="ad-banner-lbl">Sponsored</div><div class="ad-banner-slot" id="${slotId}"></div>`;
  const slot = el.querySelector("#" + slotId);
@@ -6616,8 +6676,6 @@ function mountBanner(containerId) {
  ifr.width = "320";
  ifr.height = "50";
  ifr.scrolling = "no";
- ifr.setAttribute("loading", "lazy");
- ifr.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox");
  ifr.setAttribute("referrerpolicy", "no-referrer-when-downgrade");
  ifr.style.cssText = "border:0;width:320px;height:50px;display:block;background:transparent;";
  ifr.srcdoc = buildBannerIframeHtml(containerId);
@@ -6660,15 +6718,13 @@ function initLazyHomeBanners() {
  mountBanner(en.target.id);
  }
  });
- }, { rootMargin: "240px 0px" });
+ }, { root: document.getElementById("appScroll") || null, rootMargin: "240px 0px" });
  }
  ["adHome2", "adHome3", "adHome4", "adHome5", "adHome6"].forEach(id => {
  const el = document.getElementById(id);
  if (el) {
  el.style.display = (!liveConfig.adsEnabled || liveConfig.bannersEnabled === false) ? "none" : "flex";
- if (!el.innerHTML && el.style.display !== "none") {
- el.innerHTML = `<div class="ad-banner-lbl">Sponsored</div><div class="ad-banner-slot"></div>`;
- }
+ if (!el.querySelector("iframe")) el.classList.add("ad-pending");
  __htvBannerObserver.observe(el);
  }
  });
@@ -6682,15 +6738,17 @@ function mountAdGateBanners() {
  const el = document.getElementById(id);
  if (el) {
  el.style.display = (!liveConfig.adsEnabled || liveConfig.bannersEnabled === false) ? "none" : "flex";
- el.innerHTML = `<div class="ad-banner-lbl">Sponsored</div><div class="ad-banner-slot"></div>`;
+ el.classList.add("ad-pending");
+ el.classList.remove("ad-filled");
+ el.innerHTML = "";
  }
- // Stagger 0ms / 400ms / 800ms so Adsterra serves all 3 slots cleanly instead of throttling!
+ // Stagger 0ms / 350ms / 700ms so Adsterra serves slots cleanly without blank black rectangles!
  const tid = setTimeout(() => {
  if (!document.getElementById("adGate")?.classList.contains("open")) return;
  const g = document.getElementById(id);
  if (g) g.innerHTML = "";
  mountBanner(id);
- }, idx * 400);
+ }, idx * 350);
  __htvGateBannerTimers.push(tid);
  });
 }
@@ -6917,6 +6975,7 @@ function onTapOpenSponsorship(ev) {
  season: _ps.season || 1,
  episode: _ps.episode || 1,
  leftAt: sponsorLeftAt,
+ accumulatedSec: sponsorAccumulatedSec || 0,
  targetSec: SPONSOR_STAY_SEC
  }));
  } else if (_ps && _ps.directMode === "direct" && _ps.url) {
@@ -6927,6 +6986,7 @@ function onTapOpenSponsorship(ev) {
  poster: _ps.poster || "",
  meta: _ps.meta || {},
  leftAt: sponsorLeftAt,
+ accumulatedSec: sponsorAccumulatedSec || 0,
  targetSec: SPONSOR_STAY_SEC
  }));
  } else if (_ps && _ps.directMode === "iptv" && _ps.ch) {
@@ -6934,6 +6994,7 @@ function onTapOpenSponsorship(ev) {
  directMode: "iptv",
  ch: _ps.ch,
  leftAt: sponsorLeftAt,
+ accumulatedSec: sponsorAccumulatedSec || 0,
  targetSec: SPONSOR_STAY_SEC
  }));
  }
@@ -7049,6 +7110,11 @@ window.addEventListener("message", ev => {
  if (ev && ev.data && ev.data.type === "HTV_FS_AD_READY" && ev.data.slot) {
  window.__htvLastCleanDnsAt = Date.now();
  if (window.__adBlockLocked) hideDnsBlockLock();
+ const slotWrap = document.getElementById(ev.data.slot);
+ if (slotWrap) {
+ slotWrap.classList.remove("ad-pending");
+ slotWrap.classList.add("ad-filled");
+ }
  }
 });
 
@@ -7549,7 +7615,8 @@ function switchTab(name) {
  activeTab = name;
  document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + name));
  document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
- window.scrollTo(0, 0);
+ const sc = document.getElementById("appScroll");
+ if (sc) sc.scrollTop = 0; else window.scrollTo(0, 0);
  if (name === "explore" && !document.getElementById("exploreGrid").children.length) initExplore();
  if (name === "iptv" && !iptvLoaded) loadIptvPlaylist(false);
  if (name === "search") renderRecentSearches();
@@ -7617,7 +7684,8 @@ function __applyHomeHeroList(list) {
  showHeroSlide(0);
  clearInterval(heroTimer);
  heroTimer = setInterval(() => {
- if (anyModalOpen() || document.hidden || (window.scrollY || 0) > 220) return;
+ const _scTop = document.getElementById("appScroll")?.scrollTop || window.scrollY || 0;
+ if (anyModalOpen() || document.hidden || _scTop > 220) return;
  showHeroSlide((heroIdx + 1) % heroList.length);
  }, 9500);
 }
@@ -8245,7 +8313,7 @@ function renderIptvBatch(reset) {
  <div class="ch-group">${esc(ch.group)}</div>
  `;
  card.querySelector(".ch-fav-btn").onclick = ev => { ev.stopPropagation(); toggleIptvFav(ch.url); filterIptv(); };
- card.onclick = () => runWithAdGate(Boolean(liveConfig.iptvTabAds), ch.name, () => openIptvPlayer(ch));
+ card.onclick = () => runWithAdGate(Boolean(liveConfig.iptvTabAds), ch.name, () => openIptvPlayer(ch), { directMode: "iptv", ch });
  grid.appendChild(card);
  });
  iptvShown += slice.length;
@@ -8260,7 +8328,9 @@ function toggleIptvFav(url) {
 }
 
 // ==================== TITLE DETAIL SHEET ====================
+let __htvDetailToken = 0;
 async function openTitleDetail(baseItem) {
+ const myDetailTok = ++__htvDetailToken;
  currentDetail = Object.assign({}, baseItem);
  const _db1 = document.getElementById("dtBackdrop"); if (_db1) { _db1.dataset.imgTries = "0"; _db1.style.opacity = "1"; _db1.src = toJioSafeImgUrl(baseItem.backdrop || baseItem.poster || ""); }
  document.getElementById("dtTitle").textContent = baseItem.title;
@@ -8273,8 +8343,9 @@ async function openTitleDetail(baseItem) {
  const wantAds = baseItem._adsOverride !== false;
  document.getElementById("dtWatchBtn").innerHTML = baseItem.mediaType === "tv" ? "&#9654; Watch S1 E1" : "&#9654; Watch Now";
  document.getElementById("dtWatchBtn").onclick = () => {
+ const snap = Object.assign({}, currentDetail);
  closeDetail();
- runWithAdGate(wantAds, currentDetail.title, () => openTmdbPlayer(currentDetail, 1, 1), { item: currentDetail, season: 1, episode: 1 });
+ runWithAdGate(wantAds, snap.title, () => openTmdbPlayer(snap, 1, 1), { item: snap, season: 1, episode: 1 });
  };
  document.getElementById("dtDownloadBtn").onclick = () => {
  showDownloadSheet(currentDetail, 1, 1);
@@ -8296,6 +8367,7 @@ async function openTitleDetail(baseItem) {
  try {
  const kind = baseItem.mediaType === "tv" ? "tv" : "movie";
  const full = await tmdbGet(`/${kind}/${baseItem.tmdbId}?language=en-US&append_to_response=credits,recommendations,similar,external_ids`);
+ if (myDetailTok !== __htvDetailToken || !currentDetail || String(currentDetail.tmdbId) !== String(baseItem.tmdbId)) return;
  currentDetail.imdbId = full.external_ids?.imdb_id || full.imdb_id || "";
  currentDetail.overview = full.overview || currentDetail.overview;
  currentDetail.genres = (full.genres || []).map(g => g.name);
@@ -12741,19 +12813,39 @@ function closeInstallModal() { document.getElementById("installModal").classList
  if (rawPending) {
  localStorage.removeItem("htv_pending_sponsor_unlock");
  const p = JSON.parse(rawPending);
- const elapsedSec = (p && p.leftAt) ? ((Date.now() - Number(p.leftAt)) / 1000) : 0;
+ const prevAcc = Number(p && p.accumulatedSec) || 0;
+ const tripElapsed = (p && p.leftAt) ? Math.max(0, (Date.now() - Number(p.leftAt)) / 1000) : 0;
+ const totalElapsed = prevAcc + tripElapsed;
  const reqSec = Number(p && p.targetSec) || SPONSOR_STAY_SEC;
- if (p && elapsedSec >= reqSec && elapsedSec < 180) {
+ const launchTarget = () => {
+ if (p.directMode === "direct" && p.url) openDirectPlayer(p.name, p.url, p.poster || "", p.meta || {});
+ else if (p.directMode === "iptv" && p.ch) openIptvPlayer(p.ch);
+ else if (p.item && p.item.tmdbId) openTmdbPlayer(p.item, p.season || 1, p.episode || 1);
+ };
+ if (p && totalElapsed >= reqSec && tripElapsed < 240) {
  localStorage.setItem("htv_last_ad_pass_ts", String(Date.now()));
  setAdShieldPhase("PLAYER_SHIELD");
- if (p.directMode === "direct" && p.url) {
- openDirectPlayer(p.name, p.url, p.poster || "", p.meta || {});
- } else if (p.directMode === "iptv" && p.ch) {
- openIptvPlayer(p.ch);
- } else if (p.item && p.item.tmdbId) {
- openTmdbPlayer(p.item, p.season || 1, p.episode || 1);
- }
+ launchTarget();
  toast("Sponsor Check Complete · Playing Movie!");
+ return;
+ } else if (p && tripElapsed > 0.5 && tripElapsed < 180) {
+ // User returned early AND iOS reloaded the PWA: NEVER dump on Home Screen! Re-open the exact movie's Sponsor Gate with remaining seconds!
+ const label = (p.item && p.item.title) || p.name || (p.ch && p.ch.name) || "Stream";
+ const spec = p.directMode === "direct"
+ ? { directMode: "direct", name: p.name, url: p.url, poster: p.poster, meta: p.meta }
+ : (p.directMode === "iptv" ? { directMode: "iptv", ch: p.ch } : { item: p.item, season: p.season || 1, episode: p.episode || 1 });
+ runWithAdGate(true, label, launchTarget, spec);
+ sponsorAccumulatedSec = Math.min(reqSec - 1, Math.floor(totalElapsed));
+ const rem = Math.max(1, Math.ceil(reqSec - sponsorAccumulatedSec));
+ const fill = document.getElementById("sponsorTimerFill");
+ const warn = document.getElementById("sponsorWarnBox");
+ const stat = document.getElementById("sponsorStayStat");
+ if (fill) fill.style.width = Math.min(95, (sponsorAccumulatedSec / reqSec) * 100).toFixed(1) + "%";
+ if (warn) {
+ warn.textContent = `You stayed ${Math.floor(totalElapsed)}s / ${reqSec}s! Tap once more for ${rem}s to play ${label}.`;
+ warn.classList.add("show");
+ }
+ if (stat) { stat.style.color = "var(--amber)"; stat.textContent = `${rem}s remaining — Tap below to unlock!`; }
  return;
  }
  }
