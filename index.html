@@ -763,8 +763,51 @@
  overflow: hidden;
  }
  .ad-banner-wrap.gate-slot {
- margin: 3px 0;
+ margin: 2px 0;
  width: 100%;
+ }
+ .ad-gate.centered-locked {
+ display: flex !important;
+ flex-direction: column;
+ overflow: hidden !important;
+ }
+ .ad-gate.centered-locked .ad-fs-stage {
+ flex: 1;
+ overflow: hidden !important;
+ }
+ .ad-gate.centered-locked .ad-fs-rich {
+ overflow: hidden !important;
+ justify-content: center !important;
+ padding: calc(58px + var(--safe-top)) 14px calc(14px + var(--safe-bottom)) !important;
+ gap: 8px !important;
+ }
+ .ad-gate.centered-locked .ad-fs-center {
+ margin: auto !important;
+ gap: 8px !important;
+ max-width: 410px;
+ }
+ .ad-gate.centered-locked .ad-support-card {
+ padding: 9px 11px !important;
+ gap: 6px !important;
+ }
+ .ad-gate.centered-locked .ad-sup-link {
+ height: 32px !important;
+ font-size: 11.5px !important;
+ }
+ .ad-gate.centered-locked .ad-sup-link.web {
+ height: 28px !important;
+ font-size: 11px !important;
+ }
+ .ad-gate.centered-locked .sponsor-gate-card {
+ padding: 14px 14px !important;
+ gap: 9px !important;
+ border: 2.5px solid #FF2D55 !important;
+ box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.22), 0 0 38px rgba(255, 45, 85, 0.65) !important;
+ }
+ .ad-gate.centered-locked .sponsor-tap-btn {
+ min-height: 62px !important;
+ padding: 11px 14px !important;
+ border: 2px solid #fff !important;
  }
  .ad-banner-lbl { font-size: 9.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.7px; }
  .ad-banner-slot {
@@ -2557,11 +2600,17 @@
  <div class="sec-head"><h2>Kids &amp; Family Hubs</h2></div>
  <div class="rail" id="kidsRail"></div>
 
+ <!-- Adsterra Banner 5 -->
+ <div class="ad-banner-wrap" id="adHome5"></div>
+
  <div class="sec-head"><h2>Popular Anime</h2><button class="see-all" onclick="openExploreWith('anime','')">See All &#8250;</button></div>
  <div class="rail" id="railAnime"></div>
 
  <!-- Adsterra Banner 4 -->
  <div class="ad-banner-wrap" id="adHome4"></div>
+
+ <!-- Adsterra Banner 6 -->
+ <div class="ad-banner-wrap" id="adHome6"></div>
 </main>
 
 <!-- ==================== TAB 2: EXPLORE ==================== -->
@@ -6488,7 +6537,7 @@ function mountBanner(containerId) {
  el.innerHTML = "";
  return;
  }
- } else if (containerId === "adHome2" || containerId === "adHome3" || containerId === "adHome4") {
+ } else if (containerId === "adHome2" || containerId === "adHome3" || containerId === "adHome4" || containerId === "adHome5" || containerId === "adHome6") {
  if (!document.getElementById("view-home")?.classList.contains("active")) return;
  } else if (containerId === "adExplore") {
  if (!document.getElementById("view-explore")?.classList.contains("active")) return;
@@ -6543,7 +6592,7 @@ function clearAdGateBanners() {
 }
 
 function mountAllAdBanners() {
- ["adHome1", "adHome2", "adHome3", "adHome4", "adExplore", "adSettings", "adPlayer", "adGate1", "adGate2", "adGate3"].forEach(mountBanner);
+ ["adHome1", "adHome2", "adHome3", "adHome4", "adHome5", "adHome6", "adExplore", "adSettings", "adPlayer", "adGate1", "adGate2", "adGate3"].forEach(mountBanner);
  mountAdsterraSocialBar();
  mountAdsterraPopunder();
 }
@@ -7203,7 +7252,9 @@ function runWithAdGate(itemAdsOn, label, onDone, preloadSpec) {
  pingFirebaseAnalytics(false);
 
  lockBodyScroll();
- gate.classList.add("open");
+ gate.classList.add("open", "centered-locked");
+ const richBox = document.getElementById("adFsRich");
+ if (richBox) richBox.scrollTop = 0;
  mountAdGateBanners();
 
  // 🚀 START INSTANT BACKGROUND MOVIE PRELOAD WHILE USER VIEWS THE AD!
@@ -7248,7 +7299,7 @@ function onSkipAdClick() {
  sponsorArmed = false;
  sponsorVerified = false;
  clearAdGateBanners();
- document.getElementById("adGate").classList.remove("open");
+ document.getElementById("adGate").classList.remove("open", "centered-locked");
  unlockBodyScrollIfNone();
  setAdShieldPhase("PLAYER_SHIELD");
 
