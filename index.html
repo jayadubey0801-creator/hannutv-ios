@@ -766,24 +766,34 @@
  margin: 1px 0;
  width: 100%;
  gap: 1px;
+ flex-shrink: 0;
  }
  .ad-banner-wrap.gate-slot .ad-banner-lbl {
- font-size: 8.5px;
+ font-size: 8px;
  line-height: 1;
  }
  .ad-banner-wrap.gate-slot .ad-banner-slot {
- height: 42px;
+ width: min(320px, 100%);
+ height: 50px;
  border-radius: 9px;
  }
  .ad-banner-wrap.gate-slot .ad-banner-slot iframe {
- height: 42px !important;
+ width: 320px !important;
+ height: 50px !important;
+ }
+ @media (max-height: 760px) {
+ .ad-banner-wrap.gate-slot .ad-banner-slot { height: 44px; }
+ .ad-banner-wrap.gate-slot .ad-banner-slot iframe { height: 44px !important; }
  }
  .ad-gate.centered-locked,
  .ad-gate.open {
  display: flex !important;
  flex-direction: column;
+ height: 100dvh;
+ max-height: 100dvh;
  overflow: hidden !important;
  touch-action: none;
+ overscroll-behavior: none;
  }
  .ad-gate.centered-locked .ad-fs-stage,
  .ad-gate.open .ad-fs-stage {
@@ -796,13 +806,13 @@
  overflow: hidden !important;
  justify-content: center !important;
  align-items: center !important;
- padding: calc(54px + var(--safe-top)) 14px calc(12px + var(--safe-bottom)) !important;
- gap: 6px !important;
+ padding: calc(52px + var(--safe-top)) 14px calc(10px + var(--safe-bottom)) !important;
+ gap: clamp(4px, 1vh, 8px) !important;
  }
  .ad-gate.centered-locked .ad-fs-center,
  .ad-gate.open .ad-fs-center {
  margin: auto !important;
- gap: 6px !important;
+ gap: clamp(4px, 0.9vh, 8px) !important;
  max-width: 400px;
  width: 100%;
  }
@@ -818,32 +828,37 @@
  }
  .ad-gate.centered-locked #adCardHeading,
  .ad-gate.open #adCardHeading {
- font-size: 16px !important;
+ font-size: clamp(14.5px, 2.2vh, 17px) !important;
  margin: 0 !important;
- }
- .ad-gate.centered-locked .ad-sup-link,
- .ad-gate.open .ad-sup-link {
- height: 30px !important;
- font-size: 11px !important;
- }
- .ad-gate.centered-locked .ad-sup-link.web,
- .ad-gate.open .ad-sup-link.web {
- height: 26px !important;
- font-size: 10.5px !important;
  }
  .ad-gate.centered-locked .sponsor-gate-card,
  .ad-gate.open .sponsor-gate-card {
- padding: 12px 13px !important;
- gap: 7px !important;
+ padding: clamp(10px, 1.6vh, 14px) 13px !important;
+ gap: clamp(6px, 1vh, 9px) !important;
  border-radius: 18px;
  border: 2.5px solid #FF2D55 !important;
- box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.25), 0 0 42px rgba(255, 45, 85, 0.72) !important;
+ box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.28), 0 0 38px rgba(255, 45, 85, 0.72) !important;
  }
  .ad-gate.centered-locked .sponsor-tap-btn,
  .ad-gate.open .sponsor-tap-btn {
- min-height: 56px !important;
+ min-height: clamp(52px, 7.5vh, 62px) !important;
  padding: 9px 14px !important;
  border: 2px solid #fff !important;
+ touch-action: manipulation;
+ }
+ /* iPhone 11 - iPhone 17 GPU RAM Saver: avoid heavy blur layers inside Sponsor Gate */
+ body.is-ios .ad-fs-chip,
+ body.is-ios .ad-fs-skip {
+ backdrop-filter: none !important;
+ -webkit-backdrop-filter: none !important;
+ background: rgba(14, 11, 22, 0.94) !important;
+ }
+ body.is-ios .ad-fs-hero-bg {
+ filter: none !important;
+ opacity: 0.14 !important;
+ }
+ body.is-ios button, body.is-ios a, body.is-ios .poster-card, body.is-ios .srv-pill {
+ touch-action: manipulation;
  }
  .ad-banner-lbl { font-size: 9.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.7px; }
  .ad-banner-slot {
@@ -5852,7 +5867,7 @@ function renderFbRail(elId, items, ranked) {
  card.innerHTML = `
  <div class="poster-art">
  <div class="poster-fallback">${esc((it.name || "H")[0].toUpperCase())}</div>
- ${it.poster ? `<img src="${esc(it.poster)}" loading="lazy" onerror="imgProxyFallback(this)"/>` : ""}
+ ${it.poster ? `<img src="${esc(toJioSafeImgUrl(it.poster))}" loading="lazy" onerror="imgProxyFallback(this)"/>` : ""}
  ${badge ? `<span class="p-tag ${isIptv ? "live" : ""}">${esc(badge)}</span>` : ""}
  ${it.rating ? `<span class="p-rate">&#9733; ${esc(it.rating)}</span>` : ""}
  ${ranked ? `<span class="p-rank ${idx < 3 ? "top3" : ""}">#${idx + 1}</span>` : ""}
@@ -5924,7 +5939,8 @@ async function openFbDashboardItem(it) {
  }
  if (it.type === "iptv") {
  if (directLink.startsWith("http")) {
- runWithAdGate(wantAds, it.name, () => openIptvPlayer({ name: it.name, url: directLink, logo: it.poster || "", group: "Live TV" }));
+ const chObj = { name: it.name, url: directLink, logo: it.poster || "", group: "Live TV" };
+ runWithAdGate(wantAds, it.name, () => openIptvPlayer(chObj), { directMode: "iptv", ch: chObj });
  } else {
  switchTab("iptv");
  document.getElementById("iptvSearchInput").value = directLink || it.name;
@@ -5934,7 +5950,13 @@ async function openFbDashboardItem(it) {
  }
  // DIRECT PLAY LINK OVERRIDE (Works for GDrive, Direct .mp4/.m3u8, OR any Embed Link pasted in Admin!)
  if (directLink.startsWith("http")) {
- runWithAdGate(wantAds, it.name, () => openDirectPlayer(it.name, directLink, it.poster || "", it));
+ runWithAdGate(wantAds, it.name, () => openDirectPlayer(it.name, directLink, it.poster || "", it), {
+ directMode: "direct",
+ name: it.name,
+ url: directLink,
+ poster: it.poster || "",
+ meta: { name: it.name, year: it.year || "", rating: it.rating || "", poster: it.poster || "" }
+ });
  return;
  }
 
@@ -6489,7 +6511,7 @@ function buildBannerIframeHtml(notifyParentId) {
  const primarySrc = `https://www.highrevenueformat.com/${k}/invoke.js`;
  const pingCode = notifyParentId
  ? `function __ping(){try{window.parent.postMessage({type:'HTV_FS_AD_READY',slot:'${notifyParentId}'},'*');}catch(e){}}`
- + `var __chk=setInterval(function(){if(__hasAd()){clearInterval(__chk);__ping();}},250);`
+ + `var __t=0,__chk=setInterval(function(){__t++;if(__hasAd()){clearInterval(__chk);__ping();}else if(__t>=28){clearInterval(__chk);}},300);`
  : ``;
  return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=320,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"><style>html,body{margin:0;padding:0;width:320px;height:50px;background:#120e1b;overflow:hidden;text-align:center;}#slot{width:320px;height:50px;margin:0 auto;overflow:hidden;}iframe,img,ins,a{max-width:320px!important;max-height:50px!important;border:0!important;}</style></head><body>`
  + `<div id="slot">`
@@ -6500,8 +6522,8 @@ function buildBannerIframeHtml(notifyParentId) {
  + `window.__fbStep=0;`
  + `function __hasAd(){var el=document.querySelector('#slot iframe, #slot img, #slot ins, #slot a[href], body>iframe'); if(!el)return false; var r=el.getBoundingClientRect(); return (r.width>40 && r.height>20);}`
  + `window.__fb=function(n){if(__hasAd()||window.__fbStep>=n)return;window.__fbStep=n;var s=document.createElement('script');s.type='text/javascript';s.src=(n===1)?'https://www.highperformanceformat.com/${k}/invoke.js':'https://bancadeltempoidea.org/22/${k}';if(n===1)s.onerror=function(){window.__fb(2);};(document.getElementById('slot')||document.body).appendChild(s);};`
- + `setTimeout(function(){if(!__hasAd())window.__fb(1);},1400);`
- + `setTimeout(function(){if(!__hasAd())window.__fb(2);},2800);`
+ + `setTimeout(function(){if(!__hasAd())window.__fb(1);},1500);`
+ + `setTimeout(function(){if(!__hasAd())window.__fb(2);},3200);`
  + pingCode
  + `<\/script>`
  + `</body></html>`;
@@ -6594,6 +6616,8 @@ function mountBanner(containerId) {
  ifr.width = "320";
  ifr.height = "50";
  ifr.scrolling = "no";
+ ifr.setAttribute("loading", "lazy");
+ ifr.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox");
  ifr.setAttribute("referrerpolicy", "no-referrer-when-downgrade");
  ifr.style.cssText = "border:0;width:320px;height:50px;display:block;background:transparent;";
  ifr.srcdoc = buildBannerIframeHtml(containerId);
@@ -6603,8 +6627,6 @@ function mountBanner(containerId) {
 
 let __htvPopunderLoaded = false;
 function mountAdsterraPopunder() {
- // Disabled global document popunder so clicking movie posters NEVER triggers a surprise ad tab!
- // All Adsterra monetization runs cleanly inside the 15s Sponsor Gate (6 Anti-Adblock Smartlinks) + 320x50 Banners.
  try {
  const oldSc = document.getElementById("htvAdsterraPopunder");
  if (oldSc) oldSc.remove();
@@ -6612,15 +6634,70 @@ function mountAdsterraPopunder() {
  __htvPopunderLoaded = false;
 }
 
-function mountAdGateBanners() {
- ["adGate1", "adGate2", "adGate3"].forEach(id => {
+let __htvGateBannerTimers = [];
+function pauseBackgroundBannersForOverlay() {
+ // Free iPhone 11-17 WebKit RAM & 4G sockets immediately whenever Sponsor Gate or Movie Player is open!
+ ["adHome2", "adHome3", "adHome4", "adHome5", "adHome6", "adExplore", "adSettings"].forEach(id => {
  const el = document.getElementById(id);
- if (el) el.innerHTML = "";
+ if (el && el.querySelector("iframe")) {
+ el.innerHTML = "";
+ }
+ });
+}
+
+let __htvBannerObserver = null;
+function initLazyHomeBanners() {
+ if (typeof IntersectionObserver === "undefined") {
+ ["adHome2", "adHome3", "adHome4", "adHome5", "adHome6"].forEach(mountBanner);
+ return;
+ }
+ if (!__htvBannerObserver) {
+ __htvBannerObserver = new IntersectionObserver(entries => {
+ const busy = document.getElementById("playerOverlay")?.classList.contains("open") || document.getElementById("adGate")?.classList.contains("open");
+ if (busy) return;
+ entries.forEach(en => {
+ if (en.isIntersecting && en.target && en.target.id) {
+ mountBanner(en.target.id);
+ }
+ });
+ }, { rootMargin: "240px 0px" });
+ }
+ ["adHome2", "adHome3", "adHome4", "adHome5", "adHome6"].forEach(id => {
+ const el = document.getElementById(id);
+ if (el) {
+ el.style.display = (!liveConfig.adsEnabled || liveConfig.bannersEnabled === false) ? "none" : "flex";
+ if (!el.innerHTML && el.style.display !== "none") {
+ el.innerHTML = `<div class="ad-banner-lbl">Sponsored</div><div class="ad-banner-slot"></div>`;
+ }
+ __htvBannerObserver.observe(el);
+ }
+ });
+}
+
+function mountAdGateBanners() {
+ __htvGateBannerTimers.forEach(t => clearTimeout(t));
+ __htvGateBannerTimers = [];
+ pauseBackgroundBannersForOverlay();
+ ["adGate1", "adGate2", "adGate3"].forEach((id, idx) => {
+ const el = document.getElementById(id);
+ if (el) {
+ el.style.display = (!liveConfig.adsEnabled || liveConfig.bannersEnabled === false) ? "none" : "flex";
+ el.innerHTML = `<div class="ad-banner-lbl">Sponsored</div><div class="ad-banner-slot"></div>`;
+ }
+ // Stagger 0ms / 400ms / 800ms so Adsterra serves all 3 slots cleanly instead of throttling!
+ const tid = setTimeout(() => {
+ if (!document.getElementById("adGate")?.classList.contains("open")) return;
+ const g = document.getElementById(id);
+ if (g) g.innerHTML = "";
  mountBanner(id);
+ }, idx * 400);
+ __htvGateBannerTimers.push(tid);
  });
 }
 
 function clearAdGateBanners() {
+ __htvGateBannerTimers.forEach(t => clearTimeout(t));
+ __htvGateBannerTimers = [];
  ["adGate1", "adGate2", "adGate3"].forEach(id => {
  const el = document.getElementById(id);
  if (el) { el.style.display = "none"; el.innerHTML = ""; }
@@ -6628,7 +6705,14 @@ function clearAdGateBanners() {
 }
 
 function mountAllAdBanners() {
- ["adHome1", "adHome2", "adHome3", "adHome4", "adHome5", "adHome6", "adExplore", "adSettings", "adPlayer", "adGate1", "adGate2", "adGate3"].forEach(mountBanner);
+ const playerOpen = Boolean(document.getElementById("playerOverlay")?.classList.contains("open"));
+ const gateOpen = Boolean(document.getElementById("adGate")?.classList.contains("open"));
+ if (!playerOpen && !gateOpen) {
+ mountBanner("adHome1");
+ initLazyHomeBanners();
+ ["adExplore", "adSettings"].forEach(mountBanner);
+ }
+ if (playerOpen) mountBanner("adPlayer");
  mountAdsterraSocialBar();
  mountAdsterraPopunder();
 }
@@ -6701,8 +6785,52 @@ function resetSponsorState(showEarlyWarn, stayedSec) {
  }
 }
 
+function saveActivePlayerSession(cp) {
+ if (!cp) return;
+ try {
+ const snap = {
+ mode: cp.mode,
+ ts: Date.now(),
+ closed: false,
+ serverIdx: Number(cp.serverIdx) || 0,
+ season: Number(cp.season) || 1,
+ episode: Number(cp.episode) || 1
+ };
+ if (cp.mode === "tmdb" && cp.tmdbId) {
+ snap.item = {
+ tmdbId: cp.tmdbId,
+ mediaType: cp.mediaType || "movie",
+ title: cp.title || "",
+ year: cp.year || "",
+ rating: cp.rating || "",
+ poster: cp.poster || "",
+ backdrop: cp.backdrop || "",
+ overview: cp.overview || "",
+ imdbId: cp.imdbId || "",
+ totalSeasons: cp.totalSeasons || 1,
+ runtimeSec: cp.runtimeSec || 0,
+ _adsOverride: false,
+ _preferredServer: cp._preferredServer || ""
+ };
+ } else if (cp.mode === "direct" && cp.streamUrl) {
+ snap.name = cp.title || "";
+ snap.url = cp.streamUrl;
+ snap.poster = cp.poster || "";
+ snap.meta = { name: cp.title || "", year: cp.year || "", rating: cp.rating || "", poster: cp.poster || "" };
+ } else if (cp.mode === "iptv" && cp.streamUrl) {
+ snap.ch = { name: cp.title || "", url: cp.streamUrl, logo: cp.poster || "", group: (cp.genres && cp.genres[0]) || "Live TV" };
+ } else {
+ return;
+ }
+ localStorage.setItem("htv_active_player_session", JSON.stringify(snap));
+ } catch {}
+}
+
+function clearActivePlayerSession() {
+ try { localStorage.removeItem("htv_active_player_session"); } catch {}
+}
+
 function completeSponsorVerification(actualWaitSec) {
- try { localStorage.removeItem("htv_pending_sponsor_unlock"); } catch {}
  sponsorVerified = true;
  sponsorArmed = false;
  adCanSkip = true;
@@ -6737,8 +6865,8 @@ function completeSponsorVerification(actualWaitSec) {
  if (topProg) { topProg.style.transition = "width 0.3s ease"; topProg.style.width = "100%"; }
  if (pill) { pill.textContent = `Verified (${SPONSOR_STAY_SEC}s Complete) ✓`; pill.classList.add("ok"); }
  if (dot) dot.style.background = "var(--green)";
- if (sub) sub.textContent = `${SPONSOR_STAY_SEC}s sponsor check complete! Tap Watch Now to play.`;
- if (stat) { stat.style.color = "var(--green)"; stat.textContent = `✓ ${SPONSOR_STAY_SEC}/${SPONSOR_STAY_SEC}s Verified — Stream Unlocked!`; }
+ if (sub) sub.textContent = `${SPONSOR_STAY_SEC}s sponsor check complete! Playing movie...`;
+ if (stat) { stat.style.color = "var(--green)"; stat.textContent = `✓ ${SPONSOR_STAY_SEC}/${SPONSOR_STAY_SEC}s Verified — Opening Movie...`; }
  if (skipBtn) { skipBtn.classList.remove("locked"); skipBtn.classList.add("ready"); skipBtn.textContent = "Watch Now ▶"; }
  if (tapBtn) {
  tapBtn.href = "#";
@@ -6746,7 +6874,12 @@ function completeSponsorVerification(actualWaitSec) {
  tapBtn.classList.add("verified");
  tapBtn.innerHTML = `<span class="sp-btn-main">&#9654; Watch Movie Now</span><span class="sp-btn-sub">Sponsor Checked (${SPONSOR_STAY_SEC}s Complete) &#10003;</span>`;
  }
- toast("Sponsor Check Complete! Tap Watch Now ▶");
+ // Auto-launch the movie smoothly right after verification so iPhone users never get stuck on the gate!
+ setTimeout(() => {
+ if (document.getElementById("adGate")?.classList.contains("open") && adCanSkip) {
+ onSkipAdClick();
+ }
+ }, 160);
 }
 
 function onTapOpenSponsorship(ev) {
@@ -6755,7 +6888,6 @@ function onTapOpenSponsorship(ev) {
  onSkipAdClick();
  return;
  }
- // Ensure fresh new-tab direct Smartlink launch without any interference while AD_GATE is active
  window.__htvAllowExternalOpen = true;
 
  sponsorArmed = true;
@@ -6766,6 +6898,7 @@ function onTapOpenSponsorship(ev) {
  const _ps = window.__htvPendingPreloadSpec;
  if (_ps && _ps.item && _ps.item.tmdbId) {
  localStorage.setItem("htv_pending_sponsor_unlock", JSON.stringify({
+ directMode: "tmdb",
  item: {
  tmdbId: _ps.item.tmdbId,
  mediaType: _ps.item.mediaType || "movie",
@@ -6776,11 +6909,30 @@ function onTapOpenSponsorship(ev) {
  backdrop: _ps.item.backdrop || "",
  overview: _ps.item.overview || "",
  imdbId: _ps.item.imdbId || "",
+ totalSeasons: _ps.item.totalSeasons || 1,
+ runtimeSec: _ps.item.runtimeSec || 0,
  _adsOverride: false,
  _preferredServer: _ps.item._preferredServer || _ps.item.server || ""
  },
  season: _ps.season || 1,
  episode: _ps.episode || 1,
+ leftAt: sponsorLeftAt,
+ targetSec: SPONSOR_STAY_SEC
+ }));
+ } else if (_ps && _ps.directMode === "direct" && _ps.url) {
+ localStorage.setItem("htv_pending_sponsor_unlock", JSON.stringify({
+ directMode: "direct",
+ name: _ps.name || "",
+ url: _ps.url,
+ poster: _ps.poster || "",
+ meta: _ps.meta || {},
+ leftAt: sponsorLeftAt,
+ targetSec: SPONSOR_STAY_SEC
+ }));
+ } else if (_ps && _ps.directMode === "iptv" && _ps.ch) {
+ localStorage.setItem("htv_pending_sponsor_unlock", JSON.stringify({
+ directMode: "iptv",
+ ch: _ps.ch,
  leftAt: sponsorLeftAt,
  targetSec: SPONSOR_STAY_SEC
  }));
@@ -6799,26 +6951,27 @@ function onTapOpenSponsorship(ev) {
  if (!sponsorArmed || sponsorVerified) { clearInterval(sponsorTickId); return; }
  if (!sponsorAwayConfirmed && document.hidden) {
  sponsorAwayConfirmed = true;
- sponsorLeftAt = Date.now();
  }
- if (sponsorAwayConfirmed) {
  const elapsed = (Date.now() - sponsorLeftAt) / 1000;
  const pct = Math.min(100, (elapsed / SPONSOR_STAY_SEC) * 100);
  const fill = document.getElementById("sponsorTimerFill");
  const topProg = document.getElementById("adProgressFill");
  if (fill) fill.style.width = pct.toFixed(1) + "%";
  if (topProg) topProg.style.width = pct.toFixed(1) + "%";
+ // iOS 16-27 SFSafariViewController Failsafe: if visibility/focus event was missed on close, unlock automatically!
+ if (!document.hidden && elapsed >= SPONSOR_STAY_SEC) {
+ sponsorAccumulatedSec = 0;
+ completeSponsorVerification(elapsed);
  }
  }, 250);
 }
 
-// Track exact departure & return for Strict 10-Second Sponsor Verification!
+// Track exact departure & return for Strict Sponsor Verification (NEVER reset sponsorLeftAt after tap!)
 function handleSponsorLeave() {
  const gate = document.getElementById("adGate");
  if (!gate || !gate.classList.contains("open")) return;
  if (sponsorArmed && !sponsorVerified && !sponsorAwayConfirmed) {
  sponsorAwayConfirmed = true;
- sponsorLeftAt = Date.now();
  }
 }
 
@@ -6826,11 +6979,11 @@ function handleSponsorReturn() {
  const gate = document.getElementById("adGate");
  if (!gate || !gate.classList.contains("open")) return;
  if (!sponsorArmed || sponsorVerified) return;
- // Wait 180ms so visibilityState settles cleanly on iOS Safari sheet
+ // Wait 160ms so visibilityState settles cleanly on iOS SFSafariViewController dismiss
  setTimeout(() => {
  if (!sponsorArmed || sponsorVerified || document.hidden) return;
  const tripSec = (Date.now() - sponsorLeftAt) / 1000;
- if (!sponsorAwayConfirmed && tripSec < 0.9) return;
+ if (!sponsorAwayConfirmed && tripSec < 1.2) return;
  const strictReset = (iosControl.adEarlyResetStrict !== false);
  const totalWaited = strictReset ? tripSec : (sponsorAccumulatedSec + tripSec);
 
@@ -7383,10 +7536,11 @@ function onSkipAdClick() {
  return;
  }
 
+ try { localStorage.removeItem("htv_pending_sponsor_unlock"); } catch {}
  hpPreloadActive = false;
  hpPreloadPausedAtOne = false;
  setAdPreloadBadge(null);
- toast("Ad Complete · Playing in Direct Fast HD!");
+ toast("Sponsor Complete · Opening Movie!");
  if (typeof fn === "function") fn();
 }
 
@@ -7462,7 +7616,10 @@ function __applyHomeHeroList(list) {
  heroList = list;
  showHeroSlide(0);
  clearInterval(heroTimer);
- heroTimer = setInterval(() => showHeroSlide((heroIdx + 1) % heroList.length), 8500);
+ heroTimer = setInterval(() => {
+ if (anyModalOpen() || document.hidden || (window.scrollY || 0) > 220) return;
+ showHeroSlide((heroIdx + 1) % heroList.length);
+ }, 9500);
 }
 
 async function initHome() {
@@ -7576,7 +7733,7 @@ async function initHome() {
 function showHeroSlide(idx) {
  if (!heroList.length) return;
  heroIdx = idx;
- const it = heroList[idx];
+ const it = Object.assign({}, heroList[idx]);
  const _hb = document.getElementById("heroBg"); if (_hb) { _hb.dataset.imgTries = "0"; _hb.style.opacity = "1"; _hb.src = toJioSafeImgUrl(it.backdrop || it.poster || ""); }
  document.getElementById("heroTitle").textContent = it.title;
  document.getElementById("heroDesc").textContent = it.overview || "Stream free in Full HD with Stealth Shield Multi-Audio HD servers.";
@@ -7614,7 +7771,7 @@ function createPosterCard(it) {
  card.innerHTML = `
  <div class="poster-art">
  <div class="poster-fallback">${esc((it.title || "H")[0].toUpperCase())}</div>
- ${it.poster ? `<img src="${esc(it.poster)}" loading="lazy" onerror="imgProxyFallback(this)"/>` : ""}
+ ${it.poster ? `<img src="${esc(toJioSafeImgUrl(it.poster))}" loading="lazy" onerror="imgProxyFallback(this)"/>` : ""}
  <span class="p-tag">${it.mediaType === "tv" ? "TV" : "HD"}</span>
  ${it.rating ? `<span class="p-rate">&#9733; ${esc(it.rating)}</span>` : ""}
  </div>
@@ -8317,7 +8474,7 @@ async function openTmdbPlayer(item, season, episode, opts) {
  renderServerPills();
  loadSelectedServer();
  startAmbientEngine(currentPlay, false);
- mountBanner("adPlayer");
+ setTimeout(() => { if (document.getElementById("playerOverlay")?.classList.contains("open")) mountBanner("adPlayer"); }, 2200);
  // v10.4 4G PRIORITY MODE: Give 100% network bandwidth to the video stream first; defer cast/38-images & lightweight direct probe!
  const _openPlayKey = `${currentPlay.mediaType}:${currentPlay.tmdbId}:${currentPlay.season || 1}:${currentPlay.episode || 1}`;
  if (hpBgAnalyzed && hpBgAnalyzed.tmdbKey === _openPlayKey && (hpBgAnalyzed.streams || []).length && typeof updateInstantDirectPill === "function") {
@@ -8438,6 +8595,12 @@ function openPlayerShell(isSilentPreload) {
  document.getElementById("plHeadTitle").textContent = currentPlay.title + epStr;
  document.getElementById("plTitle").textContent = currentPlay.title + epStr;
  document.getElementById("plMeta").textContent = [currentPlay.rating ? "★ " + currentPlay.rating : "", currentPlay.year, currentPlay.mediaType === "tv" ? `Season ${currentPlay.season} Episode ${currentPlay.episode}` : "Full HD"].filter(Boolean).join(" · ");
+ if (!isSilentPreload) {
+ window.__htvPlayerOpenedAt = Date.now();
+ pauseBackgroundBannersForOverlay();
+ saveActivePlayerSession(currentPlay);
+ try { localStorage.removeItem("htv_pending_sponsor_unlock"); } catch {}
+ }
 }
 
 function selectLiveEdgeServer(edgeIdx, edgeName) {
@@ -8495,6 +8658,7 @@ function renderServerPills() {
  autoFailoverCount = 0;
  hidePopupGuardAlert();
  currentPlay.serverIdx = idx;
+ saveActivePlayerSession(currentPlay);
  renderServerPills();
  loadSelectedServer();
  };
@@ -8858,6 +9022,7 @@ window.addEventListener("message", ev => {
  if (ev.origin === VIDRIFT_ORIGIN) {
  const t = payload.type;
  if (t === "vidrift:exit") {
+ if (Date.now() - (window.__htvPlayerOpenedAt || 0) < 4000) return;
  closeVidRiftSheet();
  closePlayer(true);
  return;
@@ -12091,9 +12256,11 @@ function closePlayer(forceClose) {
  htvTelemetryState.watchingTitle = "";
  htvTelemetryState.watchingServer = "";
  pingFirebaseAnalytics(false);
+ clearActivePlayerSession();
  document.getElementById("playerOverlay").classList.remove("open");
  setAdShieldPhase("IDLE");
  unlockBodyScrollIfNone();
+ setTimeout(() => { if (!anyModalOpen()) mountAllAdBanners(); }, 300);
 }
 
 function renderPlayerDetailsSections() {
@@ -12516,7 +12683,7 @@ function closeInstallModal() { document.getElementById("installModal").classList
  navigator.serviceWorker.addEventListener("controllerchange", () => {
  if (__swReloaded) return;
  __swReloaded = true;
- if (!document.getElementById("playerOverlay")?.classList.contains("open")) {
+ if (!anyModalOpen() && !sponsorArmed) {
  location.reload();
  }
  });
@@ -12565,23 +12732,63 @@ function closeInstallModal() { document.getElementById("installModal").classList
  applyAdShieldToIframe();
  mountAllAdBanners();
  initHome();
- // Auto-resume movie if iOS reloaded PWA after user completed 12s sponsor check and tapped X!
+ // iPhone 11-17 Seamless Session Recovery:
+ // 1) If iOS reloaded PWA after user completed 12s sponsor check -> auto-launch the exact movie immediately!
+ // 2) If iOS reloaded PWA mid-movie (e.g. after popup or app-switch) -> auto-resume the exact movie & server!
  setTimeout(() => {
  try {
- const raw = localStorage.getItem("htv_pending_sponsor_unlock");
- if (!raw) return;
+ const rawPending = localStorage.getItem("htv_pending_sponsor_unlock");
+ if (rawPending) {
  localStorage.removeItem("htv_pending_sponsor_unlock");
- const p = JSON.parse(raw);
- if (!p || !p.item || !p.item.tmdbId || !p.leftAt) return;
- const elapsedSec = (Date.now() - Number(p.leftAt)) / 1000;
- if (elapsedSec >= (Number(p.targetSec) || SPONSOR_STAY_SEC) && elapsedSec < 300) {
+ const p = JSON.parse(rawPending);
+ const elapsedSec = (p && p.leftAt) ? ((Date.now() - Number(p.leftAt)) / 1000) : 0;
+ const reqSec = Number(p && p.targetSec) || SPONSOR_STAY_SEC;
+ if (p && elapsedSec >= reqSec && elapsedSec < 180) {
  localStorage.setItem("htv_last_ad_pass_ts", String(Date.now()));
  setAdShieldPhase("PLAYER_SHIELD");
+ if (p.directMode === "direct" && p.url) {
+ openDirectPlayer(p.name, p.url, p.poster || "", p.meta || {});
+ } else if (p.directMode === "iptv" && p.ch) {
+ openIptvPlayer(p.ch);
+ } else if (p.item && p.item.tmdbId) {
  openTmdbPlayer(p.item, p.season || 1, p.episode || 1);
+ }
  toast("Sponsor Check Complete · Playing Movie!");
+ return;
+ }
+ }
+ const rawSess = localStorage.getItem("htv_active_player_session");
+ if (rawSess) {
+ const s = JSON.parse(rawSess);
+ const ageMs = Date.now() - (Number(s && s.ts) || 0);
+ if (s && !s.closed && ageMs > 0 && ageMs < 25 * 60 * 1000) {
+ setAdShieldPhase("PLAYER_SHIELD");
+ if (s.mode === "direct" && s.url) {
+ openDirectPlayer(s.name, s.url, s.poster || "", s.meta || {});
+ toast("Resumed your stream!");
+ } else if (s.mode === "iptv" && s.ch) {
+ openIptvPlayer(s.ch);
+ toast("Resumed Live TV!");
+ } else if (s.mode === "tmdb" && s.item && s.item.tmdbId) {
+ const itemCopy = Object.assign({}, s.item, { _adsOverride: false });
+ openTmdbPlayer(itemCopy, s.season || 1, s.episode || 1);
+ if (typeof s.serverIdx === "number" && s.serverIdx > 0) {
+ const list = getActiveServers();
+ if (s.serverIdx < list.length) {
+ currentPlay.serverIdx = s.serverIdx;
+ saveActivePlayerSession(currentPlay);
+ renderServerPills();
+ loadSelectedServer();
+ }
+ }
+ toast("Resumed your movie!");
+ }
+ } else {
+ clearActivePlayerSession();
+ }
  }
  } catch {}
- }, 250);
+ }, 220);
  syncFirebaseAll();
  pollBroadcasts();
  startFirebaseRealtimeStreams();
