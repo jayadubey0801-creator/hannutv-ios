@@ -4855,13 +4855,14 @@ function lockPopupsOnCurrentServer() {
 
 function toggleServerPopupLock() {
  if (!currentPlay || currentPlay.mode !== "tmdb") return;
- const list = getActiveServers();
- const srv = list[currentPlay.serverIdx];
- if (srv && !srv.zeroAd) {
- switchToZeroAdServer();
- } else {
- toast("Zero-Sandbox Mode Active · 0-Ad Clean Server!");
- }
+ const srv = getActiveServers()[currentPlay.serverIdx];
+ if (!srv || srv.zeroAd !== false) { toast("Is server par popup block ki zarurat nahi"); return; }
+ let list = htvPopupAllowedList();
+ const wasBlocked = !list.includes(srv.id);
+ list = wasBlocked ? list.concat(srv.id) : list.filter(x => x !== srv.id);
+ try { localStorage.setItem(HTV_POPUP_OPEN_KEY, JSON.stringify(list)); } catch {}
+ loadSelectedServer();
+ toast(wasBlocked ? `${srv.name}: popup block OFF` : `${srv.name}: popup block ON`);
 }
 
 function hidePopupGuardAlert() {
@@ -5103,6 +5104,7 @@ function recreatePlayerIframe(useSandbox, srvObj, refPolicyOverride) {
  }
  const ifr = document.createElement("iframe");
  ifr.id = "playerIframe";
+ if (useSandbox) ifr.setAttribute("sandbox", STRICT_ZERO_POPUP_SANDBOX);
  ifr.style.cssText = "width:100%;height:100%;border:0;display:block;background:transparent;opacity:1;visibility:visible;transform:translateZ(0);-webkit-transform:translateZ(0);";
  ifr.setAttribute("allow", "autoplay; fullscreen; encrypted-media; picture-in-picture; accelerometer; gyroscope; clipboard-write; web-share");
  ifr.setAttribute("allowfullscreen", "");
@@ -5119,7 +5121,14 @@ function recreatePlayerIframe(useSandbox, srvObj, refPolicyOverride) {
 // 100% Zero-Sandbox Guarantee (Overrides Firebase globalPopupSandbox & old localStorage so Sandbox Error can NEVER happen!)
 let forceSandboxThisSrv = false;
 function getSavedSandboxMap() { return {}; }
-function isSandboxActiveForServer(srvObj) { return false; }
+// Popup ads ON server par band rehte hain, jab tak user us server ke liye khud OFF na kare
+const HTV_POPUP_OPEN_KEY = "htv_popup_allowed_servers";
+function htvPopupAllowedList() {
+ try { return JSON.parse(localStorage.getItem(HTV_POPUP_OPEN_KEY)) || []; } catch { return []; }
+}
+function isSandboxActiveForServer(srvObj) {
+ return Boolean(srvObj && srvObj.zeroAd === false && !htvPopupAllowedList().includes(srvObj.id));
+}
 
 // Host Synthetic-Click & Popup-Anchor Killer (blocks any host-level 2nd tab hijack during PLAYER_SHIELD!)
 ["click", "auxclick"].forEach(evType => {
@@ -5149,10 +5158,10 @@ function applyAdShieldToIframe(srvObj) {
  if (txt) txt.textContent = "0-Ad Clean";
  } else if (useSb) {
  if (btn) btn.classList.remove("off");
- if (txt) txt.textContent = "Hard Sandbox";
+ if (txt) txt.textContent = "Popup Block: ON";
  } else {
  if (btn) btn.classList.remove("off");
- if (txt) txt.textContent = "AI Shield: ON";
+ if (txt) txt.textContent = "Popup Block: OFF";
  }
  return useSb;
 }
@@ -16106,6 +16115,29 @@ function closeInstallModal() { document.getElementById("installModal").classList
   }
   toast(`🔒 Re-applied ${state.lock.lang} on ${state.lock.serverName}!`);
  };
+})();
+</script>
+<script>
+(function () {
+  const key = (id, type, se, ep) => "htv_pos_" + type + "_" + id + (type === "tv" ? "_" + se + "_" + ep : "");
+  const save = persistLiveProgress;
+  persistLiveProgress = function (sec, dur, pct, se, ep) {
+    try {
+      if (currentPlay && currentPlay.tmdbId && sec >= 15) {
+        const k = key(currentPlay.tmdbId, currentPlay.mediaType, se || currentPlay.season, ep || currentPlay.episode);
+        localStorage.setItem(k, String(dur > 0 && sec / dur >= 0.95 ? 0 : Math.floor(sec)));
+      }
+    } catch {}
+    return save.apply(this, arguments);
+  };
+  const read = getSavedResumeSeconds;
+  getSavedResumeSeconds = function (id, type, se, ep) {
+    try {
+      const v = localStorage.getItem(key(id, type, se, ep));
+      if (v !== null) return Number(v) || 0;
+    } catch {}
+    return read.apply(this, arguments);
+  };
 })();
 </script>
 </body>
