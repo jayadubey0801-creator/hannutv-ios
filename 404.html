@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>HANNUTV</title>
+  <script>
+    (function () {
+      var p = location.pathname;
+      if (/\/admin\/?$/i.test(p)) {
+        location.replace(p.replace(/\/admin\/?$/i, "/admin.html") + location.search + location.hash);
+      } else {
+        var parts = p.split("/").filter(Boolean);
+        var base = location.hostname.endsWith(".github.io") && parts.length ? "/" + parts[0] + "/" : "/";
+        location.replace(base + "index.html" + location.search + location.hash);
+      }
+    })();
+  </script>
+</head>
+<body style="background:#0A0810;color:#fff;font-family:sans-serif;padding:24px;">Loading HANNUTV...</body>
+</html>
