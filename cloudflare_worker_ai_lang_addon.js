@@ -1,18 +1,18 @@
 /**
  * ============================================================================
- * HANNUTV v13.0 — CLOUDFLARE WORKER DEEP EDGE AI LANGUAGE SCANNER (/api/ai-lang-scan)
+ * HANNUTV v15.0 — CLOUDFLARE WORKER EXTRA PRO MAX EDGE AI SCANNER (/api/ai-lang-scan)
  * ============================================================================
  * HOW TO ADD TO YOUR CLOUDFLARE WORKER (api1..api4.hannutv.cc.cd):
  *
- * 1) Paste `handleAiLangScan` below into your Cloudflare Worker.
+ * 1) Paste `parseM3u8AudioOnEdge` & `handleAiLangScan` below into your Cloudflare Worker.
  * 2) In your Worker's `fetch(request, env, ctx)` router, add 1 line:
  *
  *    if (url.pathname === "/api/ai-lang-scan") return handleAiLangScan(request, url, ctx);
  *
- * WHAT v13.0 DOES ON CLOUDFLARE EDGE:
- * - Single 1-shot edge request (saves 93% daily Worker quota, 25ms-50ms on Edge Cache HIT!).
- * - Parses REAL `.m3u8` `#EXT-X-MEDIA:TYPE=AUDIO` manifests right on Cloudflare Edge!
- * - NEVER makes CF-to-CF blocked calls to `embed.vidrift.net` or fake-dub calls to `bingeapi`!
+ * WHAT v15.0 DOES ON CLOUDFLARE EDGE:
+ * - Single 1-shot edge request (saves 93% daily Worker quota, 20ms-50ms on Edge Cache HIT!).
+ * - Deep-inspects up to 6 direct `.m3u8` master manifests right on Cloudflare Edge!
+ * - NEVER makes CF-to-CF blocked calls to `embed.vidrift.net` or unverified clones to `vidlink`/`bingeapi`!
  */
 
 function parseM3u8AudioOnEdge(txt) {
@@ -53,7 +53,7 @@ async function handleAiLangScan(request, url, ctx) {
   }
 
   const cache = caches.default;
-  const cacheKey = new Request(`${url.origin}/api/ai-lang-scan?v=13&type=${type}&id=${id}&s=${s}&e=${e}`, { method: "GET" });
+  const cacheKey = new Request(`${url.origin}/api/ai-lang-scan?v=15&type=${type}&id=${id}&s=${s}&e=${e}`, { method: "GET" });
   const cachedResp = await cache.match(cacheKey);
   if (cachedResp) {
     const cloned = new Response(cachedResp.body, cachedResp);
@@ -61,7 +61,7 @@ async function handleAiLangScan(request, url, ctx) {
     return cloned;
   }
 
-  const edgeFetchJson = async (targetUrl, timeoutMs = 2400) => {
+  const edgeFetchJson = async (targetUrl, timeoutMs = 2200) => {
     const ctrl = new AbortController();
     const tid = setTimeout(() => ctrl.abort(), timeoutMs);
     try {
@@ -75,18 +75,17 @@ async function handleAiLangScan(request, url, ctx) {
     finally { clearTimeout(tid); }
   };
 
-  // Multi-dub embed checks (EXCLUDES vidrift & bingeapi!) + Direct stream providers in parallel
   const cfDubServers = ["vidbolt", "nontongo"];
   const directProviders = ["deep_all", "netmirror", "moviebox"];
 
   const [dubResults, directResults] = await Promise.all([
     Promise.allSettled(cfDubServers.map(async srvId => {
       const q = new URLSearchParams({ id, type, s: String(s), e: String(e), server: srvId });
-      return { srvId, data: await edgeFetchJson(`${url.origin}/api/server-dubs?${q.toString()}`, 2400) };
+      return { srvId, data: await edgeFetchJson(`${url.origin}/api/server-dubs?${q.toString()}`, 2200) };
     })),
     Promise.allSettled(directProviders.map(async prov => {
       const q = new URLSearchParams({ provider: prov, type, id, season: String(s), episode: String(e), title, year });
-      return { prov, data: await edgeFetchJson(`${url.origin}/api/direct-streams?${q.toString()}`, 2800) };
+      return { prov, data: await edgeFetchJson(`${url.origin}/api/direct-streams?${q.toString()}`, 2500) };
     }))
   ]);
 
@@ -117,11 +116,10 @@ async function handleAiLangScan(request, url, ctx) {
     }
   }
 
-  // Deep Edge .m3u8 audio track inspection on top 4 HLS direct streams (parallel, 1.8s cap!)
-  const hlsStreams = streams.filter(st => st && st.isHls && st.url && !(Array.isArray(st.audioTracks) && st.audioTracks.length)).slice(0, 4);
+  const hlsStreams = streams.filter(st => st && st.isHls && st.url && !(Array.isArray(st.audioTracks) && st.audioTracks.length)).slice(0, 6);
   await Promise.allSettled(hlsStreams.map(async st => {
     const ctrl = new AbortController();
-    const tid = setTimeout(() => ctrl.abort(), 1800);
+    const tid = setTimeout(() => ctrl.abort(), 1600);
     try {
       const hdrs = Object.assign({ "User-Agent": "Mozilla/5.0" }, st.headers || {});
       const r = await fetch(st.url, { headers: hdrs, signal: ctrl.signal });
@@ -139,13 +137,13 @@ async function handleAiLangScan(request, url, ctx) {
 
   const payload = {
     ok: true,
-    v: "13.0",
+    v: "15.0",
     id, type, s, e,
     originalLang,
     servers,
-    streams: streams.slice(0, 12),
+    streams: streams.slice(0, 14),
     dubLanguages,
-    dubCatalog: dubCatalog.slice(0, 12),
+    dubCatalog: dubCatalog.slice(0, 14),
     cachedAt: Date.now()
   };
 
