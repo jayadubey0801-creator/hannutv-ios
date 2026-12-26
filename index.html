@@ -3373,7 +3373,7 @@
  <div class="p-head-title" id="plHeadTitle">HANNUTV Player</div>
  <div class="p-head-sub" id="plHeadSub">Connecting...</div>
  </div>
-
+ <button class="shield-pill" id="plTopFsBtn" onclick="hpUnifiedRotateFullscreen()" title="0-Popup Real iOS Fullscreen" style="flex-shrink:0;padding:6px 11px;font-size:11px;background:linear-gradient(90deg,var(--accent),#7C3AED);color:#fff;border-color:rgba(255,255,255,0.34);">&#x26F6; Fullscreen</button>
  </div>
 
  <div class="player-stage" id="playerStage">
@@ -4194,7 +4194,7 @@ function updateInstantDirectPill() {
  if (!nb || !currentPlay || currentPlay.mode !== "tmdb" || !hpIsIframeMode) return;
  const key = `${currentPlay.mediaType}:${currentPlay.tmdbId}:${currentPlay.season || 1}:${currentPlay.episode || 1}`;
  if (hpBgAnalyzed && hpBgAnalyzed.tmdbKey === key && Array.isArray(hpBgAnalyzed.streams) && hpBgAnalyzed.streams.length) {
- nb.innerHTML = "&#9889; Instant 1080p";
+ nb.innerHTML = DEVICE.isIOS ? "&#9889; iOS Player (0-Ad)" : "&#9889; Instant 1080p";
  nb.style.display = "inline-flex";
  nb.onclick = () => {
  const list = getActiveServers();
@@ -5068,7 +5068,9 @@ window.addEventListener("popstate", () => {
  setTimeout(lockPlayerHistory, 40);
  }
 });
+// v16.0: Never block beforeunload on iOS WebKit (prevents iOS standalone PWA forced reloads after popup close!)
 window.addEventListener("beforeunload", ev => {
+ if (DEVICE.isIOS) return;
  const playerOpen = document.getElementById("playerOverlay")?.classList.contains("open");
  if (playerOpen && !window.__htvAllowExternalOpen && (Date.now() - botLastPlayerTap) < 3000) {
  ev.preventDefault();
@@ -7364,6 +7366,12 @@ function buildPlayerLockSnapshot(cp) {
  const aiLock = (window.HTV_AI_LANG && typeof window.HTV_AI_LANG.getActiveLock === "function")
   ? window.HTV_AI_LANG.getActiveLock()
   : null;
+ const _vidEl = document.getElementById("playerVideo");
+ const _liveSec = Math.floor(
+  (!hpIsIframeMode && _vidEl && isFinite(_vidEl.currentTime) && _vidEl.currentTime > 1)
+   ? _vidEl.currentTime
+   : (Number(vidboltState && vidboltState.time) || Number(vidriftState && vidriftState.currentTime) || 0)
+ );
  const snap = {
   mode: cp.mode,
   ts: Date.now(),
@@ -7372,9 +7380,15 @@ function buildPlayerLockSnapshot(cp) {
   serverId: (aiLock && aiLock.serverId) || (_curS && _curS.id) || "",
   season: Number(cp.season) || 1,
   episode: Number(cp.episode) || 1,
+  resumeSec: _liveSec,
   lockedLang: (aiLock && aiLock.lang) || (hpLockedDubLang || ""),
   lockedStreamUrl: (aiLock && aiLock.streamUrl) || "",
-  lockedSourceValue: (aiLock && aiLock.sourceValue) || ""
+  lockedSourceValue: (aiLock && aiLock.sourceValue) || "",
+  lockedOptionKey: (aiLock && aiLock.optionKey) || "",
+  lockedOptionValue: (aiLock && aiLock.optionValue != null) ? aiLock.optionValue : "",
+  lockedRawType: (aiLock && aiLock.rawType) || "",
+  lockedProviderKey: (aiLock && aiLock.providerKey) || "",
+  lockedProviderValue: (aiLock && aiLock.providerValue != null) ? aiLock.providerValue : ""
  };
  if (cp.mode === "tmdb" && cp.tmdbId) {
   snap.item = {
@@ -9182,6 +9196,9 @@ async function openTmdbPlayer(item, season, episode, opts) {
  if (!ap) return;
  ap.innerHTML = "";
  if (window.__htvAdPlayerObs) { try { window.__htvAdPlayerObs.disconnect(); } catch {} window.__htvAdPlayerObs = null; }
+ // v16.0 iOS RAM Jetsam Guard: Skip mounting extra cross-origin #adPlayer iframe on iPhone while streaming video
+ // so iOS WebKit keeps free RAM and NEVER kills/auto-refreshes the PWA when a popup sheet opens!
+ if (DEVICE.isIOS) { ap.style.display = "none"; return; }
  setTimeout(() => {
  if (!document.getElementById("playerOverlay")?.classList.contains("open")) return;
  if (DEVICE.isIOS && typeof IntersectionObserver !== "undefined") {
@@ -9426,7 +9443,7 @@ function persistLiveProgress(currentSec, durationSec, pctOverride, seasonOverrid
 
 function getSavedResumeSeconds(tmdbId, mediaType, season, episode) {
  const hit = getList("htv_history").find(h => String(h.tmdbId) === String(tmdbId) && h.mediaType === mediaType);
- if (!hit || !hit.progressSeconds || hit.progressSeconds < 15) return 0;
+ if (!hit || !hit.progressSeconds || hit.progressSeconds < 3) return 0;
  if (mediaType === "tv" && (Number(hit.season) !== Number(season) || Number(hit.episode) !== Number(episode))) return 0;
  if (hit.progressPct && hit.progressPct >= 95) return 0;
  return Number(hit.progressSeconds) || 0;
@@ -10015,8 +10032,9 @@ function armBlackScreenWatchdog(srvObj, myLoadTok, opts) {
  const isAlreadyRetry = Boolean(opts && opts.isCleanRetry);
  if (!isAlreadyRetry) {
  hpVidBoltRetryTimer = setTimeout(() => {
- if (myLoadTok !== hpIframeLoadToken || hpServerResponded) return;
+ if (myLoadTok !== hpIframeLoadToken || hpServerResponded || document.hidden) return;
  if (!hpIsIframeMode || !hpActiveIframeSrv || hpActiveIframeSrv.id !== srvObj.id) return;
+ if ((vidboltState && Number(vidboltState.time) > 0.2) || (vidriftState && Number(vidriftState.currentTime) > 0.2)) return;
  if (srvObj.id === "vidbolt") {
  const bareUrl = buildVidBoltCleanBareUrl(currentPlay.mediaType, currentPlay.tmdbId, currentPlay.season, currentPlay.episode, currentPlay.anilistId, currentPlay.malId, 0, false);
  showIframeUrl(bareUrl, "VidBolt", srvObj, { isCleanRetry: true });
@@ -10029,8 +10047,9 @@ function armBlackScreenWatchdog(srvObj, myLoadTok, opts) {
  }, slow ? 9500 : 7200);
  } else {
  hpVidBoltRescueTimer = setTimeout(() => {
- if (myLoadTok !== hpIframeLoadToken || hpServerResponded) return;
+ if (myLoadTok !== hpIframeLoadToken || hpServerResponded || document.hidden) return;
  if (!hpIsIframeMode || !hpActiveIframeSrv || hpActiveIframeSrv.id !== srvObj.id) return;
+ if ((vidboltState && Number(vidboltState.time) > 0.2) || (vidriftState && Number(vidriftState.currentTime) > 0.2)) return;
  showBlackScreenRescueBar(srvObj.name);
  }, slow ? 7500 : 5200);
  }
@@ -11651,7 +11670,10 @@ function rotateWithIframeFullyBlocked(stage) {
  clearTimeout(hpIosExitFadeTimer);
  hpIosExitFadeTimer = setTimeout(() => exitMini.classList.add("faded"), 2600);
  }
- if (hpIsIframeMode) sendRealServerFullscreenCmd(true);
+ // v16.0: Notify VidRift cleanly of parent fullscreen state; NEVER send toggleFullscreen into VidBolt (prevents popup hijack!)
+ if (hpIsIframeMode && hpActiveIframeSrv && hpActiveIframeSrv.id === "vidrift") {
+ sendToVidRift({ type: "vidrift:fullscreen-state", on: true, fullscreen: true });
+ }
  return;
  }
  if (hpIsIframeMode) sendRealServerFullscreenCmd(true);
@@ -13741,6 +13763,15 @@ function closeInstallModal() { document.getElementById("installModal").classList
    openIptvPlayer(lockedSnap.ch);
    recoveredOverlay = true;
   } else if (lockedSnap.mode === "tmdb" && lockedSnap.item && lockedSnap.item.tmdbId) {
+   if (Number(lockedSnap.resumeSec) >= 2) {
+    try {
+     let _hl = getList("htv_history");
+     _hl = _hl.map(h => (String(h.tmdbId) === String(lockedSnap.item.tmdbId) && h.mediaType === (lockedSnap.item.mediaType || "movie"))
+      ? Object.assign({}, h, { progressSeconds: Math.floor(lockedSnap.resumeSec), season: lockedSnap.season || 1, episode: lockedSnap.episode || 1 })
+      : h);
+     setList("htv_history", _hl);
+    } catch {}
+   }
    if (lockedSnap.lockedLang && lockedSnap.serverId) {
     try {
      localStorage.setItem("htv_pending_ai_lang_lock_v1", JSON.stringify({
@@ -13752,13 +13783,20 @@ function closeInstallModal() { document.getElementById("installModal").classList
       lang: lockedSnap.lockedLang,
       streamUrl: lockedSnap.lockedStreamUrl || "",
       sourceValue: lockedSnap.lockedSourceValue || "",
+      optionKey: lockedSnap.lockedOptionKey || "",
+      optionValue: lockedSnap.lockedOptionValue != null ? lockedSnap.lockedOptionValue : "",
+      rawType: lockedSnap.lockedRawType || "",
+      providerKey: lockedSnap.lockedProviderKey || "",
+      providerValue: lockedSnap.lockedProviderValue != null ? lockedSnap.lockedProviderValue : "",
       ts: Date.now()
      }));
     } catch {}
    }
-   const itemCopy = Object.assign({}, lockedSnap.item, { _adsOverride: false, _preferredServer: lockedSnap.serverId || "" });
-   openTmdbPlayer(itemCopy, lockedSnap.season || 1, lockedSnap.episode || 1);
-   toast("🔒 Player Page Locked — Returned Safely!");
+   // Defer openTmdbPlayer until htvAiLanguageEngine has loaded so locked language (Hindi 🔒) is 100% preserved!
+   window.__htvDeferredLockRecovery = () => {
+    const itemCopy = Object.assign({}, lockedSnap.item, { _adsOverride: false, _preferredServer: lockedSnap.serverId || "" });
+    openTmdbPlayer(itemCopy, lockedSnap.season || 1, lockedSnap.episode || 1);
+   };
    recoveredOverlay = true;
   }
  }
@@ -13838,7 +13876,7 @@ function closeInstallModal() { document.getElementById("installModal").classList
  ov.classList.add("open");
  }
  lockBodyScroll();
- lockPlayerHistory();
+ // v16.0: Never pushState or reload iframe on return — keeps live VidBolt/VidRift playing smoothly!
  saveActivePlayerSession(currentPlay);
  }
 
@@ -15979,7 +16017,15 @@ function closeInstallModal() { document.getElementById("installModal").classList
    if (pend) {
     window.loadSelectedServer = function () {
      window.loadSelectedServer = origLoadRef;
-     playServerInLanguage(pend.serverId, pend.lang, { streamUrl: pend.streamUrl || "", sourceValue: pend.sourceValue || "" });
+     playServerInLanguage(pend.serverId, pend.lang, {
+      streamUrl: pend.streamUrl || "",
+      sourceValue: pend.sourceValue || "",
+      optionKey: pend.optionKey || "",
+      optionValue: pend.optionValue != null ? pend.optionValue : "",
+      rawType: pend.rawType || "",
+      providerKey: pend.providerKey || "",
+      providerValue: pend.providerValue != null ? pend.providerValue : ""
+     });
     };
    }
    let res;
@@ -16154,6 +16200,13 @@ function closeInstallModal() { document.getElementById("installModal").classList
   }
   toast(`🔒 Re-applied ${state.lock.lang} on ${state.lock.serverName}!`);
  };
+
+ // Execute deferred Player Lock recovery NOW that HTV_AI_LANG & openTmdbPlayer hook are 100% ready!
+ if (typeof window.__htvDeferredLockRecovery === "function") {
+  const _runRec = window.__htvDeferredLockRecovery;
+  window.__htvDeferredLockRecovery = null;
+  _runRec();
+ }
 })();
 </script>
 </body>
