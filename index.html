@@ -7,8 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="HANNUTV" />
 <meta name="mobile-web-app-capable" content="yes" />
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-<meta http-equiv="Pragma" content="no-cache" />
+<!-- v17.0 iOS PWA Anti-Refresh: Removed no-store so iOS WebKit suspends/restores PWA cleanly instead of auto-reloading! -->
 <meta name="theme-color" content="#0A0810" />
 <title>HANNUTV — HD Movies, OTT Originals, Series &amp; Live TV</title>
 <link rel="manifest" href="./manifest.json" />
@@ -2836,10 +2835,25 @@
  background-size: cover;
  background-position: center;
  }
- .player-stage iframe {
- transform: translateZ(0);
- -webkit-transform: translateZ(0);
- will-change: transform;
+ /* v17.0 iOS Jetsam RAM Saver: Avoid extra GPU backing layer on video iframe */
+ .hp-fs-corner-shield {
+ display: none;
+ position: absolute;
+ right: 0;
+ bottom: 0;
+ width: 44px;
+ height: 44px;
+ z-index: 26;
+ background: transparent;
+ border: 0;
+ padding: 0;
+ margin: 0;
+ pointer-events: auto;
+ touch-action: manipulation;
+ -webkit-tap-highlight-color: transparent;
+ }
+ body.is-ios #playerStage.hp-iframe-mode.hp-corner-fs-on .hp-fs-corner-shield {
+ display: block !important;
  }
  .hp-black-rescue {
  position: absolute;
@@ -3380,6 +3394,7 @@
  <button class="fs-exit-btn" onclick="exitPlayerFullscreen()">&#10005; Exit Fullscreen</button>
  <button class="hp-ios-exit-mini" id="hpIosExitMini" onclick="event.stopPropagation();exitPlayerFullscreen()">&#10005; Back</button>
  <iframe id="playerIframe" allow="autoplay; fullscreen; encrypted-media; picture-in-picture; accelerometer; gyroscope; clipboard-write; web-share" allowfullscreen webkitallowfullscreen mozallowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+ <button type="button" class="hp-fs-corner-shield" id="hpFsCornerShield" aria-label="Fullscreen" onclick="event.stopPropagation();hpUnifiedRotateFullscreen()"></button>
  <video id="playerVideo" preload="auto" playsinline webkit-playsinline x-webkit-airplay="allow" style="display:none;"></video>
  <div class="hp-iframe-shield" id="hpIframeShield" onclick="onHpStageTap(event)"></div>
  <div class="hp-mkv-card" id="hpMkvCard">
@@ -4197,6 +4212,19 @@ function updateInstantDirectPill() {
  nb.innerHTML = DEVICE.isIOS ? "&#9889; iOS Player (0-Ad)" : "&#9889; Instant 1080p";
  nb.style.display = "inline-flex";
  nb.onclick = () => {
+ const curSec = Math.floor(Number(vidboltState && vidboltState.time) || Number(vidriftState && vidriftState.currentTime) || 0);
+ const lockedL = hpLockedDubLang || "";
+ // On iOS: Hand off directly into Apple's Real Native iOS AVPlayer at the exact current second (with safe rollback)!
+ if (DEVICE.isIOS && typeof handoffEmbedToVidRockNativeRotate === "function") {
+  const picked = (typeof pickLanguageLockedNativeStream === "function" && lockedL)
+   ? pickLanguageLockedNativeStream(hpBgAnalyzed.streams, lockedL)
+   : (typeof pickBestNativeRotateStream === "function" ? pickBestNativeRotateStream(hpBgAnalyzed.streams) : { stream: hpBgAnalyzed.streams[0], idx: 0 });
+  const pickIdx = (picked && picked.stream && picked.idx >= 0) ? picked.idx : 0;
+  if (handoffEmbedToVidRockNativeRotate(hpBgAnalyzed.streams, pickIdx, curSec, true)) {
+   toast("⚡ Opened in Real Apple iOS Player (0-Ad)!");
+   return;
+  }
+ }
  const list = getActiveServers();
  const dIdx = list.findIndex(s => s.id === "auto_direct" || s.id === "vidrock");
  if (dIdx >= 0) {
@@ -5100,7 +5128,7 @@ function recreatePlayerIframe(useSandbox, srvObj, refPolicyOverride) {
  }
  const ifr = document.createElement("iframe");
  ifr.id = "playerIframe";
- ifr.style.cssText = "width:100%;height:100%;border:0;display:block;background:transparent;opacity:1;visibility:visible;transform:translateZ(0);-webkit-transform:translateZ(0);";
+ ifr.style.cssText = "width:100%;height:100%;border:0;display:block;background:#000;opacity:1;visibility:visible;";
  ifr.setAttribute("allow", "autoplay; fullscreen; encrypted-media; picture-in-picture; accelerometer; gyroscope; clipboard-write; web-share");
  ifr.setAttribute("allowfullscreen", "");
  ifr.setAttribute("webkitallowfullscreen", "");
@@ -9134,8 +9162,8 @@ async function openTmdbPlayer(item, season, episode, opts) {
  genres: (Array.isArray(item.genres) && item.genres.length) ? item.genres : ((_reuseDet && _reuseDet.genres) || []),
  originalLanguageCode: item.originalLanguageCode || (_reuseDet && _reuseDet.originalLanguageCode) || "",
  spokenLanguages: (Array.isArray(item.spokenLanguages) && item.spokenLanguages.length) ? item.spokenLanguages : ((_reuseDet && _reuseDet.spokenLanguages) || []),
- cast: (Array.isArray(item.cast) && item.cast.length) ? item.cast.slice(0, DEVICE.isIOS ? 8 : 14) : ((_reuseDet && Array.isArray(_reuseDet.cast)) ? _reuseDet.cast.slice(0, DEVICE.isIOS ? 8 : 14) : []),
- related: (Array.isArray(item.related) && item.related.length) ? item.related.slice(0, DEVICE.isIOS ? 6 : 12) : ((_reuseDet && Array.isArray(_reuseDet.related)) ? _reuseDet.related.slice(0, DEVICE.isIOS ? 6 : 12) : []),
+ cast: (Array.isArray(item.cast) && item.cast.length) ? item.cast.slice(0, DEVICE.isIOS ? 4 : 14) : ((_reuseDet && Array.isArray(_reuseDet.cast)) ? _reuseDet.cast.slice(0, DEVICE.isIOS ? 4 : 14) : []),
+ related: (Array.isArray(item.related) && item.related.length) ? item.related.slice(0, DEVICE.isIOS ? 4 : 12) : ((_reuseDet && Array.isArray(_reuseDet.related)) ? _reuseDet.related.slice(0, DEVICE.isIOS ? 4 : 12) : []),
  season: season || 1, episode: episode || 1,
  totalSeasons: item.totalSeasons || (_reuseDet && _reuseDet.totalSeasons) || 1,
  anilistId: item.anilistId || "",
@@ -10603,6 +10631,8 @@ function setHpIframeMode(on, srvObj) {
  const tpBtn = document.getElementById("hpTouchPassBtn");
  if (stage) {
  stage.classList.toggle("hp-iframe-mode", hpIsIframeMode);
+ const _wantCornerFs = Boolean(hpIsIframeMode && DEVICE.isIOS && srvObj && (srvObj.id === "vidrift" || srvObj.id === "vidbolt"));
+ stage.classList.toggle("hp-corner-fs-on", _wantCornerFs);
  // BRAVE-STYLE CLEAN EMBED MODE: Never cover embed iframes with overlapping HANNUPLAY HUD or tap-blocking shield!
  // OS-level HTML5 sandbox blocks 100% of popup ads while user taps Play, Unmute & native Apple iOS Fullscreen directly!
  stage.classList.remove("hp-shield-on");
@@ -13667,17 +13697,9 @@ function closeInstallModal() { document.getElementById("installModal").classList
  } catch {}
  // Register Zero-HTML-Cache Service Worker + Auto-Reload when a newer SW activates
  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
- let __swReloaded = false;
- navigator.serviceWorker.addEventListener("controllerchange", () => {
- if (__swReloaded) return;
- __swReloaded = true;
- if (!window.__htvPlayerPageLocked && !anyModalOpen() && !sponsorArmed) {
- location.reload();
- }
- });
+ // v17.0 Anti-Auto-Refresh: Never auto-reload on SW update (stops surprise mid-session reloads on Cloudflare/iOS!)
  navigator.serviceWorker.register("./sw.js?v=1300ios", { updateViaCache: "none" }).then(reg => {
  swReg = reg;
- reg.update().catch(() => {});
  if (reg.periodicSync && "Notification" in window && Notification.permission === "granted") {
  reg.periodicSync.register("hannutv-broadcast-check", { minInterval: 15 * 60 * 1000 }).catch(() => {});
  }
