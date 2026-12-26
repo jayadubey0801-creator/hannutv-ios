@@ -4125,19 +4125,10 @@ function getHlsConfigForNetwork(isLive) {
 }
 
 function buildVidBoltCleanBareUrl(t, id, s, e, anilistId, malId, resumeSec, forceMuted) {
- let base = "";
- if (malId || t === "mal") base = `${VIDBOLT_ORIGIN}/anime/mal/${malId || id}/${Math.max(1, e || 1)}`;
- else if (anilistId || t === "anilist") base = `${VIDBOLT_ORIGIN}/anime/${anilistId || id}/${Math.max(1, e || 1)}`;
- else if (t === "tv") base = `${VIDBOLT_ORIGIN}/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}`;
- else base = `${VIDBOLT_ORIGIN}/movie/${id}`;
- const p = new URLSearchParams();
- p.set("theme", "FF2D55");
- p.set("autoPlay", "true");
- p.set("poster", "true");
- if (forceMuted) p.set("muted", "true");
- if (typeof DEVICE !== "undefined" && (DEVICE.isIOS || DEVICE.isAndroid)) p.set("mobileSheets", "true");
- if (resumeSec && resumeSec > 10) p.set("startAt", String(Math.floor(resumeSec)));
- return `${base}?${p.toString()}`;
+ if (malId || t === "mal") return `${VIDBOLT_ORIGIN}/anime/mal/${malId || id}/${Math.max(1, e || 1)}`;
+ if (anilistId || t === "anilist") return `${VIDBOLT_ORIGIN}/anime/${anilistId || id}/${Math.max(1, e || 1)}`;
+ if (t === "tv") return `${VIDBOLT_ORIGIN}/tv/${id}/${Math.max(1, s || 1)}/${Math.max(1, e || 1)}`;
+ return `${VIDBOLT_ORIGIN}/movie/${id}`;
 }
 
 function buildVidBoltUrl(t, id, s, e, title, anilistId, malId, resumeSec, forceMuted) {
@@ -4151,24 +4142,21 @@ function buildVidBoltUrl(t, id, s, e, title, anilistId, malId, resumeSec, forceM
  } else {
  base = `${VIDBOLT_ORIGIN}/movie/${id}`;
  }
+ // Restored 100% clean working VidBolt URL spec (NO poster=true, NO iOS mobileSheets=true!)
  const params = new URLSearchParams();
  params.set("theme", "FF2D55");
- // v11.7 VidBolt Black-Screen Fix: ALWAYS include poster=true & mobileSheets on iOS/Android, NEVER hide UI with title=false on iOS!
  params.set("autoPlay", "true");
- params.set("poster", "true");
  if (hpPreferredAudioLang) {
  const _iso = hpLangToIso(hpPreferredAudioLang);
  params.set("audio", hpPreferredAudioLang);
  params.set("dub", hpPreferredAudioLang);
  if (_iso) params.set("lang", _iso);
  }
- if (typeof DEVICE === "undefined" || !DEVICE.isIOS) {
  params.set("title", "false");
- }
  if (forceMuted) params.set("muted", "true");
- if (typeof DEVICE !== "undefined" && (DEVICE.isAndroid || DEVICE.isIOS)) {
+ if (typeof DEVICE !== "undefined" && DEVICE.isAndroid) {
  params.set("mobileSheets", "true");
- if (DEVICE.isAndroid) params.set("landscape", "true");
+ params.set("landscape", "true");
  }
  if (resumeSec && resumeSec > 10) {
  params.set("startAt", String(Math.floor(resumeSec)));
@@ -9963,10 +9951,9 @@ function retryCurrentVidBoltClean() {
  const list = getActiveServers();
  const vbSrv = list.find(s => s.id === "vidbolt") || list[currentPlay.serverIdx];
  if (!vbSrv) return;
- const resumeSec = getSavedResumeSeconds(currentPlay.tmdbId, currentPlay.mediaType, currentPlay.season, currentPlay.episode);
- const cleanUrl = buildVidBoltCleanBareUrl(currentPlay.mediaType, currentPlay.tmdbId, currentPlay.season, currentPlay.episode, currentPlay.anilistId, currentPlay.malId, resumeSec, DEVICE.isIOS);
- showIframeUrl(cleanUrl, "VidBolt", vbSrv, { isCleanRetry: true, refPolicy: "no-referrer" });
- toast("Retrying VidBolt in clean fast mode...");
+ const cleanUrl = buildVidBoltCleanBareUrl(currentPlay.mediaType, currentPlay.tmdbId, currentPlay.season, currentPlay.episode, currentPlay.anilistId, currentPlay.malId, 0, false);
+ showIframeUrl(cleanUrl, "VidBolt", vbSrv, { isCleanRetry: true });
+ toast("Retrying VidBolt...");
 }
 
 function rescueSwitchServerPreservingLang(targetServerId) {
@@ -10009,31 +9996,12 @@ function armBlackScreenWatchdog(srvObj, myLoadTok, opts) {
  hpIframeOnloadFired = false;
  if (!srvObj) return;
  const slow = isSlow3gNetwork();
- // Fast spinner cap (2.8s on 4G/5G, 3.8s on 3G) so player UI is visible immediately!
+ // Never auto-reload or destroy VidBolt mid-load ("Fixing VidBolt..." bug removed!).
+ // Just hide the loading overlay cleanly so VidBolt's own player loads undisturbed.
  hpBlackWatchdog = setTimeout(() => {
  if (myLoadTok !== hpIframeLoadToken) return;
  document.getElementById("playerLoader")?.classList.remove("show");
- }, slow ? 3800 : 2800);
-
- // VidBolt 3-Stage Black-Screen Self-Healing Engine (NEVER interrupts when VidBolt plays normally!)
- if (srvObj.id === "vidbolt" && !hpPreloadActive && currentPlay && currentPlay.mode === "tmdb") {
- const isAlreadyRetry = Boolean(opts && opts.isCleanRetry);
- if (!isAlreadyRetry) {
- hpVidBoltRetryTimer = setTimeout(() => {
- if (myLoadTok !== hpIframeLoadToken || hpServerResponded) return;
- if (!hpIsIframeMode || !hpActiveIframeSrv || hpActiveIframeSrv.id !== "vidbolt") return;
- const resumeSec = getSavedResumeSeconds(currentPlay.tmdbId, currentPlay.mediaType, currentPlay.season, currentPlay.episode);
- const cleanUrl = buildVidBoltCleanBareUrl(currentPlay.mediaType, currentPlay.tmdbId, currentPlay.season, currentPlay.episode, currentPlay.anilistId, currentPlay.malId, resumeSec, DEVICE.isIOS);
- showIframeUrl(cleanUrl, "VidBolt", srvObj, { isCleanRetry: true, refPolicy: "no-referrer" });
- }, slow ? 5500 : 4200);
- } else {
- hpVidBoltRescueTimer = setTimeout(() => {
- if (myLoadTok !== hpIframeLoadToken || hpServerResponded) return;
- if (!hpIsIframeMode || !hpActiveIframeSrv || hpActiveIframeSrv.id !== "vidbolt") return;
- showBlackScreenRescueBar("VidBolt");
- }, slow ? 7500 : 5200);
- }
- }
+ }, slow ? 3200 : 2200);
 }
 
 function showIframeUrl(url, srvName, srvObj, opts) {
@@ -10097,16 +10065,7 @@ function showIframeUrl(url, srvName, srvObj, opts) {
  sendToVidBolt("play");
  clearTimeout(hpPreloadTimer);
  hpPreloadTimer = setTimeout(() => triggerPreloadAutoPause(1), 2200);
- } else if (DEVICE.isIOS) {
- // iOS VidBolt Black-Screen Wake-Up: nudge VidBolt cleanly after onload!
- sendToVidBolt("play");
- setTimeout(() => {
- if (myLoadTok !== hpIframeLoadToken || hpServerResponded) return;
- sendToVidBolt("mute");
- sendToVidBolt("setMuted", { muted: true });
- sendToVidBolt("play");
- }, 1300);
- } else {
+ } else if (!DEVICE.isIOS) {
  sendToVidBolt("play");
  sendToVidBolt("unmute");
  sendToVidBolt("setMuted", { muted: false });
@@ -13985,6 +13944,7 @@ function closeInstallModal() { document.getElementById("installModal").classList
   vrSilentPanelSuppressUntil: 0,
   vrLiveAudioOptions: [],
   vrLiveProviderOptions: [],
+  vrLiveSourceOptions: [],
   vrCurrentMap: {},
   vrRelockTapCount: 0,
   smartFailoverCandidate: null // { serverId, serverName, lang, streamUrl, sourceValue }
@@ -14085,11 +14045,12 @@ function closeInstallModal() { document.getElementById("installModal").classList
      audioLabelToVal: (r.audioLabelToVal && typeof r.audioLabelToVal === "object") ? r.audioLabelToVal : {},
      providerOptionKey: r.providerOptionKey || "",
      sourceOptionKey: r.sourceOptionKey || "source",
-     providerMap: (r.providerMap && typeof r.providerMap === "object") ? r.providerMap : {}
+     providerMap: (r.providerMap && typeof r.providerMap === "object") ? r.providerMap : {},
+     rigelSourceMap: (r.rigelSourceMap && typeof r.rigelSourceMap === "object") ? r.rigelSourceMap : {}
     };
    }
   } catch {}
-  return { audioOptionKey: "audio", audioValueKind: "", audioLabelToVal: {}, providerOptionKey: "", sourceOptionKey: "source", providerMap: {} };
+  return { audioOptionKey: "audio", audioValueKind: "", audioLabelToVal: {}, providerOptionKey: "", sourceOptionKey: "source", providerMap: {}, rigelSourceMap: {} };
  }
 
  function saveVrSchema(sc) {
@@ -14136,12 +14097,26 @@ function closeInstallModal() { document.getElementById("installModal").classList
     }
    } else if (/provider/.test(grp) || oKey.toLowerCase() === "provider") {
     if (sc.providerOptionKey !== oKey) { sc.providerOptionKey = oKey; dirty = true; }
+    const normProv = lbl.toLowerCase().replace(/[^a-z0-9]/g, "");
+    if (normProv && opt.value != null && opt.value !== "" && sc.providerMap[normProv] !== opt.value) {
+     sc.providerMap[normProv] = opt.value; dirty = true;
+    }
     extractLangsFromText(lbl + " " + String(opt.value || "")).forEach(l => {
      const lk = l.toLowerCase();
      if (sc.providerMap[lk] !== opt.value) { sc.providerMap[lk] = opt.value; dirty = true; }
     });
    } else if (/source|server/.test(grp)) {
     if (sc.sourceOptionKey !== oKey) { sc.sourceOptionKey = oKey; dirty = true; }
+    if (/rigel/i.test(lbl)) {
+     extractLangsFromText(lbl).forEach(l => {
+      const lk = l.toLowerCase();
+      const prev = sc.rigelSourceMap[lk];
+      if (!prev || prev.v !== opt.value || prev.k !== oKey) {
+       sc.rigelSourceMap[lk] = { k: oKey, v: opt.value, t: typeof opt.value };
+       dirty = true;
+      }
+     });
+    }
    }
   });
   if (dirty) saveVrSchema(sc);
@@ -14276,7 +14251,7 @@ function closeInstallModal() { document.getElementById("installModal").classList
  function cleanLang(raw) {
   let s = String(raw || "").trim();
   if (!s) return "";
-  s = s.replace(/\b(2\.0|5\.1|7\.1|aac|ac3|eac3|dts|atmos|stereo|mono|dolby|hd|hq|4k|1080p|720p|480p|dub|dubbed|audio|track|original|server|source|sub|subs|cam|hdrip|webdl|bluray|esub)\b/gi, " ")
+  s = s.replace(/\b(2\.0|5\.1|7\.1|aac|ac3|eac3|dts|atmos|stereo|mono|dolby|hd|hq|4k|1080p|720p|480p|dub|dubbed|audio|track|original|server|source|sub|subs|cam|hdrip|webdl|bluray|esub|rigel|titan|orion|atlas|lyra|bigbang|polaris|vela)\b/gi, " ")
        .replace(/[()\[\]_\-|•·/]+/g, " ")
        .replace(/\s+/g, " ")
        .trim();
@@ -14802,14 +14777,30 @@ function closeInstallModal() { document.getElementById("installModal").classList
 
   // Smart VidRift Multi-Provider Awareness: if VidRift is online, has India OTT/Hindi dub ecosystem, and we haven't proven Hindi missing,
   // expose VidRift's known dedicated Hindi Provider cleanly when learned or verified — NEVER fake Tamil/Telugu unless genuinely seen!
-  if (srv.id === "vidrift" && entry.available && !storedTracks) {
+  if (srv.id === "vidrift" && entry.available) {
    const vrSc = loadVrSchema();
-   if ((vrSc.providerMap && vrSc.providerMap.hindi) || (intel && (intel.hasIndiaOtt || intel.isIndianTitle))) {
+   const pKey = vrSc.providerOptionKey || "provider";
+   const hindiProvVal = (vrSc.providerMap && vrSc.providerMap.hindi) || "hindi";
+   const rigelProvVal = (vrSc.providerMap && vrSc.providerMap.rigel) || "rigel";
+   if (intel && intel.isIndianTitle) {
+    ["Hindi", "Tamil", "Telugu", "Kannada", "Malayalam"].forEach(l => {
+     if (isLanguageKnownMissingOnServer("vidrift", tmdbKey, l)) return;
+     const learnedRigel = vrSc.rigelSourceMap && vrSc.rigelSourceMap[l.toLowerCase()];
+     addLang(l, "api", "", "vidrift", {
+      providerKey: pKey,
+      providerValue: l.toLowerCase() === "hindi" ? hindiProvVal : rigelProvVal,
+      optionKey: learnedRigel ? learnedRigel.k : "",
+      optionValue: learnedRigel ? learnedRigel.v : "",
+      rawType: learnedRigel ? learnedRigel.t : "",
+      sourceValue: String(l.toLowerCase() === "hindi" ? hindiProvVal : rigelProvVal)
+     });
+    });
+   } else if ((vrSc.providerMap && vrSc.providerMap.hindi) || (intel && intel.hasIndiaOtt)) {
     if (!isLanguageKnownMissingOnServer("vidrift", tmdbKey, "Hindi")) {
      addLang("Hindi", "api", "", "vidrift", {
-      providerKey: vrSc.providerOptionKey || "provider",
-      providerValue: (vrSc.providerMap && vrSc.providerMap.hindi) || "Hindi",
-      sourceValue: String((vrSc.providerMap && vrSc.providerMap.hindi) || "Hindi")
+      providerKey: pKey,
+      providerValue: hindiProvVal,
+      sourceValue: String(hindiProvVal)
      });
     }
    }
@@ -15089,8 +15080,8 @@ function closeInstallModal() { document.getElementById("installModal").classList
    play.mediaType, play.tmdbId, play.season || 1, play.episode || 1,
    play.title, play.anilistId, play.imdbId, resumeSec, play.malId, false
   );
-  // Keep VidRift's clean official direct-IP URL untouched!
-  if (srv.id === "vidrift") return rawUrl;
+  // Keep VidRift & VidLink clean official URLs untouched (prevents VidLink "FETCHING DATA" stall!); audio locks via postMessage!
+  if (srv.id === "vidrift" || srv.id === "vidlink") return rawUrl;
   try {
    const u = new URL(rawUrl);
    const schemaFn = SERVER_LOCK_PARAM_SCHEMAS[srv.id];
@@ -15107,6 +15098,19 @@ function closeInstallModal() { document.getElementById("installModal").classList
 
  function findLiveVidRiftOptionForLang(targetLang) {
   if (!targetLang) return null;
+  // 1. Live SOURCES (e.g. "Rigel - Hindi", "Rigel - Tamil", "Rigel - Telugu")
+  if (Array.isArray(state.vrLiveSourceOptions) && state.vrLiveSourceOptions.length) {
+   const sHit = state.vrLiveSourceOptions.find(o => o && langMatchesDeep([o.label, o.name, o.desc, o.value].filter(Boolean).join(" "), targetLang));
+   if (sHit) {
+    return {
+     kind: "source",
+     optionKey: sHit.option || loadVrSchema().sourceOptionKey || "source",
+     optionValue: sHit.value != null ? sHit.value : sHit.label,
+     label: sHit.label || targetLang
+    };
+   }
+  }
+  // 2. Live AUDIO options
   if (Array.isArray(state.vrLiveAudioOptions) && state.vrLiveAudioOptions.length) {
    const aHit = state.vrLiveAudioOptions.find(o => o && langMatchesDeep(o.label || o.name || o.lang || o.value || "", targetLang));
    if (aHit) {
@@ -15129,6 +15133,7 @@ function closeInstallModal() { document.getElementById("installModal").classList
     };
    }
   }
+  // 3. Live PROVIDER options (e.g. PROVIDER: "Hindi")
   if (Array.isArray(state.vrLiveProviderOptions) && state.vrLiveProviderOptions.length) {
    const pHit = state.vrLiveProviderOptions.find(o => o && langMatchesDeep([o.label, o.name, o.desc, o.value].filter(Boolean).join(" "), targetLang));
    if (pHit) {
@@ -15146,7 +15151,7 @@ function closeInstallModal() { document.getElementById("installModal").classList
  function isVidRiftOptionAlreadyActive(optKey, optVal) {
   if (!optKey || optVal === undefined || optVal === "") return false;
   if (state.vrCurrentMap && state.vrCurrentMap[optKey] !== undefined) {
-   return String(state.vrCurrentMap[optKey]) === String(optVal);
+   return String(state.vrCurrentMap[optKey]).toLowerCase() === String(optVal).toLowerCase();
   }
   return false;
  }
@@ -15184,7 +15189,7 @@ function closeInstallModal() { document.getElementById("installModal").classList
   setLockStripStatusText(`⚠ ${targetLang} missing here -> Try ${alt.serverName}`);
  }
 
- // SURGICAL SELF-VERIFYING VIDRIFT AUDIO & PROVIDER ENGINE (ONLY FIRES AFTER REAL MEDIA LOAD & AGAIN AFTER UNMUTE!)
+ // DEEP 2-LEVEL VIDRIFT AUDIO & PROVIDER SWITCHER (PROVEN LOWERCASE SLUGS + RIGEL + AUDIO!)
  function executeVidRiftAudioSwitch(stageTag, forceProvider) {
   if (!state.lock || state.lock.serverId !== "vidrift" || !currentPlay) return;
   if (typeof __htvVidRiftIosWatchdog !== "undefined" && __htvVidRiftIosWatchdog) {
@@ -15193,10 +15198,11 @@ function closeInstallModal() { document.getElementById("installModal").classList
   }
 
   const lang = state.lock.lang;
+  const langLow = lang.toLowerCase();
   const iso = state.lock.iso;
   const sc = loadVrSchema();
 
-  // PRIORITY 1: Live exact option from VidRift's own audio/provider list (100% exact key & type!)
+  // PRIORITY 1: Exact live match from VidRift's own SOURCES / AUDIO / PROVIDER list
   const liveMatch = findLiveVidRiftOptionForLang(lang);
   if (liveMatch && !(forceProvider && liveMatch.kind !== "provider")) {
    state.lock.optionKey = liveMatch.optionKey;
@@ -15204,7 +15210,7 @@ function closeInstallModal() { document.getElementById("installModal").classList
    state.lock.rawType = typeof liveMatch.optionValue;
    if (!isVidRiftOptionAlreadyActive(liveMatch.optionKey, liveMatch.optionValue)) {
     sendToVidRift({ type: "vidrift:mobile-option", option: liveMatch.optionKey, value: liveMatch.optionValue });
-    toast(`🔒 VidRift -> ${lang} Applied!`);
+    toast(`🔒 VidRift -> ${liveMatch.label || lang}!`);
    }
    state.vrAudioConfirmed = true;
    setLockStripStatusText(`✓ Verified: ${lang} on VidRift`);
@@ -15212,84 +15218,96 @@ function closeInstallModal() { document.getElementById("installModal").classList
    return;
   }
 
-  // PRIORITY 2: Exact stored movie AUDIO optionKey + typed optionValue (from 24h DB — e.g. { option: "audio", value: 1 }!)
-  if (!forceProvider && state.lock.optionKey && state.lock.optionKey !== "source" && state.lock.optionKey !== "provider" && state.lock.optionValue !== "" && state.lock.optionValue != null) {
+  // PRIORITY 2: Exact stored optionKey + typed optionValue for this movie from 24h DB
+  if (!forceProvider && state.lock.optionKey && state.lock.optionValue !== "" && state.lock.optionValue != null) {
    const typedVal = coerceTypedOptionValue(state.lock.optionValue, state.lock.rawType);
    sendToVidRift({ type: "vidrift:mobile-option", option: state.lock.optionKey, value: typedVal });
    setLockStripStatusText(`🔒 Locking ${lang} on VidRift...`);
-   // Re-apply once 1.4s later to survive iOS HLS track initialization lag!
    clearLockTimers();
    state.lockBurstTimers.push(setTimeout(() => {
     if (state.lock && state.lock.serverId === "vidrift" && !state.vrAudioConfirmed) {
      sendToVidRift({ type: "vidrift:mobile-option", option: state.lock.optionKey, value: typedVal });
     }
-   }, 1400));
+   }, 1300));
    return;
   }
 
-  // PRIORITY 3: Exact stored VidRift PROVIDER (e.g. dedicated "Hindi" Provider!)
-  const hasStoredProv = Boolean(state.lock.providerKey && state.lock.providerValue !== "" && state.lock.providerValue != null);
-  const learnedProvVal = sc.providerMap && sc.providerMap[lang.toLowerCase()];
-  if ((forceProvider || hasStoredProv) && (hasStoredProv || learnedProvVal || lang.toLowerCase() === "hindi")) {
-   const pKey = (hasStoredProv && state.lock.providerKey) || sc.providerOptionKey || "provider";
-   const pVal = (hasStoredProv && state.lock.providerValue) || learnedProvVal || lang;
-   if (!state.vrProviderSwitched || forceProvider) {
-    state.vrProviderSwitched = true;
-    // Reset mediaLoaded flag so when the new provider finishes loading (duration > 30), AI verifies audio again!
-    state.vrMediaLoadedFired = false;
-    sendToVidRift({ type: "vidrift:mobile-option", option: pKey, value: pVal });
-    setLockStripStatusText(`🔄 VidRift -> ${lang} Provider loading...`);
-    toast(`🔄 VidRift -> ${lang} Provider!`);
-    return;
-   }
-  }
-
-  // PRIORITY 4: Clean Stepped Smart Schema Switch (uses learned audioLabelToVal / audioValueKind first — NEVER spams 10 conflicting messages!)
+  // PRIORITY 3: Smart 2-Level VidRift Sequence using VidRift's real lowercase provider slugs ("hindi", "rigel") + audio!
   clearLockTimers();
-  setLockStripStatusText(`🔄 Switching VidRift to ${lang}...`);
+  setLockStripStatusText(`🔄 Switching VidRift -> ${lang}...`);
 
-  // Ask VidRift for live state (and silently probe settings panel if VidRift supports it)
-  state.vrSilentPanelSuppressUntil = Date.now() + 1400;
+  state.vrSilentPanelSuppressUntil = Date.now() + 1500;
   sendToVidRift({ type: "vidrift:get-state" });
+  sendToVidRift({ type: "vidrift:open-panel", panel: "source" });
   sendToVidRift({ type: "vidrift:open-panel", panel: "settings" });
 
+  const provKey = sc.providerOptionKey || "provider";
+  const srcKey = sc.sourceOptionKey || "source";
   const audKey = sc.audioOptionKey || "audio";
-  const learnedExact = sc.audioLabelToVal && sc.audioLabelToVal[lang.toLowerCase()];
-  const stepQueue = [];
+  const hindiProvVal = (sc.providerMap && sc.providerMap.hindi) || "hindi";
+  const rigelProvVal = (sc.providerMap && sc.providerMap.rigel) || "rigel";
+  const learnedRigelSrc = sc.rigelSourceMap && sc.rigelSourceMap[langLow];
+  const learnedAudExact = sc.audioLabelToVal && sc.audioLabelToVal[langLow];
 
-  if (learnedExact && learnedExact.v !== "" && learnedExact.v != null) {
-   stepQueue.push({ option: audKey, value: coerceTypedOptionValue(learnedExact.v, learnedExact.t) });
-  }
-  if (sc.audioValueKind === "iso2") {
-   stepQueue.push({ option: audKey, value: iso });
-   stepQueue.push({ option: audKey, value: lang });
-  } else if (sc.audioValueKind === "lower_label") {
-   stepQueue.push({ option: audKey, value: lang.toLowerCase() });
-   stepQueue.push({ option: audKey, value: lang });
+  const steps = [];
+
+  if (langLow === "hindi") {
+   if (learnedRigelSrc) {
+    steps.push({ option: learnedRigelSrc.k, value: coerceTypedOptionValue(learnedRigelSrc.v, learnedRigelSrc.t) });
+   }
+   steps.push({ option: provKey, value: hindiProvVal, isProvider: true });
+   if (provKey !== "source") {
+    steps.push({ option: "source", value: String(hindiProvVal).toLowerCase(), isProvider: true });
+   }
+   if (learnedAudExact && learnedAudExact.v !== "" && learnedAudExact.v != null) {
+    steps.push({ option: audKey, value: coerceTypedOptionValue(learnedAudExact.v, learnedAudExact.t) });
+   }
+   steps.push({ option: audKey, value: "Hindi" });
+   steps.push({ option: audKey, value: "hi" });
+  } else if (["tamil", "telugu", "kannada", "malayalam"].includes(langLow)) {
+   if (learnedRigelSrc) {
+    steps.push({ option: learnedRigelSrc.k, value: coerceTypedOptionValue(learnedRigelSrc.v, learnedRigelSrc.t) });
+   }
+   if (!state.vrProviderSwitched) {
+    steps.push({ option: provKey, value: rigelProvVal, isProvider: true });
+    if (provKey !== "source") steps.push({ option: "source", value: "rigel", isProvider: true });
+   }
+   steps.push({ option: srcKey || "source", value: `Rigel - ${lang}` });
+   steps.push({ option: audKey, value: lang });
+   steps.push({ option: audKey, value: iso });
   } else {
-   stepQueue.push({ option: audKey, value: lang });
-   stepQueue.push({ option: audKey, value: iso });
-  }
-  // If dedicated Hindi/learned provider exists and wasn't tried yet, add it as final fallback step
-  if (!state.vrProviderSwitched && (learnedProvVal || lang.toLowerCase() === "hindi")) {
-   stepQueue.push({ option: sc.providerOptionKey || "provider", value: learnedProvVal || lang, isProvider: true });
+   if (learnedAudExact && learnedAudExact.v !== "" && learnedAudExact.v != null) {
+    steps.push({ option: audKey, value: coerceTypedOptionValue(learnedAudExact.v, learnedAudExact.t) });
+   }
+   steps.push({ option: audKey, value: lang });
+   steps.push({ option: audKey, value: iso });
   }
 
-  // Deduplicate steps
   const uniq = [];
-  stepQueue.forEach(st => {
+  steps.forEach(st => {
    if (st.value === "" || st.value == null) return;
    if (!uniq.some(u => u.option === st.option && String(u.value) === String(st.value))) uniq.push(st);
   });
 
-  // Execute cleanly spaced 1.3s apart so VidRift never drops commands or overwrites a working switch!
   uniq.forEach((step, idx) => {
    state.lockBurstTimers.push(setTimeout(() => {
     if (!state.lock || state.lock.serverId !== "vidrift" || state.vrAudioConfirmed) return;
     if (step.isProvider) state.vrProviderSwitched = true;
     sendToVidRift({ type: "vidrift:mobile-option", option: step.option, value: step.value });
-   }, 450 + idx * 1350));
+   }, 350 + idx * 1150));
   });
+ }
+
+ function sendVidBoltAudioLockNow(lang, iso) {
+  if (!lang) return;
+  const iso3 = langIso3(lang);
+  sendToVidBolt("mobile-option", { option: "audio", value: lang });
+  sendToVidBolt("mobile-option", { option: "audio", value: lang.toLowerCase() });
+  sendToVidBolt("mobile-option", { option: "audio", value: iso });
+  if (iso3 && iso3 !== iso) sendToVidBolt("mobile-option", { option: "audio", value: iso3 });
+  sendToVidBolt("setAudio", { audio: lang, language: lang, lang: iso });
+  sendToVidBolt("changeAudio", { audio: lang, language: lang, lang: iso });
+  if (typeof sendToEmbedServer === "function") sendToEmbedServer("vidbolt", "audio", lang);
  }
 
  function fireIframeAudioLockBurst(srvId, lang, iso) {
@@ -15297,23 +15315,19 @@ function closeInstallModal() { document.getElementById("installModal").classList
   if (srvId === "vidbolt") {
    const fireVb = () => {
     if (!state.lock || state.lock.serverId !== "vidbolt") return;
-    sendToVidBolt("mobile-option", { option: "audio", value: lang });
-    sendToVidBolt("mobile-option", { option: "audio", value: lang.toLowerCase() });
-    sendToVidBolt("mobile-option", { option: "audio", value: iso });
-    sendToVidBolt("setAudio", { audio: lang, language: lang, lang: iso });
-    if (typeof sendToEmbedServer === "function") sendToEmbedServer("vidbolt", "audio", lang);
+    sendVidBoltAudioLockNow(lang, iso);
    };
-   [500, 1500, 3000, 5000].forEach(ms => state.lockBurstTimers.push(setTimeout(fireVb, ms)));
+   [800, 2000, 3800, 6000, 8500].forEach(ms => state.lockBurstTimers.push(setTimeout(fireVb, ms)));
    return;
   }
 
   if (srvId === "vidrift") {
-   // Safety net ONLY if VidRift never sends duration > 30 within 7.5s
+   // Safety net if VidRift hasn't sent duration > 15 within 5.2s
    state.lockBurstTimers.push(setTimeout(() => {
     if (state.lock && state.lock.serverId === "vidrift" && !state.vrMediaLoadedFired && !state.vrAudioConfirmed) {
      executeVidRiftAudioSwitch("safety_net", false);
     }
-   }, 7500));
+   }, 5200));
    return;
   }
 
@@ -15321,7 +15335,7 @@ function closeInstallModal() { document.getElementById("installModal").classList
    if (!state.lock || state.lock.serverId !== srvId) return;
    if (typeof sendToEmbedServer === "function") sendToEmbedServer(srvId, "audio", lang);
   };
-  [600, 1800, 3500, 5500].forEach(ms => state.lockBurstTimers.push(setTimeout(fireOther, ms)));
+  [800, 2200, 4200, 6500].forEach(ms => state.lockBurstTimers.push(setTimeout(fireOther, ms)));
  }
 
  function enforceNativeVideoAudioLock(lang) {
@@ -15386,14 +15400,18 @@ function closeInstallModal() { document.getElementById("installModal").classList
   const tKey = getKey(currentPlay);
   const storedList = getRealTracksForServer(srv.id, tKey) || [];
   const storedHit = storedList.find(t => t && t.lang && t.lang.toLowerCase() === canon.toLowerCase()) || null;
-  // CRITICAL FIX: Never let empty "" strings in `meta` overwrite valid fields from `storedHit`!
+  const scanRecNow = getCachedScanRecord(tKey);
+  const srvScanObj = scanRecNow && scanRecNow.servers && scanRecNow.servers.find(x => x && x.id === srv.id);
+  const langScanHit = srvScanObj && Array.isArray(srvScanObj.languages)
+   ? srvScanObj.languages.find(x => x && x.lang && x.lang.toLowerCase() === canon.toLowerCase())
+   : null;
   const cleanMeta = {};
   if (meta && typeof meta === "object") {
    Object.keys(meta).forEach(k => {
     if (meta[k] !== "" && meta[k] != null) cleanMeta[k] = meta[k];
    });
   }
-  const mergedMeta = Object.assign({}, storedHit || {}, cleanMeta);
+  const mergedMeta = Object.assign({}, langScanHit || {}, storedHit || {}, cleanMeta);
 
   const alreadyOnSameVidRift = Boolean(
    srv.id === "vidrift" &&
@@ -15467,6 +15485,7 @@ function closeInstallModal() { document.getElementById("installModal").classList
    state.vrFirstPlayingTime = -1;
    state.vrLiveAudioOptions = [];
    state.vrLiveProviderOptions = [];
+   state.vrLiveSourceOptions = [];
    state.vrCurrentMap = {};
   }
 
@@ -15494,8 +15513,12 @@ function closeInstallModal() { document.getElementById("installModal").classList
     if (curSec > 5) hpPendingRotateResume = curSec;
     hpPendingAutoEnterFs = false;
     playDirectStreamChoice(srv.name, pickIdx);
-    setTimeout(() => enforceNativeVideoAudioLock(canon), 1200);
-    setTimeout(() => enforceNativeVideoAudioLock(canon), 3000);
+    const _vEl = document.getElementById("playerVideo");
+    if (_vEl) {
+     _vEl.addEventListener("loadedmetadata", () => enforceNativeVideoAudioLock(canon), { once: true });
+     _vEl.addEventListener("canplay", () => enforceNativeVideoAudioLock(canon), { once: true });
+    }
+    [1200, 3000, 5500].forEach(ms => setTimeout(() => enforceNativeVideoAudioLock(canon), ms));
     toast(`🔒 Playing ${canon} on ${srv.name} (Exclusive Audio Locked)!`);
    } else {
     loadDirectApiServer(srv);
@@ -15559,6 +15582,7 @@ function closeInstallModal() { document.getElementById("installModal").classList
   if (sid === "vidrift") {
    if (audioOpts.length) state.vrLiveAudioOptions = audioOpts.slice();
    if (providerOpts.length) state.vrLiveProviderOptions = providerOpts.slice();
+   if (sourceOpts.length) state.vrLiveSourceOptions = sourceOpts.slice();
   }
 
   const captured = [];
@@ -15596,28 +15620,69 @@ function closeInstallModal() { document.getElementById("installModal").classList
   if (!state.lock || state.lock.tmdbKey !== tmdbKey || state.lock.serverId !== sid) return;
   const targetLang = state.lock.lang;
 
-  // 1. VidBolt Auto-Matcher + Self-Correction
-  if (sid === "vidbolt" && audioOpts.length) {
-   const hit = audioOpts.find(o => {
-    if (!o) return false;
-    const lbl = typeof o === "string" ? o : (o.label || o.name || o.lang || o.value || "");
-    return langMatchesDeep(lbl, targetLang);
-   });
-   if (hit) {
-    if (!(typeof hit === "object" && hit.selected)) {
-     const val = (typeof hit === "object") ? (hit.value != null ? hit.value : (hit.label || hit.name)) : hit;
-     sendToVidBolt("mobile-option", { option: (typeof hit === "object" && hit.option) || "audio", value: val });
+  // 1. VidBolt Live Language Connector (fires on ready/play/durationchange AND exact audioTracks match!)
+  if (sid === "vidbolt") {
+   if (audioOpts.length) {
+    const hit = audioOpts.find(o => {
+     if (!o) return false;
+     const lbl = typeof o === "string" ? o : (o.label || o.name || o.lang || o.value || "");
+     return langMatchesDeep(lbl, targetLang);
+    });
+    if (hit) {
+     clearLockTimers();
+     if (!(typeof hit === "object" && hit.selected)) {
+      const val = (typeof hit === "object") ? (hit.value != null ? hit.value : (hit.label || hit.name)) : hit;
+      sendToVidBolt("mobile-option", { option: (typeof hit === "object" && hit.option) || "audio", value: val });
+      toast(`🔒 VidBolt -> ${targetLang}!`);
+     }
+     setLockStripStatusText(`✓ Verified: ${targetLang} on VidBolt`);
+    } else if (audioOpts.length >= 1) {
+     markLanguageMissingOnServer("vidbolt", tmdbKey, targetLang);
+     offerSmartFailoverIfAvailable("vidbolt", targetLang);
     }
-   } else if (audioOpts.length >= 1) {
-    markLanguageMissingOnServer("vidbolt", tmdbKey, targetLang);
-    offerSmartFailoverIfAvailable("vidbolt", targetLang);
+    return;
+   }
+   if (p.type === "ready" || p.type === "play" || p.type === "durationchange") {
+    if (!state.lock._vbAppliedOnReady) {
+     state.lock._vbAppliedOnReady = true;
+     setTimeout(() => {
+      if (state.lock && state.lock.serverId === "vidbolt") {
+       sendVidBoltAudioLockNow(targetLang, state.lock.iso);
+      }
+     }, 350);
+    }
    }
    return;
   }
 
-  // 2. VidRift AUTONOMOUS TRUE-READY + POST-UNMUTE SELF-VERIFYING ENGINE!
+  // 2. VidRift 2-LEVEL SUB-SERVER & AUDIO AUTO-SWITCHER!
   if (sid === "vidrift") {
-   // A) Exact audio track match from VidRift options/state
+   // A) Exact match in SOURCES (e.g. "Rigel - Hindi" / "Rigel - Telugu"!)
+   if (sourceOpts.length) {
+    const srcHit = sourceOpts.find(so => {
+     if (!so || typeof so !== "object") return false;
+     const text = [so.label, so.name, so.desc, so.language].filter(Boolean).join(" ");
+     return langMatchesDeep(text, targetLang);
+    });
+    if (srcHit) {
+     const optK = srcHit.option || loadVrSchema().sourceOptionKey || "source";
+     const exactVal = srcHit.value != null ? srcHit.value : srcHit.label;
+     state.lock.optionKey = optK;
+     state.lock.optionValue = exactVal;
+     state.lock.rawType = typeof exactVal;
+     const alreadySel = Boolean(p.current && p.current[optK] !== undefined && String(p.current[optK]) === String(exactVal));
+     state.vrAudioConfirmed = true;
+     clearLockTimers();
+     setLockStripStatusText(`✓ Verified: ${srcHit.label || targetLang}`);
+     if (!alreadySel) {
+      sendToVidRift({ type: "vidrift:mobile-option", option: optK, value: exactVal });
+      toast(`🔒 VidRift -> ${srcHit.label || targetLang}!`);
+     }
+     return;
+    }
+   }
+
+   // B) Exact match in AUDIO tracks
    if (audioOpts.length) {
     const audHit = audioOpts.find(o => {
      if (!o) return false;
@@ -15631,7 +15696,6 @@ function closeInstallModal() { document.getElementById("installModal").classList
      state.lock.optionKey = optK;
      state.lock.optionValue = exactVal;
      state.lock.rawType = typeof exactVal;
-
      const alreadySel = Boolean(
       (isObj && (audHit.selected || audHit.active)) ||
       (p.current && p.current[optK] !== undefined && String(p.current[optK]) === String(exactVal))
@@ -15645,7 +15709,6 @@ function closeInstallModal() { document.getElementById("installModal").classList
      }
      return;
     } else if (audioOpts.length >= 1 && !state.vrProviderSwitched && !providerOpts.length) {
-     // VidRift current provider genuinely does NOT have targetLang in AUDIO -> try dedicated Provider if Hindi/learned!
      const sc = loadVrSchema();
      if ((sc.providerMap && sc.providerMap[targetLang.toLowerCase()]) || targetLang.toLowerCase() === "hindi") {
       executeVidRiftAudioSwitch("audio_missing_try_provider", true);
@@ -15657,7 +15720,7 @@ function closeInstallModal() { document.getElementById("installModal").classList
     }
    }
 
-   // B) Exact provider match when VidRift sends Select Source / Server panel
+   // C) Exact match in PROVIDER options (e.g. PROVIDER: "Hindi" or "Rigel")
    if (!state.vrAudioConfirmed && providerOpts.length) {
     const provHit = providerOpts.find(so => {
      if (!so || typeof so !== "object") return false;
@@ -15685,26 +15748,22 @@ function closeInstallModal() { document.getElementById("installModal").classList
     }
    }
 
-   // C) CRITICAL FIX FOR video_1.mp4:
-   //    ONLY trigger switch AFTER VidRift ACTUALLY HAS MEDIA LOADED (duration > 30) — NEVER on duration=0 "Contacting..."!
+   // D) True Media Ready (dur > 15) + First Playback Advance (after iOS unmute/play)!
    if (p.type === "vidrift:state" || p.type === "vidrift:progress") {
     const dur = Number(p.duration) || 0;
     const cur = Number(p.currentTime) || 0;
     const isPlaying = (p.paused === false) || (p.type === "vidrift:progress" && cur > 0);
 
-    // Stage 1: First moment HLS manifest & media duration actually loads!
-    if (dur > 30 && !state.vrMediaLoadedFired && !state.vrAudioConfirmed) {
+    if (dur > 15 && !state.vrMediaLoadedFired && !state.vrAudioConfirmed) {
      state.vrMediaLoadedFired = true;
      setTimeout(() => {
       if (state.lock && state.lock.serverId === "vidrift" && !state.vrAudioConfirmed) {
        executeVidRiftAudioSwitch("media_loaded", false);
       }
-     }, 450);
+     }, 350);
     }
 
-    // Stage 2 (iPhone Safari Unmute/Play Guarantee):
-    // Track when currentTime ACTUALLY advances by >= 0.4s after play/unmute, and re-enforce the exact track once!
-    if (dur > 30 && isPlaying && !state.vrPlaybackAdvanceFired && !state.vrAudioConfirmed) {
+    if (dur > 15 && isPlaying && !state.vrPlaybackAdvanceFired && !state.vrAudioConfirmed) {
      if (state.vrFirstPlayingTime < 0) {
       state.vrFirstPlayingTime = cur;
      } else if (Math.abs(cur - state.vrFirstPlayingTime) >= 0.4) {
@@ -15713,7 +15772,7 @@ function closeInstallModal() { document.getElementById("installModal").classList
        if (state.lock && state.lock.serverId === "vidrift" && !state.vrAudioConfirmed) {
         executeVidRiftAudioSwitch("playback_advance", false);
        }
-      }, 300);
+      }, 250);
      }
     }
    }
@@ -15934,11 +15993,12 @@ function closeInstallModal() { document.getElementById("installModal").classList
    if (data && Array.isArray(data.options)) learnVrSchemaFromOptions(data.options);
    const grp = String(opt.group || "").toLowerCase();
    const oKey = String(opt.option || "").toLowerCase();
-   const isAud = /audio|lang|dub|track/.test(grp) || /audio|lang|dub/.test(oKey);
    const isProv = /provider/.test(grp) || oKey === "provider";
+   const isSrc = /source|server/.test(grp) && !isProv;
+   const isAud = /audio|lang|dub|track/.test(grp) || /audio|lang|dub/.test(oKey);
    const lbl = cleanLang(opt.label || opt.value || "");
    const tKey = getKey(currentPlay);
-   if (isAud && lbl) {
+   if ((isAud || isSrc) && lbl) {
     saveRealTracksForServer("vidrift", tKey, [{ lang: lbl, optionKey: opt.option, optionValue: opt.value, rawType: typeof opt.value }], "iframe_live");
     state.vrCurrentMap[opt.option] = opt.value;
     state.vrAudioConfirmed = true;
