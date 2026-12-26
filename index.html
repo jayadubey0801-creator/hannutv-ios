@@ -3366,7 +3366,7 @@
  </div>
 
  <div class="player-topbar">
- <button class="p-back-btn" onclick="closePlayer(true)">
+ <button class="p-back-btn" onclick="closePlayer(true, 'user_back')">
  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
  </button>
  <div class="p-head-info">
@@ -5068,16 +5068,21 @@ window.addEventListener("message", ev => {
 });
 
 // Layer 3: History Sentinel (blocks top-level redirect hijacks)
+window.__htvPlayerPageLocked = false;
 function lockPlayerHistory() {
- if (botHistoryLocked) return;
  try {
- history.pushState({ htvPlayerGuard: Date.now() }, "");
+ history.pushState({ htvPlayerGuard: Date.now(), locked: true }, "");
  botHistoryLocked = true;
  } catch {}
 }
 window.addEventListener("popstate", () => {
- if (document.getElementById("playerOverlay")?.classList.contains("open")) {
+ const ov = document.getElementById("playerOverlay");
+ if (window.__htvPlayerPageLocked || (ov && ov.classList.contains("open"))) {
+ // AI Player Page Lock: Block accidental swipe-back / iframe history pop from throwing user to Home Screen!
+ if (ov && !ov.classList.contains("open")) ov.classList.add("open");
+ lockBodyScroll();
  botHistoryLocked = false;
+ setTimeout(lockPlayerHistory, 40);
  }
 });
 window.addEventListener("beforeunload", ev => {
@@ -6690,7 +6695,7 @@ function applyRemoteIosControl() {
  if (isRemoteLockActive()) {
  // Immediately kill active player so nobody can keep streaming while locked!
  if (document.getElementById("playerOverlay")?.classList.contains("open")) {
- closePlayer(true);
+ closePlayer(true, "admin_lock");
  }
  const useIos = Boolean(iosControl && iosControl.appStopped);
  const mode = useIos ? String(iosControl.mode || "maintenance").toLowerCase() : "maintenance";
@@ -7366,54 +7371,97 @@ function resetSponsorState(showEarlyWarn, stayedSec) {
  }
 }
 
+const HTV_PLAYER_LOCK_SS_KEY = "htv_ai_player_page_lock_ss_v14";
+const HTV_POPUP_BOUNCE_LS_KEY = "htv_ai_popup_bounce_guard_v14";
+
+function buildPlayerLockSnapshot(cp) {
+ if (!cp) return null;
+ const _sList = (typeof getActiveServers === "function") ? getActiveServers() : [];
+ const _curS = _sList[Number(cp.serverIdx) || 0] || null;
+ const aiLock = (window.HTV_AI_LANG && typeof window.HTV_AI_LANG.getActiveLock === "function")
+  ? window.HTV_AI_LANG.getActiveLock()
+  : null;
+ const snap = {
+  mode: cp.mode,
+  ts: Date.now(),
+  closed: false,
+  serverIdx: Number(cp.serverIdx) || 0,
+  serverId: (aiLock && aiLock.serverId) || (_curS && _curS.id) || "",
+  season: Number(cp.season) || 1,
+  episode: Number(cp.episode) || 1,
+  lockedLang: (aiLock && aiLock.lang) || (hpLockedDubLang || ""),
+  lockedStreamUrl: (aiLock && aiLock.streamUrl) || "",
+  lockedSourceValue: (aiLock && aiLock.sourceValue) || ""
+ };
+ if (cp.mode === "tmdb" && cp.tmdbId) {
+  snap.item = {
+   tmdbId: cp.tmdbId,
+   mediaType: cp.mediaType || "movie",
+   title: cp.title || "",
+   year: cp.year || "",
+   rating: cp.rating || "",
+   poster: cp.poster || "",
+   backdrop: cp.backdrop || "",
+   overview: cp.overview || "",
+   imdbId: cp.imdbId || "",
+   totalSeasons: cp.totalSeasons || 1,
+   runtimeSec: cp.runtimeSec || 0,
+   originalLanguageCode: cp.originalLanguageCode || "",
+   spokenLanguages: cp.spokenLanguages || [],
+   _adsOverride: false,
+   _preferredServer: snap.serverId || cp._preferredServer || ""
+  };
+ } else if (cp.mode === "direct" && cp.streamUrl) {
+  snap.name = cp.title || "";
+  snap.url = cp.streamUrl;
+  snap.poster = cp.poster || "";
+  snap.meta = { name: cp.title || "", year: cp.year || "", rating: cp.rating || "", poster: cp.poster || "" };
+ } else if (cp.mode === "iptv" && cp.streamUrl) {
+  snap.ch = { name: cp.title || "", url: cp.streamUrl, logo: cp.poster || "", group: (cp.genres && cp.genres[0]) || "Live TV" };
+ } else {
+  return null;
+ }
+ return snap;
+}
+
 function saveActivePlayerSession(cp) {
  if (!cp) return;
  try {
- const _sList = (typeof getActiveServers === "function") ? getActiveServers() : [];
- const _curS = _sList[Number(cp.serverIdx) || 0] || null;
- const snap = {
- mode: cp.mode,
- ts: Date.now(),
- closed: false,
- serverIdx: Number(cp.serverIdx) || 0,
- serverId: (_curS && _curS.id) ? _curS.id : "",
- season: Number(cp.season) || 1,
- episode: Number(cp.episode) || 1
- };
- if (cp.mode === "tmdb" && cp.tmdbId) {
- snap.item = {
- tmdbId: cp.tmdbId,
- mediaType: cp.mediaType || "movie",
- title: cp.title || "",
- year: cp.year || "",
- rating: cp.rating || "",
- poster: cp.poster || "",
- backdrop: cp.backdrop || "",
- overview: cp.overview || "",
- imdbId: cp.imdbId || "",
- totalSeasons: cp.totalSeasons || 1,
- runtimeSec: cp.runtimeSec || 0,
- originalLanguageCode: cp.originalLanguageCode || "",
- spokenLanguages: cp.spokenLanguages || [],
- _adsOverride: false,
- _preferredServer: cp._preferredServer || ""
- };
- } else if (cp.mode === "direct" && cp.streamUrl) {
- snap.name = cp.title || "";
- snap.url = cp.streamUrl;
- snap.poster = cp.poster || "";
- snap.meta = { name: cp.title || "", year: cp.year || "", rating: cp.rating || "", poster: cp.poster || "" };
- } else if (cp.mode === "iptv" && cp.streamUrl) {
- snap.ch = { name: cp.title || "", url: cp.streamUrl, logo: cp.poster || "", group: (cp.genres && cp.genres[0]) || "Live TV" };
- } else {
- return;
- }
- localStorage.setItem("htv_active_player_session", JSON.stringify(snap));
+  const snap = buildPlayerLockSnapshot(cp);
+  if (!snap) return;
+  // 1) sessionStorage lock: 100% survives in-tab iOS WebKit memory reload after popup ad closes,
+  //    AND is 100% wiped automatically by iOS/Android when user kills & reopens app fresh!
+  sessionStorage.setItem(HTV_PLAYER_LOCK_SS_KEY, JSON.stringify(snap));
+  // Never store long-lived auto-resume in localStorage (fresh app launch MUST open Home Screen!)
+  localStorage.removeItem("htv_active_player_session");
  } catch {}
+}
+
+function armPopupBounceEmergencyLock(triggerReason) {
+ if (!window.__htvPlayerPageLocked || !currentPlay) return;
+ try {
+  const snap = buildPlayerLockSnapshot(currentPlay);
+  if (!snap) return;
+  snap.bounceTs = Date.now();
+  snap.bounceReason = triggerReason || "popup";
+  sessionStorage.setItem(HTV_PLAYER_LOCK_SS_KEY, JSON.stringify(snap));
+  // ONLY arm the 90-second localStorage emergency guard when user recently tapped inside the player
+  // (meaning an embed popup ad like mo.backhoemoya.cfd just opened SFSafariViewController over HANNUTV!)
+  const tappedPlayerRecently = (Date.now() - (botLastPlayerTap || 0)) < 12000;
+  if (tappedPlayerRecently || triggerReason === "iframe_blur") {
+   localStorage.setItem(HTV_POPUP_BOUNCE_LS_KEY, JSON.stringify(snap));
+  }
+ } catch {}
+}
+
+function clearPopupBounceEmergencyLock() {
+ try { localStorage.removeItem(HTV_POPUP_BOUNCE_LS_KEY); } catch {}
 }
 
 function clearActivePlayerSession() {
  try { localStorage.removeItem("htv_active_player_session"); } catch {}
+ try { localStorage.removeItem(HTV_POPUP_BOUNCE_LS_KEY); } catch {}
+ try { sessionStorage.removeItem(HTV_PLAYER_LOCK_SS_KEY); } catch {}
 }
 
 function completeSponsorVerification(actualWaitSec) {
@@ -7721,7 +7769,7 @@ function checkCosmeticAdBlockBait() {
 function showDnsBlockLock(reasonTitle, reasonDetail) {
  window.__adBlockLocked = true;
  if (document.getElementById("playerOverlay")?.classList.contains("open")) {
- try { closePlayer(true); } catch {}
+ try { closePlayer(true, "dns_lock"); } catch {}
  }
  const ifr = document.getElementById("playerIframe");
  if (ifr) { try { ifr.src = "about:blank"; } catch {} }
@@ -9260,7 +9308,10 @@ function openDirectPlayer(name, url, poster, meta) {
 }
 
 function openPlayerShell(isSilentPreload) {
- if (!isSilentPreload) setAdShieldPhase("PLAYER_SHIELD");
+ if (!isSilentPreload) {
+ window.__htvPlayerPageLocked = true;
+ setAdShieldPhase("PLAYER_SHIELD");
+ }
  lockBodyScroll();
  forceSandboxThisSrv = false;
  botPopupsCaught = 0;
@@ -9710,9 +9761,13 @@ window.addEventListener("message", ev => {
  if (ev.origin === VIDRIFT_ORIGIN && _curSrvForMsg && _curSrvForMsg.id === "vidrift") {
  const t = payload.type;
  if (t === "vidrift:exit") {
- if (Date.now() - (window.__htvPlayerOpenedAt || 0) < 4000) return;
+ // v14.0 AI PLAYER PAGE LOCK: VidRift iframe can NEVER kick the user back to Home Screen!
+ // If in fullscreen, only exit fullscreen; only HANNUTV's own '<' Back button can leave the Player Page.
  closeVidRiftSheet();
- closePlayer(true);
+ const _stEx = document.getElementById("playerStage");
+ if (_stEx && (_stEx.classList.contains("css-fullscreen") || document.fullscreenElement)) {
+ exitPlayerFullscreen();
+ }
  return;
  }
  if (t === "vidrift:fullscreen") {
@@ -13126,8 +13181,14 @@ function exitPlayerFullscreen() {
  else if (document.mozFullScreenElement) try { document.mozCancelFullScreen(); } catch {}
  hpUnlockRealOrientation();
 }
-function closePlayer(forceClose) {
+function closePlayer(forceClose, reason) {
+ const ALLOWED_EXIT_REASONS = { user_back: 1, admin_lock: 1, dns_lock: 1, actor_nav: 1, cast_settings: 1, explicit: 1 };
+ if (window.__htvPlayerPageLocked && !ALLOWED_EXIT_REASONS[reason]) {
+ // v14.0 AI PLAYER PAGE LOCK: Block ANY unauthorized / accidental / iframe-triggered close!
+ return;
+ }
  if (!forceClose && window.__htvBlockAccidentalPlayerClose) return;
+ window.__htvPlayerPageLocked = false;
  closeVidRiftSheet();
  vidriftState = null;
  requestScreenScapeProgress();
@@ -13435,7 +13496,7 @@ async function openActorProfile(personId, name) {
  const grid = document.getElementById("actorCreditsGrid");
  credits.forEach(it => {
  const card = createPosterCard(it);
- card.onclick = () => { closeActorModal(); closePlayer(true); openTitleDetail(it); };
+ card.onclick = () => { closeActorModal(); closePlayer(true, "actor_nav"); openTitleDetail(it); };
  grid.appendChild(card);
  });
  } catch { body.innerHTML = '<div class="empty">Could not load actor details.</div>'; }
@@ -13469,7 +13530,7 @@ function unpairTv() { localStorage.removeItem("htv_paired_tv"); renderPairedTv()
 
 async function castCurrentToTv() {
  const saved = JSON.parse(localStorage.getItem("htv_paired_tv") || "null");
- if (!saved) { toast("Pair your Android TV Code in Settings first"); closePlayer(true); switchTab("settings"); return; }
+ if (!saved) { toast("Pair your Android TV Code in Settings first"); closePlayer(true, "cast_settings"); return; }
  if (!currentPlay) return;
  const activeList = getActiveServers();
  const activeSrv = activeList[currentPlay.serverIdx] || activeList[0];
@@ -13591,7 +13652,7 @@ function closeInstallModal() { document.getElementById("installModal").classList
  navigator.serviceWorker.addEventListener("controllerchange", () => {
  if (__swReloaded) return;
  __swReloaded = true;
- if (!anyModalOpen() && !sponsorArmed) {
+ if (!window.__htvPlayerPageLocked && !anyModalOpen() && !sponsorArmed) {
  location.reload();
  }
  });
@@ -13640,13 +13701,72 @@ function closeInstallModal() { document.getElementById("installModal").classList
  applyAdShieldToIframe();
  renderPairedTv();
 
- // v13.0 ALWAYS START ON HOME SCREEN!
- // Never auto-resume an old movie when the app is closed & reopened (Continue Watching stays on Home Screen).
- // Only recovers an active 10s Sponsor return if the user literally just returned from the Sponsor tab (<90s).
+ // v14.0 SMART AI PLAYER PAGE LOCK vs FRESH APP BOOT:
+ // - Fresh app open (app killed/closed & reopened) -> ALWAYS opens Home Screen!
+ // - Mid-movie iOS WebKit memory reload after closing a popup ad (mo.backhoemoya.cfd) ->
+ //   STAYS 100% LOCKED ON THE EXACT PLAYER PAGE (same movie, same server, same locked language, 0 Home Screen flash!)
  let recoveredOverlay = false;
  try {
- clearActivePlayerSession();
- const rawPending = localStorage.getItem("htv_pending_sponsor_unlock");
+ let lockedSnap = null;
+ try {
+  const rawSs = sessionStorage.getItem(HTV_PLAYER_LOCK_SS_KEY);
+  if (rawSs) {
+   const sObj = JSON.parse(rawSs);
+   if (sObj && !sObj.closed && (Date.now() - (Number(sObj.ts) || 0)) < 30 * 60 * 1000) {
+    lockedSnap = sObj;
+   }
+  }
+ } catch {}
+ if (!lockedSnap) {
+  try {
+   const rawBounce = localStorage.getItem(HTV_POPUP_BOUNCE_LS_KEY);
+   localStorage.removeItem(HTV_POPUP_BOUNCE_LS_KEY);
+   if (rawBounce) {
+    const bObj = JSON.parse(rawBounce);
+    const bounceAgeMs = Date.now() - (Number(bObj && (bObj.bounceTs || bObj.ts)) || 0);
+    // Strict 90-second popup-ad return window: ONLY triggers if iOS reloaded right after closing an embed popup!
+    if (bObj && !bObj.closed && bounceAgeMs >= 0 && bounceAgeMs < 90 * 1000) {
+     lockedSnap = bObj;
+    }
+   }
+  } catch {}
+ }
+ // Always clear legacy localStorage auto-resume key so fresh launches NEVER resume old movies
+ try { localStorage.removeItem("htv_active_player_session"); } catch {}
+
+ if (lockedSnap) {
+  setAdShieldPhase("PLAYER_SHIELD");
+  window.__htvPlayerPageLocked = true;
+  if (lockedSnap.mode === "direct" && lockedSnap.url) {
+   openDirectPlayer(lockedSnap.name, lockedSnap.url, lockedSnap.poster || "", lockedSnap.meta || {});
+   recoveredOverlay = true;
+  } else if (lockedSnap.mode === "iptv" && lockedSnap.ch) {
+   openIptvPlayer(lockedSnap.ch);
+   recoveredOverlay = true;
+  } else if (lockedSnap.mode === "tmdb" && lockedSnap.item && lockedSnap.item.tmdbId) {
+   if (lockedSnap.lockedLang && lockedSnap.serverId) {
+    try {
+     localStorage.setItem("htv_pending_ai_lang_lock_v1", JSON.stringify({
+      tmdbId: lockedSnap.item.tmdbId,
+      mediaType: lockedSnap.item.mediaType || "movie",
+      season: lockedSnap.season || 1,
+      episode: lockedSnap.episode || 1,
+      serverId: lockedSnap.serverId,
+      lang: lockedSnap.lockedLang,
+      streamUrl: lockedSnap.lockedStreamUrl || "",
+      sourceValue: lockedSnap.lockedSourceValue || "",
+      ts: Date.now()
+     }));
+    } catch {}
+   }
+   const itemCopy = Object.assign({}, lockedSnap.item, { _adsOverride: false, _preferredServer: lockedSnap.serverId || "" });
+   openTmdbPlayer(itemCopy, lockedSnap.season || 1, lockedSnap.episode || 1);
+   toast("🔒 Player Page Locked — Returned Safely!");
+   recoveredOverlay = true;
+  }
+ }
+
+ const rawPending = !recoveredOverlay ? localStorage.getItem("htv_pending_sponsor_unlock") : null;
  if (rawPending) {
  localStorage.removeItem("htv_pending_sponsor_unlock");
  const p = JSON.parse(rawPending);
@@ -13712,9 +13832,43 @@ function closeInstallModal() { document.getElementById("installModal").classList
  // 3) If iPhone Home Screen PWA wakes up after >90m idle (or >6h uptime while not playing), auto-reload cleanly for fresh GPU video decoders!
  window.__htvBootTs = Date.now();
  window.__htvLastHiddenAt = 0;
+ // v14.0 AI PLAYER PAGE LOCK SENTINEL (Survives Popup Ad SFSafariViewController & iOS WebKit Jetsam!)
+ function enforceLockedPlayerOnReturn() {
+ if (!window.__htvPlayerPageLocked || !currentPlay) return;
+ clearPopupBounceEmergencyLock();
+ const ov = document.getElementById("playerOverlay");
+ if (ov && !ov.classList.contains("open")) {
+ ov.classList.add("open");
+ }
+ lockBodyScroll();
+ lockPlayerHistory();
+ saveActivePlayerSession(currentPlay);
+ }
+
+ window.addEventListener("pagehide", () => {
+ if (window.__htvPlayerPageLocked && currentPlay) {
+ armPopupBounceEmergencyLock("pagehide");
+ }
+ });
+
+ window.addEventListener("blur", () => {
+ if (window.__htvPlayerPageLocked && currentPlay && (Date.now() - (botLastPlayerTap || 0)) < 5000) {
+ armPopupBounceEmergencyLock("iframe_blur");
+ }
+ });
+
+ window.addEventListener("pageshow", () => {
+ if (window.__htvPlayerPageLocked && currentPlay) {
+ enforceLockedPlayerOnReturn();
+ }
+ });
+
  document.addEventListener("visibilitychange", () => {
  if (document.visibilityState === "hidden") {
  window.__htvLastHiddenAt = Date.now();
+ if (window.__htvPlayerPageLocked && currentPlay) {
+ armPopupBounceEmergencyLock("visibility_hidden");
+ }
  flushTelemetryCounters();
  stopFirebaseRealtimeStreams();
  return;
@@ -13723,8 +13877,13 @@ function closeInstallModal() { document.getElementById("installModal").classList
  const nowTs = Date.now();
  const hiddenMs = window.__htvLastHiddenAt ? (nowTs - window.__htvLastHiddenAt) : 0;
  const uptimeMs = nowTs - (window.__htvBootTs || nowTs);
- const playerOpen = Boolean(document.getElementById("playerOverlay")?.classList.contains("open"));
+ const playerOpen = Boolean(window.__htvPlayerPageLocked || document.getElementById("playerOverlay")?.classList.contains("open"));
  const adOpen = Boolean(document.getElementById("adGate")?.classList.contains("open"));
+ if (window.__htvPlayerPageLocked && currentPlay) {
+ enforceLockedPlayerOnReturn();
+ window.__htvLastVisibleAt = nowTs;
+ return;
+ }
  if (DEVICE.isIOS && !playerOpen && !adOpen && (hiddenMs > 90 * 60 * 1000 || (hiddenMs > 10 * 60 * 1000 && uptimeMs > 6 * 3600 * 1000))) {
  location.reload();
  return;
@@ -15284,6 +15443,7 @@ function closeInstallModal() { document.getElementById("installModal").classList
 
   currentPlay.serverIdx = targetIdx;
   currentPlay._preferredServer = srv.id;
+  saveActivePlayerSession(currentPlay);
   renderServerPills();
   updateActionPillLabel();
   closeAiLanguageHub();
@@ -15756,6 +15916,7 @@ function closeInstallModal() { document.getElementById("installModal").classList
 
  // ==================== PUBLIC GLOBAL API ====================
  window.HTV_AI_LANG = {
+  getActiveLock() { return state.lock ? Object.assign({}, state.lock) : null; },
   scanCurrentMovie,
   preScanDuringAdGate,
   playServerInLanguage,
