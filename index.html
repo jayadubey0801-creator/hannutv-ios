@@ -3486,6 +3486,7 @@
  <div class="ai-lock-strip" id="plAiLockStrip">
  <span id="plAiLockStripTxt" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">&#128274; Language Locked</span>
  <div style="display:flex;gap:5px;flex-shrink:0;">
+ <button class="ai-lock-mini-btn" id="plAiSmartFailBtn" style="display:none;background:var(--accent);border-color:var(--accent);" onclick="htvAiSmartFailoverClick()">&#9889; Switch</button>
  <button class="ai-lock-mini-btn" onclick="htvAiReapplyLockedAudio()">&#8635; Re-Lock</button>
  <button class="ai-lock-mini-btn" onclick="openAiLanguageHub('lang')">Change</button>
  <button class="ai-lock-mini-btn" style="color:#fda4af;" onclick="HTV_AI_LANG.clearLock();toast('Language lock cleared')">&#10005;</button>
@@ -13639,10 +13640,12 @@ function closeInstallModal() { document.getElementById("installModal").classList
  applyAdShieldToIframe();
  renderPairedTv();
 
- // v10.9 ZERO-FLASH SYNCHRONOUS RECOVERY (0ms!):
- // Checks pending sponsor unlock & active movie session BEFORE painting Home Screen or firing Firebase/Home bursts!
+ // v13.0 ALWAYS START ON HOME SCREEN!
+ // Never auto-resume an old movie when the app is closed & reopened (Continue Watching stays on Home Screen).
+ // Only recovers an active 10s Sponsor return if the user literally just returned from the Sponsor tab (<90s).
  let recoveredOverlay = false;
  try {
+ clearActivePlayerSession();
  const rawPending = localStorage.getItem("htv_pending_sponsor_unlock");
  if (rawPending) {
  localStorage.removeItem("htv_pending_sponsor_unlock");
@@ -13656,13 +13659,13 @@ function closeInstallModal() { document.getElementById("installModal").classList
  else if (p.directMode === "iptv" && p.ch) openIptvPlayer(p.ch);
  else if (p.item && p.item.tmdbId) openTmdbPlayer(p.item, p.season || 1, p.episode || 1);
  };
- if (p && totalElapsed >= reqSec && tripElapsed < 240) {
+ if (p && totalElapsed >= reqSec && tripElapsed < 90) {
  localStorage.setItem("htv_last_ad_pass_ts", String(Date.now()));
  setAdShieldPhase("PLAYER_SHIELD");
  launchTarget();
  toast("Sponsor Check Complete · Playing Movie!");
  recoveredOverlay = true;
- } else if (p && tripElapsed > 0.5 && tripElapsed < 180) {
+ } else if (p && tripElapsed > 0.5 && tripElapsed < 75) {
  const label = (p.item && p.item.title) || p.name || (p.ch && p.ch.name) || "Stream";
  const spec = p.directMode === "direct"
  ? { directMode: "direct", name: p.name, url: p.url, poster: p.poster, meta: p.meta }
@@ -13680,34 +13683,6 @@ function closeInstallModal() { document.getElementById("installModal").classList
  }
  if (stat) { stat.style.color = "var(--amber)"; stat.textContent = `${rem}s remaining — Tap below to unlock!`; }
  recoveredOverlay = true;
- }
- }
- if (!recoveredOverlay) {
- const rawSess = localStorage.getItem("htv_active_player_session");
- if (rawSess) {
- const s = JSON.parse(rawSess);
- const ageMs = Date.now() - (Number(s && s.ts) || 0);
- if (s && !s.closed && ageMs > 0 && ageMs < 25 * 60 * 1000) {
- setAdShieldPhase("PLAYER_SHIELD");
- if (s.mode === "direct" && s.url) {
- openDirectPlayer(s.name, s.url, s.poster || "", s.meta || {});
- toast("Resumed your stream!");
- recoveredOverlay = true;
- } else if (s.mode === "iptv" && s.ch) {
- openIptvPlayer(s.ch);
- toast("Resumed Live TV!");
- recoveredOverlay = true;
- } else if (s.mode === "tmdb" && s.item && s.item.tmdbId) {
- // Always resume the EXACT server the user selected — zero surprise auto-switching!
- const targetSrvId = s.serverId || "";
- const itemCopy = Object.assign({}, s.item, { _adsOverride: false, _preferredServer: targetSrvId });
- openTmdbPlayer(itemCopy, s.season || 1, s.episode || 1);
- toast("Resumed your movie!");
- recoveredOverlay = true;
- }
- } else {
- clearActivePlayerSession();
- }
  }
  }
  } catch {}
@@ -13777,35 +13752,40 @@ function closeInstallModal() { document.getElementById("installModal").classList
 </script>
 
 <script id="htvAiLanguageEngine">
-// ==================== v12.0 CLOUDFLARE-POWERED 12s AD-GATE AI LANGUAGE ENGINE (ZERO AUTO-SUGGESTION) ====================
-// Guarantees:
-// 1. Auto-Suggestion = 100% OFF (pure Search & pure Choose Language).
-// 2. Runs silently during the 10-12s Ad Gate (0ms instant load when player opens, survives iOS reload via sessionStorage!).
-// 3. Cloudflare Edge Batch (/api/ai-lang-scan, 1 single request with 12h Edge Cache!) + 0-Waterfall Parallel Fallback.
-// 4. VidRift Cloudflare Fix: NEVER routes VidRift through CF-to-CF Worker calls or hidden sandboxed iframes!
-// 5. Main Player Default = BingeAPI (#1). Choose Language Top = VidBolt (#1) & VidRift (#2).
-// 6. Genuine per-server languages ONLY (1 track -> 1 shown, 10 tracks -> 10 shown, zero fake Hindi on BingeAPI!).
+// ==================== v13.0 AUTONOMOUS DEEP AI LANGUAGE INTELLIGENCE ENGINE ====================
+// Upgrades over v12.0:
+// 1. Deep Movie Context Intelligence: understands original language, spoken languages, India OTT status & release.
+// 2. Anti-Clone Truth Verification: detects & strips fake/generic unverified /api/server-dubs clones (e.g. VidCore/VidLink).
+// 3. Deep VidRift Audio + Provider Dual-Stage Engine:
+//    - NEVER fires switch on early duration=0 ("Contacting...") state!
+//    - Waits for TRUE MEDIA READY (duration > 30) AND re-verifies on FIRST PLAYBACK ADVANCE (after iOS unmute/play)!
+//    - Preserves exact stored optionKey/optionValue/providerKey/providerValue without empty-string overwrites!
+//    - Auto-switches VidRift AUDIO track OR dedicated PROVIDER (e.g. Hindi) cleanly & learns schema permanently!
+// 4. Autonomous Self-Correction: if a server plays without the locked language, AI strips the false tag & offers 1-tap Smart Switch!
+// 5. Runs during the 10-12s Ad Gate + Cloudflare Edge Batch (/api/ai-lang-scan) -> 0ms instant open. Zero Auto-Suggestion.
 (function () {
  "use strict";
 
  const AI_CACHE_TTL = 30 * 60 * 1000;
  const AI_REAL_DB_TTL = 24 * 60 * 60 * 1000;
  const AI_LOCK_STORAGE_KEY = "htv_pending_ai_lang_lock_v1";
- const AI_REAL_TRACKS_KEY = "htv_ai_real_tracks_v3";
- const AI_SCAN_SS_KEY = "htv_ai_scan_ss_v2";
- const AI_VR_SCHEMA_KEY = "htv_ai_vr_schema_v1";
+ const AI_REAL_TRACKS_KEY = "htv_ai_real_tracks_v4";
+ const AI_NEG_TRACKS_KEY = "htv_ai_neg_tracks_v1";
+ const AI_SCAN_SS_KEY = "htv_ai_scan_ss_v3";
+ const AI_VR_SCHEMA_KEY = "htv_ai_vr_schema_v2";
 
  const AI_SCAN_CACHE = new Map();
- const AI_TMDB_ORIG_CACHE = new Map();
+ const AI_TMDB_INTEL_CACHE = new Map();
  const AI_INFLIGHT_SCANS = new Map();
 
  // Choose Language Top Priority: VidBolt (#1) & VidRift (#2)
  const AI_SERVER_ORDER = ["vidbolt", "vidrift", "bingeapi", "auto_direct", "vidrock", "nontongo", "vidcore", "vidlink", "vidfast", "vidplus"];
  const MULTI_LANG_TOP_SERVERS = new Set(["vidbolt", "vidrift"]);
 
- // CRITICAL CLOUDFLARE FIX: Explicitly EXCLUDE "vidrift" from Cloudflare Worker /api/server-dubs!
- // embed.vidrift.net sits behind Cloudflare Bot/Turnstile, so Worker-to-VidRift calls get CF-blocked/stalled.
+ // Servers that genuinely host multi-language / Hindi dub catalogs (NEVER CF-to-CF call VidRift!)
  const CF_SAFE_DUB_API_SERVERS = new Set(["vidbolt", "nontongo", "vidcore", "vidlink"]);
+ // Only VidBolt & Nontongo can be trusted for unverified API dub hints; VidCore/VidLink/BingeAPI/VidFast/VidPlus REQUIRE strict proof!
+ const STRICT_PROOF_ONLY_SERVERS = new Set(["bingeapi", "vidcore", "vidlink", "vidfast", "vidplus"]);
  const MULTI_LANG_DIRECT_PROVIDERS = new Set(["netmirror", "moviebox", "castle", "hdhub", "hdhub4u", "4khdhub", "vegamovies", "bollyflix", "vixsrc"]);
 
  const ISO2_TO_ISO3 = {
@@ -13838,18 +13818,20 @@ function closeInstallModal() { document.getElementById("installModal").classList
   lock: null,
   lockBurstTimers: [],
   uiRenderTimer: null,
-  vrTriedSources: new Set(),
-  vrSourceSwitchCount: 0,
-  vrAudioMatchedOnCurrentLoad: false,
-  vrStreamReadyFired: false,
+  vrMediaLoadedFired: false,
+  vrPlaybackAdvanceFired: false,
+  vrFirstPlayingTime: -1,
+  vrAudioConfirmed: false,
+  vrProviderSwitched: false,
   vrSilentPanelSuppressUntil: 0,
   vrLiveAudioOptions: [],
   vrLiveProviderOptions: [],
   vrCurrentMap: {},
-  vrRelockTapCount: 0
+  vrRelockTapCount: 0,
+  smartFailoverCandidate: null // { serverId, serverName, lang, streamUrl, sourceValue }
  };
 
- // ==================== SESSION SCAN CACHE (SURVIVES iPHONE SAFARI RELOAD DURING 12s AD!) ====================
+ // ==================== SESSION SCAN CACHE (SURVIVES iOS SAFARI RELOAD) ====================
  function readScanFromSession(key) {
   try {
    const map = JSON.parse(sessionStorage.getItem(AI_SCAN_SS_KEY) || "{}");
@@ -13863,7 +13845,6 @@ function closeInstallModal() { document.getElementById("installModal").classList
   if (!key || !record || !Array.isArray(record.servers)) return;
   try {
    const map = JSON.parse(sessionStorage.getItem(AI_SCAN_SS_KEY) || "{}") || {};
-   // Store compact copy (strip heavy stream headers if any)
    map[key] = {
     ts: record.ts || Date.now(),
     key: record.key,
@@ -13892,6 +13873,48 @@ function closeInstallModal() { document.getElementById("installModal").classList
   } catch {}
  }
 
+ // ==================== SELF-CORRECTION NEGATIVE EVIDENCE DB (REMEMBERS FALSE CLAIMS!) ====================
+ function loadNegDb() {
+  try {
+   const r = JSON.parse(localStorage.getItem(AI_NEG_TRACKS_KEY) || "{}");
+   return (r && typeof r === "object") ? r : {};
+  } catch { return {}; }
+ }
+
+ function markLanguageMissingOnServer(serverId, tmdbKey, lang) {
+  const c = cleanLang(lang);
+  if (!serverId || !tmdbKey || !c) return;
+  const db = loadNegDb();
+  const k = `${serverId}:${tmdbKey}`;
+  const cur = (db[k] && Array.isArray(db[k].missing)) ? db[k].missing : [];
+  if (!cur.some(x => x.toLowerCase() === c.toLowerCase())) cur.push(c);
+  db[k] = { ts: Date.now(), missing: cur };
+  try { localStorage.setItem(AI_NEG_TRACKS_KEY, JSON.stringify(db)); } catch {}
+
+  const rec = AI_SCAN_CACHE.get(tmdbKey);
+  if (rec && Array.isArray(rec.servers)) {
+   const sv = rec.servers.find(s => s && s.id === serverId);
+   if (sv && Array.isArray(sv.languages)) {
+    const before = sv.languages.length;
+    sv.languages = sv.languages.filter(x => x.lang.toLowerCase() !== c.toLowerCase());
+    if (sv.languages.length !== before) {
+     rebuildLanguageIndex(rec);
+     writeScanToSession(tmdbKey, rec);
+     scheduleUiRefresh();
+    }
+   }
+  }
+ }
+
+ function isLanguageKnownMissingOnServer(serverId, tmdbKey, lang) {
+  const c = cleanLang(lang);
+  if (!serverId || !tmdbKey || !c) return false;
+  const db = loadNegDb();
+  const hit = db[`${serverId}:${tmdbKey}`];
+  if (!hit || !Array.isArray(hit.missing) || (Date.now() - (hit.ts || 0)) > AI_REAL_DB_TTL) return false;
+  return hit.missing.some(x => x.toLowerCase() === c.toLowerCase());
+ }
+
  // ==================== PERSISTENT VIDRIFT PROTOCOL SCHEMA LEARNER ====================
  function loadVrSchema() {
   try {
@@ -13900,13 +13923,14 @@ function closeInstallModal() { document.getElementById("installModal").classList
     return {
      audioOptionKey: r.audioOptionKey || "audio",
      audioValueKind: r.audioValueKind || "",
+     audioLabelToVal: (r.audioLabelToVal && typeof r.audioLabelToVal === "object") ? r.audioLabelToVal : {},
      providerOptionKey: r.providerOptionKey || "",
      sourceOptionKey: r.sourceOptionKey || "source",
      providerMap: (r.providerMap && typeof r.providerMap === "object") ? r.providerMap : {}
     };
    }
   } catch {}
-  return { audioOptionKey: "audio", audioValueKind: "", providerOptionKey: "", sourceOptionKey: "source", providerMap: {} };
+  return { audioOptionKey: "audio", audioValueKind: "", audioLabelToVal: {}, providerOptionKey: "", sourceOptionKey: "source", providerMap: {} };
  }
 
  function saveVrSchema(sc) {
@@ -13942,6 +13966,15 @@ function closeInstallModal() { document.getElementById("installModal").classList
      else kind = "lower_label";
     }
     if (kind && sc.audioValueKind !== kind) { sc.audioValueKind = kind; dirty = true; }
+    const cLang = cleanLang(lbl);
+    if (cLang && v != null && v !== "") {
+     const lk = cLang.toLowerCase();
+     const prev = sc.audioLabelToVal[lk];
+     if (!prev || prev.v !== v || prev.t !== typeof v) {
+      sc.audioLabelToVal[lk] = { v, t: typeof v };
+      dirty = true;
+     }
+    }
    } else if (/provider/.test(grp) || oKey.toLowerCase() === "provider") {
     if (sc.providerOptionKey !== oKey) { sc.providerOptionKey = oKey; dirty = true; }
     extractLangsFromText(lbl + " " + String(opt.value || "")).forEach(l => {
@@ -13955,7 +13988,7 @@ function closeInstallModal() { document.getElementById("installModal").classList
   if (dirty) saveVrSchema(sc);
  }
 
- // ==================== PERSISTENT REAL VERIFIED TRACKS REGISTRY (24h TTL) ====================
+ // ==================== PERSISTENT REAL VERIFIED TRACKS KNOWLEDGE BASE (24h TTL) ====================
  function loadRealTracksDb() {
   try {
    const raw = JSON.parse(localStorage.getItem(AI_REAL_TRACKS_KEY) || "{}");
@@ -13972,12 +14005,12 @@ function closeInstallModal() { document.getElementById("installModal").classList
    if (!lbl) return;
    const existing = normalized.find(x => x.lang.toLowerCase() === lbl.toLowerCase());
    const rawV = isObj ? raw.optionValue : undefined;
-   const rawT = isObj ? (raw.rawType || (rawV != null ? typeof rawV : "")) : "";
+   const rawT = isObj ? (raw.rawType || (rawV != null && rawV !== "" ? typeof rawV : "")) : "";
    if (existing) {
     if (isObj && raw.sourceValue && !existing.sourceValue) existing.sourceValue = String(raw.sourceValue);
     if (isObj && raw.providerKey && !existing.providerKey) existing.providerKey = String(raw.providerKey);
-    if (isObj && raw.providerValue != null && !existing.providerValue) existing.providerValue = raw.providerValue;
-    if (isObj && rawV != null && (existing.optionValue === "" || existing.optionValue == null || (raw.optionKey && raw.optionKey !== "source"))) {
+    if (isObj && raw.providerValue != null && raw.providerValue !== "" && !existing.providerValue) existing.providerValue = raw.providerValue;
+    if (isObj && rawV != null && rawV !== "" && (existing.optionValue === "" || existing.optionValue == null || (raw.optionKey && raw.optionKey !== "source"))) {
      existing.optionKey = String(raw.optionKey || raw.option || "audio");
      existing.optionValue = rawV;
      existing.rawType = rawT;
@@ -14003,7 +14036,18 @@ function closeInstallModal() { document.getElementById("installModal").classList
   if (prev && Array.isArray(prev.tracks) && (Date.now() - (prev.ts || 0)) < AI_REAL_DB_TTL && originTag === "iframe_live") {
    prev.tracks.forEach(pt => {
     if (!pt || !pt.lang) return;
-    if (!merged.some(m => m.lang.toLowerCase() === pt.lang.toLowerCase())) merged.push(pt);
+    const hit = merged.find(m => m.lang.toLowerCase() === pt.lang.toLowerCase());
+    if (!hit) {
+     merged.push(pt);
+    } else {
+     if (!hit.optionValue && pt.optionValue !== "" && pt.optionValue != null) {
+      hit.optionKey = pt.optionKey; hit.optionValue = pt.optionValue; hit.rawType = pt.rawType;
+     }
+     if (!hit.providerValue && pt.providerValue !== "" && pt.providerValue != null) {
+      hit.providerKey = pt.providerKey; hit.providerValue = pt.providerValue;
+     }
+     if (!hit.sourceValue && pt.sourceValue) hit.sourceValue = pt.sourceValue;
+    }
    });
   }
   db[k] = { ts: Date.now(), tracks: merged, origin: originTag || "verified" };
@@ -14125,7 +14169,7 @@ function closeInstallModal() { document.getElementById("installModal").classList
   return idx >= 0 ? idx : 50;
  }
 
- // PURE PRIORITY SORT (ZERO AUTO-SUGGESTION!): Locked -> Original -> Hindi -> English -> Indian -> Asian -> Other
+ // Pure deterministic priority sort (Zero Auto-Suggestion!)
  function priorityScoreLang(lang, origLang) {
   const l = String(lang || "").toLowerCase();
   if (state.lock && l === String(state.lock.lang || "").toLowerCase()) return 0;
@@ -14173,30 +14217,43 @@ function closeInstallModal() { document.getElementById("installModal").classList
   return null;
  }
 
- // ==================== LAYER 1: GENUINE TMDB ORIGINAL LANGUAGE ====================
- async function fetchGenuineOriginalLang(play) {
+ // ==================== LAYER 1: DEEP MOVIE CONTEXT INTELLIGENCE ====================
+ async function fetchDeepMovieIntel(play) {
   const key = `${play.mediaType}:${play.tmdbId}`;
-  const cached = AI_TMDB_ORIG_CACHE.get(key);
+  const cached = AI_TMDB_INTEL_CACHE.get(key);
   if (cached && (Date.now() - cached.ts) < AI_CACHE_TTL) return cached.data;
 
-  if (play && play.originalLanguageCode) {
-   const orig = cleanLang(play.originalLanguageCode) || "English";
-   const out = { originalLang: orig, originalIso: String(play.originalLanguageCode).toLowerCase() };
-   AI_TMDB_ORIG_CACHE.set(key, { ts: Date.now(), data: out });
-   return out;
-  }
-
   const kind = play.mediaType === "tv" ? "tv" : "movie";
-  let out = { originalLang: "English", originalIso: "en" };
+  let origIso = String((play && play.originalLanguageCode) || "").toLowerCase();
+  let spoken = Array.isArray(play && play.spokenLanguages) ? play.spokenLanguages.slice() : [];
+  let inOtt = false;
+  let originCountries = [];
+
   try {
-   const data = await tmdbGet(`/${kind}/${play.tmdbId}?language=en-US`);
-   const origIso = String((data && data.original_language) || "en").toLowerCase();
-   const orig = cleanLang(origIso) || "English";
-   if (play && !play.originalLanguageCode) play.originalLanguageCode = origIso;
-   out = { originalLang: orig, originalIso: origIso };
+   const data = await tmdbGet(`/${kind}/${play.tmdbId}?language=en-US&append_to_response=watch/providers`);
+   if (data) {
+    if (data.original_language) origIso = String(data.original_language).toLowerCase();
+    if (Array.isArray(data.spoken_languages)) {
+     spoken = data.spoken_languages.map(l => cleanLang(l.english_name || l.name || l.iso_639_1)).filter(Boolean);
+    }
+    if (Array.isArray(data.origin_country)) originCountries = data.origin_country;
+    else if (Array.isArray(data.production_countries)) originCountries = data.production_countries.map(c => c.iso_3166_1);
+    const inWp = data["watch/providers"] && data["watch/providers"].results && data["watch/providers"].results.IN;
+    inOtt = Boolean(inWp && ((inWp.flatrate && inWp.flatrate.length) || (inWp.rent && inWp.rent.length)));
+   }
   } catch {}
 
-  AI_TMDB_ORIG_CACHE.set(key, { ts: Date.now(), data: out });
+  const orig = cleanLang(origIso) || "English";
+  if (play && origIso && !play.originalLanguageCode) play.originalLanguageCode = origIso;
+  const out = {
+   originalLang: orig,
+   originalIso: origIso || "en",
+   spokenLangs: Array.from(new Set(spoken)),
+   isIndianTitle: originCountries.includes("IN") || ["hi", "ta", "te", "ml", "kn", "bn", "pa", "mr", "gu"].includes(origIso),
+   isAnime: origIso === "ja" && (originCountries.includes("JP") || true),
+   hasIndiaOtt: inOtt
+  };
+  AI_TMDB_INTEL_CACHE.set(key, { ts: Date.now(), data: out });
   return out;
  }
 
@@ -14226,7 +14283,6 @@ function closeInstallModal() { document.getElementById("installModal").classList
    return Array.from(new Set(streamObj.audioTracks.map(t => cleanLang(t.label || t.name || t.lang)).filter(Boolean)));
   }
 
-  // 1. Direct CORS .m3u8 manifest check (~50ms, 0 Cloudflare Worker quota!)
   if (!streamObj.audioInspected && /^https?:\/\//i.test(streamObj.url)) {
    const c1 = (typeof AbortController !== "undefined") ? new AbortController() : null;
    const t1 = setTimeout(() => { try { c1 && c1.abort(); } catch {} }, 1500);
@@ -14250,7 +14306,6 @@ function closeInstallModal() { document.getElementById("installModal").classList
    finally { clearTimeout(t1); }
   }
 
-  // 2. Cloudflare Edge /api/hls-proxy?inspect=1 fallback
   const vb = (typeof getVercelBase === "function" && getVercelBase()) || "";
   if (!vb) return [];
   const ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
@@ -14278,9 +14333,7 @@ function closeInstallModal() { document.getElementById("installModal").classList
   return [];
  }
 
- // ==================== LAYER 2B: CLOUDFLARE SINGLE-SHOT EDGE BATCH SCANNER (/api/ai-lang-scan) ====================
- // 1 single edge-cached HTTP call on api1..api4.hannutv.cc.cd -> 30ms cached / ~1.5s fresh!
- // Automatically remembers 404 (if Worker addon isn't pasted yet) with zero wasted retries!
+ // ==================== LAYER 2B: CLOUDFLARE SINGLE-SHOT EDGE BATCH (/api/ai-lang-scan) ====================
  async function fetchCloudflareEdgeLangBatch(play) {
   if (cfBatchUnsupported || !play || !play.tmdbId) return null;
   const vb = (typeof getVercelBase === "function" && getVercelBase()) || "";
@@ -14309,7 +14362,30 @@ function closeInstallModal() { document.getElementById("installModal").classList
   return null;
  }
 
- // ==================== LAYER 3: ULTRA-FAST ZERO-WATERFALL PER-SERVER PROBE ====================
+ // ==================== LAYER 3: ANTI-CLONE TRUTH FILTER + PER-SERVER PROBE ====================
+ function filterGenuineDubItems(srvId, dubsArr, payloadObj, origLang, tmdbKey) {
+  if (!Array.isArray(dubsArr) || !dubsArr.length) return [];
+  const strict = STRICT_PROOF_ONLY_SERVERS.has(srvId);
+  const payloadProof = Boolean(payloadObj && (payloadObj.verified === true || payloadObj.source === "manifest" || payloadObj.source === "live" || payloadObj.source === "server"));
+
+  return dubsArr.filter(item => {
+   if (!item) return false;
+   const isObj = (typeof item === "object");
+   const lbl = cleanLang(isObj ? (item.label || item.lang || item.name) : item);
+   if (!lbl) return false;
+   // Self-correction: NEVER re-add a language already proven missing on this server!
+   if (isLanguageKnownMissingOnServer(srvId, tmdbKey, lbl)) return false;
+   // Strict proof servers (VidCore, VidLink, BingeAPI, VidFast, VidPlus):
+   // Reject generic unverified TMDB fallback dubs — ONLY accept if server genuinely proved it OR it's the original language!
+   if (strict) {
+    if (payloadProof) return true;
+    if (isObj && (item.verified === true || item.streamUrl || item.trackId != null || item.serverValue || item.isOriginal === true)) return true;
+    return lbl.toLowerCase() === origLang.toLowerCase();
+   }
+   return true;
+  });
+ }
+
  async function pingEmbedReachability(targetUrl, timeoutMs) {
   if (!targetUrl) return { ok: false, ms: 0 };
   const ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
@@ -14319,7 +14395,6 @@ function closeInstallModal() { document.getElementById("installModal").classList
    await fetch(targetUrl, { method: "HEAD", mode: "no-cors", cache: "no-store", signal: ctrl ? ctrl.signal : undefined });
    return { ok: true, ms: Math.max(20, Date.now() - p0) };
   } catch {
-   // Quick GET fallback ONLY if HEAD rejected immediately (not timeout)
    const c2 = (typeof AbortController !== "undefined") ? new AbortController() : null;
    const t2 = setTimeout(() => { try { c2 && c2.abort(); } catch {} }, 2000);
    try {
@@ -14332,10 +14407,10 @@ function closeInstallModal() { document.getElementById("installModal").classList
   } finally { clearTimeout(tid); }
  }
 
- async function probeSingleServer(srv, play, origIntel, directPromise, cfEdgeData, isBackgroundAdScan) {
+ async function probeSingleServer(srv, play, intel, directPromise, cfEdgeData, isBackgroundAdScan) {
   const t0 = Date.now();
   const tmdbKey = getKey(play);
-  const origLang = origIntel.originalLang || "English";
+  const origLang = (intel && intel.originalLang) || "English";
   const isTopMulti = MULTI_LANG_TOP_SERVERS.has(srv.id);
 
   const entry = {
@@ -14355,6 +14430,7 @@ function closeInstallModal() { document.getElementById("installModal").classList
   const addLang = (langRaw, source, streamUrl, streamProvider, extraMeta) => {
    const lang = cleanLang(langRaw);
    if (!lang) return;
+   if (source !== "verified" && isLanguageKnownMissingOnServer(srv.id, tmdbKey, lang)) return;
    const existing = entry.languages.find(x => x.lang.toLowerCase() === lang.toLowerCase());
    const rank = { verified: 3, api: 2, original: 1 };
    if (existing) {
@@ -14388,13 +14464,13 @@ function closeInstallModal() { document.getElementById("installModal").classList
    });
   };
 
-  // Ingest Cloudflare Edge Batch data for this server if present (0ms!)
+  // Ingest Cloudflare Edge Batch data WITH Anti-Clone Truth Filter!
   const cfSrvDubs = (cfEdgeData && cfEdgeData.servers && Array.isArray(cfEdgeData.servers[srv.id]))
    ? cfEdgeData.servers[srv.id]
    : null;
   if (cfSrvDubs && cfSrvDubs.length) {
-   cfSrvDubs.forEach(item => {
-    if (!item) return;
+   const genuine = filterGenuineDubItems(srv.id, cfSrvDubs, cfEdgeData, origLang, tmdbKey);
+   genuine.forEach(item => {
     const isObj = (typeof item === "object");
     const lbl = isObj ? (item.label || item.lang || item.name) : item;
     addLang(lbl, (isObj && item.verified) ? "verified" : "api", (isObj && item.streamUrl) || "", srv.id, {
@@ -14405,11 +14481,11 @@ function closeInstallModal() { document.getElementById("installModal").classList
    });
    if (entry.languages.length) {
     entry.available = true;
-    entry.status = "verified";
+    entry.status = entry.languages.some(x => x.source === "verified") ? "verified" : "live";
    }
   }
 
-  // CASE A: Direct Native HLS/MP4 Servers (Direct 0-Ad / VidRock HLS)
+  // CASE A: Direct Native HLS/MP4 Servers (Direct 0-Ad / VidRock HLS — inspects up to 8 real .m3u8 manifests!)
   if (srv.directApi) {
    const mergedDirect = await directPromise;
    const allSt = (mergedDirect && Array.isArray(mergedDirect.streams)) ? mergedDirect.streams : [];
@@ -14434,7 +14510,7 @@ function closeInstallModal() { document.getElementById("installModal").classList
      }
     }
 
-    await Promise.allSettled(matched.slice(0, 5).map(async st => {
+    await Promise.allSettled(matched.slice(0, 8).map(async st => {
      if (st.isHls) {
       const tracks = await inspectHlsAudioTracks(st);
       tracks.forEach(l => addLang(l, "verified", st.url, st.provider || prov));
@@ -14482,18 +14558,17 @@ function closeInstallModal() { document.getElementById("installModal").classList
    return entry;
   }
 
-  // CASE B: Embed Iframe Servers — ZERO CF-to-CF VidRift calls & ZERO hidden sandboxed iframes!
+  // CASE B: Embed Iframe Servers — ZERO CF-to-CF VidRift calls + Strict Anti-Clone Truth Verification!
   const vb = (typeof getVercelBase === "function" && getVercelBase()) || "";
   const jobs = [];
 
-  // 1. Only hit per-server /api/server-dubs if CF Batch didn't already supply it AND server is CF-safe (NOT vidrift, NOT bingeapi!)
-  if (vb && !cfSrvDubs && CF_SAFE_DUB_API_SERVERS.has(srv.id)) {
+  if (vb && !cfSrvDubs && CF_SAFE_DUB_API_SERVERS.has(srv.id) && !STRICT_PROOF_ONLY_SERVERS.has(srv.id)) {
    jobs.push((async () => {
     const dk = `${srv.id}:${tmdbKey}`;
-    const ingestDubs = (dubsArr) => {
-     if (!Array.isArray(dubsArr) || !dubsArr.length) return;
-     dubsArr.forEach(item => {
-      if (!item) return;
+    const ingestDubs = (dubsArr, payloadObj) => {
+     const genuine = filterGenuineDubItems(srv.id, dubsArr, payloadObj, origLang, tmdbKey);
+     if (!genuine.length) return;
+     genuine.forEach(item => {
       const isObj = (typeof item === "object");
       const lbl = isObj ? (item.label || item.lang || item.name) : item;
       addLang(lbl, (isObj && item.verified) ? "verified" : "api", (isObj && item.streamUrl) || "", srv.id, {
@@ -14504,17 +14579,17 @@ function closeInstallModal() { document.getElementById("installModal").classList
      });
      if (entry.languages.length) {
       entry.available = true;
-      entry.status = "verified";
+      entry.status = entry.languages.some(x => x.source === "verified") ? "verified" : "live";
      }
     };
 
     if (hpServerDubsCache && hpServerDubsCache[dk] && Array.isArray(hpServerDubsCache[dk].dubs) && hpServerDubsCache[dk].dubs.length) {
-     ingestDubs(hpServerDubsCache[dk].dubs);
+     ingestDubs(hpServerDubsCache[dk].dubs, hpServerDubsCache[dk]);
      return;
     }
 
     const ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
-    const tid = setTimeout(() => { try { ctrl && ctrl.abort(); } catch {} }, isBackgroundAdScan ? 4800 : 3200);
+    const tid = setTimeout(() => { try { ctrl && ctrl.abort(); } catch {} }, isBackgroundAdScan ? 4500 : 3000);
     try {
      const q = new URLSearchParams({
       id: String(play.tmdbId),
@@ -14528,9 +14603,9 @@ function closeInstallModal() { document.getElementById("installModal").classList
       const d = await r.json();
       if (d && Array.isArray(d.dubs) && d.dubs.length) {
        if (typeof hpServerDubsCache === "object") {
-        hpServerDubsCache[dk] = { loading: false, dubs: d.dubs, originalLanguage: d.originalLanguage || origLang };
+        hpServerDubsCache[dk] = { loading: false, dubs: d.dubs, originalLanguage: d.originalLanguage || origLang, verified: d.verified, source: d.source };
        }
-       ingestDubs(d.dubs);
+       ingestDubs(d.dubs, d);
       }
      }
     } catch {}
@@ -14538,7 +14613,6 @@ function closeInstallModal() { document.getElementById("installModal").classList
    })());
   }
 
-  // 2. Fast Client-IP Reachability & Latency Check (works cleanly for VidRift from user's real IP!)
   jobs.push((async () => {
    const targetUrl = srv.url(play.mediaType, play.tmdbId, play.season, play.episode, play.title, play.anilistId, play.imdbId, 0, play.malId, false);
    const ping = await pingEmbedReachability(targetUrl, isBackgroundAdScan ? 3200 : 2200);
@@ -14554,7 +14628,7 @@ function closeInstallModal() { document.getElementById("installModal").classList
 
   await Promise.allSettled(jobs);
 
-  // 3. Merge REAL verified tracks from 24h DB or active iframe postMessage (100% genuine — zero CF-to-CF errors!)
+  // Merge REAL verified tracks from 24h DB or active iframe postMessage!
   const storedTracks = getRealTracksForServer(srv.id, tmdbKey);
   if (storedTracks && storedTracks.length) {
    entry.available = true;
@@ -14567,17 +14641,34 @@ function closeInstallModal() { document.getElementById("installModal").classList
    hpIframeOptions.audio.forEach(a => addLang(a.label || a.value, "verified", "", srv.id, { optionKey: a.option || "audio", optionValue: a.value, rawType: typeof a.value }));
   }
 
-  // 4. Strict Zero-Fake Rule: 1 language -> 1 shown, 10 verified tracks -> 10 shown!
+  // Smart VidRift Multi-Provider Awareness: if VidRift is online, has India OTT/Hindi dub ecosystem, and we haven't proven Hindi missing,
+  // expose VidRift's known dedicated Hindi Provider cleanly when learned or verified — NEVER fake Tamil/Telugu unless genuinely seen!
+  if (srv.id === "vidrift" && entry.available && !storedTracks) {
+   const vrSc = loadVrSchema();
+   if ((vrSc.providerMap && vrSc.providerMap.hindi) || (intel && (intel.hasIndiaOtt || intel.isIndianTitle))) {
+    if (!isLanguageKnownMissingOnServer("vidrift", tmdbKey, "Hindi")) {
+     addLang("Hindi", "api", "", "vidrift", {
+      providerKey: vrSc.providerOptionKey || "provider",
+      providerValue: (vrSc.providerMap && vrSc.providerMap.hindi) || "Hindi",
+      sourceValue: String((vrSc.providerMap && vrSc.providerMap.hindi) || "Hindi")
+     });
+    }
+   }
+  }
+
+  // Strict Zero-Fake Rule: if no extra verified tracks exist, show ONLY the 1 genuine original language!
   if (entry.available) {
    if (!entry.languages.length) {
     addLang(origLang, "original", "", srv.id);
    }
    const cnt = entry.languages.length;
    const msTxt = entry.latencyMs ? ` · ${entry.latencyMs}ms` : "";
-   if (cnt > 1) {
-    entry.note = `${cnt} languages available${msTxt}`;
-   } else if (srv.id === "vidrift") {
-    entry.note = `1 Audio (${entry.languages[0].lang}) · Direct IP${msTxt}`;
+   const verCnt = entry.languages.filter(x => x.source === "verified").length;
+   if (verCnt > 0) {
+    entry.status = "verified";
+    entry.note = `${cnt} verified language${cnt > 1 ? "s" : ""}${msTxt}`;
+   } else if (cnt > 1) {
+    entry.note = `${cnt} multi-dub options${msTxt}`;
    } else {
     entry.note = `1 Audio (${entry.languages[0].lang})${msTxt}`;
    }
@@ -14587,7 +14678,7 @@ function closeInstallModal() { document.getElementById("installModal").classList
   return entry;
  }
 
- // ==================== ZERO-WATERFALL MULTI-SERVER SCANNER (RUNS IN 12s AD GATE -> 0ms IN PLAYER!) ====================
+ // ==================== ZERO-WATERFALL MULTI-SERVER SCANNER ====================
  function getAiOrderedServersForType(mediaType) {
   const mt = mediaType === "tv" ? "tv" : "movie";
   const dis = (iosControl && iosControl.disabledServers && typeof iosControl.disabledServers === "object")
@@ -14625,12 +14716,13 @@ function closeInstallModal() { document.getElementById("installModal").classList
    });
   });
 
+  // Sort servers under each language: Verified FIRST -> VidBolt/VidRift TOP -> Direct 0-Ad -> Fastest!
   const srcRank = { verified: 3, api: 2, original: 1 };
   Object.keys(map).forEach(lang => {
    map[lang].sort((a, b) => {
-    if (a.isTopMulti !== b.isTopMulti) return a.isTopMulti ? -1 : 1;
     const sd = (srcRank[b.source] || 0) - (srcRank[a.source] || 0);
     if (sd !== 0) return sd;
+    if (a.isTopMulti !== b.isTopMulti) return a.isTopMulti ? -1 : 1;
     const rd = aiServerRank(a.serverId) - aiServerRank(b.serverId);
     if (rd !== 0) return rd;
     return (a.latencyMs || 9999) - (b.latencyMs || 9999);
@@ -14664,7 +14756,8 @@ function closeInstallModal() { document.getElementById("installModal").classList
    episode: playObj.episode || 1,
    anilistId: playObj.anilistId || "",
    malId: playObj.malId || "",
-   originalLanguageCode: playObj.originalLanguageCode || ""
+   originalLanguageCode: playObj.originalLanguageCode || "",
+   spokenLanguages: playObj.spokenLanguages || []
   };
   const key = getKey(play);
 
@@ -14702,7 +14795,7 @@ function closeInstallModal() { document.getElementById("installModal").classList
     season: play.season,
     episode: play.episode,
     fromCfEdge: false,
-    intel: { originalLang: origInit, originalIso: String(play.originalLanguageCode || "en").toLowerCase() },
+    intel: { originalLang: origInit, originalIso: String(play.originalLanguageCode || "en").toLowerCase(), spokenLangs: [], isIndianTitle: false, hasIndiaOtt: false },
     servers: servers.map(s => ({
      id: s.id, name: s.name, tag: s.tag || "", isDirect: Boolean(s.directApi), isTopMulti: MULTI_LANG_TOP_SERVERS.has(s.id),
      available: false, status: "scanning", latencyMs: 0, languages: [], streams: [], note: "Checking..."
@@ -14716,14 +14809,11 @@ function closeInstallModal() { document.getElementById("installModal").classList
     renderAiModalBody();
    }
 
-   // STEP 1 (T=0ms, 100% PARALLEL — ZERO 6.5s WATERFALL!):
-   // Launch TMDB originalLang + Cloudflare Edge Batch + Client/Merged Direct Streams ALL AT THE EXACT SAME INSTANT!
-   const origPromise = fetchGenuineOriginalLang(play);
+   const intelPromise = fetchDeepMovieIntel(play);
    const cfBatchPromise = fetchCloudflareEdgeLangBatch(play);
 
    const directPromise = (async () => {
     const cfD = await cfBatchPromise;
-    // If Cloudflare Edge Batch ALREADY returned streams + dubCatalog, merge with instant client-IP VidRock (0 redundant Worker calls!)
     if (cfD && Array.isArray(cfD.streams) && cfD.streams.length) {
      const clientSt = (typeof fetchClientDirectStreamsFallback === "function")
       ? await fetchClientDirectStreamsFallback(play.mediaType, play.tmdbId, play.season, play.episode).catch(() => [])
@@ -14742,16 +14832,15 @@ function closeInstallModal() { document.getElementById("installModal").classList
     return { streams: [], dubLanguages: [], dubCatalog: [] };
    })();
 
-   const [origIntel, cfEdgeData] = await Promise.all([origPromise, cfBatchPromise]);
-   record.intel = origIntel;
+   const [deepIntel, cfEdgeData] = await Promise.all([intelPromise, cfBatchPromise]);
+   record.intel = deepIntel;
    if (cfEdgeData && cfEdgeData.ok) {
     record.fromCfEdge = true;
     if (cfEdgeData.originalLang && !play.originalLanguageCode) {
-     record.intel = { originalLang: cleanLang(cfEdgeData.originalLang) || origIntel.originalLang, originalIso: langIso(cfEdgeData.originalLang) || origIntel.originalIso };
+     record.intel.originalLang = cleanLang(cfEdgeData.originalLang) || record.intel.originalLang;
     }
    }
 
-   // STEP 2: Probe ALL servers with 6 concurrent workers (NO waiting for directPromise before probing embed servers!)
    let doneCnt = 0;
    let cursor = 0;
    const worker = async () => {
@@ -14772,7 +14861,6 @@ function closeInstallModal() { document.getElementById("installModal").classList
 
    await Promise.all([worker(), worker(), worker(), worker(), worker(), worker()]);
 
-   // Share discovered direct streams with player for 0ms instant Direct 0-Ad / VidRock playback!
    try {
     const md = await directPromise;
     if (md && Array.isArray(md.streams) && md.streams.length) {
@@ -14795,7 +14883,6 @@ function closeInstallModal() { document.getElementById("installModal").classList
     updateScanProgressUI(servers.length, servers.length, false, record);
     renderAiModalBody();
    }
-   // If player is already showing this exact movie, refresh #plDubRow chips immediately!
    if (currentPlay && currentPlay.mode === "tmdb" && getKey(currentPlay) === key && typeof renderDeepAnalyzerBar === "function") {
     renderDeepAnalyzerBar();
    }
@@ -14813,7 +14900,6 @@ function closeInstallModal() { document.getElementById("installModal").classList
   return scanTargetPlay(currentPlay, Boolean(forceRefresh), false);
  }
 
- // Runs silently during the 10-12s Ad Gate (works on BOTH iOS & Android/Web with 0 iframe RAM!)
  function preScanDuringAdGate(preloadSpec) {
   if (!preloadSpec || !preloadSpec.item || !preloadSpec.item.tmdbId) return;
   const it = preloadSpec.item;
@@ -14827,12 +14913,13 @@ function closeInstallModal() { document.getElementById("installModal").classList
    episode: preloadSpec.episode || 1,
    anilistId: it.anilistId || "",
    malId: it.malId || "",
-   originalLanguageCode: it.originalLanguageCode || ""
+   originalLanguageCode: it.originalLanguageCode || "",
+   spokenLanguages: it.spokenLanguages || []
   };
   scanTargetPlay(target, false, true).catch(() => {});
  }
 
- // ==================== STRICT LANGUAGE-LOCKED PLAYBACK (VIDBOLT UNTOUCHED + VIDRIFT v11.6 FIXED!) ====================
+ // ==================== AUTONOMOUS VIDRIFT + MULTI-SERVER AUDIO LOCK ENGINE (v13.0 FIXED!) ====================
  function clearLockTimers() {
   state.lockBurstTimers.forEach(t => clearTimeout(t));
   state.lockBurstTimers = [];
@@ -14843,10 +14930,8 @@ function closeInstallModal() { document.getElementById("installModal").classList
    play.mediaType, play.tmdbId, play.season || 1, play.episode || 1,
    play.title, play.anilistId, play.imdbId, resumeSec, play.malId, false
   );
-  // Keep VidRift's official clean direct-IP URL untouched!
-  if (srv.id === "vidrift") {
-   return rawUrl;
-  }
+  // Keep VidRift's clean official direct-IP URL untouched!
+  if (srv.id === "vidrift") return rawUrl;
   try {
    const u = new URL(rawUrl);
    const schemaFn = SERVER_LOCK_PARAM_SCHEMAS[srv.id];
@@ -14907,7 +14992,41 @@ function closeInstallModal() { document.getElementById("installModal").classList
   return false;
  }
 
- function triggerVidRiftLockedSwitch(reasonTag, forceProviderFallback) {
+ function setLockStripStatusText(customText) {
+  const stripTxt = document.getElementById("plAiLockStripTxt");
+  if (stripTxt && customText) stripTxt.textContent = customText;
+ }
+
+ function offerSmartFailoverIfAvailable(failedServerId, targetLang) {
+  if (!currentPlay || currentPlay.mode !== "tmdb") return;
+  const key = getKey(currentPlay);
+  const rec = getCachedScanRecord(key);
+  const btn = document.getElementById("plAiSmartFailBtn");
+  state.smartFailoverCandidate = null;
+  if (btn) btn.style.display = "none";
+  if (!rec || !rec.byLanguage) return;
+
+  const langKey = Object.keys(rec.byLanguage).find(k => k.toLowerCase() === String(targetLang || "").toLowerCase());
+  if (!langKey) return;
+  const alt = (rec.byLanguage[langKey] || []).find(s => s && s.serverId !== failedServerId);
+  if (!alt) return;
+
+  state.smartFailoverCandidate = {
+   serverId: alt.serverId,
+   serverName: alt.serverName,
+   lang: langKey,
+   streamUrl: alt.streamUrl || "",
+   sourceValue: alt.sourceValue || ""
+  };
+  if (btn) {
+   btn.textContent = `⚡ ${alt.serverName}`;
+   btn.style.display = "inline-flex";
+  }
+  setLockStripStatusText(`⚠ ${targetLang} missing here -> Try ${alt.serverName}`);
+ }
+
+ // SURGICAL SELF-VERIFYING VIDRIFT AUDIO & PROVIDER ENGINE (ONLY FIRES AFTER REAL MEDIA LOAD & AGAIN AFTER UNMUTE!)
+ function executeVidRiftAudioSwitch(stageTag, forceProvider) {
   if (!state.lock || state.lock.serverId !== "vidrift" || !currentPlay) return;
   if (typeof __htvVidRiftIosWatchdog !== "undefined" && __htvVidRiftIosWatchdog) {
    clearTimeout(__htvVidRiftIosWatchdog);
@@ -14918,90 +15037,100 @@ function closeInstallModal() { document.getElementById("installModal").classList
   const iso = state.lock.iso;
   const sc = loadVrSchema();
 
+  // PRIORITY 1: Live exact option from VidRift's own audio/provider list (100% exact key & type!)
   const liveMatch = findLiveVidRiftOptionForLang(lang);
-  if (liveMatch) {
-   if (isVidRiftOptionAlreadyActive(liveMatch.optionKey, liveMatch.optionValue)) {
-    state.vrAudioMatchedOnCurrentLoad = true;
-    clearLockTimers();
-    return;
-   }
+  if (liveMatch && !(forceProvider && liveMatch.kind !== "provider")) {
    state.lock.optionKey = liveMatch.optionKey;
    state.lock.optionValue = liveMatch.optionValue;
    state.lock.rawType = typeof liveMatch.optionValue;
-   sendToVidRift({ type: "vidrift:mobile-option", option: liveMatch.optionKey, value: liveMatch.optionValue });
-   state.vrAudioMatchedOnCurrentLoad = true;
+   if (!isVidRiftOptionAlreadyActive(liveMatch.optionKey, liveMatch.optionValue)) {
+    sendToVidRift({ type: "vidrift:mobile-option", option: liveMatch.optionKey, value: liveMatch.optionValue });
+    toast(`🔒 VidRift -> ${lang} Applied!`);
+   }
+   state.vrAudioConfirmed = true;
+   setLockStripStatusText(`✓ Verified: ${lang} on VidRift`);
    clearLockTimers();
-   toast(`🔒 VidRift switched to ${lang}!`);
    return;
   }
 
-  if (!forceProviderFallback && state.lock.optionKey && state.lock.optionValue !== "" && state.lock.optionValue != null) {
+  // PRIORITY 2: Exact stored movie AUDIO optionKey + typed optionValue (from 24h DB — e.g. { option: "audio", value: 1 }!)
+  if (!forceProvider && state.lock.optionKey && state.lock.optionKey !== "source" && state.lock.optionKey !== "provider" && state.lock.optionValue !== "" && state.lock.optionValue != null) {
    const typedVal = coerceTypedOptionValue(state.lock.optionValue, state.lock.rawType);
    sendToVidRift({ type: "vidrift:mobile-option", option: state.lock.optionKey, value: typedVal });
+   setLockStripStatusText(`🔒 Locking ${lang} on VidRift...`);
+   // Re-apply once 1.4s later to survive iOS HLS track initialization lag!
    clearLockTimers();
    state.lockBurstTimers.push(setTimeout(() => {
-    if (state.lock && state.lock.serverId === "vidrift" && !state.vrAudioMatchedOnCurrentLoad) {
+    if (state.lock && state.lock.serverId === "vidrift" && !state.vrAudioConfirmed) {
      sendToVidRift({ type: "vidrift:mobile-option", option: state.lock.optionKey, value: typedVal });
     }
-   }, 1600));
+   }, 1400));
    return;
   }
 
+  // PRIORITY 3: Exact stored VidRift PROVIDER (e.g. dedicated "Hindi" Provider!)
+  const hasStoredProv = Boolean(state.lock.providerKey && state.lock.providerValue !== "" && state.lock.providerValue != null);
+  const learnedProvVal = sc.providerMap && sc.providerMap[lang.toLowerCase()];
+  if ((forceProvider || hasStoredProv) && (hasStoredProv || learnedProvVal || lang.toLowerCase() === "hindi")) {
+   const pKey = (hasStoredProv && state.lock.providerKey) || sc.providerOptionKey || "provider";
+   const pVal = (hasStoredProv && state.lock.providerValue) || learnedProvVal || lang;
+   if (!state.vrProviderSwitched || forceProvider) {
+    state.vrProviderSwitched = true;
+    // Reset mediaLoaded flag so when the new provider finishes loading (duration > 30), AI verifies audio again!
+    state.vrMediaLoadedFired = false;
+    sendToVidRift({ type: "vidrift:mobile-option", option: pKey, value: pVal });
+    setLockStripStatusText(`🔄 VidRift -> ${lang} Provider loading...`);
+    toast(`🔄 VidRift -> ${lang} Provider!`);
+    return;
+   }
+  }
+
+  // PRIORITY 4: Clean Stepped Smart Schema Switch (uses learned audioLabelToVal / audioValueKind first — NEVER spams 10 conflicting messages!)
   clearLockTimers();
+  setLockStripStatusText(`🔄 Switching VidRift to ${lang}...`);
+
+  // Ask VidRift for live state (and silently probe settings panel if VidRift supports it)
   state.vrSilentPanelSuppressUntil = Date.now() + 1400;
   sendToVidRift({ type: "vidrift:get-state" });
   sendToVidRift({ type: "vidrift:open-panel", panel: "settings" });
-  sendToVidRift({ type: "vidrift:get-panel", panel: "settings" });
 
   const audKey = sc.audioOptionKey || "audio";
-  const provKey = sc.providerOptionKey || "provider";
-  const learnedProvVal = sc.providerMap && sc.providerMap[lang.toLowerCase()];
-  const isDedicatedProvLang = Boolean(learnedProvVal || lang.toLowerCase() === "hindi");
+  const learnedExact = sc.audioLabelToVal && sc.audioLabelToVal[lang.toLowerCase()];
+  const stepQueue = [];
 
-  if (forceProviderFallback && isDedicatedProvLang) {
-   const pVal = learnedProvVal || lang;
-   const pKey = sc.providerOptionKey || "provider";
-   sendToVidRift({ type: "vidrift:mobile-option", option: pKey, value: pVal });
-   if (!sc.providerOptionKey) {
-    state.lockBurstTimers.push(setTimeout(() => {
-     if (state.lock && state.lock.serverId === "vidrift" && !state.vrAudioMatchedOnCurrentLoad) {
-      sendToVidRift({ type: "vidrift:mobile-option", option: "source", value: String(pVal).toLowerCase() });
-     }
-    }, 900));
-   }
-   toast(`🔄 VidRift -> ${lang} Provider activated!`);
-   return;
+  if (learnedExact && learnedExact.v !== "" && learnedExact.v != null) {
+   stepQueue.push({ option: audKey, value: coerceTypedOptionValue(learnedExact.v, learnedExact.t) });
+  }
+  if (sc.audioValueKind === "iso2") {
+   stepQueue.push({ option: audKey, value: iso });
+   stepQueue.push({ option: audKey, value: lang });
+  } else if (sc.audioValueKind === "lower_label") {
+   stepQueue.push({ option: audKey, value: lang.toLowerCase() });
+   stepQueue.push({ option: audKey, value: lang });
+  } else {
+   stepQueue.push({ option: audKey, value: lang });
+   stepQueue.push({ option: audKey, value: iso });
+  }
+  // If dedicated Hindi/learned provider exists and wasn't tried yet, add it as final fallback step
+  if (!state.vrProviderSwitched && (learnedProvVal || lang.toLowerCase() === "hindi")) {
+   stepQueue.push({ option: sc.providerOptionKey || "provider", value: learnedProvVal || lang, isProvider: true });
   }
 
-  state.lockBurstTimers.push(setTimeout(() => {
-   if (!state.lock || state.lock.serverId !== "vidrift" || state.vrAudioMatchedOnCurrentLoad) return;
-   let firstVal = lang;
-   if (sc.audioValueKind === "iso2") firstVal = iso;
-   else if (sc.audioValueKind === "lower_label") firstVal = lang.toLowerCase();
-   sendToVidRift({ type: "vidrift:mobile-option", option: audKey, value: firstVal });
-  }, 900));
+  // Deduplicate steps
+  const uniq = [];
+  stepQueue.forEach(st => {
+   if (st.value === "" || st.value == null) return;
+   if (!uniq.some(u => u.option === st.option && String(u.value) === String(st.value))) uniq.push(st);
+  });
 
-  state.lockBurstTimers.push(setTimeout(() => {
-   if (!state.lock || state.lock.serverId !== "vidrift" || state.vrAudioMatchedOnCurrentLoad) return;
-   if (sc.audioValueKind !== "iso2" && iso) {
-    sendToVidRift({ type: "vidrift:mobile-option", option: audKey, value: iso });
-   }
-  }, 2100));
-
-  if (isDedicatedProvLang) {
+  // Execute cleanly spaced 1.3s apart so VidRift never drops commands or overwrites a working switch!
+  uniq.forEach((step, idx) => {
    state.lockBurstTimers.push(setTimeout(() => {
-    if (!state.lock || state.lock.serverId !== "vidrift" || state.vrAudioMatchedOnCurrentLoad) return;
-    const pVal = learnedProvVal || lang;
-    sendToVidRift({ type: "vidrift:mobile-option", option: provKey, value: pVal });
-   }, 3400));
-
-   if (!sc.providerOptionKey) {
-    state.lockBurstTimers.push(setTimeout(() => {
-     if (!state.lock || state.lock.serverId !== "vidrift" || state.vrAudioMatchedOnCurrentLoad) return;
-     sendToVidRift({ type: "vidrift:mobile-option", option: "source", value: lang.toLowerCase() });
-    }, 4800));
-   }
-  }
+    if (!state.lock || state.lock.serverId !== "vidrift" || state.vrAudioConfirmed) return;
+    if (step.isProvider) state.vrProviderSwitched = true;
+    sendToVidRift({ type: "vidrift:mobile-option", option: step.option, value: step.value });
+   }, 450 + idx * 1350));
+  });
  }
 
  function fireIframeAudioLockBurst(srvId, lang, iso) {
@@ -15020,11 +15149,12 @@ function closeInstallModal() { document.getElementById("installModal").classList
   }
 
   if (srvId === "vidrift") {
+   // Safety net ONLY if VidRift never sends duration > 30 within 7.5s
    state.lockBurstTimers.push(setTimeout(() => {
-    if (state.lock && state.lock.serverId === "vidrift" && !state.vrStreamReadyFired && !state.vrAudioMatchedOnCurrentLoad) {
-     triggerVidRiftLockedSwitch("timer_fallback", false);
+    if (state.lock && state.lock.serverId === "vidrift" && !state.vrMediaLoadedFired && !state.vrAudioConfirmed) {
+     executeVidRiftAudioSwitch("safety_net", false);
     }
-   }, 4200));
+   }, 7500));
    return;
   }
 
@@ -15061,16 +15191,26 @@ function closeInstallModal() { document.getElementById("installModal").classList
   const lb = document.getElementById("ailLockBadge");
   const strip = document.getElementById("plAiLockStrip");
   const stripTxt = document.getElementById("plAiLockStripTxt");
+  const failBtn = document.getElementById("plAiSmartFailBtn");
   const activeLock = (state.lock && currentPlay && state.lock.tmdbKey === getKey(currentPlay)) ? state.lock : null;
   if (activeLock) {
    if (txt) txt.textContent = `${activeLock.lang} 🔒`;
    if (lb) { lb.style.display = "inline-flex"; lb.textContent = `🔒 ${activeLock.lang} · ${activeLock.serverName}`; }
    if (strip) strip.classList.add("show");
-   if (stripTxt) stripTxt.textContent = `🔒 Locked: ${activeLock.lang} on ${activeLock.serverName}`;
+   if (stripTxt) {
+    if (activeLock.serverId === "vidrift" && !state.vrAudioConfirmed) {
+     stripTxt.textContent = `🔄 Locking ${activeLock.lang} on VidRift...`;
+    } else {
+     stripTxt.textContent = `🔒 Locked: ${activeLock.lang} on ${activeLock.serverName}`;
+    }
+   }
+   if (failBtn && !state.smartFailoverCandidate) failBtn.style.display = "none";
   } else {
    if (txt) txt.textContent = "Choose Language";
    if (lb) lb.style.display = "none";
    if (strip) strip.classList.remove("show");
+   if (failBtn) failBtn.style.display = "none";
+   state.smartFailoverCandidate = null;
   }
  }
 
@@ -15087,7 +15227,14 @@ function closeInstallModal() { document.getElementById("installModal").classList
   const tKey = getKey(currentPlay);
   const storedList = getRealTracksForServer(srv.id, tKey) || [];
   const storedHit = storedList.find(t => t && t.lang && t.lang.toLowerCase() === canon.toLowerCase()) || null;
-  const mergedMeta = Object.assign({}, storedHit || {}, meta || {});
+  // CRITICAL FIX: Never let empty "" strings in `meta` overwrite valid fields from `storedHit`!
+  const cleanMeta = {};
+  if (meta && typeof meta === "object") {
+   Object.keys(meta).forEach(k => {
+    if (meta[k] !== "" && meta[k] != null) cleanMeta[k] = meta[k];
+   });
+  }
+  const mergedMeta = Object.assign({}, storedHit || {}, cleanMeta);
 
   const alreadyOnSameVidRift = Boolean(
    srv.id === "vidrift" &&
@@ -15114,10 +15261,10 @@ function closeInstallModal() { document.getElementById("installModal").classList
   hpLockedDubLang = canon.toLowerCase();
   hpActiveAudioLabel = canon;
 
-  state.vrTriedSources = new Set();
-  state.vrSourceSwitchCount = 0;
-  state.vrAudioMatchedOnCurrentLoad = false;
+  state.vrAudioConfirmed = false;
+  state.vrProviderSwitched = false;
   state.vrRelockTapCount = 0;
+  state.smartFailoverCandidate = null;
 
   state.lock = {
    tmdbKey: tKey,
@@ -15137,23 +15284,27 @@ function closeInstallModal() { document.getElementById("installModal").classList
 
   currentPlay.serverIdx = targetIdx;
   currentPlay._preferredServer = srv.id;
-  saveActivePlayerSession(currentPlay);
   renderServerPills();
   updateActionPillLabel();
   closeAiLanguageHub();
 
   document.getElementById("plActiveSrv").textContent = `${srv.name} · ${canon}`;
-  document.getElementById("plHeadSub").textContent = `🔒 ${srv.name} · ${canon} Language Locked · v12.0`;
+  document.getElementById("plHeadSub").textContent = `🔒 ${srv.name} · ${canon} Language Locked · v13.0`;
 
+  // 0ms LIVE SWITCH when VidRift is ALREADY open on this movie!
   if (alreadyOnSameVidRift) {
-   state.vrStreamReadyFired = true;
-   triggerVidRiftLockedSwitch("live_same_iframe", false);
+   state.vrMediaLoadedFired = true;
+   state.vrPlaybackAdvanceFired = false;
+   state.vrFirstPlayingTime = -1;
+   executeVidRiftAudioSwitch("live_same_iframe", false);
    renderDeepAnalyzerBar();
    return;
   }
 
   if (srv.id === "vidrift") {
-   state.vrStreamReadyFired = false;
+   state.vrMediaLoadedFired = false;
+   state.vrPlaybackAdvanceFired = false;
+   state.vrFirstPlayingTime = -1;
    state.vrLiveAudioOptions = [];
    state.vrLiveProviderOptions = [];
    state.vrCurrentMap = {};
@@ -15202,7 +15353,7 @@ function closeInstallModal() { document.getElementById("installModal").classList
   toast(`🔒 ${srv.name} -> ${canon} Locked!`);
  }
 
- // ==================== DEEP LIVE IFRAME TRACK CAPTURE + STATE-DRIVEN VIDRIFT CONTROLLER ====================
+ // ==================== AUTONOMOUS LIVE TELEMETRY + SELF-VERIFYING VIDRIFT CONTROLLER ====================
  window.addEventListener("message", ev => {
   if (!currentPlay || currentPlay.mode !== "tmdb") return;
   const mainIfr = document.getElementById("playerIframe");
@@ -15285,20 +15436,28 @@ function closeInstallModal() { document.getElementById("installModal").classList
   if (!state.lock || state.lock.tmdbKey !== tmdbKey || state.lock.serverId !== sid) return;
   const targetLang = state.lock.lang;
 
+  // 1. VidBolt Auto-Matcher + Self-Correction
   if (sid === "vidbolt" && audioOpts.length) {
    const hit = audioOpts.find(o => {
     if (!o) return false;
     const lbl = typeof o === "string" ? o : (o.label || o.name || o.lang || o.value || "");
     return langMatchesDeep(lbl, targetLang);
    });
-   if (hit && !(typeof hit === "object" && hit.selected)) {
-    const val = (typeof hit === "object") ? (hit.value != null ? hit.value : (hit.label || hit.name)) : hit;
-    sendToVidBolt("mobile-option", { option: (typeof hit === "object" && hit.option) || "audio", value: val });
+   if (hit) {
+    if (!(typeof hit === "object" && hit.selected)) {
+     const val = (typeof hit === "object") ? (hit.value != null ? hit.value : (hit.label || hit.name)) : hit;
+     sendToVidBolt("mobile-option", { option: (typeof hit === "object" && hit.option) || "audio", value: val });
+    }
+   } else if (audioOpts.length >= 1) {
+    markLanguageMissingOnServer("vidbolt", tmdbKey, targetLang);
+    offerSmartFailoverIfAvailable("vidbolt", targetLang);
    }
    return;
   }
 
+  // 2. VidRift AUTONOMOUS TRUE-READY + POST-UNMUTE SELF-VERIFYING ENGINE!
   if (sid === "vidrift") {
+   // A) Exact audio track match from VidRift options/state
    if (audioOpts.length) {
     const audHit = audioOpts.find(o => {
      if (!o) return false;
@@ -15317,17 +15476,29 @@ function closeInstallModal() { document.getElementById("installModal").classList
       (isObj && (audHit.selected || audHit.active)) ||
       (p.current && p.current[optK] !== undefined && String(p.current[optK]) === String(exactVal))
      );
-     state.vrAudioMatchedOnCurrentLoad = true;
+     state.vrAudioConfirmed = true;
      clearLockTimers();
+     setLockStripStatusText(`✓ Verified: ${targetLang} on VidRift`);
      if (!alreadySel) {
       sendToVidRift({ type: "vidrift:mobile-option", option: optK, value: exactVal });
       toast(`🔒 VidRift switched to ${targetLang}!`);
      }
      return;
+    } else if (audioOpts.length >= 1 && !state.vrProviderSwitched && !providerOpts.length) {
+     // VidRift current provider genuinely does NOT have targetLang in AUDIO -> try dedicated Provider if Hindi/learned!
+     const sc = loadVrSchema();
+     if ((sc.providerMap && sc.providerMap[targetLang.toLowerCase()]) || targetLang.toLowerCase() === "hindi") {
+      executeVidRiftAudioSwitch("audio_missing_try_provider", true);
+     } else {
+      markLanguageMissingOnServer("vidrift", tmdbKey, targetLang);
+      offerSmartFailoverIfAvailable("vidrift", targetLang);
+     }
+     return;
     }
    }
 
-   if (!state.vrAudioMatchedOnCurrentLoad && providerOpts.length) {
+   // B) Exact provider match when VidRift sends Select Source / Server panel
+   if (!state.vrAudioConfirmed && providerOpts.length) {
     const provHit = providerOpts.find(so => {
      if (!so || typeof so !== "object") return false;
      const text = [so.label, so.name, so.desc, so.value].filter(Boolean).join(" ");
@@ -15339,31 +15510,57 @@ function closeInstallModal() { document.getElementById("installModal").classList
      const alreadySel = Boolean(p.current && p.current[optK] !== undefined && String(p.current[optK]) === String(exactVal));
      state.lock.providerKey = optK;
      state.lock.providerValue = exactVal;
-     state.vrAudioMatchedOnCurrentLoad = true;
+     state.vrProviderSwitched = true;
      clearLockTimers();
      if (!alreadySel) {
+      state.vrMediaLoadedFired = false;
       sendToVidRift({ type: "vidrift:mobile-option", option: optK, value: exactVal });
+      setLockStripStatusText(`🔄 VidRift -> ${provHit.label || targetLang} Provider...`);
       toast(`🔒 VidRift -> ${provHit.label || targetLang} Provider!`);
+     } else {
+      state.vrAudioConfirmed = true;
+      setLockStripStatusText(`✓ Verified: ${targetLang} Provider`);
      }
      return;
     }
    }
 
-   if ((p.type === "vidrift:state" || p.type === "vidrift:progress") && !state.vrStreamReadyFired && !state.vrAudioMatchedOnCurrentLoad) {
-    const readyNow = (Number(p.duration) > 10) || (Number(p.currentTime) > 0.2) || (p.type === "vidrift:state");
-    if (readyNow) {
-     state.vrStreamReadyFired = true;
+   // C) CRITICAL FIX FOR video_1.mp4:
+   //    ONLY trigger switch AFTER VidRift ACTUALLY HAS MEDIA LOADED (duration > 30) — NEVER on duration=0 "Contacting..."!
+   if (p.type === "vidrift:state" || p.type === "vidrift:progress") {
+    const dur = Number(p.duration) || 0;
+    const cur = Number(p.currentTime) || 0;
+    const isPlaying = (p.paused === false) || (p.type === "vidrift:progress" && cur > 0);
+
+    // Stage 1: First moment HLS manifest & media duration actually loads!
+    if (dur > 30 && !state.vrMediaLoadedFired && !state.vrAudioConfirmed) {
+     state.vrMediaLoadedFired = true;
      setTimeout(() => {
-      if (state.lock && state.lock.serverId === "vidrift" && !state.vrAudioMatchedOnCurrentLoad) {
-       triggerVidRiftLockedSwitch("stream_ready", false);
+      if (state.lock && state.lock.serverId === "vidrift" && !state.vrAudioConfirmed) {
+       executeVidRiftAudioSwitch("media_loaded", false);
       }
-     }, 350);
+     }, 450);
+    }
+
+    // Stage 2 (iPhone Safari Unmute/Play Guarantee):
+    // Track when currentTime ACTUALLY advances by >= 0.4s after play/unmute, and re-enforce the exact track once!
+    if (dur > 30 && isPlaying && !state.vrPlaybackAdvanceFired && !state.vrAudioConfirmed) {
+     if (state.vrFirstPlayingTime < 0) {
+      state.vrFirstPlayingTime = cur;
+     } else if (Math.abs(cur - state.vrFirstPlayingTime) >= 0.4) {
+      state.vrPlaybackAdvanceFired = true;
+      setTimeout(() => {
+       if (state.lock && state.lock.serverId === "vidrift" && !state.vrAudioConfirmed) {
+        executeVidRiftAudioSwitch("playback_advance", false);
+       }
+      }, 300);
+     }
     }
    }
   }
  });
 
- // ==================== UI RENDERERS (2-TAB HUB: LANGUAGES + ALL SERVERS — ZERO AUTO-SUGGESTION!) ====================
+ // ==================== UI RENDERERS (2-TAB HUB: LANGUAGES + ALL SERVERS) ====================
  function updateScanProgressUI(done, total, running, record) {
   const fill = document.getElementById("ailProgFill");
   const txt = document.getElementById("ailProgTxt");
@@ -15375,11 +15572,12 @@ function closeInstallModal() { document.getElementById("installModal").classList
   const edgeTag = (record && record.fromCfEdge) ? " · ⚡ CF Edge" : "";
   if (txt) {
    txt.textContent = running
-    ? `Checking Real Languages... (${done}/${total})`
-    : `✓ ${availCnt}/${total} Servers Online · ${langCnt} Real Language${langCnt === 1 ? "" : "s"}${edgeTag}`;
+    ? `Deep AI Checking Real Languages... (${done}/${total})`
+    : `✓ ${availCnt}/${total} Servers Online · ${langCnt} Genuine Language${langCnt === 1 ? "" : "s"}${edgeTag}`;
   }
   if (sub && currentPlay) {
-   sub.textContent = `${currentPlay.title}${record && record.intel ? " · Original: " + record.intel.originalLang : ""}`;
+   const ottTag = (record && record.intel && record.intel.hasIndiaOtt) ? " · India OTT" : "";
+   sub.textContent = `${currentPlay.title}${record && record.intel ? " · Original: " + record.intel.originalLang : ""}${ottTag}`;
   }
   updateActionPillLabel();
  }
@@ -15508,9 +15706,12 @@ function closeInstallModal() { document.getElementById("installModal").classList
     if (curSrv && curSrv.id !== state.lock.serverId) {
      state.lock.serverId = curSrv.id;
      state.lock.serverName = curSrv.name;
-     state.vrTriedSources = new Set();
-     state.vrSourceSwitchCount = 0;
-     state.vrAudioMatchedOnCurrentLoad = false;
+     state.vrMediaLoadedFired = false;
+     state.vrPlaybackAdvanceFired = false;
+     state.vrFirstPlayingTime = -1;
+     state.vrAudioConfirmed = false;
+     state.vrProviderSwitched = false;
+     state.smartFailoverCandidate = null;
      updateActionPillLabel();
      if (!curSrv.directApi) fireIframeAudioLockBurst(curSrv.id, state.lock.lang, state.lock.iso);
     }
@@ -15545,7 +15746,6 @@ function closeInstallModal() { document.getElementById("installModal").classList
     state.lock = null;
     clearLockTimers();
    }
-   // If 12s Ad-Gate Pre-Scan ALREADY finished for this movie, paint #plDubRow chips at 0ms!
    if (!isSilent && getCachedScanRecord(key) && typeof renderDeepAnalyzerBar === "function") {
     renderDeepAnalyzerBar();
    }
@@ -15580,7 +15780,7 @@ function closeInstallModal() { document.getElementById("installModal").classList
    if (isAud && lbl) {
     saveRealTracksForServer("vidrift", tKey, [{ lang: lbl, optionKey: opt.option, optionValue: opt.value, rawType: typeof opt.value }], "iframe_live");
     state.vrCurrentMap[opt.option] = opt.value;
-    state.vrAudioMatchedOnCurrentLoad = true;
+    state.vrAudioConfirmed = true;
     clearLockTimers();
     hpPreferredAudioLang = lbl.toLowerCase();
     hpLockedDubLang = lbl.toLowerCase();
@@ -15593,11 +15793,12 @@ function closeInstallModal() { document.getElementById("installModal").classList
      providerKey: "", providerValue: "", lockedAt: Date.now()
     };
     document.getElementById("plActiveSrv").textContent = `VidRift · ${lbl}`;
-    document.getElementById("plHeadSub").textContent = `🔒 VidRift · ${lbl} Language Locked · v12.0`;
+    document.getElementById("plHeadSub").textContent = `🔒 VidRift · ${lbl} Language Locked · v13.0`;
     updateActionPillLabel();
     renderDeepAnalyzerBar();
    } else if (isProv) {
     state.vrCurrentMap[opt.option] = opt.value;
+    state.vrProviderSwitched = true;
     if (lbl) {
      saveRealTracksForServer("vidrift", tKey, [{ lang: lbl, providerKey: opt.option, providerValue: opt.value, sourceValue: String(opt.value) }], "iframe_live");
      if (state.lock && state.lock.serverId === "vidrift" && state.lock.tmdbKey === tKey) {
@@ -15612,9 +15813,12 @@ function closeInstallModal() { document.getElementById("installModal").classList
    state.lock = null;
    hpLockedDubLang = "";
    hpPreferredAudioLang = "";
-   state.vrTriedSources = new Set();
-   state.vrSourceSwitchCount = 0;
-   state.vrAudioMatchedOnCurrentLoad = false;
+   state.vrMediaLoadedFired = false;
+   state.vrPlaybackAdvanceFired = false;
+   state.vrFirstPlayingTime = -1;
+   state.vrAudioConfirmed = false;
+   state.vrProviderSwitched = false;
+   state.smartFailoverCandidate = null;
    clearLockTimers();
    savePendingLockForRecovery(null);
    updateActionPillLabel();
@@ -15660,12 +15864,18 @@ function closeInstallModal() { document.getElementById("installModal").classList
   } catch {}
  };
 
+ window.htvAiSmartFailoverClick = function () {
+  const c = state.smartFailoverCandidate;
+  if (!c) return;
+  playServerInLanguage(c.serverId, c.lang, { streamUrl: c.streamUrl, sourceValue: c.sourceValue });
+ };
+
  window.htvAiReapplyLockedAudio = function () {
   if (!state.lock) { toast("No language locked right now"); return; }
-  state.vrAudioMatchedOnCurrentLoad = false;
+  state.vrAudioConfirmed = false;
   if (hpIsIframeMode && state.lock.serverId === "vidrift") {
    state.vrRelockTapCount = (state.vrRelockTapCount || 0) + 1;
-   triggerVidRiftLockedSwitch("manual_relock", state.vrRelockTapCount >= 2);
+   executeVidRiftAudioSwitch("manual_relock", state.vrRelockTapCount >= 2);
    return;
   }
   if (hpIsIframeMode) {
