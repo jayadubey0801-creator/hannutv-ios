@@ -556,6 +556,117 @@
 
   .brand-logo { overflow: hidden; padding: 0 !important; background: #000 !important; }
   .brand-logo-img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: inherit; }
+
+/* ==================== v12.0 TRADING CHARTS, CLOUDFLARE LIVE POOL & MONETAG SUITE ==================== */
+.pulse-strip {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+@media (max-width: 1100px) { .pulse-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .pulse-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.pulse-pill {
+  background: linear-gradient(180deg, rgba(13,22,34,0.92), rgba(7,12,20,0.96));
+  border: 1px solid rgba(255,255,255,0.09);
+  border-radius: 13px;
+  padding: 11px 13px;
+  cursor: pointer;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+.pulse-pill.on {
+  border-color: var(--neon);
+  box-shadow: 0 0 18px rgba(0,255,136,0.16);
+}
+.pulse-pill .pl-k { font-family: var(--mono); font-size: 10px; font-weight: 800; color: var(--muted); letter-spacing: 0.6px; }
+.pulse-pill .pl-v { font-family: var(--mono); font-size: 24px; font-weight: 900; color: #f8fafc; margin: 3px 0 2px; line-height: 1.05; }
+.pulse-pill .pl-s { font-size: 10.5px; color: var(--muted); }
+
+.tr-chart-wrap {
+  position: relative;
+  width: 100%;
+  height: 255px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(148,163,184,0.16);
+  background: #060b14;
+}
+.tr-chart-wrap.sm { height: 220px; }
+.tr-tip {
+  position: absolute;
+  pointer-events: none;
+  display: none;
+  background: rgba(8,14,26,0.96);
+  border: 1px solid var(--neon);
+  border-radius: 9px;
+  padding: 7px 10px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: #e2e8f0;
+  z-index: 25;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.65);
+}
+.tr-legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--muted);
+}
+.cf-slot-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  margin-bottom: 9px;
+}
+.cf-slot-row.active-slot {
+  border-color: rgba(0,255,136,0.55);
+  background: rgba(0,255,136,0.06);
+}
+.cf-slot-row.full-slot {
+  border-color: rgba(255,59,92,0.5);
+  background: rgba(255,59,92,0.06);
+}
+.cf-usage-bar {
+  width: 100%;
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(255,255,255,0.08);
+  overflow: hidden;
+  margin-top: 6px;
+}
+.cf-usage-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #00ff88, #38bdf8);
+  transition: width .3s ease;
+}
+.cf-usage-fill.warn { background: linear-gradient(90deg, #fbbf24, #f97316); }
+.cf-usage-fill.full { background: linear-gradient(90deg, #ff3b5c, #dc2626); }
+.mt-test-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  margin-bottom: 6px;
+  font-size: 11.5px;
+}
 </style>
 </head>
 <body>
@@ -670,6 +781,111 @@
 
       <!-- ==================== TAB 1: LIVE ONLINE RADAR (WEBSITE vs iPHONE HOME APP vs ANDROID) ==================== -->
       <section id="tab-radar" class="tab-pane active">
+        <!-- 100% REAL LIVE PULSE WINDOWS (ZERO FAKE NUMBERS — SYNCED FROM FIREBASE) -->
+        <div class="pulse-strip" id="livePulseStrip">
+          <div class="pulse-pill" data-win="0.5" onclick="setQuickOnlineWindow(2)">
+            <div class="pl-k">LIVE 30S</div>
+            <div class="pl-v" id="lp30s">0</div>
+            <div class="pl-s">Exact now</div>
+          </div>
+          <div class="pulse-pill" data-win="1" onclick="setQuickOnlineWindow(2)">
+            <div class="pl-k">LIVE 1M</div>
+            <div class="pl-v" id="lp1m">0</div>
+            <div class="pl-s">Last 60s</div>
+          </div>
+          <div class="pulse-pill on" data-win="5" onclick="setQuickOnlineWindow(5)">
+            <div class="pl-k">LIVE 5M</div>
+            <div class="pl-v" style="color:var(--neon);" id="lp5m">0</div>
+            <div class="pl-s">Default real</div>
+          </div>
+          <div class="pulse-pill" data-win="15" onclick="setQuickOnlineWindow(15)">
+            <div class="pl-k">LIVE 15M</div>
+            <div class="pl-v" id="lp15m">0</div>
+            <div class="pl-s">Last 15m</div>
+          </div>
+          <div class="pulse-pill" data-win="30" onclick="setQuickOnlineWindow(60)">
+            <div class="pl-k">LIVE 30M</div>
+            <div class="pl-v" id="lp30m">0</div>
+            <div class="pl-s">GA4 window</div>
+          </div>
+          <div class="pulse-pill" style="border-color:rgba(255,59,92,0.35);">
+            <div class="pl-k">WATCHING NOW</div>
+            <div class="pl-v" style="color:var(--red);" id="lpWatching">0</div>
+            <div class="pl-s" id="lpTodayMeta">0 today · 0 fleet</div>
+          </div>
+        </div>
+
+        <!-- LIVE CLOUDFLARE AUTO-SWITCH QUICK MONITOR ON HOME SCREEN -->
+        <div class="card cyan" style="margin-bottom:14px;">
+          <div class="card-head">
+            <h2>&#9729; Cloudflare Live Usage &amp; Auto-Switch Status</h2>
+            <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap;">
+              <span class="badge neon" id="homeCfAutoBadge">AUTO-SWITCH: ON</span>
+              <span class="badge cyan" id="homeCfActiveBadge">ACTIVE: loading...</span>
+              <button class="btn btn-sm btn-cyan" onclick="liveCheckAllCloudflareProxies()">&#128225; Live Check Now</button>
+              <button class="btn btn-sm btn-ghost" onclick="openTab('servers')">Manage Pool &#8594;</button>
+            </div>
+          </div>
+          <div id="homeCfQuickSummary" style="font-family:var(--mono);font-size:11.5px;color:var(--muted);">Loading live Cloudflare quota usage...</div>
+        </div>
+
+        <!-- 1) REAL-TIME TRADING CHART (LAST 30 MIN CANDLESTICKS + VOLUME + EMA) -->
+        <div class="card neon">
+          <div class="card-head">
+            <h2>&#9889; Real-Time Activity Trading Chart (Last 30 Min · 1m Candles)</h2>
+            <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap;">
+              <span class="badge neon" id="trLivePeakBadge">PEAK: 0</span>
+              <span class="badge cyan" id="trLiveTrendBadge">LIVE IST</span>
+            </div>
+          </div>
+          <div class="tr-chart-wrap sm">
+            <canvas id="tradingLiveCanvas" style="width:100%;height:100%;display:block;"></canvas>
+            <div class="tr-tip" id="tradingLiveTip"></div>
+          </div>
+          <div class="tr-legend">
+            <span><b style="color:#00ff88;">&#9646; Bullish (Up)</b> &nbsp; <b style="color:#ff3b5c;">&#9646; Bearish (Down)</b> &nbsp; <b style="color:#38bdf8;">&#8213; EMA Trend</b> &nbsp; <b style="color:#94a3b8;">&#9646; Volume</b></span>
+            <span id="trLiveFooter">100% Real Firebase Data · Synced IST</span>
+          </div>
+        </div>
+
+        <!-- 2) TODAY DAY TRADING GRAPH (07:00 AM - 12:00 AM IST) & 3) TODAY NIGHT TRADING GRAPH (12:00 AM - 07:00 AM IST) -->
+        <div class="grid-2">
+          <div class="card neon">
+            <div class="card-head">
+              <h2>&#9728;&#65039; Today Day Trading Graph (07:00 AM – 12:00 AM IST)</h2>
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                <span class="badge neon" id="trDayPeakBadge">PEAK: 0</span>
+                <span class="badge cyan" id="trDayTotalBadge">ACTIVE: 0</span>
+              </div>
+            </div>
+            <div class="tr-chart-wrap">
+              <canvas id="tradingDayCanvas" style="width:100%;height:100%;display:block;"></canvas>
+              <div class="tr-tip" id="tradingDayTip"></div>
+            </div>
+            <div class="tr-legend">
+              <span>Session: <b>07:00 AM &#8594; 12:00 AM (Midnight) IST</b></span>
+              <span id="trDayInstalls">New Today (Day): +0</span>
+            </div>
+          </div>
+
+          <div class="card cyan">
+            <div class="card-head">
+              <h2>&#127769; Today Night Trading Graph (12:00 AM – 07:00 AM IST)</h2>
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                <span class="badge cyan" id="trNightPeakBadge">PEAK: 0</span>
+                <span class="badge amber" id="trNightTotalBadge">ACTIVE: 0</span>
+              </div>
+            </div>
+            <div class="tr-chart-wrap">
+              <canvas id="tradingNightCanvas" style="width:100%;height:100%;display:block;"></canvas>
+              <div class="tr-tip" id="tradingNightTip"></div>
+            </div>
+            <div class="tr-legend">
+              <span>Session: <b>12:00 AM (Midnight) &#8594; 07:00 AM IST</b></span>
+              <span id="trNightInstalls">New Today (Night): +0</span>
+            </div>
+          </div>
+        </div>
         <div class="kpi-grid">
           <div class="kpi-card" style="--kpi-accent:var(--neon);">
             <div class="kpi-top"><span class="kpi-lbl">TOTAL ONLINE NOW</span><span class="badge neon" id="kpiWindowBadge">5m</span></div>
@@ -1159,6 +1375,49 @@
             <button class="btn btn-neon" style="height:44px;padding:0 26px;" onclick="saveIosControl()">&#128190; SAVE &amp; PUSH LIVE (&lt;1s)</button>
           </div>
         </div>
+
+        <!-- CLOUDFLARE PROXY POOL AUTO-SWITCH & LIVE USAGE MONITOR -->
+        <div class="card cyan" id="cfProxyPoolCard">
+          <div class="card-head">
+            <h2>&#9729; Cloudflare Proxy Pool Control &amp; Live Data Usage</h2>
+            <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap;">
+              <span class="badge cyan" id="cfActiveSlotPill">Active: --</span>
+              <span class="badge neon" id="cfTotalUsedPill">Used Today: 0</span>
+              <button class="btn btn-sm btn-cyan" id="cfLiveCheckBtn" onclick="liveCheckAllCloudflareProxies()">&#128225; Live Check All</button>
+              <button class="btn btn-sm btn-amber" onclick="unlockAllProxyQuotas()">&#8635; Reset Quotas</button>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:10px;">
+            <div class="toggle-row" style="margin:0;">
+              <div><b>Auto-Switch on Quota Full / Error</b><small>Automatically jumps api1 &#8594; api2 &#8594; api3 &#8594; api4 &#8594; api5 &#8594; api6</small></div>
+              <label class="sw"><input type="checkbox" id="cf_autoSwitch" checked onchange="toggleCloudflareAutoSwitch(this.checked)" /><span class="sw-track"></span></label>
+            </div>
+            <div class="toggle-row" style="margin:0;">
+              <div><b>Live Usage Auto-Refresh (15s)</b><small id="cfLastSyncMeta">Live sync from Firebase proxyState</small></div>
+              <label class="sw"><input type="checkbox" id="cf_liveAutoPoll" checked /><span class="sw-track"></span></label>
+            </div>
+          </div>
+
+          <div id="cfProxySlotsList"></div>
+
+          <div style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.08);">
+            <div class="grid-3">
+              <div class="field"><label>Add Account Label</label><input class="inp" id="cf_newLabel" placeholder="Account #7 (api7)" /></div>
+              <div class="field"><label>Cloudflare Proxy URL</label><input type="url" class="inp" id="cf_newUrl" placeholder="https://api7.hannutv.cc.cd" /></div>
+              <div class="field"><label>Daily Quota Limit</label><input type="number" class="inp" id="cf_newLimit" value="100000" /></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <span style="font-size:11px;color:var(--muted);">Registry: <code>/config/proxyRegistry</code> · Live Usage: <code>/config/proxyState</code></span>
+              <button class="btn btn-sm btn-neon" onclick="addCloudflareProxySlot()">+ Add Cloudflare Account</button>
+            </div>
+          </div>
+
+          <div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.08);">
+            <div style="font-size:11.5px;font-weight:800;color:var(--cyan);margin-bottom:6px;">&#128220; Live Auto-Switch Failover History</div>
+            <div id="cfSwitchLogBox" style="max-height:150px;overflow-y:auto;font-family:var(--mono);font-size:11px;color:var(--muted);">No failover switches logged yet.</div>
+          </div>
+        </div>
       </section>
 
       <!-- ==================== TAB 5: ADS, REVENUE ESTIMATOR & IPTV ==================== -->
@@ -1267,14 +1526,23 @@
           </div>
         </div>
 
-        <!-- SMARTLINKS, SUPPORT LINKS, PROXY & IPTV -->
+        <!-- SMARTLINKS (MONETAG / ADSTERRA 1-6), HIGH-VOLUME TESTER, SUPPORT LINKS, PROXY & IPTV -->
         <div class="card">
-          <div class="card-head"><h2>&#128176; Adsterra Smartlinks, Links, Proxy &amp; IPTV</h2></div>
-          <div class="grid-3">
-            <div class="field"><label>Adsterra Smartlink #1</label><input type="url" class="inp" id="cfg_smartlink1" /></div>
-            <div class="field"><label>Adsterra Smartlink #2</label><input type="url" class="inp" id="cfg_smartlink2" /></div>
-            <div class="field"><label>Adsterra Smartlink #3 (Optional)</label><input type="url" class="inp" id="cfg_smartlink3" placeholder="https://..." /></div>
+          <div class="card-head">
+            <h2>&#128176; Monetag / Adsterra Smartlinks (1–6), Links, Proxy &amp; IPTV</h2>
+            <button class="btn btn-sm btn-cyan" id="monetagTestBtn" onclick="runMonetagHighVolumeTest()">&#9889; Test Monetag High-Volume</button>
           </div>
+          <div class="grid-3">
+            <div class="field"><label>Smartlink #1 (Monetag / Adsterra)</label><input type="url" class="inp" id="cfg_smartlink1" /></div>
+            <div class="field"><label>Smartlink #2</label><input type="url" class="inp" id="cfg_smartlink2" /></div>
+            <div class="field"><label>Smartlink #3</label><input type="url" class="inp" id="cfg_smartlink3" placeholder="https://..." /></div>
+          </div>
+          <div class="grid-3">
+            <div class="field"><label>Smartlink #4</label><input type="url" class="inp" id="cfg_smartlink4" placeholder="https://..." /></div>
+            <div class="field"><label>Smartlink #5</label><input type="url" class="inp" id="cfg_smartlink5" placeholder="https://..." /></div>
+            <div class="field"><label>Smartlink #6 (Optional)</label><input type="url" class="inp" id="cfg_smartlink6" placeholder="https://..." /></div>
+          </div>
+          <div id="monetagTestResults" style="margin-bottom:12px;"></div>
           <div class="grid-3">
             <div class="field"><label>Android APK Ad Timer (sec)</label><input type="number" min="3" max="120" class="inp" id="cfg_adDurationSec" value="10" /></div>
             <div class="field"><label>Telegram URL</label><input type="url" class="inp" id="cfg_telegramUrl" /></div>
@@ -1292,6 +1560,48 @@
           <div class="field"><label>Global Maintenance Message</label><textarea class="txt" id="cfg_maintenanceMsg"></textarea></div>
           <div style="display:flex;justify-content:flex-end;">
             <button class="btn btn-neon" style="height:44px;padding:0 26px;" onclick="saveMainConfig()">&#128190; Save Global Config</button>
+          </div>
+        </div>
+
+        <!-- MONETAG BANNER MANAGER (FUTURE-READY — HOME / EXPLORE / SETTINGS ONLY, ZERO PLAYER TOUCH!) -->
+        <div class="card neon">
+          <div class="card-head">
+            <h2>&#127919; Monetag Banner Manager (Home / Explore / Settings)</h2>
+            <span class="badge neon" id="mbStatusBadge">ADSTERRA DEFAULT</span>
+          </div>
+          <div class="grid-2" style="margin-bottom:10px;">
+            <div class="toggle-row" style="margin:0;">
+              <div><b>Enable Monetag Banners</b><small>Turn ON anytime to serve Monetag banners on non-player screens</small></div>
+              <label class="sw"><input type="checkbox" id="mb_enabled" onchange="updateMonetagBannerBadge()" /><span class="sw-track"></span></label>
+            </div>
+            <div class="field" style="margin:0;">
+              <label>Banner Network Mode</label>
+              <select class="sel" id="mb_mode" onchange="updateMonetagBannerBadge()">
+                <option value="adsterra">Adsterra Only (Current Default)</option>
+                <option value="monetag">Monetag Only (All Enabled Non-Player Slots)</option>
+                <option value="hybrid">Hybrid Rotation (Monetag + Adsterra 50/50)</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label>Monetag Zone ID</label><input class="inp" id="mb_zoneId" placeholder="e.g. 8765432" /></div>
+            <div class="field"><label>Monetag Banner Script URL (Optional if using Custom HTML)</label><input type="url" class="inp" id="mb_scriptSrc" placeholder="https://..." /></div>
+          </div>
+          <div class="field">
+            <label>Custom Monetag Banner HTML / Tag Code (Optional — overrides Script URL if pasted)</label>
+            <textarea class="txt" id="mb_customHtml" placeholder="<script ...></script> or Monetag banner HTML snippet"></textarea>
+          </div>
+          <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px;font-size:12px;">
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="mb_slot_homeTop" checked /> Home Top Banner (adHome1)</label>
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="mb_slot_homeFeed" checked /> Home Feed Banners (adHome2–6)</label>
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="mb_slot_explore" checked /> Explore Tab (adExplore)</label>
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="mb_slot_settings" checked /> Settings Tab (adSettings)</label>
+            <span style="color:var(--muted);font-size:11px;">(Player is strictly untouched)</span>
+          </div>
+          <div id="mbPreviewBox" style="display:none;margin-bottom:10px;padding:10px;border-radius:10px;background:#080d17;border:1px solid rgba(0,255,136,0.3);text-align:center;"></div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-sm btn-ghost" onclick="previewMonetagBanner()">&#128065; Test Preview</button>
+            <button class="btn btn-neon" style="height:42px;padding:0 22px;" onclick="saveMonetagBannerConfig()">&#128190; Save &amp; Push Monetag Banner Live</button>
           </div>
         </div>
 
@@ -1513,7 +1823,11 @@ const DEFAULT_CONFIG = {
   smartlink1: "https://asiafilm.org/4/cd38115c48f65acb2f111de1cdc402e5",
   smartlink2: "https://asiafilm.org/4/4d454525b12b624de4c11ab30df727f9",
   smartlink3: "",
+  smartlink4: "",
+  smartlink5: "",
+  smartlink6: "",
   adRotateMode: "round",
+  monetagBanner: { enabled: false, mode: "adsterra", zoneId: "", scriptSrc: "", customHtml: "", slots: { homeTop: true, homeFeed: true, explore: true, settings: true } },
   telegramUrl: "https://t.me/HANNUTV",
   instagramUrl: "https://www.instagram.com/channel/wuriEC3Yt39mN1VG/",
   websiteUrl: "https://hannutv.blogspot.com/",
@@ -1549,7 +1863,12 @@ let state = {
   users: [],
   requests: {},
   cloudTvs: {},
-  serverHealth: {}
+  serverHealth: {},
+  proxyRegistry: null,
+  proxyState: null,
+  proxyPoolLegacy: null,
+  proxyMerged: null,
+  liveTicks: []
 };
 
 let activeUserFilter = "all";
@@ -1944,7 +2263,7 @@ function rebuildUsersListAndRender() {
 // ==================== LOAD ALL FIREBASE NODES ====================
 async function loadAllFirebase(manual) {
   try {
-    const [cfg, ann, bcs, dash, upd, web, usr, reqs] = await Promise.all([
+    const [cfg, ann, bcs, dash, upd, web, usr, reqs, pReg, pSt, pLeg] = await Promise.all([
       fbGet("/config.json").catch(() => null),
       fbGet("/announcement.json").catch(() => null),
       fbGet("/broadcasts.json").catch(() => null),
@@ -1952,8 +2271,14 @@ async function loadAllFirebase(manual) {
       fbGet("/update.json").catch(() => null),
       fbGet("/website.json").catch(() => null),
       fbGet("/analytics/users.json").catch(() => null),
-      fbGet("/requests.json").catch(() => null)
+      fbGet("/requests.json").catch(() => null),
+      fbGet("/config/proxyRegistry.json").catch(() => null),
+      fbGet("/config/proxyState.json").catch(() => null),
+      fbGet("/config/proxyPool.json").catch(() => null)
     ]);
+    state.proxyRegistry = (pReg && typeof pReg === "object") ? pReg : null;
+    state.proxyState = (pSt && typeof pSt === "object") ? pSt : null;
+    state.proxyPoolLegacy = (pLeg && typeof pLeg === "object") ? pLeg : null;
 
     if (cfg && typeof cfg === "object") {
       state.config = Object.assign({}, DEFAULT_CONFIG, cfg);
@@ -1978,6 +2303,8 @@ async function loadAllFirebase(manual) {
     renderDashboardLists();
     renderWhatsNewEditor();
     renderRequestsList();
+    renderCloudflarePoolPanel();
+    renderMonetagVolumeSummary();
     document.getElementById("ovLiveSyncTxt").textContent = "SYNC " + new Date().toLocaleTimeString([], { hour12: false });
     if (manual) { toast("ALL NODES SYNCED"); termLog("MANUAL FULL SYNC COMPLETED", "t-cyan"); }
   } catch (err) {
@@ -2018,6 +2345,21 @@ function hydrateAllForms() {
   document.getElementById("cfg_smartlink1").value = c.smartlink1 || "";
   document.getElementById("cfg_smartlink2").value = c.smartlink2 || "";
   document.getElementById("cfg_smartlink3").value = c.smartlink3 || "";
+  if (document.getElementById("cfg_smartlink4")) document.getElementById("cfg_smartlink4").value = c.smartlink4 || "";
+  if (document.getElementById("cfg_smartlink5")) document.getElementById("cfg_smartlink5").value = c.smartlink5 || "";
+  if (document.getElementById("cfg_smartlink6")) document.getElementById("cfg_smartlink6").value = c.smartlink6 || "";
+  const mb = Object.assign({ enabled: false, mode: "adsterra", zoneId: "", scriptSrc: "", customHtml: "", slots: { homeTop: true, homeFeed: true, explore: true, settings: true } }, c.monetagBanner || {});
+  if (document.getElementById("mb_enabled")) document.getElementById("mb_enabled").checked = Boolean(mb.enabled);
+  if (document.getElementById("mb_mode")) document.getElementById("mb_mode").value = mb.mode || "adsterra";
+  if (document.getElementById("mb_zoneId")) document.getElementById("mb_zoneId").value = mb.zoneId || "";
+  if (document.getElementById("mb_scriptSrc")) document.getElementById("mb_scriptSrc").value = mb.scriptSrc || "";
+  if (document.getElementById("mb_customHtml")) document.getElementById("mb_customHtml").value = mb.customHtml || "";
+  const mbs = mb.slots || {};
+  if (document.getElementById("mb_slot_homeTop")) document.getElementById("mb_slot_homeTop").checked = mbs.homeTop !== false;
+  if (document.getElementById("mb_slot_homeFeed")) document.getElementById("mb_slot_homeFeed").checked = mbs.homeFeed !== false;
+  if (document.getElementById("mb_slot_explore")) document.getElementById("mb_slot_explore").checked = mbs.explore !== false;
+  if (document.getElementById("mb_slot_settings")) document.getElementById("mb_slot_settings").checked = mbs.settings !== false;
+  if (typeof updateMonetagBannerBadge === "function") updateMonetagBannerBadge();
   document.getElementById("cfg_adRotateMode").value = c.adRotateMode || "round";
   document.getElementById("ad_cooldownMin").value = String(ic.adCooldownMin || 0);
   document.getElementById("ad_gateMode").value = ic.adGateMode || "sponsor";
@@ -2254,6 +2596,7 @@ function renderAnalytics() {
   if (dauInp && !dauInp.dataset.edited && active24 > 0) { dauInp.value = active24; calcRevenue(); }
 
   renderPlatformDonut(counts);
+  if (typeof renderLivePulseAndTradingGraphs === "function") renderLivePulseAndTradingGraphs(counts, watchingNow, active24);
 
   // Countries
   const cMap = {};
@@ -2844,6 +3187,9 @@ async function saveMainConfig() {
     smartlink1: document.getElementById("cfg_smartlink1").value.trim(),
     smartlink2: document.getElementById("cfg_smartlink2").value.trim(),
     smartlink3: document.getElementById("cfg_smartlink3").value.trim(),
+    smartlink4: (document.getElementById("cfg_smartlink4")?.value || "").trim(),
+    smartlink5: (document.getElementById("cfg_smartlink5")?.value || "").trim(),
+    smartlink6: (document.getElementById("cfg_smartlink6")?.value || "").trim(),
     adRotateMode: document.getElementById("cfg_adRotateMode").value || "round",
     telegramUrl: document.getElementById("cfg_telegramUrl").value.trim(),
     instagramUrl: document.getElementById("cfg_instagramUrl").value.trim(),
@@ -3067,6 +3413,807 @@ function exportFullBackup() {
 }
 
 // ==================== BOOT ====================
+
+// ==================== v12.0 REAL LIVE PULSE + TRADING CANDLESTICK GRAPHS (07:00-24:00 & 00:00-07:00 IST) ====================
+function setQuickOnlineWindow(minVal) {
+  const sel = document.getElementById("onlineWindowSel");
+  if (sel) {
+    sel.value = String(minVal);
+    renderAnalytics();
+  }
+}
+
+function getIstDateParts(tsMs) {
+  const ist = new Date(Number(tsMs) + 5.5 * 3600 * 1000);
+  return {
+    ymd: ist.toISOString().slice(0, 10),
+    h: ist.getUTCHours(),
+    m: ist.getUTCMinutes(),
+    s: ist.getUTCSeconds()
+  };
+}
+
+function buildIstTradingCandles(users, startHour, endHour, stepMin) {
+  const nowIst = getIstDateParts(Date.now());
+  const todayYmd = nowIst.ymd;
+  const slotsPerHour = Math.max(1, Math.floor(60 / stepMin));
+  const totalSlots = (endHour - startHour) * slotsPerHour;
+  const nowSlotLimit = (nowIst.h < startHour)
+    ? -1
+    : (nowIst.h >= endHour ? totalSlots - 1 : Math.floor(((nowIst.h - startHour) * 60 + nowIst.m) / stepMin));
+
+  const buckets = Array.from({ length: totalSlots }, (_, idx) => {
+    const minsFromStart = idx * stepMin;
+    const hh = startHour + Math.floor(minsFromStart / 60);
+    const mm = minsFromStart % 60;
+    return {
+      label: `${String(hh % 24).padStart(2, "0")}:${String(mm).padStart(2, "0")}`,
+      usersSet: new Set(),
+      installs: 0,
+      watching: 0,
+      sub: [new Set(), new Set(), new Set(), new Set()],
+      isFuture: idx > nowSlotLimit
+    };
+  });
+
+  const uniqueActive = new Set();
+  let totalInstallsInWindow = 0;
+
+  (users || []).forEach(u => {
+    const uid = String(u.id || u._k || "");
+    if (!uid) return;
+    const timestamps = [Number(u.lastSeen) || 0, Number(u.sessionStart) || 0];
+    timestamps.forEach(ts => {
+      if (!ts) return;
+      const p = getIstDateParts(ts);
+      if (p.ymd !== todayYmd || p.h < startHour || p.h >= endHour) return;
+      const totalMin = (p.h - startHour) * 60 + p.m;
+      const bIdx = Math.min(totalSlots - 1, Math.floor(totalMin / stepMin));
+      const subIdx = Math.min(3, Math.floor(((totalMin % stepMin) / stepMin) * 4));
+      buckets[bIdx].usersSet.add(uid);
+      buckets[bIdx].sub[subIdx].add(uid);
+      if (u.watchingTitle) buckets[bIdx].watching++;
+      uniqueActive.add(uid);
+    });
+    const fs = Number(u.firstSeen) || 0;
+    if (fs) {
+      const pf = getIstDateParts(fs);
+      if (pf.ymd === todayYmd && pf.h >= startHour && pf.h < endHour) {
+        const bIdx = Math.min(totalSlots - 1, Math.floor(((pf.h - startHour) * 60 + pf.m) / stepMin));
+        buckets[bIdx].installs++;
+        totalInstallsInWindow++;
+      }
+    }
+  });
+
+  let prevClose = 0;
+  let peakVal = 0;
+  let peakLbl = "--:--";
+  const candles = buckets.map(b => {
+    if (b.isFuture) {
+      return { label: b.label, open: 0, high: 0, low: 0, close: 0, volume: 0, installs: 0, watching: 0, isFuture: true };
+    }
+    const subCounts = b.sub.map(s => s.size);
+    const vol = b.usersSet.size;
+    const open = prevClose;
+    const close = vol;
+    const subMax = Math.max(...subCounts);
+    const high = Math.max(open, close, vol + Math.min(vol, subMax));
+    const low = Math.min(open, close, Math.min(...subCounts));
+    prevClose = close;
+    if (vol >= peakVal && vol > 0) { peakVal = vol; peakLbl = b.label; }
+    return { label: b.label, open, high, low, close, volume: vol, installs: b.installs, watching: b.watching, isFuture: false };
+  });
+
+  return { candles, uniqueCount: uniqueActive.size, totalInstalls: totalInstallsInWindow, peakVal, peakLbl };
+}
+
+function buildLive30mTradingCandles(users) {
+  const now = Date.now();
+  const buckets = Array.from({ length: 30 }, (_, i) => {
+    const tMs = now - (29 - i) * 60 * 1000;
+    const p = getIstDateParts(tMs);
+    return {
+      label: `${String(p.h).padStart(2, "0")}:${String(p.m).padStart(2, "0")}`,
+      startMs: tMs - 60 * 1000,
+      endMs: tMs,
+      usersSet: new Set(),
+      installs: 0,
+      watching: 0,
+      sub: [new Set(), new Set(), new Set(), new Set()]
+    };
+  });
+
+  (users || []).forEach(u => {
+    const uid = String(u.id || u._k || "");
+    const ls = Number(u.lastSeen) || 0;
+    if (!uid || !ls || (now - ls) > 30 * 60 * 1000) return;
+    const ageMin = Math.floor((now - ls) / 60000);
+    const bIdx = Math.max(0, Math.min(29, 29 - ageMin));
+    const secInMin = Math.floor(((now - ls) % 60000) / 15000);
+    const subIdx = Math.max(0, Math.min(3, 3 - secInMin));
+    // Active users stay visible across their 5-min active window on the pulse line
+    for (let k = bIdx; k <= Math.min(29, bIdx + 4); k++) {
+      buckets[k].usersSet.add(uid);
+      if (k === bIdx) buckets[k].sub[subIdx].add(uid);
+      if (u.watchingTitle) buckets[k].watching++;
+    }
+    const fs = Number(u.firstSeen) || 0;
+    if (fs && (now - fs) <= 30 * 60 * 1000) {
+      const fIdx = Math.max(0, Math.min(29, 29 - Math.floor((now - fs) / 60000)));
+      buckets[fIdx].installs++;
+    }
+  });
+
+  let prevClose = buckets[0].usersSet.size;
+  let peakVal = 0, peakLbl = "--:--";
+  const candles = buckets.map((b, idx) => {
+    const vol = b.usersSet.size;
+    const open = idx === 0 ? vol : prevClose;
+    const close = vol;
+    const high = Math.max(open, close) + (b.installs > 0 ? Math.min(3, b.installs) : 0);
+    const low = Math.max(0, Math.min(open, close));
+    prevClose = close;
+    if (vol >= peakVal) { peakVal = vol; peakLbl = b.label; }
+    return { label: b.label, open, high, low, close, volume: vol, installs: b.installs, watching: b.watching, isFuture: false };
+  });
+  return { candles, peakVal, peakLbl };
+}
+
+function drawTradingCandlestickChart(canvasId, tipId, candles, accentColor) {
+  const canvas = document.getElementById(canvasId);
+  const tip = document.getElementById(tipId);
+  if (!canvas || !Array.isArray(candles) || !candles.length) return;
+
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const rect = canvas.getBoundingClientRect();
+  const W = Math.max(300, Math.floor(rect.width) || 560);
+  const H = Math.max(190, Math.floor(rect.height) || 235);
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(dpr, dpr);
+
+  const pad = { top: 14, right: 46, bottom: 24, left: 10 };
+  const plotW = W - pad.left - pad.right;
+  const volH = 34;
+  const plotH = H - pad.top - pad.bottom - volH - 8;
+  const activeCandles = candles.filter(c => !c.isFuture);
+  const maxVal = Math.max(4, ...activeCandles.map(c => c.high), ...activeCandles.map(c => c.close));
+  const maxVol = Math.max(1, ...activeCandles.map(c => c.volume));
+  const stepX = plotW / candles.length;
+  const bodyW = Math.max(3, Math.min(13, stepX * 0.62));
+  const yOf = v => pad.top + plotH - (v / maxVal) * plotH;
+
+  function render(hoverIdx) {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "#060b14";
+    ctx.fillRect(0, 0, W, H);
+
+    // TradingView Horizontal Grid + Right Price/User Axis
+    ctx.strokeStyle = "rgba(148,163,184,0.11)";
+    ctx.lineWidth = 1;
+    ctx.fillStyle = "#64748b";
+    ctx.font = "10px monospace";
+    for (let g = 0; g <= 4; g++) {
+      const val = Math.round((maxVal / 4) * g);
+      const y = Math.round(yOf(val)) + 0.5;
+      ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(W - pad.right, y); ctx.stroke();
+      ctx.fillText(String(val), W - pad.right + 6, y + 3);
+    }
+
+    // Volume baseline separator
+    const volBaseY = H - pad.bottom;
+    ctx.strokeStyle = "rgba(148,163,184,0.15)";
+    ctx.beginPath(); ctx.moveTo(pad.left, volBaseY - volH - 2); ctx.lineTo(W - pad.right, volBaseY - volH - 2); ctx.stroke();
+
+    // Vertical grid & X-axis labels
+    const labelEvery = Math.max(1, Math.ceil(candles.length / 7));
+    candles.forEach((c, i) => {
+      const cx = pad.left + i * stepX + stepX / 2;
+      if (i % labelEvery === 0 || i === candles.length - 1) {
+        ctx.strokeStyle = "rgba(148,163,184,0.06)";
+        ctx.beginPath(); ctx.moveTo(cx, pad.top); ctx.lineTo(cx, volBaseY); ctx.stroke();
+        ctx.fillStyle = "#64748b";
+        ctx.fillText(c.label, Math.max(2, cx - 14), H - 7);
+      }
+      if (c.isFuture) return;
+
+      const bull = c.close >= c.open;
+      const col = bull ? "#00ff88" : "#ff3b5c";
+
+      // Volume Histogram Bar
+      const vh = Math.max(c.volume > 0 ? 2 : 0, (c.volume / maxVol) * volH);
+      ctx.fillStyle = bull ? "rgba(0,255,136,0.28)" : "rgba(255,59,92,0.28)";
+      ctx.fillRect(cx - bodyW / 2, volBaseY - vh, bodyW, vh);
+
+      // Wick
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(cx, yOf(c.high));
+      ctx.lineTo(cx, yOf(c.low));
+      ctx.stroke();
+
+      // Candle Body
+      const topY = yOf(Math.max(c.open, c.close));
+      const botY = yOf(Math.min(c.open, c.close));
+      const hRect = Math.max(2, botY - topY);
+      ctx.fillStyle = col;
+      ctx.fillRect(cx - bodyW / 2, topY, bodyW, hRect);
+    });
+
+    // Smooth EMA-4 Trend Line
+    if (activeCandles.length >= 2) {
+      ctx.strokeStyle = accentColor || "#38bdf8";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      let ema = activeCandles[0].close;
+      let started = false;
+      candles.forEach((c, i) => {
+        if (c.isFuture) return;
+        ema = !started ? c.close : (c.close * 0.35 + ema * 0.65);
+        const cx = pad.left + i * stepX + stepX / 2;
+        const cy = yOf(ema);
+        if (!started) { ctx.moveTo(cx, cy); started = true; } else ctx.lineTo(cx, cy);
+      });
+      ctx.stroke();
+    }
+
+    // Current Live Price/Users Dotted Tag Line
+    const lastAct = activeCandles[activeCandles.length - 1];
+    if (lastAct) {
+      const ly = yOf(lastAct.close);
+      ctx.strokeStyle = "rgba(0,255,136,0.45)";
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(pad.left, ly); ctx.lineTo(W - pad.right, ly); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#00ff88";
+      ctx.fillRect(W - pad.right + 2, ly - 8, 42, 15);
+      ctx.fillStyle = "#04120a";
+      ctx.font = "bold 10px monospace";
+      ctx.fillText(String(lastAct.close), W - pad.right + 6, ly + 3);
+    }
+
+    // Interactive Crosshair
+    if (hoverIdx >= 0 && hoverIdx < candles.length) {
+      const c = candles[hoverIdx];
+      const cx = pad.left + hoverIdx * stepX + stepX / 2;
+      const cy = yOf(c.isFuture ? 0 : c.close);
+      ctx.strokeStyle = "rgba(255,255,255,0.38)";
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(cx, pad.top); ctx.lineTo(cx, volBaseY); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(pad.left, cy); ctx.lineTo(W - pad.right, cy); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  }
+
+  render(-1);
+  const handleMove = (clientX) => {
+    const r = canvas.getBoundingClientRect();
+    const x = clientX - r.left - pad.left;
+    const idx = Math.max(0, Math.min(candles.length - 1, Math.floor(x / stepX)));
+    render(idx);
+    if (tip) {
+      const c = candles[idx];
+      tip.style.display = "block";
+      tip.style.left = Math.min(W - 170, Math.max(8, (clientX - r.left) + 12)) + "px";
+      tip.style.top = "10px";
+      if (c.isFuture) {
+        tip.innerHTML = `<b>${c.label} IST</b><br><span style="color:#94a3b8;">Upcoming slot</span>`;
+      } else {
+        const bull = c.close >= c.open;
+        tip.innerHTML = `<b>${c.label} IST</b> <span style="color:${bull ? "#00ff88" : "#ff3b5c"};">${bull ? "&#9650; UP" : "&#9660; DOWN"}</span><br>O:${c.open} &middot; H:${c.high} &middot; L:${c.low} &middot; C:${c.close}<br>Active: <b>${c.volume}</b> &middot; New: <b style="color:#38bdf8;">+${c.installs}</b>`;
+      }
+    }
+  };
+  canvas.onmousemove = ev => handleMove(ev.clientX);
+  canvas.ontouchmove = ev => { if (ev.touches && ev.touches[0]) handleMove(ev.touches[0].clientX); };
+  canvas.onmouseleave = () => { render(-1); if (tip) tip.style.display = "none"; };
+}
+
+function renderLivePulseAndTradingGraphs(counts, watchingNow, active24) {
+  const now = Date.now();
+  const users = state.users || [];
+  let c30s = 0, c1m = 0, c5m = 0, c15m = 0, c30m = 0;
+  const todayYmd = getIstDateParts(now).ymd;
+  let todayActive = 0, todayStaySum = 0, todayStayCnt = 0;
+
+  users.forEach(u => {
+    const ls = Number(u.lastSeen) || 0;
+    if (!ls) return;
+    const diff = now - ls;
+    if (diff <= 30 * 1000) c30s++;
+    if (diff <= 60 * 1000) c1m++;
+    if (diff <= 5 * 60 * 1000) c5m++;
+    if (diff <= 15 * 60 * 1000) c15m++;
+    if (diff <= 30 * 60 * 1000) c30m++;
+    if (getIstDateParts(ls).ymd === todayYmd) {
+      todayActive++;
+      const sSec = Math.min(14400, getUserSessionSec(u)); // sanity cap 4h/session for accurate real today avg
+      if (sSec > 0) { todayStaySum += sSec; todayStayCnt++; }
+    }
+  });
+
+  const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  setT("lp30s", c30s);
+  setT("lp1m", c1m);
+  setT("lp5m", c5m);
+  setT("lp15m", c15m);
+  setT("lp30m", c30m);
+  setT("lpWatching", watchingNow);
+  setT("lpTodayMeta", `${todayActive} today · ${users.length} fleet`);
+
+  // Also show Real Today Avg Stay right inside stTotalStay so lifetime numbers never confuse!
+  const realTodayAvg = todayStayCnt > 0 ? Math.round(todayStaySum / todayStayCnt) : 0;
+  const elTotSt = document.getElementById("stTotalStay");
+  if (elTotSt && realTodayAvg > 0) {
+    elTotSt.textContent = `Today real avg: ${fmtDur(realTodayAvg)} · ${todayActive} active today`;
+  }
+
+  // 1. Live 30m Trading Chart
+  const liveData = buildLive30mTradingCandles(users);
+  setT("trLivePeakBadge", `PEAK: ${liveData.peakVal} @ ${liveData.peakLbl}`);
+  const nowP = getIstDateParts(now);
+  setT("trLiveFooter", `100% Real Firebase Data · Synced ${String(nowP.h).padStart(2,"0")}:${String(nowP.m).padStart(2,"0")}:${String(nowP.s).padStart(2,"0")} IST`);
+  drawTradingCandlestickChart("tradingLiveCanvas", "tradingLiveTip", liveData.candles, "#38bdf8");
+
+  // 2. Today Day Session Trading Graph: 07:00 AM -> 12:00 AM (07:00 - 24:00 IST)
+  const dayData = buildIstTradingCandles(users, 7, 24, 30);
+  setT("trDayPeakBadge", `PEAK: ${dayData.peakVal} @ ${dayData.peakLbl}`);
+  setT("trDayTotalBadge", `ACTIVE: ${dayData.uniqueCount}`);
+  setT("trDayInstalls", `New Today (07:00–24:00): +${dayData.totalInstalls}`);
+  drawTradingCandlestickChart("tradingDayCanvas", "tradingDayTip", dayData.candles, "#00ff88");
+
+  // 3. Today Night Session Trading Graph: 12:00 AM -> 07:00 AM (00:00 - 07:00 IST)
+  const nightData = buildIstTradingCandles(users, 0, 7, 30);
+  setT("trNightPeakBadge", `PEAK: ${nightData.peakVal} @ ${nightData.peakLbl}`);
+  setT("trNightTotalBadge", `ACTIVE: ${nightData.uniqueCount}`);
+  setT("trNightInstalls", `New Today (00:00–07:00): +${nightData.totalInstalls}`);
+  drawTradingCandlestickChart("tradingNightCanvas", "tradingNightTip", nightData.candles, "#fbbf24");
+}
+
+// ==================== CLOUDFLARE PROXY POOL AUTO-SWITCH & LIVE DATA USAGE MONITOR ====================
+const DEFAULT_CF_SLOTS = [
+  { id: "api1", label: "Account #1 (api1)", url: "https://api1.hannutv.cc.cd", enabled: true, quotaLimit: 100000 },
+  { id: "api2", label: "Account #2 (api2)", url: "https://api2.hannutv.cc.cd", enabled: true, quotaLimit: 100000 },
+  { id: "api3", label: "Account #3 (api3)", url: "https://api3.hannutv.cc.cd", enabled: true, quotaLimit: 100000 },
+  { id: "api4", label: "Account #4 (api4)", url: "https://api4.hannutv.cc.cd", enabled: true, quotaLimit: 100000 },
+  { id: "api5", label: "Account #5 (api5)", url: "https://api5.hannutv.cc.cd", enabled: true, quotaLimit: 100000 },
+  { id: "api6", label: "Account #6 (api6)", url: "https://api6.hannutv.cc.cd", enabled: true, quotaLimit: 100000 }
+];
+
+function cfProxyKey(u) {
+  return String(u || "").trim().replace(/\/+$/, "").toLowerCase().replace(/^https?:\/\//, "").replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+}
+
+function getMergedCloudflarePool() {
+  const reg = state.proxyRegistry;
+  const st = state.proxyState;
+  const leg = state.proxyPoolLegacy;
+  const baseSlots = (reg && Array.isArray(reg.slots) && reg.slots.length)
+    ? reg.slots.filter(Boolean)
+    : ((leg && Array.isArray(leg.slots) && leg.slots.length) ? leg.slots.filter(Boolean) : DEFAULT_CF_SLOTS);
+
+  const autoSwitch = (reg && typeof reg.autoSwitch === "boolean")
+    ? reg.autoSwitch
+    : ((leg && typeof leg.autoSwitch === "boolean") ? leg.autoSwitch : true);
+  const stSlots = (st && st.slots && typeof st.slots === "object") ? st.slots : {};
+  const todayUtc = new Date().toISOString().slice(0, 10);
+  const activeUrl = String((st && st.activeUrl) || (leg && leg.activeUrl) || (baseSlots[0] && baseSlots[0].url) || "").trim().replace(/\/+$/, "");
+
+  const prevLiveMap = {};
+  if (state.proxyMerged && Array.isArray(state.proxyMerged.slots)) {
+    state.proxyMerged.slots.forEach(s => { prevLiveMap[cfProxyKey(s.url)] = { ms: s._liveMs, status: s._liveStatus, ok: s._liveOk }; });
+  }
+
+  const slots = baseSlots.map((s, i) => {
+    const cleanUrl = String(s.url || "").trim().replace(/\/+$/, "");
+    const key = cfProxyKey(cleanUrl);
+    const rt = stSlots[key] || {};
+    const usedDate = rt.usedDate || s.usedDate || todayUtc;
+    const usedCount = Math.max(0, Number(rt.usedCount != null ? rt.usedCount : s.usedCount) || 0);
+    const quotaLimit = Math.max(1000, Number(s.quotaLimit) || 100000);
+    const quotaFull = typeof rt.quotaFull === "boolean" ? rt.quotaFull : Boolean(s.quotaFull);
+    const prevL = prevLiveMap[key] || {};
+    return {
+      id: s.id || ("api" + (i + 1)),
+      label: s.label || ("Account #" + (i + 1)),
+      url: cleanUrl,
+      key,
+      enabled: s.enabled !== false,
+      quotaLimit,
+      usedCount,
+      usedDate,
+      quotaFull,
+      lastError: rt.lastError || s.lastError || "",
+      lastPingAt: Number(rt.lastPingAt) || 0,
+      isActive: cleanUrl.toLowerCase() === activeUrl.toLowerCase(),
+      _liveMs: prevL.ms,
+      _liveStatus: prevL.status,
+      _liveOk: prevL.ok
+    };
+  });
+
+  const rawLog = (st && st.switchLog) || (leg && leg.switchLog) || {};
+  const switchLog = (Array.isArray(rawLog) ? rawLog : Object.values(rawLog))
+    .filter(Boolean)
+    .sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0))
+    .slice(0, 15);
+
+  state.proxyMerged = {
+    autoSwitch,
+    activeUrl,
+    resetDate: (st && st.resetDate) || todayUtc,
+    slots,
+    switchLog
+  };
+  return state.proxyMerged;
+}
+
+function renderCloudflarePoolPanel() {
+  const pool = getMergedCloudflarePool();
+  const totalUsed = pool.slots.reduce((acc, s) => acc + (Number(s.usedCount) || 0), 0);
+  const totalCap = pool.slots.filter(s => s.enabled).reduce((acc, s) => acc + (Number(s.quotaLimit) || 100000), 0);
+  const activeHost = (pool.activeUrl || "--").replace(/^https?:\/\//, "");
+  const healthyCount = pool.slots.filter(s => s.enabled && !s.quotaFull).length;
+
+  // Update Home Screen Quick Summary
+  const autoB = document.getElementById("homeCfAutoBadge");
+  if (autoB) {
+    autoB.textContent = pool.autoSwitch ? "AUTO-SWITCH: ON" : "AUTO-SWITCH: OFF";
+    autoB.className = "badge " + (pool.autoSwitch ? "neon" : "red");
+  }
+  const actB = document.getElementById("homeCfActiveBadge");
+  if (actB) actB.textContent = "ACTIVE: " + activeHost;
+
+  const homeSum = document.getElementById("homeCfQuickSummary");
+  if (homeSum) {
+    const pctAll = totalCap > 0 ? ((totalUsed / totalCap) * 100).toFixed(2) : "0.00";
+    const pills = pool.slots.map(s => {
+      const stCol = !s.enabled ? "#64748b" : (s.quotaFull ? "#ff3b5c" : (s.isActive ? "#00ff88" : "#38bdf8"));
+      const liveTag = (s._liveMs != null) ? ` · ${s._liveOk ? s._liveMs + "ms" : "ERR"}` : "";
+      return `<span style="display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:8px;background:rgba(255,255,255,0.04);border:1px solid ${stCol}55;margin:3px 4px 3px 0;color:#e2e8f0;"><b style="color:${stCol};">${esc(s.id)}</b> ${s.usedCount.toLocaleString("en-IN")}/${(s.quotaLimit/1000).toFixed(0)}k${liveTag}${s.isActive ? " &#9733;" : ""}${s.quotaFull ? " FULL" : ""}</span>`;
+    }).join("");
+    homeSum.innerHTML = `<div style="margin-bottom:6px;">Total Live Requests Today: <b style="color:#00ff88;">${totalUsed.toLocaleString("en-IN")}</b> / ${totalCap.toLocaleString("en-IN")} (${pctAll}%) &middot; Healthy Accounts: <b>${healthyCount}/${pool.slots.length}</b> &middot; Auto-Switch: <b style="color:${pool.autoSwitch ? "#00ff88" : "#ff3b5c"};">${pool.autoSwitch ? "ENABLED" : "OFF"}</b></div><div>${pills}</div>`;
+  }
+
+  // Update Full Cloudflare Panel in tab-servers
+  const pAct = document.getElementById("cfActiveSlotPill");
+  if (pAct) pAct.textContent = "Active: " + activeHost;
+  const pTot = document.getElementById("cfTotalUsedPill");
+  if (pTot) pTot.textContent = `Used Today: ${totalUsed.toLocaleString("en-IN")}`;
+  const chkAuto = document.getElementById("cf_autoSwitch");
+  if (chkAuto) chkAuto.checked = Boolean(pool.autoSwitch);
+
+  const listEl = document.getElementById("cfProxySlotsList");
+  if (listEl) {
+    listEl.innerHTML = pool.slots.map((s, idx) => {
+      const pct = Math.min(100, (s.usedCount / s.quotaLimit) * 100);
+      const fillCls = (s.quotaFull || pct >= 90) ? "full" : (pct >= 65 ? "warn" : "");
+      const rowCls = s.quotaFull ? "full-slot" : (s.isActive ? "active-slot" : "");
+      const stBadge = !s.enabled
+        ? '<span class="badge">DISABLED</span>'
+        : (s.quotaFull ? '<span class="badge red">QUOTA FULL</span>' : (s.isActive ? '<span class="badge neon">ACTIVE · HEALTHY</span>' : '<span class="badge cyan">HEALTHY</span>'));
+      const liveBadge = (s._liveMs != null)
+        ? (s._liveOk ? `<span class="badge neon">LIVE ${s._liveStatus} · ${s._liveMs}ms</span>` : `<span class="badge red">LIVE FAIL (${s._liveStatus || "NET"})</span>`)
+        : "";
+      const errTxt = s.lastError ? ` · <span style="color:#fda4af;">${esc(s.lastError)}</span>` : "";
+      return `
+        <div class="cf-slot-row ${rowCls}">
+          <div style="flex:1;min-width:220px;">
+            <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+              <b style="font-size:13px;color:#fff;">${esc(s.label)}</b>
+              ${stBadge}
+              ${liveBadge}
+            </div>
+            <div style="font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:3px;">
+              ${esc(s.url)} &middot; Used: <b style="color:#fff;">${s.usedCount.toLocaleString("en-IN")}</b> / ${s.quotaLimit.toLocaleString("en-IN")} (${pct.toFixed(1)}%)${errTxt}
+            </div>
+            <div class="cf-usage-bar"><div class="cf-usage-fill ${fillCls}" style="width:${Math.max(s.usedCount > 0 ? 2 : 0, pct).toFixed(1)}%;"></div></div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            ${!s.isActive && s.enabled ? `<button class="btn btn-sm btn-neon" onclick="forceActivateProxySlot('${esc(s.url)}')">Make Active</button>` : ""}
+            ${s.quotaFull ? `<button class="btn btn-sm btn-amber" onclick="unlockSingleProxyQuota('${esc(s.key)}')">Unlock</button>` : ""}
+            <button class="btn btn-sm btn-ghost" onclick="toggleCloudflareSlotEnabled(${idx})">${s.enabled ? "Disable" : "Enable"}</button>
+          </div>
+        </div>`;
+    }).join("");
+  }
+
+  const logEl = document.getElementById("cfSwitchLogBox");
+  if (logEl) {
+    logEl.innerHTML = pool.switchLog.length
+      ? pool.switchLog.map(l => {
+          const tStr = l.ts ? new Date(l.ts).toLocaleTimeString([], { hour12: false }) : "--:--";
+          return `<div style="padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.05);">[${tStr}] <b style="color:#fda4af;">${esc(l.from || "?")}</b> &#8594; <b style="color:#00ff88;">${esc(l.to || "?")}</b> (${esc(l.reason || "Auto-Switch")})</div>`;
+        }).join("")
+      : "No auto-switch failovers recorded today.";
+  }
+}
+
+async function refreshCloudflareProxyStateLive() {
+  try {
+    const [pReg, pSt] = await Promise.all([
+      fbGet("/config/proxyRegistry.json").catch(() => null),
+      fbGet("/config/proxyState.json").catch(() => null)
+    ]);
+    if (pReg && typeof pReg === "object") state.proxyRegistry = pReg;
+    if (pSt && typeof pSt === "object") state.proxyState = pSt;
+    renderCloudflarePoolPanel();
+    const meta = document.getElementById("cfLastSyncMeta");
+    if (meta) meta.textContent = "Live usage synced at " + new Date().toLocaleTimeString([], { hour12: false });
+  } catch {}
+}
+
+async function liveCheckAllCloudflareProxies() {
+  const btn = document.getElementById("cfLiveCheckBtn");
+  if (btn) btn.textContent = "Checking...";
+  await refreshCloudflareProxyStateLive();
+  const pool = getMergedCloudflarePool();
+  toast("Live checking all Cloudflare accounts...");
+  await Promise.all(pool.slots.map(async s => {
+    const t0 = performance.now();
+    try {
+      const ctrl = new AbortController();
+      const tid = setTimeout(() => ctrl.abort(), 5000);
+      const r = await fetch(`${s.url}/api/tmdb?path=%2Fconfiguration`, { cache: "no-store", signal: ctrl.signal });
+      clearTimeout(tid);
+      s._liveMs = Math.round(performance.now() - t0);
+      s._liveStatus = r.status;
+      s._liveOk = r.ok;
+    } catch {
+      s._liveMs = Math.round(performance.now() - t0);
+      s._liveStatus = 0;
+      s._liveOk = false;
+    }
+  }));
+  if (btn) btn.innerHTML = "&#128225; Live Check All";
+  renderCloudflarePoolPanel();
+  toast("Cloudflare live health & usage check complete!");
+}
+
+async function saveCloudflareRegistry(slots, autoSwitch) {
+  const cleanSlots = slots.map((s, i) => ({
+    id: s.id || ("api" + (i + 1)),
+    label: s.label || ("Account #" + (i + 1)),
+    url: String(s.url || "").trim().replace(/\/+$/, ""),
+    enabled: s.enabled !== false,
+    quotaLimit: Math.max(1000, Number(s.quotaLimit) || 100000)
+  }));
+  const regPayload = {
+    autoSwitch: Boolean(autoSwitch),
+    updatedAt: Date.now(),
+    slots: cleanSlots
+  };
+  await fbPut("/config/proxyRegistry.json", regPayload);
+  state.proxyRegistry = regPayload;
+  renderCloudflarePoolPanel();
+}
+
+async function toggleCloudflareAutoSwitch(enabled) {
+  try {
+    const pool = getMergedCloudflarePool();
+    await saveCloudflareRegistry(pool.slots, enabled);
+    toast(enabled ? "Cloudflare Auto-Switch ENABLED" : "Cloudflare Auto-Switch PAUSED");
+  } catch (err) { toast("ERR: " + err.message); }
+}
+
+async function forceActivateProxySlot(url) {
+  try {
+    const clean = String(url || "").trim().replace(/\/+$/, "");
+    await fbPatch("/config/proxyState.json", {
+      activeUrl: clean,
+      lastSwitchAt: Date.now(),
+      lastSwitchReason: "Admin Manual Switch"
+    });
+    await refreshCloudflareProxyStateLive();
+    toast("Active Cloudflare switched -> " + clean.replace(/^https?:\/\//, ""));
+  } catch (err) { toast("ERR: " + err.message); }
+}
+
+async function unlockSingleProxyQuota(slotKey) {
+  try {
+    const today = new Date().toISOString().slice(0, 10);
+    await fbPatch(`/config/proxyState/slots/${encodeURIComponent(slotKey)}.json`, {
+      quotaFull: false,
+      lastError: "",
+      usedDate: today
+    });
+    await refreshCloudflareProxyStateLive();
+    toast("Proxy slot unlocked & marked HEALTHY!");
+  } catch (err) { toast("ERR: " + err.message); }
+}
+
+async function unlockAllProxyQuotas() {
+  try {
+    const pool = getMergedCloudflarePool();
+    const today = new Date().toISOString().slice(0, 10);
+    const slotPatch = {};
+    pool.slots.forEach(s => {
+      slotPatch[s.key] = { quotaFull: false, lastError: "", usedDate: today, usedCount: 0 };
+    });
+    await fbPatch("/config/proxyState.json", { resetDate: today, slots: slotPatch });
+    await refreshCloudflareProxyStateLive();
+    toast("All Cloudflare quotas unlocked & reset!");
+  } catch (err) { toast("ERR: " + err.message); }
+}
+
+async function toggleCloudflareSlotEnabled(idx) {
+  try {
+    const pool = getMergedCloudflarePool();
+    if (!pool.slots[idx]) return;
+    pool.slots[idx].enabled = !pool.slots[idx].enabled;
+    await saveCloudflareRegistry(pool.slots, pool.autoSwitch);
+    toast(`${pool.slots[idx].label}: ${pool.slots[idx].enabled ? "ENABLED" : "DISABLED"}`);
+  } catch (err) { toast("ERR: " + err.message); }
+}
+
+async function addCloudflareProxySlot() {
+  const lbl = (document.getElementById("cf_newLabel")?.value || "").trim();
+  const url = (document.getElementById("cf_newUrl")?.value || "").trim().replace(/\/+$/, "");
+  const lim = Math.max(1000, parseInt(document.getElementById("cf_newLimit")?.value || "100000", 10) || 100000);
+  if (!/^https?:\/\//i.test(url)) { toast("Enter valid https:// proxy URL"); return; }
+  try {
+    const pool = getMergedCloudflarePool();
+    const nextNum = pool.slots.length + 1;
+    pool.slots.push({
+      id: "api" + nextNum,
+      label: lbl || ("Account #" + nextNum),
+      url,
+      enabled: true,
+      quotaLimit: lim
+    });
+    await saveCloudflareRegistry(pool.slots, pool.autoSwitch);
+    if (document.getElementById("cf_newLabel")) document.getElementById("cf_newLabel").value = "";
+    if (document.getElementById("cf_newUrl")) document.getElementById("cf_newUrl").value = "";
+    toast("Added " + url.replace(/^https?:\/\//, "") + " to Auto-Switch pool!");
+  } catch (err) { toast("ERR: " + err.message); }
+}
+
+// ==================== MONETAG HIGH-VOLUME LIVE TESTER & BANNER MANAGER ====================
+function renderMonetagVolumeSummary() {
+  const box = document.getElementById("monetagTestResults");
+  if (!box) return;
+  const users = state.users || [];
+  let passed = 0, early = 0, waitSec = 0;
+  users.forEach(u => {
+    passed += Number(u.adsCompleted) || 0;
+    early += Number(u.adsEarlyReset) || 0;
+    waitSec += Number(u.adWaitTotalSec) || 0;
+  });
+  const total = passed + early;
+  const rate = total > 0 ? Math.round((passed / total) * 100) : 0;
+  const avgW = total > 0 ? Math.round(waitSec / total) : 0;
+  const links = [1,2,3,4,5,6].map(i => (document.getElementById("cfg_smartlink" + i)?.value || state.config["smartlink" + i] || "").trim()).filter(Boolean);
+  const uniqueLinks = Array.from(new Set(links));
+  const dupCount = links.length - uniqueLinks.length;
+  const highVolOk = (rate >= 70 && uniqueLinks.length >= 2);
+  box.innerHTML = `
+    <div class="mt-test-row" style="border-color:${highVolOk ? "rgba(0,255,136,0.4)" : "rgba(251,191,36,0.45)"};">
+      <div>
+        <b style="color:${highVolOk ? "#00ff88" : "#fbbf24"};">&#128293; Monetag Volume Verdict: ${highVolOk ? "HIGH VOLUME ACTIVE" : "OPTIMIZE LINKS"}</b>
+        <div style="font-family:var(--mono);font-size:10.5px;color:var(--muted);margin-top:2px;">
+          Passed: <b>${passed.toLocaleString("en-IN")}</b> &middot; Pass Rate: <b>${rate}%</b> &middot; Avg Wait: <b>${avgW}s</b> &middot; Active Unique Links: <b>${uniqueLinks.length}</b>${dupCount > 0 ? ` · <span style="color:#fbbf24;">${dupCount} duplicate link(s) found</span>` : ""}
+        </div>
+      </div>
+      <span class="badge ${highVolOk ? "neon" : "amber"}">${rate}% PASS</span>
+    </div>`;
+}
+
+async function runMonetagHighVolumeTest() {
+  const btn = document.getElementById("monetagTestBtn");
+  const box = document.getElementById("monetagTestResults");
+  if (!box) return;
+  if (btn) btn.textContent = "Testing...";
+  renderMonetagVolumeSummary();
+  const baseSummary = box.innerHTML;
+
+  const entries = [1,2,3,4,5,6].map(i => ({
+    slot: i,
+    url: (document.getElementById("cfg_smartlink" + i)?.value || "").trim()
+  })).filter(x => /^https?:\/\//i.test(x.url));
+
+  if (!entries.length) {
+    if (btn) btn.innerHTML = "&#9889; Test Monetag High-Volume";
+    toast("No valid smartlinks configured to test");
+    return;
+  }
+
+  const seenUrls = new Set();
+  const rows = await Promise.all(entries.map(async ent => {
+    const isDup = seenUrls.has(ent.url);
+    seenUrls.add(ent.url);
+    const t0 = performance.now();
+    let reachable = false, ms = 0;
+    try {
+      const ctrl = new AbortController();
+      const tid = setTimeout(() => ctrl.abort(), 4500);
+      await fetch(ent.url, { mode: "no-cors", cache: "no-store", signal: ctrl.signal });
+      clearTimeout(tid);
+      reachable = true;
+      ms = Math.round(performance.now() - t0);
+    } catch {
+      ms = Math.round(performance.now() - t0);
+    }
+    let host = ent.url;
+    try { host = new URL(ent.url).hostname; } catch {}
+    const netType = /directyp|asiafilm|monetag|alwingulla|propu/i.test(host) ? "MONETAG" : "SMARTLINK";
+    return `<div class="mt-test-row">
+      <div style="min-width:0;">
+        <b>#${ent.slot} [${netType}]</b> <span style="font-family:var(--mono);color:var(--muted);">${esc(host)}</span>
+        ${isDup ? ' <span class="badge amber">DUPLICATE</span>' : ""}
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <span class="badge ${reachable ? "neon" : "red"}">${reachable ? "LIVE · " + ms + "ms" : "BLOCKED / TIMEOUT"}</span>
+        <a class="btn btn-sm btn-ghost" href="${esc(ent.url)}" target="_blank" rel="noopener">Open &#8599;</a>
+      </div>
+    </div>`;
+  }));
+
+  box.innerHTML = baseSummary + rows.join("");
+  if (btn) btn.innerHTML = "&#9889; Test Monetag High-Volume";
+  toast("Monetag High-Volume live test completed!");
+}
+
+function updateMonetagBannerBadge() {
+  const b = document.getElementById("mbStatusBadge");
+  if (!b) return;
+  const on = Boolean(document.getElementById("mb_enabled")?.checked);
+  const mode = document.getElementById("mb_mode")?.value || "adsterra";
+  if (!on || mode === "adsterra") {
+    b.textContent = "ADSTERRA DEFAULT";
+    b.className = "badge";
+  } else if (mode === "hybrid") {
+    b.textContent = "HYBRID (MONETAG + ADSTERRA)";
+    b.className = "badge cyan";
+  } else {
+    b.textContent = "MONETAG BANNERS LIVE";
+    b.className = "badge neon";
+  }
+}
+
+function previewMonetagBanner() {
+  const box = document.getElementById("mbPreviewBox");
+  if (!box) return;
+  const htmlCode = (document.getElementById("mb_customHtml")?.value || "").trim();
+  const src = (document.getElementById("mb_scriptSrc")?.value || "").trim();
+  const zid = (document.getElementById("mb_zoneId")?.value || "").trim();
+  if (!htmlCode && !/^https?:\/\//i.test(src)) {
+    toast("Paste Monetag Script URL or Custom HTML first");
+    return;
+  }
+  box.style.display = "block";
+  const bodyCode = htmlCode || `<script async data-cfasync="false" src="${src}"${zid ? ` data-zone="${zid.replace(/[^0-9a-zA-Z_-]/g, "")}"` : ""}><\/script>`;
+  box.innerHTML = `<div style="font-size:10px;color:var(--muted);margin-bottom:6px;">ISOLATED MONETAG BANNER PREVIEW (320x50)</div><iframe style="border:0;width:320px;height:60px;background:#120e1b;border-radius:8px;" referrerpolicy="no-referrer-when-downgrade"></iframe>`;
+  const ifr = box.querySelector("iframe");
+  if (ifr) ifr.srcdoc = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:#120e1b;overflow:hidden;text-align:center;}</style></head><body>${bodyCode}</body></html>`;
+}
+
+async function saveMonetagBannerConfig() {
+  const payload = {
+    enabled: Boolean(document.getElementById("mb_enabled")?.checked),
+    mode: document.getElementById("mb_mode")?.value || "adsterra",
+    zoneId: (document.getElementById("mb_zoneId")?.value || "").trim(),
+    scriptSrc: (document.getElementById("mb_scriptSrc")?.value || "").trim(),
+    customHtml: (document.getElementById("mb_customHtml")?.value || "").trim(),
+    slots: {
+      homeTop: Boolean(document.getElementById("mb_slot_homeTop")?.checked),
+      homeFeed: Boolean(document.getElementById("mb_slot_homeFeed")?.checked),
+      explore: Boolean(document.getElementById("mb_slot_explore")?.checked),
+      settings: Boolean(document.getElementById("mb_slot_settings")?.checked)
+    },
+    updatedAt: Date.now()
+  };
+  try {
+    await fbPatch("/config.json", { monetagBanner: payload });
+    state.config.monetagBanner = payload;
+    updateMonetagBannerBadge();
+    toast("Monetag Banner settings pushed LIVE (<1s)!");
+    termLog("MONETAG BANNER CONFIG PUSHED (" + payload.mode.toUpperCase() + ")", "t-ok");
+  } catch (err) { toast("ERR: " + err.message); }
+}
+
 function initAuthenticatedSession() {
   termLog("ROOT SESSION AUTHENTICATED // HANNUTV v6.4 DEEP AD & TELEMETRY", "t-ok");
   loadAllFirebase(false);
@@ -3083,7 +4230,12 @@ function initAuthenticatedSession() {
     initAuthenticatedSession();
   }
   setInterval(() => {
-    if (sessionStorage.getItem("htv_admin_ok") === "1") renderAnalytics();
+    if (sessionStorage.getItem("htv_admin_ok") === "1") {
+      renderAnalytics();
+      if (typeof refreshCloudflareProxyStateLive === "function" && document.getElementById("cf_liveAutoPoll")?.checked !== false) {
+        refreshCloudflareProxyStateLive();
+      }
+    }
   }, 15000);
 })();
 </script>
