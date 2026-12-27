@@ -100,7 +100,9 @@
  }
  body.heavy-overlay-open .app-scroll,
  body.heavy-overlay-open .topbar,
- body.heavy-overlay-open .bottom-nav {
+ body.heavy-overlay-open .bottom-nav,
+ body.player-ram-lock #detailSheet,
+ body.player-ram-lock .ambient-bg {
  display: none !important;
  }
  body.is-ios .notif-toast,
@@ -2701,61 +2703,6 @@
  color: #d1fae5;
  }
  .ai-lock-strip.show { display: flex; }
- .htv-screen-lock-btn {
- flex-shrink: 0;
- padding: 6px 11px;
- border-radius: 10px;
- background: rgba(255,255,255,0.12);
- border: 1px solid rgba(255,255,255,0.22);
- color: #fff;
- font-size: 11px;
- font-weight: 800;
- white-space: nowrap;
- display: inline-flex;
- align-items: center;
- gap: 5px;
- transition: all .18s ease;
- z-index: 30;
- }
- .htv-screen-lock-btn.locked {
- background: linear-gradient(135deg, rgba(255,45,85,0.92), rgba(255,94,58,0.92));
- border-color: #ff7a92;
- box-shadow: 0 0 14px rgba(255,45,85,0.45);
- }
- .player-overlay.htv-screen-lang-locked .p-back-btn,
- .player-overlay.htv-screen-lang-locked #plServerBox,
- .player-overlay.htv-screen-lang-locked #plAnalyzerBar,
- .player-overlay.htv-screen-lang-locked #plDirectBar,
- .player-overlay.htv-screen-lang-locked #plEpisodesWrap,
- .player-overlay.htv-screen-lang-locked #plCastWrap,
- .player-overlay.htv-screen-lang-locked #plRelatedWrap,
- .player-overlay.htv-screen-lang-locked #plNextEpBtn {
- pointer-events: none !important;
- opacity: 0.36 !important;
- filter: grayscale(0.35);
- }
- .player-overlay.htv-screen-lang-locked #plScreenLockBtn {
- pointer-events: auto !important;
- opacity: 1 !important;
- }
- .ail-autolock-pill {
- display: inline-flex;
- align-items: center;
- gap: 6px;
- padding: 4px 10px;
- border-radius: 999px;
- font-size: 10.5px;
- font-weight: 800;
- background: rgba(255,45,85,0.18);
- border: 1px solid rgba(255,45,85,0.45);
- color: #ffd1dc;
- cursor: pointer;
- }
- .ail-autolock-pill.off {
- background: rgba(255,255,255,0.08);
- border-color: rgba(255,255,255,0.18);
- color: var(--muted);
- }
  .ai-lock-mini-btn {
  padding: 3px 8px;
  border-radius: 8px;
@@ -3426,7 +3373,7 @@
  <div class="p-head-title" id="plHeadTitle">HANNUTV Player</div>
  <div class="p-head-sub" id="plHeadSub">Connecting...</div>
  </div>
- <button class="htv-screen-lock-btn" id="plScreenLockBtn" onclick="toggleScreenLangLock()">&#128275; Lock Screen</button>
+
  </div>
 
  <div class="player-stage" id="playerStage">
@@ -3539,7 +3486,6 @@
  <div class="ai-lock-strip" id="plAiLockStrip">
  <span id="plAiLockStripTxt" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">&#128274; Language Locked</span>
  <div style="display:flex;gap:5px;flex-shrink:0;">
- <button class="ai-lock-mini-btn" style="background:rgba(255,45,85,0.28);border-color:rgba(255,45,85,0.55);" onclick="toggleScreenLangLock(true)">&#128274; Lock All</button>
  <button class="ai-lock-mini-btn" onclick="htvAiReapplyLockedAudio()">&#8635; Re-Lock</button>
  <button class="ai-lock-mini-btn" onclick="openAiLanguageHub('lang')">Change</button>
  <button class="ai-lock-mini-btn" style="color:#fda4af;" onclick="HTV_AI_LANG.clearLock();toast('Language lock cleared')">&#10005;</button>
@@ -3706,7 +3652,7 @@
  </div>
  <div id="dlDirectBypassWrap" style="margin-bottom:10px;display:none;">
  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
- <span style="font-size:12px;font-weight:900;color:var(--green);" id="dlDirectBypassHead">&#9889; Direct 0-Ad Stream Links (VidRock / Flixtrz / VixSrc)</span>
+ <span style="font-size:12px;font-weight:900;color:var(--green);" id="dlDirectBypassHead">&#9889; Direct 0-Ad Stream Links</span>
  <span class="badge green" id="dlDirectBypassBadge">SCANNING...</span>
  </div>
  <div id="dlDirectBypassList"></div>
@@ -4206,23 +4152,22 @@ function buildVidBoltUrl(t, id, s, e, title, anilistId, malId, resumeSec, forceM
  }
  const params = new URLSearchParams();
  params.set("theme", "FF2D55");
- // v13.0 Clean VidBolt iOS Fix: omit mobileSheets & conflicting dub params on iOS so player NEVER stalls on black screen!
+ // v11.7 VidBolt Black-Screen Fix: ALWAYS include poster=true & mobileSheets on iOS/Android, NEVER hide UI with title=false on iOS!
  params.set("autoPlay", "true");
  params.set("poster", "true");
  if (hpPreferredAudioLang) {
  const _iso = hpLangToIso(hpPreferredAudioLang);
- if (_iso) params.set("lang", _iso);
- if (typeof DEVICE === "undefined" || !DEVICE.isIOS) {
  params.set("audio", hpPreferredAudioLang);
- }
+ params.set("dub", hpPreferredAudioLang);
+ if (_iso) params.set("lang", _iso);
  }
  if (typeof DEVICE === "undefined" || !DEVICE.isIOS) {
  params.set("title", "false");
  }
  if (forceMuted) params.set("muted", "true");
- if (typeof DEVICE !== "undefined" && DEVICE.isAndroid) {
+ if (typeof DEVICE !== "undefined" && (DEVICE.isAndroid || DEVICE.isIOS)) {
  params.set("mobileSheets", "true");
- params.set("landscape", "true");
+ if (DEVICE.isAndroid) params.set("landscape", "true");
  }
  if (resumeSec && resumeSec > 10) {
  params.set("startAt", String(Math.floor(resumeSec)));
@@ -4481,11 +4426,14 @@ function anyModalOpen() {
  .some(id => document.getElementById(id)?.classList.contains("open"));
 }
 function syncHeavyOverlayRamGuard() {
- const heavyOpen = Boolean(
- document.getElementById("playerOverlay")?.classList.contains("open") ||
- document.getElementById("adGate")?.classList.contains("open")
- );
+ const playerOpen = Boolean(document.getElementById("playerOverlay")?.classList.contains("open"));
+ const heavyOpen = Boolean(playerOpen || document.getElementById("adGate")?.classList.contains("open"));
  document.body.classList.toggle("heavy-overlay-open", heavyOpen);
+ document.body.classList.toggle("player-ram-lock", playerOpen);
+ if (playerOpen && typeof heroTimer !== "undefined" && heroTimer) {
+ clearInterval(heroTimer);
+ heroTimer = null;
+ }
 }
 function lockBodyScroll() {
  const sc = document.getElementById("appScroll");
@@ -5131,12 +5079,17 @@ function lockPlayerHistory() {
 }
 window.addEventListener("popstate", () => {
  if (document.getElementById("playerOverlay")?.classList.contains("open")) {
+ if (window.__htvAdPageLocked || Date.now() < (window.__htvAdPageLockReleaseAt || 0)) {
+ try { history.pushState({ htvPlayerGuard: Date.now() }, ""); } catch {}
+ return;
+ }
  botHistoryLocked = false;
  }
 });
 window.addEventListener("beforeunload", ev => {
  const playerOpen = document.getElementById("playerOverlay")?.classList.contains("open");
- if (playerOpen && !window.__htvAllowExternalOpen && (Date.now() - botLastPlayerTap) < 3000) {
+ if (playerOpen && !window.__htvAllowExternalOpen) {
+ engageAdTimePageLock();
  ev.preventDefault();
  ev.returnValue = "";
  return "";
@@ -5239,7 +5192,6 @@ function toggleAdShield() {
 }
 
 function switchNextServer() {
- if (isScreenLangLocked()) { toast("🔒 Screen & Language Locked — Tap 🔒 Locked button to unlock"); return; }
  if (!currentPlay || currentPlay.mode !== "tmdb") return;
  const list = getActiveServers();
  const curSrv = list[currentPlay.serverIdx];
@@ -7421,18 +7373,9 @@ function resetSponsorState(showEarlyWarn, stayedSec) {
  }
 }
 
-function getHtvDeviceId() {
- try {
- let id = localStorage.getItem("htv_device_uid");
- if (!id) {
- id = "htv_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10);
- localStorage.setItem("htv_device_uid", id);
- }
- return id;
- } catch {
- return "htv_fallback";
- }
-}
+// ==================== AD-TIME PAGE LOCK & ZERO-RELOAD SESSION GUARD ====================
+window.__htvAdPageLocked = false;
+window.__htvAdPageLockReleaseAt = 0;
 
 function getLivePlaybackSecNow() {
  try {
@@ -7446,9 +7389,7 @@ function getLivePlaybackSecNow() {
  ? getSavedResumeSeconds(currentPlay.tmdbId, currentPlay.mediaType, currentPlay.season, currentPlay.episode)
  : 0;
  return Math.floor(Math.max(vb, vr, saved, 0));
- } catch {
- return 0;
- }
+ } catch { return 0; }
 }
 
 function saveActivePlayerSession(cp, lockOverride) {
@@ -7468,7 +7409,6 @@ function saveActivePlayerSession(cp, lockOverride) {
  const srvId = (_lm && _lm.serverId) || (_curS && _curS.id) || cp._preferredServer || "";
 
  const snap = {
- deviceId: getHtvDeviceId(),
  mode: cp.mode,
  ts: Date.now(),
  closed: false,
@@ -7478,8 +7418,7 @@ function saveActivePlayerSession(cp, lockOverride) {
  episode: Number(cp.episode) || 1,
  lockedLang,
  lockMeta: _lm,
- resumeSec,
- screenLocked: Boolean(window.__htvScreenLangLocked || cp._screenLocked)
+ resumeSec
  };
  if (cp.mode === "tmdb" && cp.tmdbId) {
  snap.item = {
@@ -7513,82 +7452,47 @@ function saveActivePlayerSession(cp, lockOverride) {
  return;
  }
  localStorage.setItem("htv_active_player_session", JSON.stringify(snap));
-
- // Non-blocking background beacon sync to Cloudflare Pages (if /api/session is active)
- try {
- const cfBase = (typeof getCfMediaBase === "function") ? getCfMediaBase() : "";
- if (cfBase && navigator.sendBeacon) {
- const blob = new Blob([JSON.stringify(snap)], { type: "application/json" });
- navigator.sendBeacon(`${cfBase}/api/session`, blob);
- }
- } catch {}
  } catch {}
 }
 
-// Instant flush BEFORE iOS ad sheet / background Jetsam kill!
-["pagehide", "blur"].forEach(ev => {
- window.addEventListener(ev, () => {
- if (typeof currentPlay !== "undefined" && currentPlay && document.getElementById("playerOverlay")?.classList.contains("open")) {
+// Automatically LOCK the entire background page the instant an ad popup opens on screen!
+// Zero network bursts, zero DOM thrashing, zero reloads, zero iframe resets when user closes the ad!
+function engageAdTimePageLock() {
+ const playerOpen = Boolean(document.getElementById("playerOverlay")?.classList.contains("open"));
+ if (!playerOpen || typeof currentPlay === "undefined" || !currentPlay) return;
+ window.__htvAdPageLocked = true;
+ window.__htvAdPageLockReleaseAt = Date.now() + 2500;
+ // Freeze background streams, banners, watchdogs & heavy timers immediately
+ try { stopFirebaseRealtimeStreams(); } catch {}
+ try { clearBlackScreenWatchdog(); clearVidBoltRescueTimers(); } catch {}
+ try { if (typeof __htvVidRiftIosWatchdog !== "undefined") clearTimeout(__htvVidRiftIosWatchdog); } catch {}
+ try { lockPlayerHistory(); } catch {}
+ // Instant zero-network local snapshot (protects language + exact second if iOS ever force-kills)
  saveActivePlayerSession(currentPlay, currentPlay._lockMeta || null);
+}
+
+window.addEventListener("pagehide", engageAdTimePageLock);
+window.addEventListener("blur", () => {
+ if (document.getElementById("playerOverlay")?.classList.contains("open")) {
+ engageAdTimePageLock();
  }
- });
 });
 document.addEventListener("visibilitychange", () => {
- if (document.visibilityState === "hidden" && typeof currentPlay !== "undefined" && currentPlay && document.getElementById("playerOverlay")?.classList.contains("open")) {
- saveActivePlayerSession(currentPlay, currentPlay._lockMeta || null);
+ const playerOpen = Boolean(document.getElementById("playerOverlay")?.classList.contains("open"));
+ if (!playerOpen) return;
+ if (document.visibilityState === "hidden") {
+ engageAdTimePageLock();
+ } else if (document.visibilityState === "visible") {
+ // Keep page locked for 1.5s while iOS settles after closing ad popup — NEVER reload or touch iframe!
+ window.__htvAdPageLockReleaseAt = Date.now() + 1500;
+ setTimeout(() => {
+ if (Date.now() >= window.__htvAdPageLockReleaseAt) window.__htvAdPageLocked = false;
+ }, 1600);
  }
 });
 
 function clearActivePlayerSession() {
  try { localStorage.removeItem("htv_active_player_session"); } catch {}
-}
-
-// ==================== v13.0 FULL SCREEN + LANGUAGE LOCK ENGINE (ZERO AUTO-REFRESH / ZERO ACCIDENTAL RESET!) ====================
-window.__htvScreenLangLocked = false;
-window.__htvAutoLockOnLangSelect = (localStorage.getItem("htv_autolock_lang") !== "0");
-
-function isScreenLangLocked() {
- return Boolean(window.__htvScreenLangLocked);
-}
-
-function syncScreenLangLockUi() {
- const locked = Boolean(window.__htvScreenLangLocked);
- const ov = document.getElementById("playerOverlay");
- if (ov) ov.classList.toggle("htv-screen-lang-locked", locked);
- const btn = document.getElementById("plScreenLockBtn");
- if (btn) {
- btn.classList.toggle("locked", locked);
- const langLbl = (typeof hpActiveAudioLabel !== "undefined" && hpActiveAudioLabel) ? ` · ${hpActiveAudioLabel}` : "";
- btn.innerHTML = locked ? `&#128274; Locked${esc(langLbl)}` : "&#128275; Lock Screen";
- }
-}
-
-function toggleScreenLangLock(forceState, silent) {
- const next = (typeof forceState === "boolean") ? forceState : !window.__htvScreenLangLocked;
- window.__htvScreenLangLocked = next;
- syncScreenLangLockUi();
- if (typeof currentPlay !== "undefined" && currentPlay) {
- currentPlay._screenLocked = next;
- saveActivePlayerSession(currentPlay, currentPlay._lockMeta || null);
- }
- if (!silent) {
- const langLbl = (typeof hpActiveAudioLabel !== "undefined" && hpActiveAudioLabel) ? ` (${hpActiveAudioLabel})` : "";
- toast(next ? `🔒 Screen & Language Locked${langLbl} · Zero Auto-Refresh` : "🔓 Screen Unlocked — You can switch language/server now");
- }
-}
-
-function toggleAutoLockLangPref() {
- window.__htvAutoLockOnLangSelect = !window.__htvAutoLockOnLangSelect;
- try { localStorage.setItem("htv_autolock_lang", window.__htvAutoLockOnLangSelect ? "1" : "0"); } catch {}
- if (typeof HTV_AI_LANG !== "undefined" && typeof renderAiModalBody === "function") {
- try { renderAiModalBody(); } catch {}
- }
- const pill = document.getElementById("ailAutoLockPill");
- if (pill) {
- pill.classList.toggle("off", !window.__htvAutoLockOnLangSelect);
- pill.innerHTML = window.__htvAutoLockOnLangSelect ? "&#128274; Auto-Lock Screen: ON" : "&#128275; Auto-Lock Screen: OFF";
- }
- toast(window.__htvAutoLockOnLangSelect ? "🔒 Screen will auto-lock when you pick a language" : "🔓 Auto-Lock Screen turned OFF");
 }
 
 function completeSponsorVerification(actualWaitSec) {
@@ -9264,8 +9168,8 @@ async function openTmdbPlayer(item, season, episode, opts) {
  genres: (Array.isArray(item.genres) && item.genres.length) ? item.genres : ((_reuseDet && _reuseDet.genres) || []),
  originalLanguageCode: item.originalLanguageCode || (_reuseDet && _reuseDet.originalLanguageCode) || "",
  spokenLanguages: (Array.isArray(item.spokenLanguages) && item.spokenLanguages.length) ? item.spokenLanguages : ((_reuseDet && _reuseDet.spokenLanguages) || []),
- cast: (Array.isArray(item.cast) && item.cast.length) ? item.cast.slice(0, DEVICE.isIOS ? 8 : 14) : ((_reuseDet && Array.isArray(_reuseDet.cast)) ? _reuseDet.cast.slice(0, DEVICE.isIOS ? 8 : 14) : []),
- related: (Array.isArray(item.related) && item.related.length) ? item.related.slice(0, DEVICE.isIOS ? 6 : 12) : ((_reuseDet && Array.isArray(_reuseDet.related)) ? _reuseDet.related.slice(0, DEVICE.isIOS ? 6 : 12) : []),
+ cast: (Array.isArray(item.cast) && item.cast.length) ? item.cast.slice(0, DEVICE.isIOS ? 4 : 14) : ((_reuseDet && Array.isArray(_reuseDet.cast)) ? _reuseDet.cast.slice(0, DEVICE.isIOS ? 4 : 14) : []),
+ related: (Array.isArray(item.related) && item.related.length) ? item.related.slice(0, DEVICE.isIOS ? 4 : 12) : ((_reuseDet && Array.isArray(_reuseDet.related)) ? _reuseDet.related.slice(0, DEVICE.isIOS ? 4 : 12) : []),
  season: season || 1, episode: episode || 1,
  totalSeasons: item.totalSeasons || (_reuseDet && _reuseDet.totalSeasons) || 1,
  anilistId: item.anilistId || "",
@@ -9291,7 +9195,6 @@ async function openTmdbPlayer(item, season, episode, opts) {
  const _actSrvList = getActiveServers();
  const _prefSrvIdx = (_prefSrvId && _prefSrvId !== "auto") ? _actSrvList.findIndex(s => s.id === _prefSrvId) : -1;
  currentPlay._preferredServer = _prefSrvId;
- currentPlay._screenLocked = Boolean(item && item._screenLocked);
  currentPlay.serverIdx = _prefSrvIdx >= 0 ? _prefSrvIdx : getDefaultServerIndex();
  saveWatchHistory(currentPlay);
  openPlayerShell(isSilentPreload);
@@ -9302,8 +9205,7 @@ async function openTmdbPlayer(item, season, episode, opts) {
  document.getElementById("plWatchlistBtn").style.display = "inline-flex";
  updatePlayerWatchlistBtn();
  renderServerPills();
- window.__htvAllowLockedInit = true;
- try { loadSelectedServer(); } finally { window.__htvAllowLockedInit = false; }
+ loadSelectedServer();
  // Instantly clear stale lower sections (0 network calls!), then render fresh Cast/Related/Episodes after video has started!
  ["plDescCard", "plEpisodesWrap", "plCastWrap", "plRelatedWrap"].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = "none"; });
  setTimeout(() => {
@@ -9328,6 +9230,7 @@ async function openTmdbPlayer(item, season, episode, opts) {
  (function initLazyPlayerBanner() {
  const ap = document.getElementById("adPlayer");
  if (!ap) return;
+ if (DEVICE.isIOS) { ap.style.display = "none"; ap.innerHTML = ""; return; }
  ap.innerHTML = "";
  if (window.__htvAdPlayerObs) { try { window.__htvAdPlayerObs.disconnect(); } catch {} window.__htvAdPlayerObs = null; }
  setTimeout(() => {
@@ -9445,10 +9348,9 @@ function openPlayerShell(isSilentPreload) {
  botPopupsCaught = 0;
  hidePopupGuardAlert();
  lockPlayerHistory();
- window.__htvScreenLangLocked = Boolean(currentPlay && currentPlay._screenLocked);
- syncScreenLangLockUi();
  const ov = document.getElementById("playerOverlay");
  ov.classList.add("open");
+ syncHeavyOverlayRamGuard();
  ov.scrollTop = 0;
  const epStr = currentPlay.mediaType === "tv" ? ` · S${currentPlay.season} E${currentPlay.episode}` : "";
  document.getElementById("plHeadTitle").textContent = currentPlay.title + epStr;
@@ -9464,7 +9366,6 @@ function openPlayerShell(isSilentPreload) {
 }
 
 function selectLiveEdgeServer(edgeIdx, edgeName) {
- if (isScreenLangLocked()) { toast("🔒 Screen & Language Locked — Tap 🔒 Locked button to unlock"); return; }
  if (!currentPlay || currentPlay.mode !== "tmdb") return;
  const list = getActiveServers();
  const gfIdx = list.findIndex(s => s.isGf);
@@ -10015,7 +9916,6 @@ window.addEventListener("message", ev => {
 });
 
 function loadSelectedServer() {
- if (isScreenLangLocked() && window.__htvAllowLockedInit !== true) { toast("🔒 Screen & Language Locked — Tap 🔒 Locked button to unlock"); return; }
  if (!currentPlay || currentPlay.mode !== "tmdb") return;
  stopScreenScapeSync();
  window.__htvSniffedStream = null;
@@ -10137,11 +10037,11 @@ function armBlackScreenWatchdog(srvObj, myLoadTok, opts) {
  hpIframeOnloadFired = false;
  if (!srvObj) return;
  const slow = isSlow3gNetwork();
- // v13.0 ZERO AUTO-REFRESH: Only hide the spinner after 2.8s — NEVER auto-reload VidBolt or switch servers!
+ // ZERO AUTO-RELOAD: Only hide the spinner fast so video is never interrupted!
  hpBlackWatchdog = setTimeout(() => {
  if (myLoadTok !== hpIframeLoadToken) return;
  document.getElementById("playerLoader")?.classList.remove("show");
- }, slow ? 3600 : 2600);
+ }, slow ? 3400 : 2400);
 }
 
 function showIframeUrl(url, srvName, srvObj, opts) {
@@ -10199,7 +10099,14 @@ function showIframeUrl(url, srvName, srvObj, opts) {
  clearTimeout(hpPreloadTimer);
  hpPreloadTimer = setTimeout(() => triggerPreloadAutoPause(1), 2200);
  } else if (DEVICE.isIOS) {
+ // iOS VidBolt Black-Screen Wake-Up: nudge VidBolt cleanly after onload!
  sendToVidBolt("play");
+ setTimeout(() => {
+ if (myLoadTok !== hpIframeLoadToken || hpServerResponded) return;
+ sendToVidBolt("mute");
+ sendToVidBolt("setMuted", { muted: true });
+ sendToVidBolt("play");
+ }, 1300);
  } else {
  sendToVidBolt("play");
  sendToVidBolt("unmute");
@@ -11327,7 +11234,7 @@ async function fetchAllDirectStreamsMerged(mediaType, tmdbId, season, episode, t
  const dubLanguages = (deepData && Array.isArray(deepData.dubLanguages)) ? deepData.dubLanguages : [];
  const dubCatalog = (deepData && Array.isArray(deepData.dubCatalog)) ? deepData.dubCatalog : [];
 
- // Clean working-only direct HLS pool: 1) iPhone-IP VidRock/Flixtrz -> 2) Cloudflare Edge VidRock/Flixtrz/VixSrc
+ // Fast clean HLS pool: 1) iPhone-IP VidRock/Flixtrz -> 2) Cloudflare Edge VidRock/Flixtrz/VixSrc
  const rawList = []
  .concat(Array.isArray(clientStreams) ? clientStreams : [])
  .concat(deepData && Array.isArray(deepData.streams) ? deepData.streams : []);
@@ -12586,7 +12493,7 @@ function onClickAnalyzedSubServer(i) {
  sendToVidRift({ type: "vidrift:mobile-option", option: "source", value: sv.value });
  toast(`VidRift lane switched -> ${sv.label}`);
  } else if (sv.kind === "vidbolt_lane") {
- if (sv.label.toLowerCase().includes("hindi")) hpSelectDubLanguage("Hindi");
+ if (sv.label.toLowerCase().includes("hindi")) { if (window.HTV_AI_LANG && typeof window.HTV_AI_LANG.playServerInLanguage === "function") window.HTV_AI_LANG.playServerInLanguage("vidbolt", "Hindi", {}); else hpSelectDubLanguage("Hindi"); }
  else pulseHpIframeTouch(4000, `Tap server "${sv.label}" inside VidBolt (Shield auto-locks in 4s)`);
  } else if (sv.kind === "direct" && sv.stream) {
  if (!activeDirectStreams.length && hpBgAnalyzed.streams.length) {
@@ -13222,7 +13129,6 @@ function stopNativeVideo() {
 }
 
 function reloadPlayerStream() {
- if (isScreenLangLocked()) { toast("🔒 Screen & Language Locked — Tap 🔒 Locked button to unlock"); return; }
  if (!currentPlay) return;
  if (currentPlay.mode === "tmdb") loadSelectedServer();
  else if (currentPlay.mode === "direct" && currentPlay.streamUrl) openDirectPlayer(currentPlay.title, currentPlay.streamUrl, currentPlay.poster || "", currentPlay);
@@ -13273,7 +13179,6 @@ function exitPlayerFullscreen() {
  hpUnlockRealOrientation();
 }
 function closePlayer(forceClose) {
- if (isScreenLangLocked()) { toast("🔒 Screen & Language Locked — Tap 🔒 Locked button at top-right to unlock"); return; }
  if (!forceClose && window.__htvBlockAccidentalPlayerClose) return;
  closeVidRiftSheet();
  vidriftState = null;
@@ -13301,8 +13206,6 @@ function closePlayer(forceClose) {
  htvTelemetryState.watchingTitle = "";
  htvTelemetryState.watchingServer = "";
  pingFirebaseAnalytics(false);
- window.__htvScreenLangLocked = false;
- syncScreenLangLockUi();
  clearActivePlayerSession();
  try { localStorage.removeItem("htv_resume_burst"); } catch {}
  document.getElementById("playerOverlay").classList.remove("open");
@@ -13423,7 +13326,7 @@ async function fetchDirectBypassDownloads(item, s, e) {
 
  wrap.style.display = "block";
  if (bdg) { bdg.textContent = "BYPASSING..."; bdg.className = "badge gold"; }
- box.innerHTML = '<div style="padding:12px;text-align:center;color:var(--muted);font-size:12px;"><div class="spinner" style="width:22px;height:22px;margin:0 auto 7px;"></div>Finding clean Direct 0-Ad HLS streams (VidRock / Flixtrz / VixSrc)...</div>';
+ box.innerHTML = '<div style="padding:12px;text-align:center;color:var(--muted);font-size:12px;"><div class="spinner" style="width:22px;height:22px;margin:0 auto 7px;"></div>Finding fast Direct 0-Ad streams...</div>';
 
  const reqId = Date.now();
  window.__htvDlReqId = reqId;
@@ -13443,7 +13346,7 @@ async function fetchDirectBypassDownloads(item, s, e) {
  const links = (data && Array.isArray(data.streams)) ? data.streams : [];
  if (!links.length) {
  if (bdg) { bdg.textContent = "0 FOUND"; bdg.className = "badge"; }
- box.innerHTML = '<div style="padding:10px;border-radius:11px;background:var(--surface);border:1px solid var(--border);font-size:11.5px;color:var(--muted);">No direct HLS download found for this title yet — use the mirrors or Telegram below.</div>';
+ box.innerHTML = '<div style="padding:10px;border-radius:11px;background:var(--surface);border:1px solid var(--border);font-size:11.5px;color:var(--muted);">No direct stream file found for this title yet — use the mirrors or Telegram below.</div>';
  return;
  }
  if (bdg) { bdg.textContent = `${links.length} DIRECT LINKS`; bdg.className = "badge green"; }
@@ -13738,7 +13641,6 @@ function closeInstallModal() { document.getElementById("installModal").classList
  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
  let __swReloaded = false;
  navigator.serviceWorker.addEventListener("controllerchange", () => {
- // v13.0 ZERO AUTO-REFRESH: Never reload the page automatically on SW update!
  __swReloaded = true;
  });
  navigator.serviceWorker.register("./sw.js?v=1300ios", { updateViaCache: "none" }).then(reg => {
@@ -13845,7 +13747,6 @@ function closeInstallModal() { document.getElementById("installModal").classList
  toast("Resumed Live TV!");
  recoveredOverlay = true;
  } else if (s.mode === "tmdb" && s.item && s.item.tmdbId) {
- // Always resume the EXACT server + locked language + playback second!
  const targetSrvId = s.serverId || "";
  const lockedLang = String(s.lockedLang || (s.item && s.item._lockedLang) || "").trim();
  const lockMeta = s.lockMeta || (s.item && s.item._lockMeta) || null;
@@ -13855,8 +13756,7 @@ function closeInstallModal() { document.getElementById("installModal").classList
  _preferredServer: targetSrvId,
  _lockedLang: lockedLang,
  _lockMeta: lockMeta,
- _resumeSec: resumeSec,
- _screenLocked: Boolean(s.screenLocked)
+ _resumeSec: resumeSec
  });
  if (resumeSec >= 3) {
  const hist = getList("htv_history");
@@ -13929,7 +13829,7 @@ function closeInstallModal() { document.getElementById("installModal").classList
  const uptimeMs = nowTs - (window.__htvBootTs || nowTs);
  const playerOpen = Boolean(document.getElementById("playerOverlay")?.classList.contains("open"));
  const adOpen = Boolean(document.getElementById("adGate")?.classList.contains("open"));
- // v13.0 ZERO AUTO-REFRESH: Never auto-reload on iOS visibility resume!
+ // Zero auto-reload on iOS visibility resume
  if (hiddenMs > 5 * 60 * 1000) {
  __tmdbDeadHosts.clear();
  }
@@ -13976,10 +13876,11 @@ function closeInstallModal() { document.getElementById("installModal").classList
  const AI_INFLIGHT_SCANS = new Map();
 
  // Choose Language Top Priority: VidBolt (#1) & VidRift (#2)
- const AI_SERVER_ORDER = ["bingeapi", "auto_direct", "vidrock", "vidcore", "vidrift", "vidbolt", "nontongo", "vidlink", "vidfast", "vidplus"];
- const MULTI_LANG_TOP_SERVERS = new Set(["auto_direct", "vidrock", "vidrift", "vidbolt"]);
+ const AI_SERVER_ORDER = ["vidbolt", "vidrift", "bingeapi", "auto_direct", "vidrock", "nontongo", "vidcore", "vidlink", "vidfast", "vidplus"];
+ const MULTI_LANG_TOP_SERVERS = new Set(["vidbolt", "vidrift"]);
 
  // CRITICAL CLOUDFLARE FIX: Explicitly EXCLUDE "vidrift" from Cloudflare Worker /api/server-dubs!
+ // embed.vidrift.net sits behind Cloudflare Bot/Turnstile, so Worker-to-VidRift calls get CF-blocked/stalled.
  const CF_SAFE_DUB_API_SERVERS = new Set(["vidbolt", "nontongo", "vidcore", "vidlink"]);
  const MULTI_LANG_DIRECT_PROVIDERS = new Set(["vidrock", "flixtrz", "vixsrc"]);
 
@@ -13991,7 +13892,7 @@ function closeInstallModal() { document.getElementById("installModal").classList
  };
 
  const SERVER_LOCK_PARAM_SCHEMAS = {
-  vidbolt:  (lang, iso) => (typeof DEVICE !== "undefined" && DEVICE.isIOS ? { lang: iso } : { audio: lang, lang: iso }),
+  vidbolt:  (lang, iso) => ({ audio: lang, dub: lang, lang: iso, audioLang: iso }),
   vidrift:  (lang, iso) => ({ audio: lang, dub: lang, lang: iso, language: lang, defaultAudio: iso }),
   bingeapi: (lang, iso) => ({ lang: iso, audio: lang, dub: lang, defaultAudio: iso }),
   vidlink:  (lang, iso) => ({ audio: lang, lang: iso, dub: lang }),
@@ -15123,51 +15024,59 @@ function closeInstallModal() { document.getElementById("installModal").classList
   }
 
   clearLockTimers();
-  // v13.0 Clean VidRift Language Controller: probe BOTH audio + settings panels silently; NEVER blindly switch source/Titan!
-  state.vrSilentPanelSuppressUntil = Date.now() + 1800;
+  state.vrSilentPanelSuppressUntil = Date.now() + 1400;
   sendToVidRift({ type: "vidrift:get-state" });
-  sendToVidRift({ type: "vidrift:get-panel", panel: "audio" });
+  sendToVidRift({ type: "vidrift:open-panel", panel: "settings" });
   sendToVidRift({ type: "vidrift:get-panel", panel: "settings" });
-  sendToVidRift({ type: "vidrift:open-panel", panel: "audio" });
 
   const audKey = sc.audioOptionKey || "audio";
   const provKey = sc.providerOptionKey || "provider";
   const learnedProvVal = sc.providerMap && sc.providerMap[lang.toLowerCase()];
+  const isDedicatedProvLang = Boolean(learnedProvVal || lang.toLowerCase() === "hindi");
 
-  if (forceProviderFallback && learnedProvVal) {
-   sendToVidRift({ type: "vidrift:mobile-option", option: provKey, value: learnedProvVal });
+  if (forceProviderFallback && isDedicatedProvLang) {
+   const pVal = learnedProvVal || lang;
+   const pKey = sc.providerOptionKey || "provider";
+   sendToVidRift({ type: "vidrift:mobile-option", option: pKey, value: pVal });
+   if (!sc.providerOptionKey) {
+    state.lockBurstTimers.push(setTimeout(() => {
+     if (state.lock && state.lock.serverId === "vidrift" && !state.vrAudioMatchedOnCurrentLoad) {
+      sendToVidRift({ type: "vidrift:mobile-option", option: "source", value: String(pVal).toLowerCase() });
+     }
+    }, 900));
+   }
    toast(`🔄 VidRift -> ${lang} Provider activated!`);
    return;
   }
 
-  // Try real audio option cleanly without kicking source/server into reload
   state.lockBurstTimers.push(setTimeout(() => {
    if (!state.lock || state.lock.serverId !== "vidrift" || state.vrAudioMatchedOnCurrentLoad) return;
-   const liveHit = findLiveVidRiftOptionForLang(lang);
-   if (liveHit) {
-    sendToVidRift({ type: "vidrift:mobile-option", option: liveHit.optionKey, value: liveHit.optionValue });
-    state.vrAudioMatchedOnCurrentLoad = true;
-    toast(`🔒 VidRift switched to ${lang}!`);
-    return;
-   }
    let firstVal = lang;
    if (sc.audioValueKind === "iso2") firstVal = iso;
    else if (sc.audioValueKind === "lower_label") firstVal = lang.toLowerCase();
    sendToVidRift({ type: "vidrift:mobile-option", option: audKey, value: firstVal });
-  }, 950));
+  }, 900));
 
   state.lockBurstTimers.push(setTimeout(() => {
    if (!state.lock || state.lock.serverId !== "vidrift" || state.vrAudioMatchedOnCurrentLoad) return;
-   if (iso) {
+   if (sc.audioValueKind !== "iso2" && iso) {
     sendToVidRift({ type: "vidrift:mobile-option", option: audKey, value: iso });
    }
-  }, 2200));
+  }, 2100));
 
-  if (learnedProvVal) {
+  if (isDedicatedProvLang) {
    state.lockBurstTimers.push(setTimeout(() => {
     if (!state.lock || state.lock.serverId !== "vidrift" || state.vrAudioMatchedOnCurrentLoad) return;
-    sendToVidRift({ type: "vidrift:mobile-option", option: provKey, value: learnedProvVal });
-   }, 3500));
+    const pVal = learnedProvVal || lang;
+    sendToVidRift({ type: "vidrift:mobile-option", option: provKey, value: pVal });
+   }, 3400));
+
+   if (!sc.providerOptionKey) {
+    state.lockBurstTimers.push(setTimeout(() => {
+     if (!state.lock || state.lock.serverId !== "vidrift" || state.vrAudioMatchedOnCurrentLoad) return;
+     sendToVidRift({ type: "vidrift:mobile-option", option: "source", value: lang.toLowerCase() });
+    }, 4800));
+   }
   }
  }
 
@@ -15182,7 +15091,7 @@ function closeInstallModal() { document.getElementById("installModal").classList
     sendToVidBolt("setAudio", { audio: lang, language: lang, lang: iso });
     if (typeof sendToEmbedServer === "function") sendToEmbedServer("vidbolt", "audio", lang);
    };
-   [1400, 3400].forEach(ms => state.lockBurstTimers.push(setTimeout(fireVb, ms)));
+   [500, 1500, 3000, 5000].forEach(ms => state.lockBurstTimers.push(setTimeout(fireVb, ms)));
    return;
   }
 
@@ -15241,191 +15150,7 @@ function closeInstallModal() { document.getElementById("installModal").classList
   }
  }
 
- // ==================== DIRECT TMDB -> ORIGINAL iOS AVPLAYER FULLSCREEN ENGINE (0-AD, 0-REFRESH) ====================
- async function launchDirectIosNativeInLanguage(langLabel, fallbackServerId, fallbackMeta) {
-  if (isScreenLangLocked()) { toast("🔒 Screen & Language Locked — Tap 🔒 Locked button to unlock"); return; }
-  if (!currentPlay || currentPlay.mode !== "tmdb") return;
-  const canon = cleanLang(langLabel) || String(langLabel || "").trim();
-  if (!canon) return;
-  const iso = langIso(canon);
-  const tKey = getKey(currentPlay);
-  const vid = document.getElementById("playerVideo");
-  const list = getActiveServers();
-  const directSrvIdx = list.findIndex(s => s && s.id === "auto_direct");
-  const vidrockSrvIdx = list.findIndex(s => s && s.id === "vidrock");
-  const resolvedDirectIdx = directSrvIdx >= 0 ? directSrvIdx : (vidrockSrvIdx >= 0 ? vidrockSrvIdx : currentPlay.serverIdx);
-  const resolvedDirectId = (list[resolvedDirectIdx] && list[resolvedDirectIdx].id) || "auto_direct";
-
-  // 1. Apple WebKit Gesture Rule: strip playsinline SYNCHRONOUSLY inside user tap before any await!
-  const wantNativeFs = Boolean(DEVICE.isIOS);
-  if (wantNativeFs && vid) {
-   vid.muted = false;
-   vid.volume = 1;
-   vid.controls = true;
-   vid.removeAttribute("playsinline");
-   vid.removeAttribute("webkit-playsinline");
-   vid.playsInline = false;
-   setIosNativeAvFsState(true);
-  }
-
-  // 2. Capture & persist exact playback timestamp + language lock
-  const curSec = getLivePlaybackSecNow();
-  if (curSec >= 3) {
-   persistLiveProgress(curSec, Math.max(curSec + 120, Number(currentPlay.runtimeSec) || 5400), 10, currentPlay.season, currentPlay.episode);
-  }
-
-  hpPreferredAudioLang = canon.toLowerCase();
-  hpLockedDubLang = canon.toLowerCase();
-  hpActiveAudioLabel = canon;
-
-  const lockObj = {
-   tmdbKey: tKey,
-   tmdbId: currentPlay.tmdbId,
-   mediaType: currentPlay.mediaType,
-   season: currentPlay.season || 1,
-   episode: currentPlay.episode || 1,
-   serverId: resolvedDirectId,
-   serverName: "iOS Native",
-   lang: canon,
-   iso,
-   streamUrl: (fallbackMeta && fallbackMeta.streamUrl) || "",
-   sourceValue: (fallbackMeta && fallbackMeta.sourceValue) || "",
-   resumeSec: curSec,
-   nativeFs: wantNativeFs,
-   lockedAt: Date.now()
-  };
-  state.lock = lockObj;
-  currentPlay._lockMeta = lockObj;
-  savePendingLockForRecovery(lockObj);
-  saveActivePlayerSession(currentPlay, lockObj);
-  updateActionPillLabel();
-  closeAiLanguageHub();
-
-  // 3. Collect all cached/pre-scanned direct HLS/MP4 streams first (0ms synchronous launch!)
-  const scanRec = getCachedScanRecord(tKey);
-  let pool = [];
-  if (scanRec && Array.isArray(scanRec.servers)) {
-   scanRec.servers.forEach(sv => {
-    if (sv && Array.isArray(sv.streams) && sv.streams.length) pool = pool.concat(sv.streams);
-   });
-  }
-  if (hpBgAnalyzed && Array.isArray(hpBgAnalyzed.streams) && hpBgAnalyzed.streams.length) {
-   pool = pool.concat(hpBgAnalyzed.streams);
-  }
-
-  const filterPlayable = (raw) => {
-   const seen = new Set();
-   const out = [];
-   (raw || []).forEach(s => {
-    if (!s || !s.url || seen.has(s.url)) return;
-    if (DEVICE.isIOS && s.isMkv && !s.isHls && !s.isMp4) return;
-    seen.add(s.url);
-    out.push(s);
-   });
-   return out;
-  };
-
-  const pickBestForLang = (playable) => {
-   if (!playable.length) return -1;
-   let idx = -1;
-   if (fallbackMeta && fallbackMeta.streamUrl) {
-    idx = playable.findIndex(s => s && s.url === fallbackMeta.streamUrl);
-   }
-   if (idx < 0) {
-    idx = playable.findIndex(s => typeof streamHasVerifiedLanguage === "function" && streamHasVerifiedLanguage(s, canon));
-   }
-   if (idx < 0) {
-    idx = playable.findIndex(s => extractLangsFromText([s.name, s.title, s.serverLabel, (s.languages || []).join(" ")].join(" ")).some(l => l.toLowerCase() === canon.toLowerCase()));
-   }
-   if (idx < 0) {
-    // Multi-audio HLS can be exclusively locked to chosen language via /api/hls-proxy?audio=<lang>&force=1
-    idx = playable.findIndex(s => s.isHls && Array.isArray(s.languages) && s.languages.length > 1);
-   }
-   if (idx < 0) {
-    const origLang = (scanRec && scanRec.intel && scanRec.intel.originalLang) || cleanLang(currentPlay.originalLanguageCode || "") || "English";
-    if (canon.toLowerCase() === origLang.toLowerCase()) {
-     idx = playable.findIndex(s => s.isHls || s.isMp4);
-    }
-   }
-   return idx;
-  };
-
-  let playable = filterPlayable(pool);
-  let pickIdx = pickBestForLang(playable);
-
-  // 4. If no matching direct stream cached yet, query TMDB->Cloudflare /api/direct-streams live (max 4.5s)
-  if (pickIdx < 0 && typeof fetchAllDirectStreamsMerged === "function") {
-   toast(`⚡ Calling TMDB Direct ${canon} stream for iOS Player...`);
-   try {
-    const fresh = await Promise.race([
-     fetchAllDirectStreamsMerged(
-      currentPlay.mediaType,
-      currentPlay.tmdbId,
-      currentPlay.season || 1,
-      currentPlay.episode || 1,
-      currentPlay.title || "",
-      currentPlay.year || ""
-     ),
-     new Promise(r => setTimeout(() => r(null), 4500))
-    ]);
-    if (fresh && Array.isArray(fresh.streams) && fresh.streams.length) {
-     pool = pool.concat(fresh.streams);
-     hpBgAnalyzed = Object.assign({}, hpBgAnalyzed, { tmdbKey: tKey, streams: filterPlayable(pool) });
-     playable = hpBgAnalyzed.streams.slice();
-     pickIdx = pickBestForLang(playable);
-    }
-   } catch {}
-  }
-
-  if (pickIdx >= 0) {
-   const chosen = Object.assign({}, playable[pickIdx], {
-    _forcedAudio: canon.toLowerCase(),
-    _forceExclusiveAudio: true
-   });
-   playable[pickIdx] = chosen;
-   activeDirectStreams = playable;
-   activeDirectIdx = pickIdx;
-   currentPlay.serverIdx = resolvedDirectIdx;
-   currentPlay._preferredServer = resolvedDirectId;
-   hpPendingRotateResume = curSec >= 3 ? curSec : 0;
-   hpPendingAutoEnterFs = Boolean(DEVICE.isIOS || true);
-
-   lockObj.streamUrl = chosen.url;
-   savePendingLockForRecovery(lockObj);
-   saveActivePlayerSession(currentPlay, lockObj);
-   renderServerPills();
-
-   document.getElementById("plActiveSrv").textContent = `${DEVICE.isIOS ? "iOS Native" : "Direct 0-Ad"} · ${canon}`;
-   document.getElementById("plHeadSub").textContent = `🔒 ${DEVICE.isIOS ? "Original iOS AVPlayer" : "Direct 0-Ad HD"} · ${canon} Locked · 0-Refresh`;
-   playDirectStreamChoice((chosen.provider || "Direct 0-Ad").toUpperCase(), pickIdx);
-
-   if (window.__htvAutoLockOnLangSelect) {
-    toggleScreenLangLock(true, true);
-   } else {
-    syncScreenLangLockUi();
-   }
-   setTimeout(() => enforceNativeVideoAudioLock(canon), 900);
-   setTimeout(() => enforceNativeVideoAudioLock(canon), 2500);
-   toast(DEVICE.isIOS ? `🔒 ${canon} Locked · Original iOS Fullscreen Player!` : `🔒 ${canon} Locked · Direct 0-Ad Fullscreen!`);
-   renderDeepAnalyzerBar();
-   return;
-  }
-
-  // 5. Clean Fallback: If no direct HLS/MP4 exists for this language, restore playsinline & launch cleanest embed with full anti-refresh lock
-  if (vid && DEVICE.isIOS) {
-   vid.setAttribute("playsinline", "");
-   vid.setAttribute("webkit-playsinline", "");
-   vid.playsInline = true;
-   setIosNativeAvFsState(false);
-  }
-  const fbSrv = (fallbackServerId && fallbackServerId !== "auto_direct" && fallbackServerId !== "vidrock")
-   ? fallbackServerId
-   : "vidrift";
-  playServerInLanguage(fbSrv, canon, fallbackMeta || {});
- }
-
  function playServerInLanguage(serverId, langLabel, meta) {
-  if (isScreenLangLocked() && !(meta && meta.fromBootRecovery)) { toast("🔒 Screen & Language Locked — Tap 🔒 Locked button to unlock"); return; }
   if (!currentPlay || currentPlay.mode !== "tmdb") return;
   const canon = cleanLang(langLabel) || String(langLabel || "").trim();
   if (!canon) return;
@@ -15539,26 +15264,12 @@ function closeInstallModal() { document.getElementById("installModal").classList
     pool[pickIdx] = chosen;
     activeDirectStreams = pool;
     activeDirectIdx = pickIdx;
-    if (curSec >= 3) hpPendingRotateResume = curSec;
-    hpPendingAutoEnterFs = Boolean(DEVICE.isIOS && !(meta && meta.skipAutoFs));
-    if (hpPendingAutoEnterFs && vid) {
-     vid.muted = false;
-     vid.volume = 1;
-     vid.controls = true;
-     vid.removeAttribute("playsinline");
-     vid.removeAttribute("webkit-playsinline");
-     vid.playsInline = false;
-     setIosNativeAvFsState(true);
-    }
+    if (curSec > 5) hpPendingRotateResume = curSec;
+    hpPendingAutoEnterFs = false;
     playDirectStreamChoice(srv.name, pickIdx);
     setTimeout(() => enforceNativeVideoAudioLock(canon), 1200);
     setTimeout(() => enforceNativeVideoAudioLock(canon), 3000);
-    if (window.__htvAutoLockOnLangSelect && !(meta && meta.fromBootRecovery)) {
-     toggleScreenLangLock(true, true);
-    } else {
-     syncScreenLangLockUi();
-    }
-    toast(`🔒 ${canon} + Screen Locked on ${srv.name}!`);
+    toast(`🔒 Playing ${canon} on ${srv.name} (Exclusive Audio Locked)!`);
    } else {
     loadDirectApiServer(srv);
     setTimeout(() => enforceNativeVideoAudioLock(canon), 2500);
@@ -15571,13 +15282,8 @@ function closeInstallModal() { document.getElementById("installModal").classList
   const lockedUrl = buildLockedServerUrl(srv, currentPlay, canon, iso, curSec, mergedMeta);
   showIframeUrl(buildFinalPlayerUrl(lockedUrl, srv), `${srv.name} (${canon})`, srv);
   fireIframeAudioLockBurst(srv.id, canon, iso);
-  if (window.__htvAutoLockOnLangSelect && !(meta && meta.fromBootRecovery)) {
-   toggleScreenLangLock(true, true);
-  } else {
-   syncScreenLangLockUi();
-  }
   renderDeepAnalyzerBar();
-  toast(isScreenLangLocked() ? `🔒 ${srv.name} · ${canon} + Screen Locked!` : `🔒 ${srv.name} -> ${canon} Locked!`);
+  toast(`🔒 ${srv.name} -> ${canon} Locked!`);
  }
 
  // ==================== DEEP LIVE IFRAME TRACK CAPTURE + STATE-DRIVEN VIDRIFT CONTROLLER ====================
@@ -15825,11 +15531,7 @@ function closeInstallModal() { document.getElementById("installModal").classList
      : '<div class="empty">No servers responded yet — tap <b>Scan</b> above to retry.</div>';
     return;
    }
-   const autoLockBar = `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid var(--border);">
-     <span style="font-size:11px;color:var(--muted);font-weight:700;">Language select karte hi screen lock ho</span>
-     <button id="ailAutoLockPill" class="ail-autolock-pill ${window.__htvAutoLockOnLangSelect ? "" : "off"}" onclick="toggleAutoLockLangPref()">${window.__htvAutoLockOnLangSelect ? "&#128274; Auto-Lock Screen: ON" : "&#128275; Auto-Lock Screen: OFF"}</button>
-    </div>`;
-   body.innerHTML = autoLockBar + langs.map(lang => {
+   body.innerHTML = langs.map(lang => {
     const srvs = rec.byLanguage[lang] || [];
     const isLockedLang = Boolean(state.lock && state.lock.tmdbKey === key && state.lock.lang.toLowerCase() === lang.toLowerCase());
     return `
@@ -15839,11 +15541,6 @@ function closeInstallModal() { document.getElementById("installModal").classList
        <span class="ail-st-badge ail-st-ok">${srvs.length} Server${srvs.length > 1 ? "s" : ""}</span>
       </div>
       <div class="ail-chip-wrap">
-       ${(() => {
-        const fbS = srvs[0] || { serverId: "vidrift", streamUrl: "", sourceValue: "" };
-        const btnLbl = DEVICE.isIOS ? "iOS Native Fullscreen" : "Direct 0-Ad Fullscreen";
-        return `<button class="ail-play-chip verified" style="background:linear-gradient(135deg,#FF2D55,#FF5E3A);color:#fff;border-color:transparent;font-weight:800;" onclick="htvAiPlayNativeEncoded('${encodeURIComponent(lang)}','${encodeURIComponent(fbS.serverId)}','${encodeURIComponent(fbS.streamUrl || "")}','${encodeURIComponent(fbS.sourceValue || "")}')">⚡ ${btnLbl} (${esc(lang)})</button>`;
-       })()}
        ${srvs.map(s => {
         const isAct = Boolean(isLockedLang && state.lock && state.lock.serverId === s.serverId);
         const badge = isAct ? "🔒" : (s.source === "verified" ? "✓" : (s.source === "api" ? "⚡" : "▶"));
@@ -15918,7 +15615,7 @@ function closeInstallModal() { document.getElementById("installModal").classList
    if (pend) {
     window.loadSelectedServer = function () {
      window.loadSelectedServer = origLoadRef;
-     playServerInLanguage(pend.serverId, pend.lang, { streamUrl: pend.streamUrl || "", sourceValue: pend.sourceValue || "", fromBootRecovery: true });
+     playServerInLanguage(pend.serverId, pend.lang, { streamUrl: pend.streamUrl || "", sourceValue: pend.sourceValue || "" });
     };
    }
    let res;
@@ -15946,7 +15643,6 @@ function closeInstallModal() { document.getElementById("installModal").classList
   scanCurrentMovie,
   preScanDuringAdGate,
   playServerInLanguage,
-  launchDirectIosNativeInLanguage,
   enhanceAnalyzerDubRow,
   shouldSuppressVidRiftSheet(data) {
    if (Date.now() > (state.vrSilentPanelSuppressUntil || 0)) return false;
@@ -16006,7 +15702,6 @@ function closeInstallModal() { document.getElementById("installModal").classList
    }
   },
   clearLock() {
-   if (isScreenLangLocked()) { toast("🔒 Unlock Screen first to clear language lock"); return; }
    state.lock = null;
    hpLockedDubLang = "";
    hpPreferredAudioLang = "";
@@ -16021,7 +15716,6 @@ function closeInstallModal() { document.getElementById("installModal").classList
  };
 
  window.openAiLanguageHub = function (tab) {
-  if (isScreenLangLocked()) { toast("🔒 Screen & Language Locked — Tap 🔒 Locked button at top-right to unlock"); return; }
   state.activeTab = (tab === "servers") ? "servers" : "lang";
   const modal = document.getElementById("aiLangModal");
   if (!modal) return;
@@ -16059,20 +15753,6 @@ function closeInstallModal() { document.getElementById("installModal").classList
   } catch {}
  };
 
- window.htvAiPlayNativeEncoded = function (encLang, encFallbackSrv, encUrl, encSrc) {
-  try {
-   launchDirectIosNativeInLanguage(
-    decodeURIComponent(encLang),
-    decodeURIComponent(encFallbackSrv || "vidrift"),
-    {
-     streamUrl: decodeURIComponent(encUrl || ""),
-     sourceValue: decodeURIComponent(encSrc || "")
-    }
-   );
-  } catch {}
- };
-
- // Immediate Boot Recovery Handoff (handles reloads where script #1 booted before htvAiLanguageEngine initialized!)
  if (window.__htvBootPendingLangLock && currentPlay && currentPlay.mode === "tmdb") {
   const _bl = window.__htvBootPendingLangLock;
   window.__htvBootPendingLangLock = null;
@@ -16080,7 +15760,7 @@ function closeInstallModal() { document.getElementById("installModal").classList
    setTimeout(() => {
     try {
      const srvId = _bl.serverId || (getActiveServers()[currentPlay.serverIdx]?.id) || "vidbolt";
-     playServerInLanguage(srvId, _bl.lang, Object.assign({}, _bl.lockMeta || {}, { skipAutoFs: true, fromBootRecovery: true }));
+     playServerInLanguage(srvId, _bl.lang, _bl.lockMeta || {});
     } catch {}
    }, 90);
   }

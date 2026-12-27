@@ -325,9 +325,9 @@ export async function onRequest(context) {
   const debugCounts = {};
 
   if (provider === "auto_fast" || provider === "deep_all" || provider === "all_dl") {
-    // CLEAN WORKING-ONLY HLS PROVIDERS (dead scrapers permanently removed for 0-timeout iOS playback!)
+    // Fast working-only HLS providers (dead scrapers removed for ultra-fast response!)
     const stage1 = ["vidrock", "flixtrz", "vixsrc"];
-    const r1 = await Promise.all(stage1.map(p => runSingleProvider(p, tmdbId, mediaType, season, episode, title, year, 5000)));
+    const r1 = await Promise.all(stage1.map(p => runSingleProvider(p, tmdbId, mediaType, season, episode, title, year, 4500)));
     stage1.forEach((p, i) => { debugCounts[p] = r1[i].length; });
 
     const seen = new Set();

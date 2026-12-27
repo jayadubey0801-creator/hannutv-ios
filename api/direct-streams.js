@@ -346,10 +346,9 @@ module.exports = async (req, res) => {
 
   let streams = [];
   if (provider === "auto_fast" || provider === "deep_all" || provider === "all_dl") {
-    // CLEAN WORKING-ONLY HLS PROVIDERS (dead scrapers permanently removed!)
     const fastBatch = ["vidrock", "flixtrz", "vixsrc"];
     const results = await Promise.all(
-      fastBatch.map(p => runSingleProvider(p, tmdbId, mediaType, season, episode, title, year, 5000))
+      fastBatch.map(p => runSingleProvider(p, tmdbId, mediaType, season, episode, title, year, 4500))
     );
     const seen = new Set();
     for (const arr of results) {
