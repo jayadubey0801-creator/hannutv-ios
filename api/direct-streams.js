@@ -348,7 +348,7 @@ module.exports = async (req, res) => {
   if (provider === "auto_fast" || provider === "deep_all" || provider === "all_dl") {
     const fastBatch = ["vidrock", "flixtrz", "vixsrc"];
     const results = await Promise.all(
-      fastBatch.map(p => runSingleProvider(p, tmdbId, mediaType, season, episode, title, year, 4500))
+      fastBatch.map(p => runSingleProvider(p, tmdbId, mediaType, season, episode, title, year, 4200))
     );
     const seen = new Set();
     for (const arr of results) {

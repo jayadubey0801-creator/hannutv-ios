@@ -101,8 +101,9 @@
  body.heavy-overlay-open .app-scroll,
  body.heavy-overlay-open .topbar,
  body.heavy-overlay-open .bottom-nav,
- body.player-ram-lock #detailSheet,
- body.player-ram-lock .ambient-bg {
+ body.player-ram-lock #detailModal,
+ body.player-ram-lock .ambient-bg,
+ body.is-ios .ambient-bg {
  display: none !important;
  }
  body.is-ios .notif-toast,
@@ -7373,7 +7374,7 @@ function resetSponsorState(showEarlyWarn, stayedSec) {
  }
 }
 
-// ==================== AD-TIME PAGE LOCK & ZERO-RELOAD SESSION GUARD ====================
+// ==================== DEEP AD-TIME PAGE LOCK & ZERO-RELOAD SESSION GUARD ====================
 window.__htvAdPageLocked = false;
 window.__htvAdPageLockReleaseAt = 0;
 
@@ -7455,19 +7456,17 @@ function saveActivePlayerSession(cp, lockOverride) {
  } catch {}
 }
 
-// Automatically LOCK the entire background page the instant an ad popup opens on screen!
-// Zero network bursts, zero DOM thrashing, zero reloads, zero iframe resets when user closes the ad!
+// Automatically freezes background page, history, streams & timers the instant an ad opens!
+// Zero DOM blocking, zero reloads, zero iframe resets when user returns from ad!
 function engageAdTimePageLock() {
  const playerOpen = Boolean(document.getElementById("playerOverlay")?.classList.contains("open"));
  if (!playerOpen || typeof currentPlay === "undefined" || !currentPlay) return;
  window.__htvAdPageLocked = true;
- window.__htvAdPageLockReleaseAt = Date.now() + 2500;
- // Freeze background streams, banners, watchdogs & heavy timers immediately
+ window.__htvAdPageLockReleaseAt = Date.now() + 2600;
  try { stopFirebaseRealtimeStreams(); } catch {}
  try { clearBlackScreenWatchdog(); clearVidBoltRescueTimers(); } catch {}
  try { if (typeof __htvVidRiftIosWatchdog !== "undefined") clearTimeout(__htvVidRiftIosWatchdog); } catch {}
  try { lockPlayerHistory(); } catch {}
- // Instant zero-network local snapshot (protects language + exact second if iOS ever force-kills)
  saveActivePlayerSession(currentPlay, currentPlay._lockMeta || null);
 }
 
@@ -7483,11 +7482,11 @@ document.addEventListener("visibilitychange", () => {
  if (document.visibilityState === "hidden") {
  engageAdTimePageLock();
  } else if (document.visibilityState === "visible") {
- // Keep page locked for 1.5s while iOS settles after closing ad popup — NEVER reload or touch iframe!
- window.__htvAdPageLockReleaseAt = Date.now() + 1500;
+ // Keep parent page locked & quiet for 1.8s after returning from ad popup — NEVER reload or touch iframe!
+ window.__htvAdPageLockReleaseAt = Date.now() + 1800;
  setTimeout(() => {
  if (Date.now() >= window.__htvAdPageLockReleaseAt) window.__htvAdPageLocked = false;
- }, 1600);
+ }, 1900);
  }
 });
 
@@ -9044,7 +9043,18 @@ async function openTitleDetail(baseItem) {
 }
 
 function onDetailSeasonChange(s) { if (currentDetail) loadSeasonEpisodesInto("dtEpisodesRail", currentDetail, Number(s), 0, true); }
-function closeDetail() { document.getElementById("detailModal").classList.remove("open"); unlockBodyScrollIfNone(); }
+function closeDetail() {
+ document.getElementById("detailModal").classList.remove("open");
+ if (typeof DEVICE !== "undefined" && DEVICE.isIOS) {
+ const db = document.getElementById("dtBackdrop");
+ if (db) { try { db.removeAttribute("src"); } catch {} }
+ ["dtEpisodesRail", "dtCastRail", "dtRelatedRail"].forEach(id => {
+ const el = document.getElementById(id);
+ if (el) el.innerHTML = "";
+ });
+ }
+ unlockBodyScrollIfNone();
+}
 
 async function loadSeasonEpisodesInto(railId, item, seasonNum, activeEp, fromDetail) {
  const rail = document.getElementById(railId);
@@ -10037,7 +10047,6 @@ function armBlackScreenWatchdog(srvObj, myLoadTok, opts) {
  hpIframeOnloadFired = false;
  if (!srvObj) return;
  const slow = isSlow3gNetwork();
- // ZERO AUTO-RELOAD: Only hide the spinner fast so video is never interrupted!
  hpBlackWatchdog = setTimeout(() => {
  if (myLoadTok !== hpIframeLoadToken) return;
  document.getElementById("playerLoader")?.classList.remove("show");
@@ -11234,7 +11243,6 @@ async function fetchAllDirectStreamsMerged(mediaType, tmdbId, season, episode, t
  const dubLanguages = (deepData && Array.isArray(deepData.dubLanguages)) ? deepData.dubLanguages : [];
  const dubCatalog = (deepData && Array.isArray(deepData.dubCatalog)) ? deepData.dubCatalog : [];
 
- // Fast clean HLS pool: 1) iPhone-IP VidRock/Flixtrz -> 2) Cloudflare Edge VidRock/Flixtrz/VixSrc
  const rawList = []
  .concat(Array.isArray(clientStreams) ? clientStreams : [])
  .concat(deepData && Array.isArray(deepData.streams) ? deepData.streams : []);
