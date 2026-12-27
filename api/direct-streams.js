@@ -2,24 +2,8 @@
 
 const PROVIDERS = {
   vidrock:     () => require("./_providers/vidrock"),
-  vixsrc:      () => require("./_providers/vixsrc"),
-  hdplay4u:    () => require("./_providers/hdplay4u"),
-  vegaplay:    () => require("./_providers/vegaplay"),
-  play4u:      () => require("./_providers/play4u"),
   flixtrz:     () => require("./_providers/flixtrz"),
-  netmirror:   () => require("./_providers/netmirror"),
-  castle:      () => require("./_providers/castle"),
-  moviebox:    () => require("./_providers/moviebox"),
-  tungtube:    () => require("./_providers/tungtube"),
-  hdhub4u:     () => require("./_providers/hdhub4u"),
-  "4khdhub":   () => require("./_providers/4khdhub"),
-  moviesdrive: () => require("./_providers/moviesdrive"),
-  vegamovies:  () => require("./_providers/vegamovies"),
-  desiflix:    () => require("./_providers/desiflix"),
-  gokuhd:      () => require("./_providers/gokuhd"),
-  rogmovies:   () => require("./_providers/rogmovies"),
-  animeworld:  () => require("./_providers/animeworld"),
-  animesalt:   () => require("./_providers/animesalt")
+  vixsrc:      () => require("./_providers/vixsrc")
 };
 
 const CACHE = new Map();
@@ -361,11 +345,11 @@ module.exports = async (req, res) => {
   }
 
   let streams = [];
-  if (provider === "auto_fast" || provider === "deep_all") {
-    // ULTRA-FAST PARALLEL DEEP SCAN: Fire ALL 13 fast HLS/MP4 + Indian multi-dub providers simultaneously!
-    const fastBatch = ["vidrock", "castle", "netmirror", "hdplay4u", "vegaplay", "play4u", "desiflix", "vixsrc", "flixtrz", "moviebox", "tungtube", "hdhub4u", "moviesdrive"];
+  if (provider === "auto_fast" || provider === "deep_all" || provider === "all_dl") {
+    // CLEAN WORKING-ONLY HLS PROVIDERS (dead scrapers permanently removed!)
+    const fastBatch = ["vidrock", "flixtrz", "vixsrc"];
     const results = await Promise.all(
-      fastBatch.map(p => runSingleProvider(p, tmdbId, mediaType, season, episode, title, year, 5200))
+      fastBatch.map(p => runSingleProvider(p, tmdbId, mediaType, season, episode, title, year, 5000))
     );
     const seen = new Set();
     for (const arr of results) {
@@ -377,20 +361,6 @@ module.exports = async (req, res) => {
       }
     }
     streams.sort(rankStream);
-  } else if (provider === "all_dl") {
-    const dlBatch = ["hdhub4u", "4khdhub", "moviesdrive", "vegamovies", "gokuhd", "rogmovies"];
-    const results = await Promise.all(
-      dlBatch.map(p => runSingleProvider(p, tmdbId, mediaType, season, episode, title, year, 7200))
-    );
-    const seen = new Set();
-    for (const arr of results) {
-      for (const s of arr) {
-        if (!seen.has(s.url)) {
-          seen.add(s.url);
-          streams.push(s);
-        }
-      }
-    }
   } else {
     streams = await runSingleProvider(provider, tmdbId, mediaType, season, episode, title, year, 8500);
   }

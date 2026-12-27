@@ -1,17 +1,6 @@
 import vidrockMod from "../../api/_providers/vidrock.js";
-import castleMod from "../../api/_providers/castle.js";
-import movieboxMod from "../../api/_providers/moviebox.js";
-import vixsrcMod from "../../api/_providers/vixsrc.js";
-import hdplay4uMod from "../../api/_providers/hdplay4u.js";
-import vegaplayMod from "../../api/_providers/vegaplay.js";
-import play4uMod from "../../api/_providers/play4u.js";
 import flixtrzMod from "../../api/_providers/flixtrz.js";
-import netmirrorMod from "../../api/_providers/netmirror.js";
-import desiflixMod from "../../api/_providers/desiflix.js";
-import tungtubeMod from "../../api/_providers/tungtube.js";
-import vegamoviesMod from "../../api/_providers/vegamovies.js";
-import gokuhdMod from "../../api/_providers/gokuhd.js";
-import rogmoviesMod from "../../api/_providers/rogmovies.js";
+import vixsrcMod from "../../api/_providers/vixsrc.js";
 
 // Safe AbortSignal.timeout shim for all Cloudflare Workers compatibility dates
 if (typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout !== "function") {
@@ -30,18 +19,7 @@ if (typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout !== "functi
 const PROVIDERS = {
   vidrock:    vidrockMod,
   flixtrz:    flixtrzMod,
-  vixsrc:     vixsrcMod,
-  hdplay4u:   hdplay4uMod,
-  vegaplay:   vegaplayMod,
-  play4u:     play4uMod,
-  desiflix:   desiflixMod,
-  castle:     castleMod,
-  netmirror:  netmirrorMod,
-  moviebox:   movieboxMod,
-  tungtube:   tungtubeMod,
-  vegamovies: vegamoviesMod,
-  gokuhd:     gokuhdMod,
-  rogmovies:  rogmoviesMod
+  vixsrc:     vixsrcMod
 };
 
 const CACHE = new Map();
@@ -346,34 +324,19 @@ export async function onRequest(context) {
   let streams = [];
   const debugCounts = {};
 
-  if (provider === "auto_fast" || provider === "deep_all") {
-    // STAGE 1: Priority Native-Rotate HLS Providers (~12-14 subrequests total — NEVER hits Cloudflare's 50-subrequest limit!)
-    const stage1 = ["vidrock", "flixtrz", "vixsrc", "hdplay4u"];
-    const r1 = await Promise.all(stage1.map(p => runSingleProvider(p, tmdbId, mediaType, season, episode, title, year, 5200)));
+  if (provider === "auto_fast" || provider === "deep_all" || provider === "all_dl") {
+    // CLEAN WORKING-ONLY HLS PROVIDERS (dead scrapers permanently removed for 0-timeout iOS playback!)
+    const stage1 = ["vidrock", "flixtrz", "vixsrc"];
+    const r1 = await Promise.all(stage1.map(p => runSingleProvider(p, tmdbId, mediaType, season, episode, title, year, 5000)));
     stage1.forEach((p, i) => { debugCounts[p] = r1[i].length; });
 
-    // STAGE 2: Lightweight Backup & Hindi/Multi-Dub Providers (~6-8 subrequests total!)
-    const stage2 = ["desiflix", "vegaplay", "play4u", "castle"];
-    const r2 = await Promise.all(stage2.map(p => runSingleProvider(p, tmdbId, mediaType, season, episode, title, year, 3800)));
-    stage2.forEach((p, i) => { debugCounts[p] = r2[i].length; });
-
     const seen = new Set();
-    for (const arr of [...r1, ...r2]) {
+    for (const arr of r1) {
       for (const s of arr) {
         if (!seen.has(s.url)) { seen.add(s.url); streams.push(s); }
       }
     }
     streams.sort(rankStream);
-  } else if (provider === "all_dl") {
-    const dlBatch = ["vegamovies", "gokuhd", "rogmovies", "desiflix"];
-    const results = await Promise.all(dlBatch.map(p => runSingleProvider(p, tmdbId, mediaType, season, episode, title, year, 6000)));
-    dlBatch.forEach((p, i) => { debugCounts[p] = results[i].length; });
-    const seen = new Set();
-    for (const arr of results) {
-      for (const s of arr) {
-        if (!seen.has(s.url)) { seen.add(s.url); streams.push(s); }
-      }
-    }
   } else {
     streams = await runSingleProvider(provider, tmdbId, mediaType, season, episode, title, year, 6500);
     debugCounts[provider] = streams.length;

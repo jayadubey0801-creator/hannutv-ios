@@ -81,7 +81,7 @@ async function handleAiLangScan(request, url, ctx) {
     return { srvId, data: d };
   });
 
-  const directProviders = ["deep_all", "netmirror", "moviebox"];
+  const directProviders = ["deep_all"];
   const directPromises = directProviders.map(async (prov) => {
     const q = new URLSearchParams({ provider: prov, type, id, season: String(s), episode: String(e), title, year });
     const d = await edgeFetchJson(`${url.origin}/api/direct-streams?${q.toString()}`, 2800);
