@@ -1,4 +1,4 @@
-const CACHE = 'hannutv-pwa-v6.4.0';
+const CACHE = 'hannutv-pwa-v6.5.0';
 const STATIC_ASSETS = ['./manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 const FIREBASE_DB = 'https://hannutv-54545-default-rtdb.firebaseio.com';
 const SEEN_CACHE = 'hannutv-seen-meta';
@@ -25,7 +25,15 @@ self.addEventListener('fetch', e => {
   const isDoc = req.mode === 'navigate' || u.pathname === '/' || u.pathname.endsWith('/') || u.pathname.endsWith('.html');
   if (isDoc) {
     e.respondWith(
-      fetch(new Request(req, { cache: 'no-store' })).catch(() => caches.match(req))
+      fetch(req, { cache: 'no-cache' })
+        .then(res => {
+          if (res && res.ok) {
+            const clone = res.clone();
+            caches.open(CACHE).then(c => c.put(req, clone)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => caches.match(req))
     );
     return;
   }

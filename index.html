@@ -7,8 +7,6 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="HANNUTV" />
 <meta name="mobile-web-app-capable" content="yes" />
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-<meta http-equiv="Pragma" content="no-cache" />
 <meta name="theme-color" content="#0A0810" />
 <title>HANNUTV — HD Movies, OTT Originals, Series &amp; Live TV</title>
 <link rel="manifest" href="./manifest.json" />
@@ -4267,7 +4265,7 @@ let liveEdgeActiveIdx = 0;
 
 function buildEdgePrimaryUrl(t, id, s, e, srvKey) {
  const vb = (typeof getVercelBase === "function" && getVercelBase()) ||
- ((location.protocol === "https:" && !location.hostname.endsWith(".github.io")) ? location.origin : "");
+ (isOwnEdgeOrigin() ? location.origin : CF_MEDIA_BASE);
  const srvQ = srvKey ? `&server=${encodeURIComponent(srvKey)}` : "";
  const sbOn = (typeof isSandboxActiveForServer === "function") ? isSandboxActiveForServer({ id: "primary_hd", sandbox: false }) : false;
  const sbQ = sbOn ? "&sb=1" : "&sb=0";
@@ -7365,19 +7363,64 @@ function resetSponsorState(showEarlyWarn, stayedSec) {
  }
 }
 
-function saveActivePlayerSession(cp) {
+function getHtvDeviceId() {
+ try {
+ let id = localStorage.getItem("htv_device_uid");
+ if (!id) {
+ id = "htv_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10);
+ localStorage.setItem("htv_device_uid", id);
+ }
+ return id;
+ } catch {
+ return "htv_fallback";
+ }
+}
+
+function getLivePlaybackSecNow() {
+ try {
+ const vid = document.getElementById("playerVideo");
+ if (typeof hpIsIframeMode !== "undefined" && !hpIsIframeMode && vid && isFinite(vid.currentTime) && vid.currentTime > 1) {
+ return Math.floor(vid.currentTime);
+ }
+ const vb = (typeof vidboltState !== "undefined" && vidboltState) ? (Number(vidboltState.time) || 0) : 0;
+ const vr = (typeof vidriftState !== "undefined" && vidriftState) ? (Number(vidriftState.currentTime) || 0) : 0;
+ const saved = (typeof currentPlay !== "undefined" && currentPlay && currentPlay.tmdbId && typeof getSavedResumeSeconds === "function")
+ ? getSavedResumeSeconds(currentPlay.tmdbId, currentPlay.mediaType, currentPlay.season, currentPlay.episode)
+ : 0;
+ return Math.floor(Math.max(vb, vr, saved, 0));
+ } catch {
+ return 0;
+ }
+}
+
+function saveActivePlayerSession(cp, lockOverride) {
  if (!cp) return;
  try {
  const _sList = (typeof getActiveServers === "function") ? getActiveServers() : [];
  const _curS = _sList[Number(cp.serverIdx) || 0] || null;
+ const _lm = lockOverride || cp._lockMeta || null;
+ const lockedLang = String(
+ (_lm && _lm.lang) ||
+ (typeof hpActiveAudioLabel !== "undefined" ? hpActiveAudioLabel : "") ||
+ (typeof hpLockedDubLang !== "undefined" ? hpLockedDubLang : "") ||
+ (typeof hpPreferredAudioLang !== "undefined" ? hpPreferredAudioLang : "") ||
+ ""
+ ).trim();
+ const resumeSec = getLivePlaybackSecNow();
+ const srvId = (_lm && _lm.serverId) || (_curS && _curS.id) || cp._preferredServer || "";
+
  const snap = {
+ deviceId: getHtvDeviceId(),
  mode: cp.mode,
  ts: Date.now(),
  closed: false,
  serverIdx: Number(cp.serverIdx) || 0,
- serverId: (_curS && _curS.id) ? _curS.id : "",
+ serverId: srvId,
  season: Number(cp.season) || 1,
- episode: Number(cp.episode) || 1
+ episode: Number(cp.episode) || 1,
+ lockedLang,
+ lockMeta: _lm,
+ resumeSec
  };
  if (cp.mode === "tmdb" && cp.tmdbId) {
  snap.item = {
@@ -7395,7 +7438,10 @@ function saveActivePlayerSession(cp) {
  originalLanguageCode: cp.originalLanguageCode || "",
  spokenLanguages: cp.spokenLanguages || [],
  _adsOverride: false,
- _preferredServer: cp._preferredServer || ""
+ _preferredServer: srvId,
+ _lockedLang: lockedLang,
+ _lockMeta: _lm,
+ _resumeSec: resumeSec
  };
  } else if (cp.mode === "direct" && cp.streamUrl) {
  snap.name = cp.title || "";
@@ -7408,8 +7454,31 @@ function saveActivePlayerSession(cp) {
  return;
  }
  localStorage.setItem("htv_active_player_session", JSON.stringify(snap));
+
+ // Non-blocking background beacon sync to Cloudflare Pages (if /api/session is active)
+ try {
+ const cfBase = (typeof getCfMediaBase === "function") ? getCfMediaBase() : "";
+ if (cfBase && navigator.sendBeacon) {
+ const blob = new Blob([JSON.stringify(snap)], { type: "application/json" });
+ navigator.sendBeacon(`${cfBase}/api/session`, blob);
+ }
+ } catch {}
  } catch {}
 }
+
+// Instant flush BEFORE iOS ad sheet / background Jetsam kill!
+["pagehide", "blur"].forEach(ev => {
+ window.addEventListener(ev, () => {
+ if (typeof currentPlay !== "undefined" && currentPlay && document.getElementById("playerOverlay")?.classList.contains("open")) {
+ saveActivePlayerSession(currentPlay, currentPlay._lockMeta || null);
+ }
+ });
+});
+document.addEventListener("visibilitychange", () => {
+ if (document.visibilityState === "hidden" && typeof currentPlay !== "undefined" && currentPlay && document.getElementById("playerOverlay")?.classList.contains("open")) {
+ saveActivePlayerSession(currentPlay, currentPlay._lockMeta || null);
+ }
+});
 
 function clearActivePlayerSession() {
  try { localStorage.removeItem("htv_active_player_session"); } catch {}
@@ -8155,13 +8224,13 @@ function switchTab(name) {
 }
 
 // ==================== HOME DATA & HERO ====================
-const GITHUB_FALLBACK_URL = "https://jayadubey0801-creator.github.io/hannutv-v6-trial/";
+const GITHUB_FALLBACK_URL = "https://jayadubey0801-creator.github.io/hannutv-ios/";
 
 function isAlreadyOnGithubMirror() {
  try {
  const h = (location.hostname || "").toLowerCase();
  const p = (location.pathname || "").toLowerCase();
- return h.endsWith(".github.io") && p.includes("hannutv-v6-trial");
+ return h.endsWith(".github.io") && p.includes("hannutv-ios");
  } catch { return false; }
 }
 
@@ -9104,9 +9173,11 @@ async function openTmdbPlayer(item, season, episode, opts) {
  activeDirectStreams = [];
  activeDirectIdx = 0;
  autoFailoverCount = 0;
- hpLockedDubLang = "";
- hpPreferredAudioLang = "";
- hpActiveAudioLabel = "";
+ const _restoredLang = String((item && item._lockedLang) || "").trim();
+ hpLockedDubLang = _restoredLang ? _restoredLang.toLowerCase() : "";
+ hpPreferredAudioLang = _restoredLang ? _restoredLang.toLowerCase() : "";
+ hpActiveAudioLabel = _restoredLang || "";
+ currentPlay._lockMeta = (item && item._lockMeta) || null;
  liveEdgeServers = [];
  liveEdgeActiveIdx = 0;
  const _prefSrvId = String(item._preferredServer || item.server || "").trim().toLowerCase();
@@ -9391,7 +9462,7 @@ function persistLiveProgress(currentSec, durationSec, pctOverride, seasonOverrid
 
 function getSavedResumeSeconds(tmdbId, mediaType, season, episode) {
  const hit = getList("htv_history").find(h => String(h.tmdbId) === String(tmdbId) && h.mediaType === mediaType);
- if (!hit || !hit.progressSeconds || hit.progressSeconds < 15) return 0;
+ if (!hit || !hit.progressSeconds || hit.progressSeconds < 3) return 0;
  if (mediaType === "tv" && (Number(hit.season) !== Number(season) || Number(hit.episode) !== Number(episode))) return 0;
  if (hit.progressPct && hit.progressPct >= 95) return 0;
  return Number(hit.progressSeconds) || 0;
@@ -10086,7 +10157,7 @@ let activeDirectIdx = 0;
 
 function buildDirectPlayableUrl(streamObj, forcedAudioLang) {
  if (!streamObj || !streamObj.url) return "";
- const vb = getCfMediaBase() || getVercelBase() || ((location.protocol === "https:" && !location.hostname.endsWith(".github.io")) ? location.origin : "");
+ const vb = getCfMediaBase() || getVercelBase() || (isOwnEdgeOrigin() ? location.origin : CF_MEDIA_BASE);
  const hdrs = streamObj.headers || {};
  const ref = hdrs.Referer || hdrs.referer || "";
  const org = hdrs.Origin || hdrs.origin || "";
@@ -11143,7 +11214,7 @@ async function fetchClientDirectStreamsFallback(mediaType, tmdbId, season, episo
 
 // DEEP 4-SOURCE PARALLEL DIRECT STREAM COLLECTOR (iPhone-IP VidRock/Flixtrz + deep_all + NetMirror Indian OTT + MovieBox Direct MP4)
 async function fetchAllDirectStreamsMerged(mediaType, tmdbId, season, episode, title, year) {
- const vb = getVercelBase() || ((location.protocol === "https:" && !location.hostname.endsWith(".github.io")) ? location.origin : "");
+ const vb = getVercelBase() || (isOwnEdgeOrigin() ? location.origin : CF_MEDIA_BASE);
  const isTv = (mediaType === "tv");
  const sNum = Math.max(1, Number(season) || 1);
  const eNum = Math.max(1, Number(episode) || 1);
@@ -11785,7 +11856,7 @@ async function runBackgroundDeepAnalyzer() {
  hpBgAnalyzed = { tmdbKey: key, dubLanguages: [], dubCatalog: [], streams: [] };
  renderDeepAnalyzerBar();
 
- const vb = getVercelBase() || ((location.protocol === "https:" && !location.hostname.endsWith(".github.io")) ? location.origin : "");
+ const vb = getVercelBase() || (isOwnEdgeOrigin() ? location.origin : CF_MEDIA_BASE);
  const runFetch = (async () => {
  try {
  let foundStreams = [];
@@ -11946,7 +12017,7 @@ function hpSyncActiveAudioFromPlayer() {
 // Client-side deep HLS #EXT-X-MEDIA:TYPE=AUDIO manifest inspection fallback (runs in <300ms on Edge!)
 async function hpDeepInspectDirectStreamAudio(streamObj, playTok) {
  if (!streamObj || !streamObj.url || !streamObj.isHls) return;
- const vb = getVercelBase() || ((location.protocol === "https:" && !location.hostname.endsWith(".github.io")) ? location.origin : "");
+ const vb = getVercelBase() || (isOwnEdgeOrigin() ? location.origin : CF_MEDIA_BASE);
  if (!vb) return;
  const myTok = ++hpAudioInspectToken;
  try {
@@ -11998,7 +12069,7 @@ async function fetchDeepServerDubs(srvObj) {
  hpServerDubsCache[key] = { loading: true, dubs: [] };
  renderDeepAnalyzerBar();
 
- const vb = getVercelBase() || ((location.protocol === "https:" && !location.hostname.endsWith(".github.io")) ? location.origin : "");
+ const vb = getVercelBase() || (isOwnEdgeOrigin() ? location.origin : CF_MEDIA_BASE);
  if (!vb) { hpServerDubsCache[key].loading = false; renderDeepAnalyzerBar(); return; }
  try {
  const q = new URLSearchParams({
@@ -12638,7 +12709,7 @@ async function hpSetSubtitle(idx) {
  const sub = hpSubTracks[idx];
  closeHpMenu();
  try {
- const vb = getCfMediaBase() || getVercelBase() || ((location.protocol === "https:" && !location.hostname.endsWith(".github.io")) ? location.origin : "");
+ const vb = getCfMediaBase() || getVercelBase() || (isOwnEdgeOrigin() ? location.origin : CF_MEDIA_BASE);
  const fetchUrl = vb ? `${vb}/api/hls-proxy?u=${encodeURIComponent(sub.url)}` : sub.url;
  const r = await fetch(fetchUrl);
  if (!r.ok) throw new Error("sub fail");
@@ -12842,7 +12913,7 @@ async function loadDirectApiServer(srv) {
  }
  document.getElementById("plHeadSub").textContent = `Bypassing ${srv.name} (0-Popup Direct)...`;
 
- const vb = getVercelBase() || ((location.protocol === "https:" && !location.hostname.endsWith(".github.io")) ? location.origin : "");
+ const vb = getVercelBase() || (isOwnEdgeOrigin() ? location.origin : CF_MEDIA_BASE);
  const wantClientDirect = (prov === "vidrock" || prov === "flixtrz" || prov === "auto_fast" || !vb);
 
  const reqToken = Date.now();
@@ -12964,7 +13035,7 @@ async function loadDirectApiServer(srv) {
 function playSniffedNativeHls(isAuto) {
  const sn = window.__htvSniffedStream;
  if (!sn || !sn.url || !currentPlay) { toast("Play video for 2s first to capture 0-Ad Native stream"); return; }
- const vb = getCfMediaBase() || getVercelBase() || ((location.protocol === "https:" && !location.hostname.endsWith(".github.io")) ? location.origin : "");
+ const vb = getCfMediaBase() || getVercelBase() || (isOwnEdgeOrigin() ? location.origin : CF_MEDIA_BASE);
  const proxiedUrl = vb
  ? `${vb}/api/hls-proxy?u=${encodeURIComponent(sn.url)}&ref=${encodeURIComponent(sn.ref)}&org=${encodeURIComponent(sn.origin)}`
  : sn.url;
@@ -13268,7 +13339,7 @@ async function fetchDirectBypassDownloads(item, s, e) {
  const box = document.getElementById("dlDirectBypassList");
  const bdg = document.getElementById("dlDirectBypassBadge");
  if (!wrap || !box || !item || !item.tmdbId) { if (wrap) wrap.style.display = "none"; return; }
- const vb = getVercelBase() || ((location.protocol === "https:" && !location.hostname.endsWith(".github.io")) ? location.origin : "");
+ const vb = getVercelBase() || (isOwnEdgeOrigin() ? location.origin : CF_MEDIA_BASE);
  if (!vb) { wrap.style.display = "none"; return; }
 
  wrap.style.display = "block";
@@ -13613,7 +13684,7 @@ function closeInstallModal() { document.getElementById("installModal").classList
  updateVercelUi();
  (function probeVercelRelay() {
  window.__embedShieldOk = false;
- const vb = getVercelBase() || ((location.protocol === "https:" && !location.hostname.endsWith(".github.io")) ? location.origin : "");
+ const vb = getVercelBase() || (isOwnEdgeOrigin() ? location.origin : CF_MEDIA_BASE);
  if (!vb) return;
  // Instant PWA Boot Warmup: Pre-lock GhostFlix Ads-OFF & Sandbox-OFF cookies/storage immediately!
  try {
@@ -13698,11 +13769,42 @@ function closeInstallModal() { document.getElementById("installModal").classList
  toast("Resumed Live TV!");
  recoveredOverlay = true;
  } else if (s.mode === "tmdb" && s.item && s.item.tmdbId) {
- // Always resume the EXACT server the user selected — zero surprise auto-switching!
+ // Always resume the EXACT server + locked language + playback second!
  const targetSrvId = s.serverId || "";
- const itemCopy = Object.assign({}, s.item, { _adsOverride: false, _preferredServer: targetSrvId });
+ const lockedLang = String(s.lockedLang || (s.item && s.item._lockedLang) || "").trim();
+ const lockMeta = s.lockMeta || (s.item && s.item._lockMeta) || null;
+ const resumeSec = Math.max(Number(s.resumeSec) || 0, Number(s.item && s.item._resumeSec) || 0);
+ const itemCopy = Object.assign({}, s.item, {
+ _adsOverride: false,
+ _preferredServer: targetSrvId,
+ _lockedLang: lockedLang,
+ _lockMeta: lockMeta,
+ _resumeSec: resumeSec
+ });
+ if (resumeSec >= 3) {
+ const hist = getList("htv_history");
+ const ex = hist.find(h => String(h.tmdbId) === String(s.item.tmdbId) && h.mediaType === (s.item.mediaType || "movie"));
+ if (ex) {
+ ex.progressSeconds = Math.max(Number(ex.progressSeconds) || 0, Math.floor(resumeSec));
+ ex.season = s.season || ex.season || 1;
+ ex.episode = s.episode || ex.episode || 1;
+ setList("htv_history", hist);
+ }
+ }
+ if (lockedLang) {
+ window.__htvBootPendingLangLock = {
+ tmdbId: s.item.tmdbId,
+ mediaType: s.item.mediaType || "movie",
+ season: s.season || 1,
+ episode: s.episode || 1,
+ serverId: targetSrvId,
+ lang: lockedLang,
+ lockMeta,
+ resumeSec
+ };
+ }
  openTmdbPlayer(itemCopy, s.season || 1, s.episode || 1);
- toast("Resumed your movie!");
+ toast(lockedLang ? `Resumed in ${lockedLang}!` : "Resumed your movie!");
  recoveredOverlay = true;
  }
  } else {
@@ -14160,7 +14262,7 @@ function closeInstallModal() { document.getElementById("installModal").classList
    const raw = localStorage.getItem(AI_LOCK_STORAGE_KEY);
    if (!raw) return null;
    const p = JSON.parse(raw);
-   if (!p || !p.tmdbId || (Date.now() - (Number(p.ts) || 0)) > 5 * 60 * 1000) {
+   if (!p || !p.tmdbId || (Date.now() - (Number(p.ts) || 0)) > 25 * 60 * 1000) {
     localStorage.removeItem(AI_LOCK_STORAGE_KEY);
     return null;
    }
@@ -15074,6 +15176,183 @@ function closeInstallModal() { document.getElementById("installModal").classList
   }
  }
 
+ // ==================== DIRECT TMDB -> ORIGINAL iOS AVPLAYER FULLSCREEN ENGINE (0-AD, 0-REFRESH) ====================
+ async function launchDirectIosNativeInLanguage(langLabel, fallbackServerId, fallbackMeta) {
+  if (!currentPlay || currentPlay.mode !== "tmdb") return;
+  const canon = cleanLang(langLabel) || String(langLabel || "").trim();
+  if (!canon) return;
+  const iso = langIso(canon);
+  const tKey = getKey(currentPlay);
+  const vid = document.getElementById("playerVideo");
+  const list = getActiveServers();
+  const directSrvIdx = list.findIndex(s => s && s.id === "auto_direct");
+  const vidrockSrvIdx = list.findIndex(s => s && s.id === "vidrock");
+  const resolvedDirectIdx = directSrvIdx >= 0 ? directSrvIdx : (vidrockSrvIdx >= 0 ? vidrockSrvIdx : currentPlay.serverIdx);
+  const resolvedDirectId = (list[resolvedDirectIdx] && list[resolvedDirectIdx].id) || "auto_direct";
+
+  // 1. Apple WebKit Gesture Rule: strip playsinline SYNCHRONOUSLY inside user tap before any await!
+  const wantNativeFs = Boolean(DEVICE.isIOS);
+  if (wantNativeFs && vid) {
+   vid.muted = false;
+   vid.volume = 1;
+   vid.controls = true;
+   vid.removeAttribute("playsinline");
+   vid.removeAttribute("webkit-playsinline");
+   vid.playsInline = false;
+   setIosNativeAvFsState(true);
+  }
+
+  // 2. Capture & persist exact playback timestamp + language lock
+  const curSec = getLivePlaybackSecNow();
+  if (curSec >= 3) {
+   persistLiveProgress(curSec, Math.max(curSec + 120, Number(currentPlay.runtimeSec) || 5400), 10, currentPlay.season, currentPlay.episode);
+  }
+
+  hpPreferredAudioLang = canon.toLowerCase();
+  hpLockedDubLang = canon.toLowerCase();
+  hpActiveAudioLabel = canon;
+
+  const lockObj = {
+   tmdbKey: tKey,
+   tmdbId: currentPlay.tmdbId,
+   mediaType: currentPlay.mediaType,
+   season: currentPlay.season || 1,
+   episode: currentPlay.episode || 1,
+   serverId: resolvedDirectId,
+   serverName: "iOS Native",
+   lang: canon,
+   iso,
+   streamUrl: (fallbackMeta && fallbackMeta.streamUrl) || "",
+   sourceValue: (fallbackMeta && fallbackMeta.sourceValue) || "",
+   resumeSec: curSec,
+   nativeFs: wantNativeFs,
+   lockedAt: Date.now()
+  };
+  state.lock = lockObj;
+  currentPlay._lockMeta = lockObj;
+  savePendingLockForRecovery(lockObj);
+  saveActivePlayerSession(currentPlay, lockObj);
+  updateActionPillLabel();
+  closeAiLanguageHub();
+
+  // 3. Collect all cached/pre-scanned direct HLS/MP4 streams first (0ms synchronous launch!)
+  const scanRec = getCachedScanRecord(tKey);
+  let pool = [];
+  if (scanRec && Array.isArray(scanRec.servers)) {
+   scanRec.servers.forEach(sv => {
+    if (sv && Array.isArray(sv.streams) && sv.streams.length) pool = pool.concat(sv.streams);
+   });
+  }
+  if (hpBgAnalyzed && Array.isArray(hpBgAnalyzed.streams) && hpBgAnalyzed.streams.length) {
+   pool = pool.concat(hpBgAnalyzed.streams);
+  }
+
+  const filterPlayable = (raw) => {
+   const seen = new Set();
+   const out = [];
+   (raw || []).forEach(s => {
+    if (!s || !s.url || seen.has(s.url)) return;
+    if (DEVICE.isIOS && s.isMkv && !s.isHls && !s.isMp4) return;
+    seen.add(s.url);
+    out.push(s);
+   });
+   return out;
+  };
+
+  const pickBestForLang = (playable) => {
+   if (!playable.length) return -1;
+   let idx = -1;
+   if (fallbackMeta && fallbackMeta.streamUrl) {
+    idx = playable.findIndex(s => s && s.url === fallbackMeta.streamUrl);
+   }
+   if (idx < 0) {
+    idx = playable.findIndex(s => typeof streamHasVerifiedLanguage === "function" && streamHasVerifiedLanguage(s, canon));
+   }
+   if (idx < 0) {
+    idx = playable.findIndex(s => extractLangsFromText([s.name, s.title, s.serverLabel, (s.languages || []).join(" ")].join(" ")).some(l => l.toLowerCase() === canon.toLowerCase()));
+   }
+   if (idx < 0) {
+    // Multi-audio HLS can be exclusively locked to chosen language via /api/hls-proxy?audio=<lang>&force=1
+    idx = playable.findIndex(s => s.isHls && Array.isArray(s.languages) && s.languages.length > 1);
+   }
+   if (idx < 0) {
+    const origLang = (scanRec && scanRec.intel && scanRec.intel.originalLang) || cleanLang(currentPlay.originalLanguageCode || "") || "English";
+    if (canon.toLowerCase() === origLang.toLowerCase()) {
+     idx = playable.findIndex(s => s.isHls || s.isMp4);
+    }
+   }
+   return idx;
+  };
+
+  let playable = filterPlayable(pool);
+  let pickIdx = pickBestForLang(playable);
+
+  // 4. If no matching direct stream cached yet, query TMDB->Cloudflare /api/direct-streams live (max 4.5s)
+  if (pickIdx < 0 && typeof fetchAllDirectStreamsMerged === "function") {
+   toast(`⚡ Calling TMDB Direct ${canon} stream for iOS Player...`);
+   try {
+    const fresh = await Promise.race([
+     fetchAllDirectStreamsMerged(
+      currentPlay.mediaType,
+      currentPlay.tmdbId,
+      currentPlay.season || 1,
+      currentPlay.episode || 1,
+      currentPlay.title || "",
+      currentPlay.year || ""
+     ),
+     new Promise(r => setTimeout(() => r(null), 4500))
+    ]);
+    if (fresh && Array.isArray(fresh.streams) && fresh.streams.length) {
+     pool = pool.concat(fresh.streams);
+     hpBgAnalyzed = Object.assign({}, hpBgAnalyzed, { tmdbKey: tKey, streams: filterPlayable(pool) });
+     playable = hpBgAnalyzed.streams.slice();
+     pickIdx = pickBestForLang(playable);
+    }
+   } catch {}
+  }
+
+  if (pickIdx >= 0) {
+   const chosen = Object.assign({}, playable[pickIdx], {
+    _forcedAudio: canon.toLowerCase(),
+    _forceExclusiveAudio: true
+   });
+   playable[pickIdx] = chosen;
+   activeDirectStreams = playable;
+   activeDirectIdx = pickIdx;
+   currentPlay.serverIdx = resolvedDirectIdx;
+   currentPlay._preferredServer = resolvedDirectId;
+   hpPendingRotateResume = curSec >= 3 ? curSec : 0;
+   hpPendingAutoEnterFs = Boolean(DEVICE.isIOS || true);
+
+   lockObj.streamUrl = chosen.url;
+   savePendingLockForRecovery(lockObj);
+   saveActivePlayerSession(currentPlay, lockObj);
+   renderServerPills();
+
+   document.getElementById("plActiveSrv").textContent = `${DEVICE.isIOS ? "iOS Native" : "Direct 0-Ad"} · ${canon}`;
+   document.getElementById("plHeadSub").textContent = `🔒 ${DEVICE.isIOS ? "Original iOS AVPlayer" : "Direct 0-Ad HD"} · ${canon} Locked · 0-Refresh`;
+   playDirectStreamChoice((chosen.provider || "Direct 0-Ad").toUpperCase(), pickIdx);
+
+   setTimeout(() => enforceNativeVideoAudioLock(canon), 900);
+   setTimeout(() => enforceNativeVideoAudioLock(canon), 2500);
+   toast(DEVICE.isIOS ? `⚡ Opening ${canon} in Original iOS Fullscreen Player!` : `⚡ Playing ${canon} in Direct 0-Ad Fullscreen!`);
+   renderDeepAnalyzerBar();
+   return;
+  }
+
+  // 5. Clean Fallback: If no direct HLS/MP4 exists for this language, restore playsinline & launch cleanest embed with full anti-refresh lock
+  if (vid && DEVICE.isIOS) {
+   vid.setAttribute("playsinline", "");
+   vid.setAttribute("webkit-playsinline", "");
+   vid.playsInline = true;
+   setIosNativeAvFsState(false);
+  }
+  const fbSrv = (fallbackServerId && fallbackServerId !== "auto_direct" && fallbackServerId !== "vidrock")
+   ? fallbackServerId
+   : "vidrift";
+  playServerInLanguage(fbSrv, canon, fallbackMeta || {});
+ }
+
  function playServerInLanguage(serverId, langLabel, meta) {
   if (!currentPlay || currentPlay.mode !== "tmdb") return;
   const canon = cleanLang(langLabel) || String(langLabel || "").trim();
@@ -15106,7 +15385,7 @@ function closeInstallModal() { document.getElementById("installModal").classList
     ? vid.currentTime
     : (Number(vidboltState && vidboltState.time) || Number(vidriftState && vidriftState.currentTime) || getSavedResumeSeconds(currentPlay.tmdbId, currentPlay.mediaType, currentPlay.season, currentPlay.episode) || 0)
   );
-  if (curSec > 8) {
+  if (curSec >= 3) {
    persistLiveProgress(curSec, Math.max(curSec + 120, Number(currentPlay.runtimeSec) || 5400), 10, currentPlay.season, currentPlay.episode);
   }
 
@@ -15137,7 +15416,15 @@ function closeInstallModal() { document.getElementById("installModal").classList
 
   currentPlay.serverIdx = targetIdx;
   currentPlay._preferredServer = srv.id;
-  saveActivePlayerSession(currentPlay);
+  currentPlay._lockMeta = state.lock;
+  savePendingLockForRecovery(Object.assign({}, state.lock, {
+   tmdbId: currentPlay.tmdbId,
+   mediaType: currentPlay.mediaType,
+   season: currentPlay.season || 1,
+   episode: currentPlay.episode || 1,
+   resumeSec: curSec
+  }));
+  saveActivePlayerSession(currentPlay, state.lock);
   renderServerPills();
   updateActionPillLabel();
   closeAiLanguageHub();
@@ -15180,8 +15467,17 @@ function closeInstallModal() { document.getElementById("installModal").classList
     pool[pickIdx] = chosen;
     activeDirectStreams = pool;
     activeDirectIdx = pickIdx;
-    if (curSec > 5) hpPendingRotateResume = curSec;
-    hpPendingAutoEnterFs = false;
+    if (curSec >= 3) hpPendingRotateResume = curSec;
+    hpPendingAutoEnterFs = Boolean(DEVICE.isIOS && !(meta && meta.skipAutoFs));
+    if (hpPendingAutoEnterFs && vid) {
+     vid.muted = false;
+     vid.volume = 1;
+     vid.controls = true;
+     vid.removeAttribute("playsinline");
+     vid.removeAttribute("webkit-playsinline");
+     vid.playsInline = false;
+     setIosNativeAvFsState(true);
+    }
     playDirectStreamChoice(srv.name, pickIdx);
     setTimeout(() => enforceNativeVideoAudioLock(canon), 1200);
     setTimeout(() => enforceNativeVideoAudioLock(canon), 3000);
@@ -15457,6 +15753,11 @@ function closeInstallModal() { document.getElementById("installModal").classList
        <span class="ail-st-badge ail-st-ok">${srvs.length} Server${srvs.length > 1 ? "s" : ""}</span>
       </div>
       <div class="ail-chip-wrap">
+       ${(() => {
+        const fbS = srvs[0] || { serverId: "vidrift", streamUrl: "", sourceValue: "" };
+        const btnLbl = DEVICE.isIOS ? "iOS Native Fullscreen" : "Direct 0-Ad Fullscreen";
+        return `<button class="ail-play-chip verified" style="background:linear-gradient(135deg,#FF2D55,#FF5E3A);color:#fff;border-color:transparent;font-weight:800;" onclick="htvAiPlayNativeEncoded('${encodeURIComponent(lang)}','${encodeURIComponent(fbS.serverId)}','${encodeURIComponent(fbS.streamUrl || "")}','${encodeURIComponent(fbS.sourceValue || "")}')">⚡ ${btnLbl} (${esc(lang)})</button>`;
+       })()}
        ${srvs.map(s => {
         const isAct = Boolean(isLockedLang && state.lock && state.lock.serverId === s.serverId);
         const badge = isAct ? "🔒" : (s.source === "verified" ? "✓" : (s.source === "api" ? "⚡" : "▶"));
@@ -15559,6 +15860,7 @@ function closeInstallModal() { document.getElementById("installModal").classList
   scanCurrentMovie,
   preScanDuringAdGate,
   playServerInLanguage,
+  launchDirectIosNativeInLanguage,
   enhanceAnalyzerDubRow,
   shouldSuppressVidRiftSheet(data) {
    if (Date.now() > (state.vrSilentPanelSuppressUntil || 0)) return false;
@@ -15592,6 +15894,15 @@ function closeInstallModal() { document.getElementById("installModal").classList
      optionKey: opt.option, optionValue: opt.value, rawType: typeof opt.value,
      providerKey: "", providerValue: "", lockedAt: Date.now()
     };
+    currentPlay._lockMeta = state.lock;
+    savePendingLockForRecovery(Object.assign({}, state.lock, {
+     tmdbId: currentPlay.tmdbId,
+     mediaType: currentPlay.mediaType,
+     season: currentPlay.season || 1,
+     episode: currentPlay.episode || 1,
+     resumeSec: getLivePlaybackSecNow()
+    }));
+    saveActivePlayerSession(currentPlay, state.lock);
     document.getElementById("plActiveSrv").textContent = `VidRift · ${lbl}`;
     document.getElementById("plHeadSub").textContent = `🔒 VidRift · ${lbl} Language Locked · v12.0`;
     updateActionPillLabel();
@@ -15659,6 +15970,33 @@ function closeInstallModal() { document.getElementById("installModal").classList
    });
   } catch {}
  };
+
+ window.htvAiPlayNativeEncoded = function (encLang, encFallbackSrv, encUrl, encSrc) {
+  try {
+   launchDirectIosNativeInLanguage(
+    decodeURIComponent(encLang),
+    decodeURIComponent(encFallbackSrv || "vidrift"),
+    {
+     streamUrl: decodeURIComponent(encUrl || ""),
+     sourceValue: decodeURIComponent(encSrc || "")
+    }
+   );
+  } catch {}
+ };
+
+ // Immediate Boot Recovery Handoff (handles reloads where script #1 booted before htvAiLanguageEngine initialized!)
+ if (window.__htvBootPendingLangLock && currentPlay && currentPlay.mode === "tmdb") {
+  const _bl = window.__htvBootPendingLangLock;
+  window.__htvBootPendingLangLock = null;
+  if (String(_bl.tmdbId) === String(currentPlay.tmdbId)) {
+   setTimeout(() => {
+    try {
+     const srvId = _bl.serverId || (getActiveServers()[currentPlay.serverIdx]?.id) || "vidbolt";
+     playServerInLanguage(srvId, _bl.lang, Object.assign({}, _bl.lockMeta || {}, { skipAutoFs: true }));
+    } catch {}
+   }, 90);
+  }
+ }
 
  window.htvAiReapplyLockedAudio = function () {
   if (!state.lock) { toast("No language locked right now"); return; }
