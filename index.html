@@ -3980,15 +3980,7 @@ const DEFAULT_CONFIG = {
  websiteUrl: "https://hannutv.blogspot.com/",
  iptvM3uUrl: "https://iptv-org.github.io/iptv/index.m3u",
  maintenanceEnabled: false,
- maintenanceMsg: "HANNUTV is currently under maintenance. Please check back shortly.",
- monetagBanner: {
-  enabled: false,
-  mode: "adsterra",
-  zoneId: "",
-  scriptSrc: "",
-  customHtml: "",
-  slots: { homeTop: true, homeFeed: true, explore: true, settings: true }
- }
+ maintenanceMsg: "HANNUTV is currently under maintenance. Please check back shortly."
 };
 
 // ALL ANDROID OTT PLATFORMS WITH OFFICIAL TMDB PROVIDER IDs + LIVE LOGO RESOLUTION!
@@ -4689,8 +4681,7 @@ function isOwnAdsterraUrl(u) {
  const s = String(u).toLowerCase();
  if (s.includes("aarems.org") || s.includes("directyp.org") || s.includes("full-measure.org") || s.includes("asiafilm.org") || s.includes("highrevenueformat.com") || s.includes("highperformanceformat.com") || s.includes("bancadeltempoidea.org") || s.includes("/api/adframe")) return true;
  try {
- const _mbSrc = (liveConfig && liveConfig.monetagBanner && liveConfig.monetagBanner.scriptSrc) ? liveConfig.monetagBanner.scriptSrc : "";
- const allSl = [liveConfig.smartlink1, liveConfig.smartlink2, liveConfig.smartlink3, liveConfig.smartlink4, liveConfig.smartlink5, liveConfig.smartlink6, _mbSrc];
+ const allSl = [liveConfig.smartlink1, liveConfig.smartlink2, liveConfig.smartlink3, liveConfig.smartlink4, liveConfig.smartlink5, liveConfig.smartlink6];
  for (let i = 0; i < allSl.length; i++) {
  const uSl = allSl[i];
  if (uSl && /^https?:\/\//i.test(uSl)) {
@@ -5328,9 +5319,7 @@ const DEFAULT_PROXY_SLOTS = [
  { id: "api1", label: "Account #1 (api1)", url: "https://api1.hannutv.cc.cd", enabled: true, quotaFull: false, quotaLimit: 100000, usedCount: 0 },
  { id: "api2", label: "Account #2 (api2)", url: "https://api2.hannutv.cc.cd", enabled: true, quotaFull: false, quotaLimit: 100000, usedCount: 0 },
  { id: "api3", label: "Account #3 (api3)", url: "https://api3.hannutv.cc.cd", enabled: true, quotaFull: false, quotaLimit: 100000, usedCount: 0 },
- { id: "api4", label: "Account #4 (api4)", url: "https://api4.hannutv.cc.cd", enabled: true, quotaFull: false, quotaLimit: 100000, usedCount: 0 },
- { id: "api5", label: "Account #5 (api5)", url: "https://api5.hannutv.cc.cd", enabled: true, quotaFull: false, quotaLimit: 100000, usedCount: 0 },
- { id: "api6", label: "Account #6 (api6)", url: "https://api6.hannutv.cc.cd", enabled: true, quotaFull: false, quotaLimit: 100000, usedCount: 0 }
+ { id: "api4", label: "Account #4 (api4)", url: "https://api4.hannutv.cc.cd", enabled: true, quotaFull: false, quotaLimit: 100000, usedCount: 0 }
 ];
 
 let __serverUtcDateCache = "";
@@ -5672,8 +5661,9 @@ function recordProxyHit(baseUrl) {
  __saveLocalProxyPool();
 
  const pending = (__proxyHitBatch.get(key) || 0) + 1;
- if (pending >= 3) {
+ if (pending >= 10) {
  __proxyHitBatch.set(key, 0);
+ // Firebase RTDB atomic increment — concurrent users add cleanly instead of overwriting each other!
  fetch(`${FIREBASE_DB}/config/proxyState/slots/${encodeURIComponent(key)}.json`, {
  method: "PATCH",
  headers: { "Content-Type": "application/json" },
@@ -5688,27 +5678,6 @@ function recordProxyHit(baseUrl) {
  }
  } catch {}
 }
-function flushPendingProxyHits() {
- try {
- const today = __utcTodayStr();
- __proxyHitBatch.forEach((cnt, key) => {
- if (!cnt || cnt <= 0) return;
- __proxyHitBatch.set(key, 0);
- fetch(`${FIREBASE_DB}/config/proxyState/slots/${encodeURIComponent(key)}.json`, {
- method: "PATCH",
- keepalive: true,
- headers: { "Content-Type": "application/json" },
- body: JSON.stringify({
- usedDate: today,
- usedCount: { ".sv": { "increment": cnt } },
- lastPingAt: Date.now()
- })
- }).catch(() => {});
- });
- } catch {}
-}
-window.addEventListener("pagehide", flushPendingProxyHits);
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushPendingProxyHits(); });
 
 async function syncProxyPoolFromFirebase() {
  try {
@@ -7141,44 +7110,6 @@ function buildBannerIframeHtml(notifyParentId) {
  + `</body></html>`;
 }
 
-function getMonetagBannerCfg() {
- const mb = (liveConfig && liveConfig.monetagBanner && typeof liveConfig.monetagBanner === "object") ? liveConfig.monetagBanner : null;
- if (!mb || !mb.enabled) return null;
- const hasCode = Boolean((mb.customHtml && mb.customHtml.trim()) || (mb.scriptSrc && /^https?:\/\//i.test(mb.scriptSrc.trim())));
- if (!hasCode) return null;
- return mb;
-}
-function shouldUseMonetagForSlot(containerId) {
- // Strictly NEVER touches player slot (adPlayer) or Ad Gate!
- if (!containerId || containerId === "adPlayer" || containerId.startsWith("adGate")) return false;
- const mb = getMonetagBannerCfg();
- if (!mb) return false;
- const mode = String(mb.mode || "adsterra").toLowerCase();
- if (mode === "adsterra") return false;
- const slots = mb.slots || { homeTop: true, homeFeed: true, explore: true, settings: true };
- if (containerId === "adHome1" && slots.homeTop === false) return false;
- if ((containerId === "adHome2" || containerId === "adHome3" || containerId === "adHome4" || containerId === "adHome5" || containerId === "adHome6") && slots.homeFeed === false) return false;
- if (containerId === "adExplore" && slots.explore === false) return false;
- if (containerId === "adSettings" && slots.settings === false) return false;
- if (mode === "hybrid") {
-  // Hybrid: Monetag on adHome1, adHome3, adHome5, adExplore; Adsterra on even slots
-  return (containerId === "adHome1" || containerId === "adHome3" || containerId === "adHome5" || containerId === "adExplore");
- }
- return true;
-}
-function buildMonetagBannerIframeHtml(isTallHome) {
- const mb = getMonetagBannerCfg();
- if (!mb) return "";
- const hPx = isTallHome ? "250px" : "50px";
- const wPx = isTallHome ? "100%" : "320px";
- if (mb.customHtml && mb.customHtml.trim()) {
-  return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"><style>html,body{margin:0;padding:0;width:${wPx};min-height:${hPx};background:#120e1b;overflow:hidden;text-align:center;}</style></head><body>${mb.customHtml.trim()}</body></html>`;
- }
- const src = String(mb.scriptSrc || "").trim();
- const zAttr = mb.zoneId ? ` data-zone="${String(mb.zoneId).replace(/[^0-9a-zA-Z_-]/g, "")}"` : "";
- return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"><style>html,body{margin:0;padding:0;width:${wPx};min-height:${hPx};background:#120e1b;overflow:hidden;text-align:center;}</style></head><body><script async data-cfasync="false" src="${src}"${zAttr}><\/script></body></html>`;
-}
-
 let __htvNativeTimer = null;
 function buildNativeBannerIframeHtml() {
  return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"><style>html,body{margin:0;padding:4px;background:#120e1b;color:#fff;font-family:-apple-system,sans-serif;overflow-x:hidden;}img{max-height:140px!important;object-fit:cover!important;border-radius:10px!important;}</style></head><body>`
@@ -7212,7 +7143,7 @@ function mountNativeBannerHome() {
  const ifr = document.createElement("iframe");
  ifr.style.cssText = "border:0;width:100%;height:260px;display:block;background:#120e1b;border-radius:10px;";
  ifr.setAttribute("referrerpolicy", "no-referrer-when-downgrade");
- ifr.srcdoc = shouldUseMonetagForSlot("adHome1") ? buildMonetagBannerIframeHtml(true) : buildNativeBannerIframeHtml();
+ ifr.srcdoc = buildNativeBannerIframeHtml();
  sh.appendChild(ifr);
  }, 1200);
 }
@@ -7276,7 +7207,7 @@ function mountBanner(containerId) {
  ifr.scrolling = "no";
  ifr.setAttribute("referrerpolicy", "no-referrer-when-downgrade");
  ifr.style.cssText = "border:0;width:320px;height:50px;display:block;background:transparent;";
- ifr.srcdoc = shouldUseMonetagForSlot(containerId) ? buildMonetagBannerIframeHtml(false) : buildBannerIframeHtml(containerId);
+ ifr.srcdoc = buildBannerIframeHtml(containerId);
  slot.appendChild(ifr);
  }
 }
@@ -8393,7 +8324,7 @@ async function initHome() {
  if (Array.isArray(c.glMov) && c.glMov.length) renderPosterRail("railGlobalMovies", c.glMov);
  if (Array.isArray(c.glTv) && c.glTv.length) renderPosterRail("railGlobalTv", c.glTv);
  if (Array.isArray(c.anime) && c.anime.length) renderPosterRail("railAnime", c.anime);
- if (age < 10 * 60 * 1000 && hasCachedHero && c.inMov?.length && c.glMov?.length) {
+ if (age < 45 * 60 * 1000 && hasCachedHero && c.inMov?.length && c.glMov?.length) {
  cacheIsFresh = true;
  }
  }
@@ -8413,7 +8344,6 @@ async function initHome() {
 
  let heroLoaded = false;
 
- const _todayIst = new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10);
  const tier1 = [
  tmdbGet("/trending/all/day?language=en-US").then(tr => {
  const list = (tr.results || []).filter(x => (x.media_type === "movie" || x.media_type === "tv") && x.backdrop_path).slice(0, 6).map(x => normTmdbItem(x));
@@ -8423,7 +8353,7 @@ async function initHome() {
  __applyHomeHeroList(list);
  }
  }),
- tmdbGet(`/discover/movie?with_origin_country=IN&primary_release_date.lte=${_todayIst}&sort_by=popularity.desc&language=en-US`).then(d => {
+ tmdbGet("/discover/movie?with_origin_country=IN&sort_by=popularity.desc&language=en-US").then(d => {
  const list = (d.results || []).map(x => normTmdbItem(x, "movie"));
  if (list.length) { freshPack.inMov = list; renderPosterRail("railIndiaMovies", list); }
  }),
@@ -8434,7 +8364,7 @@ async function initHome() {
  ];
 
  const runTier2 = () => Promise.allSettled([
- tmdbGet(`/discover/tv?with_origin_country=IN&first_air_date.lte=${_todayIst}&sort_by=popularity.desc&language=en-US`).then(d => {
+ tmdbGet("/discover/tv?with_origin_country=IN&sort_by=popularity.desc&language=en-US").then(d => {
  const list = (d.results || []).map(x => normTmdbItem(x, "tv"));
  if (list.length) { freshPack.inTv = list; renderPosterRail("railIndiaTv", list); }
  }),
