@@ -3,7 +3,7 @@
   "name": "HANNUTV",
   "short_name": "HANNUTV",
   "description": "Stream HD Movies, Web Series, OTT Originals & Free Live TV on iPhone, Android & Web.",
-  "start_url": "./index.html?source=pwa",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "display_override": [
