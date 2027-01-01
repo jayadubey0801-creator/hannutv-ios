@@ -6571,6 +6571,7 @@ async function syncFirebaseAll() {
  iosControl = Object.assign({}, DEFAULT_IOS_CONTROL, c.iosControl);
  }
  applyRemoteIosControl();
+ if (typeof htvApplyVastPromoUi === "function") htvApplyVastPromoUi();
 
  // If IPTV M3U URL changed live in Admin Panel, invalidate cache so next view loads new playlist!
  if (liveConfig.iptvM3uUrl !== lastIptvM3uUrl) {
@@ -6980,6 +6981,7 @@ async function openFbDashboardItem(it) {
 // ==================== LIVE FIREBASE iOS CONTROL, 1-CLICK KILL-SWITCH & REAL-TIME SSE ENGINE (v4.0) ====================
 let fbIosStream = null;
 let fbBcStream = null;
+let fbVastStream = null;
 
 function getDeviceBanInfo() {
  const uid = getDeviceUid();
@@ -7087,6 +7089,7 @@ async function recheckRemoteLock() {
 function stopFirebaseRealtimeStreams() {
  try { if (fbIosStream) { fbIosStream.close(); fbIosStream = null; } } catch {}
  try { if (fbBcStream) { fbBcStream.close(); fbBcStream = null; } } catch {}
+ try { if (fbVastStream) { fbVastStream.close(); fbVastStream = null; } } catch {}
 }
 
 function startFirebaseRealtimeStreams() {
@@ -7124,6 +7127,31 @@ function startFirebaseRealtimeStreams() {
  const onBcEvt = () => { pollBroadcasts(); };
  fbBcStream.addEventListener("put", onBcEvt);
  fbBcStream.addEventListener("patch", onBcEvt);
+ } catch {}
+
+ // Stream 3: Instant <1s Live HilltopAds VAST & Brand Promo Control Sync!
+ try {
+ if (fbVastStream) fbVastStream.close();
+ fbVastStream = new EventSource(`${FIREBASE_DB}/config/vastAds.json`);
+ const onVastEvt = ev => {
+  try {
+   const msg = JSON.parse(ev.data || "{}");
+   if (!msg || msg.data === undefined) return;
+   if (!liveConfig.vastAds || typeof liveConfig.vastAds !== "object") liveConfig.vastAds = {};
+   if (msg.path === "/") {
+    liveConfig.vastAds = (msg.data && typeof msg.data === "object") ? msg.data : {};
+   } else if (msg.path && msg.path.startsWith("/")) {
+    const key = msg.path.slice(1).split("/")[0];
+    if (key) liveConfig.vastAds[key] = msg.data;
+   }
+   if (typeof htvApplyVastPromoUi === "function") htvApplyVastPromoUi();
+   if (liveConfig.vastAds && liveConfig.vastAds.enabled === false) {
+    if (typeof htvStopVastSlot === "function") { htvStopVastSlot("gate"); htvStopVastSlot("player"); }
+   }
+  } catch {}
+ };
+ fbVastStream.addEventListener("put", onVastEvt);
+ fbVastStream.addEventListener("patch", onVastEvt);
  } catch {}
 }
 
@@ -8402,6 +8430,36 @@ const htvVastSlots = {
  player: { runId: 0, abort: null, timer: null, meta: null, delayTimer: null, activeKey: "", dismissedKey: "", loadingKey: "" }
 };
 
+function htvGetVastCfg() {
+ const v = (typeof liveConfig === "object" && liveConfig && liveConfig.vastAds && typeof liveConfig.vastAds === "object") ? liveConfig.vastAds : {};
+ return {
+  enabled: v.enabled !== false,
+  gateEnabled: v.gateEnabled !== false,
+  playerEnabled: v.playerEnabled !== false,
+  promoteEnabled: v.promoteEnabled !== false,
+  cacheReplay: v.cacheReplay !== false,
+  gateUrl: (v.gateUrl && /^https?:\/\//i.test(v.gateUrl)) ? v.gateUrl.trim() : HTV_GATE_VAST_TAG_URL,
+  playerUrl: (v.playerUrl && /^https?:\/\//i.test(v.playerUrl)) ? v.playerUrl.trim() : HTV_PLAYER_VAST_TAG_URL,
+  playerDelayMs: Math.max(2000, Math.min(30000, Math.round((parseFloat(v.playerDelaySec) || 7.5) * 1000))),
+  promoteText: (v.promoteText || "").trim() || "Promote Your Brand on HANNUTV",
+  promoteMsg: (v.promoteMsg || "").trim()
+ };
+}
+
+function htvApplyVastPromoUi() {
+ const vc = htvGetVastCfg();
+ const bar = document.querySelector(".htv-promo-bar");
+ if (bar) {
+  bar.style.display = vc.promoteEnabled ? "flex" : "none";
+  const sp = bar.querySelector("span");
+  if (sp) sp.innerHTML = "&#128226; " + esc(vc.promoteText);
+ }
+ const modP = document.querySelector("#htvPromoteModal p");
+ if (modP && vc.promoteMsg) modP.textContent = vc.promoteMsg;
+ const plPromoBtns = document.querySelectorAll("#htvPlayerVastCard .htv-pl-vast-btn.promo, #htvPlayerVastCard .htv-pl-vast-head button[onclick*='htvOpenPromoteModal']");
+ plPromoBtns.forEach(b => { b.style.display = vc.promoteEnabled ? "" : "none"; });
+}
+
 function htvShowVastDiag() {
  if (typeof toast === "function") {
   toast("VAST Status: " + (window.__htvLastVastDiag || "Idle"));
@@ -8458,6 +8516,7 @@ function htvClearVastCache() {
 }
 
 function htvOpenPromoteModal() {
+ htvApplyVastPromoUi();
  const tg = document.getElementById("htvPromoTg");
  const ig = document.getElementById("htvPromoIg");
  if (tg) tg.href = (liveConfig && liveConfig.telegramUrl) || DEFAULT_CONFIG.telegramUrl;
@@ -8764,7 +8823,13 @@ function htvOnSlotCtaClick(slotKey) {
 
 async function htvPlayVastInSlot(slotKey, playerTitleKey) {
  htvKillGhostBanners();
- const tagUrl = (slotKey === "player") ? (HTV_PLAYER_VAST_TAG_URL || HTV_GATE_VAST_TAG_URL) : HTV_GATE_VAST_TAG_URL;
+ const vc = htvGetVastCfg();
+ htvApplyVastPromoUi();
+ if (!vc.enabled || (slotKey === "gate" && !vc.gateEnabled) || (slotKey === "player" && !vc.playerEnabled)) {
+  htvStopVastSlot(slotKey);
+  return;
+ }
+ const tagUrl = (slotKey === "player") ? (vc.playerUrl || vc.gateUrl) : vc.gateUrl;
  if (!tagUrl || (typeof liveConfig !== "undefined" && !liveConfig.adsEnabled)) return;
 
  const els = htvGetSlotEls(slotKey);
@@ -8818,7 +8883,7 @@ async function htvPlayVastInSlot(slotKey, playerTitleKey) {
    window.__htvLastVastDiag = "Live Paid HilltopAds VAST";
   } else {
    const cached = htvLoadVastCache();
-   if (cached && cached.mediaUrl && slotKey === "gate") {
+   if (vc.cacheReplay && cached && cached.mediaUrl && slotKey === "gate") {
     // Only replay cached MP4 on Gate (never waste extra movie bandwidth replaying unpaid cache inside Player!)
     vast = {
      mediaUrl: cached.mediaUrl,
@@ -8951,6 +9016,8 @@ function htvGetCurrentPlayerKey() {
 
 function htvSyncPlayerVastState() {
  htvKillGhostBanners();
+ const vc = htvGetVastCfg();
+ htvApplyVastPromoUi();
  const plOpen = Boolean(document.getElementById("playerOverlay")?.classList.contains("open"));
  const gateOpen = Boolean(document.getElementById("adGate")?.classList.contains("open"));
  const st = htvVastSlots.player;
@@ -8960,6 +9027,10 @@ function htvSyncPlayerVastState() {
   return;
  }
  if (gateOpen) return;
+ if (!vc.enabled || !vc.playerEnabled) {
+  if (st.activeKey || st.loadingKey || st.delayTimer) htvStopVastSlot("player");
+  return;
+ }
  if (htvIsMovieFullscreen()) {
   if (st.activeKey || st.loadingKey) htvShowNoFillFallback("player");
   return;
@@ -8980,11 +9051,12 @@ function htvSyncPlayerVastState() {
   } else {
    st.loadingKey = "";
   }
- }, 7500);
+ }, vc.playerDelayMs);
 }
 
 function htvTryVastPreRoll() {
  htvKillGhostBanners();
+ htvApplyVastPromoUi();
  htvPlayVastInSlot("gate");
 }
 
@@ -9003,6 +9075,7 @@ function htvHidePlayerVast() {
 (function initHtvDualVastObservers() {
  const startObs = () => {
   htvKillGhostBanners();
+  htvApplyVastPromoUi();
   const pl = document.getElementById("playerOverlay");
   const gt = document.getElementById("adGate");
   const stg = document.getElementById("playerStage");
