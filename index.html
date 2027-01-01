@@ -8391,40 +8391,51 @@ function resumePreloadedMovieNow() {
  showHpHudTemp();
  toast("⚡ Instant Resume — Preloaded & Unmuted!");
 }
-// ==================== HILLTOPADS DUAL VAST ENGINE v3 (CONTINUOUS + GUARANTEED PLAYER SLOT) ====================
-// Tip: Double paid CPM ke liye HilltopAds me 2nd VAST 3.0 zone banakar HTV_PLAYER_VAST_TAG_URL me daal dena!
+// ==================== HILLTOPADS DUAL VAST ENGINE v4 (RAW FETCH + LOCALSTORAGE + 1-TAP DIAG) ====================
 const HTV_GATE_VAST_TAG_URL = "https://rude-movie.com/djm.FazwdUGBN/vfZtGaUz/We/mn9Ku/ZEU/lrkDPcTocc4/MwTbIS3/NQjPEct/NYz/g/x/M_jtcp2eN-Q_";
 const HTV_PLAYER_VAST_TAG_URL = "https://rude-movie.com/djm.FazwdUGBN/vfZtGaUz/We/mn9Ku/ZEU/lrkDPcTocc4/MwTbIS3/NQjPEct/NYz/g/x/M_jtcp2eN-Q_";
 
-const HTV_VAST_CACHE_KEY = "htv_vast_creative_cache_v3";
-const HTV_VAST_CACHE_TTL_MS = 45 * 60 * 1000;
+const HTV_VAST_LS_KEY = "htv_vast_lc_v4";
+const HTV_VAST_LS_TTL_MS = 6 * 60 * 60 * 1000;
+window.__htvLastVastDiag = "Ready";
 
 const htvVastSlots = {
  gate: { runId: 0, abort: null, timer: null, meta: null },
  player: { runId: 0, abort: null, timer: null, meta: null, delayTimer: null, activeKey: "", dismissedKey: "", loadingKey: "" }
 };
 
+function htvShowVastDiag() {
+ if (typeof toast === "function") {
+  toast("VAST Status: " + (window.__htvLastVastDiag || "Idle"));
+ }
+}
+
 function htvSaveVastCache(vast) {
  if (!vast || !vast.mediaUrl) return;
  const obj = { mediaUrl: vast.mediaUrl, clickThrough: vast.clickThrough || "", ts: Date.now() };
  window.__htvLastVastCreative = obj;
- try { sessionStorage.setItem(HTV_VAST_CACHE_KEY, JSON.stringify(obj)); } catch {}
+ try { localStorage.setItem(HTV_VAST_LS_KEY, JSON.stringify(obj)); } catch {}
 }
 
 function htvLoadVastCache() {
  try {
-  if (window.__htvLastVastCreative && (Date.now() - window.__htvLastVastCreative.ts) < HTV_VAST_CACHE_TTL_MS) {
+  if (window.__htvLastVastCreative && (Date.now() - window.__htvLastVastCreative.ts) < HTV_VAST_LS_TTL_MS) {
    return window.__htvLastVastCreative;
   }
-  const raw = sessionStorage.getItem(HTV_VAST_CACHE_KEY);
+  const raw = localStorage.getItem(HTV_VAST_LS_KEY);
   if (!raw) return null;
   const obj = JSON.parse(raw);
-  if (obj && obj.mediaUrl && (Date.now() - (obj.ts || 0)) < HTV_VAST_CACHE_TTL_MS) {
+  if (obj && obj.mediaUrl && (Date.now() - (obj.ts || 0)) < HTV_VAST_LS_TTL_MS) {
    window.__htvLastVastCreative = obj;
    return obj;
   }
  } catch {}
  return null;
+}
+
+function htvClearVastCache() {
+ window.__htvLastVastCreative = null;
+ try { localStorage.removeItem(HTV_VAST_LS_KEY); } catch {}
 }
 
 function htvOpenPromoteModal() {
@@ -8450,58 +8461,82 @@ function htvFirePixels(urls) {
  });
 }
 
-async function htvFetchVastChain(tagUrl, depth, acc, signal) {
- if (depth > 4 || !/^https?:\/\//i.test(tagUrl)) return null;
- const sep = tagUrl.includes("?") ? "&" : "?";
- const rnd = Math.floor(Math.random() * 1e9);
- const res = await fetch(`${tagUrl}${sep}_cb=${Date.now()}&_r=${rnd}`, {
-  cache: "no-store",
-  credentials: "omit",
-  referrerPolicy: "strict-origin-when-cross-origin",
-  signal
- });
- if (!res.ok) return null;
+function htvNormalizeVastUrl(u) {
+ let s = String(u || "").trim();
+ if (s.startsWith("//")) s = "https:" + s;
+ return /^https?:\/\//i.test(s) ? s : "";
+}
+
+async function htvFetchVastChain(tagUrl, depth, acc, signal, addBust) {
+ const cleanUrl = htvNormalizeVastUrl(tagUrl);
+ if (depth > 4 || !cleanUrl) return null;
+ const fetchUrl = addBust ? `${cleanUrl}${cleanUrl.includes("?") ? "&" : "?"}_cb=${Date.now()}` : cleanUrl;
+
+ let res;
+ try {
+  res = await fetch(fetchUrl, { cache: "no-store", signal });
+ } catch (e) {
+  window.__htvLastVastDiag = "Network/CORS Error (" + (e && e.name ? e.name : "Blocked") + ")";
+  return null;
+ }
+ if (!res.ok) {
+  window.__htvLastVastDiag = "HilltopAds HTTP " + res.status;
+  return null;
+ }
  const xmlText = await res.text();
- if (!xmlText || !/<VAST/i.test(xmlText)) return null;
+ if (!xmlText || !/<VAST/i.test(xmlText)) {
+  window.__htvLastVastDiag = "Non-VAST Response (" + xmlText.length + " bytes)";
+  return null;
+ }
  const doc = new DOMParser().parseFromString(xmlText, "text/xml");
- if (doc.querySelector("parsererror")) return null;
+ if (doc.querySelector("parsererror")) {
+  window.__htvLastVastDiag = "XML Parse Error";
+  return null;
+ }
 
  const collect = (sel) => Array.from(doc.querySelectorAll(sel))
-  .map(n => (n.textContent || "").trim())
-  .filter(u => /^https?:\/\//i.test(u));
+  .map(n => htvNormalizeVastUrl(n.textContent))
+  .filter(Boolean);
  acc.impressions.push(...collect("Impression"));
  acc.errors.push(...collect("Error"));
  acc.clickTrackings.push(...collect("ClickTracking"));
  doc.querySelectorAll("Tracking").forEach(tr => {
   const ev = String(tr.getAttribute("event") || "").trim();
-  const u = (tr.textContent || "").trim();
-  if (ev && /^https?:\/\//i.test(u)) {
+  const u = htvNormalizeVastUrl(tr.textContent);
+  if (ev && u) {
    if (!acc.trackings[ev]) acc.trackings[ev] = [];
    acc.trackings[ev].push(u);
   }
  });
 
- const wrapperUri = (doc.querySelector("Wrapper VASTAdTagURI, VASTAdTagURI")?.textContent || "").trim();
- if (wrapperUri && /^https?:\/\//i.test(wrapperUri)) {
-  return htvFetchVastChain(wrapperUri, depth + 1, acc, signal);
+ const wrapperUri = htvNormalizeVastUrl(doc.querySelector("Wrapper VASTAdTagURI, VASTAdTagURI")?.textContent);
+ if (wrapperUri) {
+  return htvFetchVastChain(wrapperUri, depth + 1, acc, signal, false);
  }
 
  const linear = doc.querySelector("InLine Linear") || doc.querySelector("Linear");
- if (!linear) return null;
- const clickThrough = (linear.querySelector("VideoClicks ClickThrough, ClickThrough")?.textContent || "").trim();
+ if (!linear) {
+  window.__htvLastVastDiag = "HilltopAds Empty VAST (No-Fill / IP Cap)";
+  return null;
+ }
+ const clickThrough = htvNormalizeVastUrl(linear.querySelector("VideoClicks ClickThrough, ClickThrough")?.textContent);
 
  const allMedia = Array.from(linear.querySelectorAll("MediaFile")).map(m => ({
-  url: (m.textContent || "").trim(),
+  url: htvNormalizeVastUrl(m.textContent),
   type: String(m.getAttribute("type") || "").toLowerCase(),
   api: String(m.getAttribute("apiFramework") || "").toLowerCase(),
   bitrate: parseInt(m.getAttribute("bitrate") || "0", 10) || 0,
   width: parseInt(m.getAttribute("width") || "0", 10) || 0
- })).filter(m => /^https?:\/\//i.test(m.url) && !m.api.includes("vpaid") && !m.type.includes("javascript") && !m.type.includes("flash"));
+ })).filter(m => m.url && !m.api.includes("vpaid") && !m.type.includes("javascript") && !m.type.includes("flash"));
 
- if (!allMedia.length) return null;
+ if (!allMedia.length) {
+  window.__htvLastVastDiag = "Unsupported Ad Format (VPAID/JS Only)";
+  return null;
+ }
  const mp4List = allMedia.filter(m => m.type.includes("mp4") || /\.mp4(\?|$)/i.test(m.url));
+ const hlsList = allMedia.filter(m => m.type.includes("mpegurl") || /\.m3u8(\?|$)/i.test(m.url));
  const iosOkList = allMedia.filter(m => !m.type.includes("webm") && !/\.webm(\?|$)/i.test(m.url));
- const pool = mp4List.length ? mp4List : (iosOkList.length ? iosOkList : allMedia);
+ const pool = mp4List.length ? mp4List : (hlsList.length ? hlsList : (iosOkList.length ? iosOkList : allMedia));
 
  const slow = (typeof isSlow3gNetwork === "function" && isSlow3gNetwork());
  pool.sort((a, b) => slow
@@ -8511,7 +8546,7 @@ async function htvFetchVastChain(tagUrl, depth, acc, signal) {
 
  return {
   mediaUrl: picked.url,
-  clickThrough: /^https?:\/\//i.test(clickThrough) ? clickThrough : "",
+  clickThrough,
   impressions: acc.impressions,
   errors: acc.errors,
   clickTrackings: acc.clickTrackings,
@@ -8521,21 +8556,18 @@ async function htvFetchVastChain(tagUrl, depth, acc, signal) {
 }
 
 async function htvFetchVastWithRetry(tagUrl, signal) {
- try {
-  const v1 = await htvFetchVastChain(tagUrl, 0, { impressions: [], errors: [], clickTrackings: [], trackings: {} }, signal);
-  if (v1 && v1.mediaUrl) return v1;
- } catch {}
+ // Attempt 1: Exact raw HilltopAds URL (no extra params!)
+ const v1 = await htvFetchVastChain(tagUrl, 0, { impressions: [], errors: [], clickTrackings: [], trackings: {} }, signal, false);
+ if (v1 && v1.mediaUrl) return v1;
  if (signal && signal.aborted) return null;
- await new Promise(r => setTimeout(r, 550));
+ await new Promise(r => setTimeout(r, 650));
  if (signal && signal.aborted) return null;
- try {
-  const v2 = await htvFetchVastChain(tagUrl, 0, { impressions: [], errors: [], clickTrackings: [], trackings: {} }, signal);
-  if (v2 && v2.mediaUrl) return v2;
- } catch {}
+ // Attempt 2: Cache-busted retry (exact v1 style)
+ const v2 = await htvFetchVastChain(tagUrl, 0, { impressions: [], errors: [], clickTrackings: [], trackings: {} }, signal, true);
+ if (v2 && v2.mediaUrl) return v2;
  return null;
 }
 
-// Self-healing DOM check: guarantees Player Description card ALWAYS exists right above #plDescCard!
 function htvEnsureDomSlot(slotKey) {
  if (slotKey === "player") {
   let card = document.getElementById("htvPlayerVastCard");
@@ -8571,6 +8603,14 @@ function htvEnsureSlotHelpers(slotKey) {
  const stage = isPl ? box?.querySelector(".htv-pl-vast-stage") : box;
  if (!box || !stage) return {};
 
+ // Bind silent 1-tap diagnostic on yellow Sponsored / Ad badge
+ const diagBadge = isPl ? box.querySelector(".htv-pl-vast-head b") : box.querySelector(".htv-vast-badge");
+ if (diagBadge && !diagBadge.dataset.diagBound) {
+  diagBadge.dataset.diagBound = "1";
+  diagBadge.style.cursor = "pointer";
+  diagBadge.onclick = (e) => { e.stopPropagation(); htvShowVastDiag(); };
+ }
+
  let loader = stage.querySelector(".htv-vast-mini-loader");
  if (!loader) {
   loader = document.createElement("div");
@@ -8598,7 +8638,7 @@ function htvEnsureSlotHelpers(slotKey) {
   if (!noFill) {
    noFill = document.createElement("div");
    noFill.className = "htv-pl-nofill-box";
-   noFill.innerHTML = `<div style="font-size:13px;font-weight:900;color:#fff;">&#128226; Advertise Your Brand on HANNUTV</div><div style="font-size:11.5px;color:#d4cee2;margin-top:3px;line-height:1.4;">Reach 3,400+ daily movie viewers. Tap <b>Promote Brand</b> below to book your ad on Telegram or Instagram.</div>`;
+   noFill.innerHTML = `<div style="font-size:13px;font-weight:900;color:#fff;">&#128226; Advertise Your Brand on HANNUTV</div><div style="font-size:11.5px;color:#d4cee2;margin-top:3px;line-height:1.4;">Reach thousands of daily movie viewers. Tap <b>Promote Brand</b> to book your slot, or check our featured sponsor.</div>`;
    const foot = box.querySelector(".htv-pl-vast-foot");
    if (foot) box.insertBefore(noFill, foot);
    else box.appendChild(noFill);
@@ -8674,8 +8714,9 @@ function htvShowNoFillFallback(slotKey) {
   if (els.tapBtn) els.tapBtn.classList.remove("show");
   if (els.vid) { try { els.vid.pause(); els.vid.removeAttribute("src"); } catch {} }
   if (els.cta) {
-   els.cta.href = (liveConfig && liveConfig.telegramUrl) || DEFAULT_CONFIG.telegramUrl;
-   els.cta.textContent = "Join Telegram ↗";
+   const sl = (typeof nextSmartlink === "function") ? nextSmartlink() : DEFAULT_CONFIG.smartlink1;
+   els.cta.href = sl;
+   els.cta.textContent = "Check Sponsor ↗";
    els.cta.style.display = "inline-flex";
   }
   if (els.box && document.getElementById("playerOverlay")?.classList.contains("open")) {
@@ -8723,7 +8764,6 @@ async function htvPlayVastInSlot(slotKey, playerTitleKey) {
   st.loadingKey = st.activeKey;
  }
 
- // Force visible BEFORE fetch & play so iOS WebKit lays out <video> properly!
  els.box.classList.remove("nofill-mode");
  els.box.style.display = "block";
  els.box.classList.add("show");
@@ -8736,12 +8776,12 @@ async function htvPlayVastInSlot(slotKey, playerTitleKey) {
  let startedPlaying = false;
  st.timer = setTimeout(() => {
   if (runId === st.runId && !startedPlaying && !(els.tapBtn && els.tapBtn.classList.contains("show"))) {
+   window.__htvLastVastDiag = "Video Load Timeout (10s)";
    htvShowNoFillFallback(slotKey);
   }
  }, 10000);
 
  try {
-  // 1) ALWAYS try fresh HilltopAds VAST first (with 1 auto-retry) for genuine paid impressions
   let vast = await htvFetchVastWithRetry(tagUrl, st.abort ? st.abort.signal : undefined);
   if (runId !== st.runId) return;
   if (slotKey === "gate" && !document.getElementById("adGate")?.classList.contains("open")) { htvStopVastSlot("gate"); return; }
@@ -8749,8 +8789,8 @@ async function htvPlayVastInSlot(slotKey, playerTitleKey) {
 
   if (vast && vast.mediaUrl) {
    htvSaveVastCache(vast);
+   window.__htvLastVastDiag = "Live Paid HilltopAds VAST";
   } else {
-   // 2) If HilltopAds frequency-capped this IP (No-Fill on 2nd click or Player slot), replay cached MP4 WITHOUT faking impression pixels!
    const cached = htvLoadVastCache();
    if (cached && cached.mediaUrl) {
     vast = {
@@ -8762,6 +8802,7 @@ async function htvPlayVastInSlot(slotKey, playerTitleKey) {
      trackings: {},
      isFresh: false
     };
+    window.__htvLastVastDiag = "Cached Ad Replay (" + window.__htvLastVastDiag + ")";
    }
   }
 
@@ -8779,8 +8820,8 @@ async function htvPlayVastInSlot(slotKey, playerTitleKey) {
     els.cta.textContent = "Visit Sponsor ↗";
     els.cta.style.display = "inline-flex";
    } else if (slotKey === "player") {
-    els.cta.href = (liveConfig && liveConfig.telegramUrl) || DEFAULT_CONFIG.telegramUrl;
-    els.cta.textContent = "Join Telegram ↗";
+    els.cta.href = (typeof nextSmartlink === "function") ? nextSmartlink() : DEFAULT_CONFIG.smartlink1;
+    els.cta.textContent = "Check Sponsor ↗";
     els.cta.style.display = "inline-flex";
    } else {
     els.cta.style.display = "none";
@@ -8851,6 +8892,8 @@ async function htvPlayVastInSlot(slotKey, playerTitleKey) {
 
   els.vid.onerror = () => {
    if (runId !== st.runId) return;
+   if (!vast.isFresh) htvClearVastCache();
+   window.__htvLastVastDiag = "Video Playback Error (MP4 Expired/Blocked)";
    htvShowNoFillFallback(slotKey);
   };
 
@@ -8905,7 +8948,6 @@ function htvTryVastPreRoll() {
 function htvCleanupVastOverlay() {
  htvStopVastSlot("gate");
  htvClosePromoteModal();
- // Directly arm Player Description ad right after Gate closes!
  setTimeout(htvSyncPlayerVastState, 400);
  setTimeout(htvSyncPlayerVastState, 1400);
 }
@@ -8927,7 +8969,6 @@ function htvHidePlayerVast() {
    if (gt) mo.observe(gt, { attributes: true, attributeFilter: ["class"] });
    if (tl) mo.observe(tl, { childList: true, characterData: true, subtree: true });
   }
-  // Foolproof 1.2s guard so Player Description ad can NEVER miss even if another script opens playerOverlay!
   if (!window.__htvPlayerVastGuardId) {
    window.__htvPlayerVastGuardId = setInterval(() => {
     if (document.hidden) return;
