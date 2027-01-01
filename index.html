@@ -2875,6 +2875,8 @@
  .hp-rescue-btn.fast { background: linear-gradient(90deg, var(--accent), #7C3AED); border-color: rgba(255,255,255,0.3); }
 /* ==================== DUAL VAST VIDEO ADS (GATE + PLAYER) & PROMOTE MODAL ==================== */
 .htv-promo-bar {
+  position: relative;
+  z-index: 15;
   width: 100%;
   display: flex;
   align-items: center;
@@ -2889,6 +2891,7 @@
   font-weight: 800;
   cursor: pointer;
   flex-shrink: 0;
+  touch-action: manipulation;
 }
 .htv-promo-bar:active { transform: scale(0.98); }
 .htv-promo-pill {
@@ -2905,7 +2908,7 @@
   position: relative;
   width: 100%;
   max-width: 350px;
-  height: clamp(138px, 22vh, 190px);
+  height: clamp(138px, 21vh, 184px);
   background: #000;
   border-radius: 14px;
   overflow: hidden;
@@ -2913,6 +2916,7 @@
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.72);
   display: none;
   flex-shrink: 0;
+  touch-action: manipulation;
 }
 .htv-gate-vast-box.show { display: block; }
 .htv-gate-vast-box video,
@@ -2922,6 +2926,45 @@
   object-fit: contain;
   display: block;
   background: #000;
+}
+
+.htv-vast-mini-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  background: #0b0812;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: #d4cee2;
+  font-size: 11px;
+  font-weight: 800;
+}
+.htv-vast-mini-loader.show { display: flex; }
+
+.htv-vast-tap-play {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  background: rgba(8, 6, 14, 0.62);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.htv-vast-tap-play.show { display: flex; }
+.htv-vast-tap-play span {
+  padding: 8px 16px;
+  border-radius: 99px;
+  background: rgba(255, 45, 85, 0.94);
+  border: 1.5px solid #fff;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 900;
+  box-shadow: 0 6px 20px rgba(255, 45, 85, 0.55);
 }
 
 .htv-vast-top {
@@ -2964,6 +3007,7 @@
   color: #fff;
   font-size: 10.5px;
   font-weight: 800;
+  touch-action: manipulation;
 }
 .htv-vast-bot {
   position: absolute;
@@ -3017,6 +3061,14 @@
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48);
 }
 .htv-pl-vast-card.show { display: block; }
+.htv-pl-vast-card.nofill-mode .htv-pl-vast-stage { display: none; }
+.htv-pl-nofill-box {
+  display: none;
+  padding: 13px 12px;
+  background: linear-gradient(135deg, rgba(255,45,85,0.16), rgba(124,58,237,0.16));
+  text-align: left;
+}
+.htv-pl-vast-card.nofill-mode .htv-pl-nofill-box { display: block; }
 .htv-pl-vast-head {
   display: flex;
   align-items: center;
@@ -3052,6 +3104,7 @@
   justify-content: center;
   gap: 5px;
   text-decoration: none;
+  touch-action: manipulation;
 }
 .htv-pl-vast-btn.visit {
   background: #fff;
@@ -3857,7 +3910,7 @@
  </div>
  <div style="font-size:12px;font-weight:800;color:var(--amber);" id="sponsorStayStat">Before Watching Movie: Only 10 seconds Sponsor Check</div>
 
- <a class="sponsor-tap-btn" id="adUnlockSmartlinkBtn" href="https://directyp.org/4/400dbc291595cf078153e12b6ab17367" target="_blank" rel="noopener" onclick="onTapOpenSponsorship(event)">
+ <a class="sponsor-tap-btn" id="adUnlockSmartlinkBtn" href="https://uplcm.com/4/11914244" target="_blank" rel="noopener" onclick="onTapOpenSponsorship(event)">
  <span class="sp-btn-main">&#9654; Click to Watch Movie</span>
  <span class="sp-btn-sub">Before Watching, Check Sponsor (10s) &#8599;</span>
  </a>
@@ -4221,26 +4274,26 @@ const FIREBASE_DB = "https://hannutv-54545-default-rtdb.firebaseio.com";
 const TMDB_API = "https://api.themoviedb.org/3";
 const TMDB_IMG = "https://image.tmdb.org/t/p/";
 const TMDB_TOKEN = "eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiIzZDJkOTExNmM5ZGU3MjA5ZWUyNzdiYjhjYzlhZWVkOCIsIm5iZiI6MTc5MDI2OTE4NC42MjksInN1YiI6IjZhYjU1NzAwNzZiMTg1ODU3MGFjNDM4NSIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.xZJX8fowhVhVJsgl-5wOW6Y7ZfUr9Zu_Ey1qMkhnPd0";
-const ADSTERRA_BANNER_KEY = "a39df283f6ad10c34e229e5715bceff5";
-const ADSTERRA_NATIVE_ID = "container-2d9069180e07d33f9d561b12e4b4467b";
-const ADSTERRA_NATIVE_SRC = "https://bancadeltempoidea.org/21/2d9069180e07d33f9d561b12e4b4467b";
-const ADSTERRA_SOCIALBAR_SRC = "https://bancadeltempoidea.org/14/a192894f9bf9e58fdd93711c42f171a6";
+const ADSTERRA_BANNER_KEY = "";
+const ADSTERRA_NATIVE_ID = "";
+const ADSTERRA_NATIVE_SRC = "";
+const ADSTERRA_SOCIALBAR_SRC = "";
 
 const APP_VERSION_CODE = 10;
-const ADSTERRA_POPUNDER_SRC = "https://aarems.org/1/f04e66d7753c7e25067f885176bb16bd";
+const ADSTERRA_POPUNDER_SRC = "";
 const DEFAULT_CONFIG = {
  adsEnabled: true,
- bannersEnabled: true,
+ bannersEnabled: false,
  popunderEnabled: false,
  iptvTabAds: false,
  vercelProxyUrl: "",
  adDurationSec: 5,
- smartlink1: "https://directyp.org/4/400dbc291595cf078153e12b6ab17367",
- smartlink2: "https://directyp.org/4/400dbc291595cf078153e12b6ab17367",
- smartlink3: "https://directyp.org/4/400dbc291595cf078153e12b6ab17367",
- smartlink4: "https://asiafilm.org/4/3cbb8b0e7555e0c885bfbf970e794f31",
- smartlink5: "https://asiafilm.org/4/6a0072dfddbd45e6f448fa2a00d2df90",
- smartlink6: "",
+ smartlink1: "https://uplcm.com/4/11914244",
+ smartlink2: "https://uplcm.com/4/12580806",
+ smartlink3: "https://uplcm.com/4/11914245",
+ smartlink4: "https://uplcm.com/4/12599665",
+ smartlink5: "https://uplcm.com/4/12580797",
+ smartlink6: "https://uplcm.com/4/12599668",
  adRotateMode: "random",
  bannedUids: {},
  telegramUrl: "https://t.me/HANNUTV",
@@ -8338,12 +8391,12 @@ function resumePreloadedMovieNow() {
  showHpHudTemp();
  toast("⚡ Instant Resume — Preloaded & Unmuted!");
 }
-// ==================== HILLTOPADS DUAL VAST ENGINE (GATE + PLAYER) & PROMOTE MODAL ====================
+// ==================== HILLTOPADS DUAL VAST ENGINE v2 (iOS-SAFE + NO-FILL FALLBACK) ====================
 const HTV_VAST_TAG_URL = "https://rude-movie.com/djm.FazwdUGBN/vfZtGaUz/We/mn9Ku/ZEU/lrkDPcTocc4/MwTbIS3/NQjPEct/NYz/g/x/M_jtcp2eN-Q_";
 
 const htvVastSlots = {
  gate: { runId: 0, abort: null, timer: null, meta: null },
- player: { runId: 0, abort: null, timer: null, meta: null, delayTimer: null, active: false }
+ player: { runId: 0, abort: null, timer: null, meta: null, delayTimer: null, active: false, lastTitle: "" }
 };
 
 function htvOpenPromoteModal() {
@@ -8368,16 +8421,22 @@ function htvFirePixels(urls) {
 }
 
 async function htvFetchVastChain(tagUrl, depth, acc, signal) {
- if (depth > 3 || !/^https?:\/\//i.test(tagUrl)) return null;
+ if (depth > 4 || !/^https?:\/\//i.test(tagUrl)) return null;
  const sep = tagUrl.includes("?") ? "&" : "?";
- const res = await fetch(`${tagUrl}${sep}_cb=${Date.now()}`, { cache: "no-store", signal });
+ const res = await fetch(`${tagUrl}${sep}_cb=${Date.now()}`, {
+  cache: "no-store",
+  referrerPolicy: "strict-origin-when-cross-origin",
+  signal
+ });
  if (!res.ok) return null;
  const xmlText = await res.text();
- if (!xmlText || !xmlText.includes("<VAST")) return null;
+ if (!xmlText || !/<VAST/i.test(xmlText)) return null;
  const doc = new DOMParser().parseFromString(xmlText, "text/xml");
  if (doc.querySelector("parsererror")) return null;
 
- const collect = (sel) => Array.from(doc.querySelectorAll(sel)).map(n => (n.textContent || "").trim()).filter(u => /^https?:\/\//i.test(u));
+ const collect = (sel) => Array.from(doc.querySelectorAll(sel))
+  .map(n => (n.textContent || "").trim())
+  .filter(u => /^https?:\/\//i.test(u));
  acc.impressions.push(...collect("Impression"));
  acc.errors.push(...collect("Error"));
  acc.clickTrackings.push(...collect("ClickTracking"));
@@ -8390,24 +8449,33 @@ async function htvFetchVastChain(tagUrl, depth, acc, signal) {
   }
  });
 
- const wrapperUri = (doc.querySelector("Wrapper VASTAdTagURI")?.textContent || "").trim();
- if (wrapperUri) return htvFetchVastChain(wrapperUri, depth + 1, acc, signal);
+ const wrapperUri = (doc.querySelector("Wrapper VASTAdTagURI, VASTAdTagURI")?.textContent || "").trim();
+ if (wrapperUri && /^https?:\/\//i.test(wrapperUri)) {
+  return htvFetchVastChain(wrapperUri, depth + 1, acc, signal);
+ }
 
- const linear = doc.querySelector("InLine Linear");
+ const linear = doc.querySelector("InLine Linear") || doc.querySelector("Linear");
  if (!linear) return null;
- const clickThrough = (linear.querySelector("VideoClicks ClickThrough")?.textContent || "").trim();
- const mediaFiles = Array.from(linear.querySelectorAll("MediaFile")).map(m => ({
+ const clickThrough = (linear.querySelector("VideoClicks ClickThrough, ClickThrough")?.textContent || "").trim();
+
+ const allMedia = Array.from(linear.querySelectorAll("MediaFile")).map(m => ({
   url: (m.textContent || "").trim(),
   type: String(m.getAttribute("type") || "").toLowerCase(),
   api: String(m.getAttribute("apiFramework") || "").toLowerCase(),
   bitrate: parseInt(m.getAttribute("bitrate") || "0", 10) || 0,
   width: parseInt(m.getAttribute("width") || "0", 10) || 0
- })).filter(m => /^https?:\/\//i.test(m.url) && !m.api.includes("vpaid") && (m.type.includes("mp4") || /\.mp4(\?|$)/i.test(m.url)));
+ })).filter(m => /^https?:\/\//i.test(m.url) && !m.api.includes("vpaid") && !m.type.includes("javascript") && !m.type.includes("flash"));
 
- if (!mediaFiles.length) return null;
+ if (!allMedia.length) return null;
+ const mp4List = allMedia.filter(m => m.type.includes("mp4") || /\.mp4(\?|$)/i.test(m.url));
+ const iosOkList = allMedia.filter(m => !m.type.includes("webm") && !/\.webm(\?|$)/i.test(m.url));
+ const pool = mp4List.length ? mp4List : (iosOkList.length ? iosOkList : allMedia);
+
  const slow = (typeof isSlow3gNetwork === "function" && isSlow3gNetwork());
- mediaFiles.sort((a, b) => slow ? ((a.bitrate || a.width || 9999) - (b.bitrate || b.width || 9999)) : ((b.width || b.bitrate || 0) - (a.width || a.bitrate || 0)));
- const picked = slow ? mediaFiles[0] : (mediaFiles.find(m => m.width > 0 && m.width <= 1280) || mediaFiles[0]);
+ pool.sort((a, b) => slow
+  ? ((a.bitrate || a.width || 9999) - (b.bitrate || b.width || 9999))
+  : ((b.width || b.bitrate || 0) - (a.width || a.bitrate || 0)));
+ const picked = slow ? pool[0] : (pool.find(m => m.width > 0 && m.width <= 1280) || pool[0]);
 
  return {
   mediaUrl: picked.url,
@@ -8419,25 +8487,68 @@ async function htvFetchVastChain(tagUrl, depth, acc, signal) {
  };
 }
 
+function htvEnsureSlotHelpers(slotKey) {
+ const isPl = (slotKey === "player");
+ const box = document.getElementById(isPl ? "htvPlayerVastCard" : "htvGateVastBox");
+ const stage = isPl ? box?.querySelector(".htv-pl-vast-stage") : box;
+ if (!box || !stage) return {};
+
+ let loader = stage.querySelector(".htv-vast-mini-loader");
+ if (!loader) {
+  loader = document.createElement("div");
+  loader.className = "htv-vast-mini-loader";
+  loader.innerHTML = `<div class="spinner" style="width:24px;height:24px;border-width:2.5px;"></div><span>Loading Sponsor Video...</span>`;
+  stage.appendChild(loader);
+ }
+ let tapBtn = stage.querySelector(".htv-vast-tap-play");
+ if (!tapBtn) {
+  tapBtn = document.createElement("div");
+  tapBtn.className = "htv-vast-tap-play";
+  tapBtn.innerHTML = `<span>&#9654; Tap to Play Ad</span>`;
+  tapBtn.onclick = (e) => {
+   e.stopPropagation();
+   const v = document.getElementById(isPl ? "htvPlVastVideo" : "htvGateVastVideo");
+   if (!v) return;
+   v.muted = true;
+   v.play().then(() => tapBtn.classList.remove("show")).catch(() => {});
+  };
+  stage.appendChild(tapBtn);
+ }
+ let noFill = null;
+ if (isPl) {
+  noFill = box.querySelector(".htv-pl-nofill-box");
+  if (!noFill) {
+   noFill = document.createElement("div");
+   noFill.className = "htv-pl-nofill-box";
+   noFill.innerHTML = `<div style="font-size:13px;font-weight:900;color:#fff;">&#128226; Advertise Your Brand on HANNUTV</div><div style="font-size:11.5px;color:#d4cee2;margin-top:3px;line-height:1.4;">Reach 3,400+ daily movie viewers. Tap <b>Promote Brand</b> below to book your slot on Telegram or Instagram.</div>`;
+   const foot = box.querySelector(".htv-pl-vast-foot");
+   if (foot) box.insertBefore(noFill, foot);
+   else box.appendChild(noFill);
+  }
+ }
+ return { loader, tapBtn, noFill };
+}
+
 function htvGetSlotEls(slotKey) {
+ const helpers = htvEnsureSlotHelpers(slotKey);
  if (slotKey === "player") {
-  return {
+  return Object.assign({
    box: document.getElementById("htvPlayerVastCard"),
    vid: document.getElementById("htvPlVastVideo"),
    time: document.getElementById("htvPlVastTime"),
    mute: document.getElementById("htvPlVastMuteBtn"),
    cta: document.getElementById("htvPlVastCta"),
    prog: document.getElementById("htvPlVastProgFill")
-  };
+  }, helpers);
  }
- return {
+ return Object.assign({
   box: document.getElementById("htvGateVastBox"),
   vid: document.getElementById("htvGateVastVideo"),
   time: document.getElementById("htvGateVastTime"),
   mute: document.getElementById("htvGateVastMuteBtn"),
   cta: document.getElementById("htvGateVastCta"),
   prog: document.getElementById("htvGateVastProgFill")
- };
+ }, helpers);
 }
 
 function htvStopVastSlot(slotKey) {
@@ -8452,8 +8563,11 @@ function htvStopVastSlot(slotKey) {
  if (slotKey === "player") st.active = false;
 
  const els = htvGetSlotEls(slotKey);
- if (els.box) els.box.classList.remove("show");
+ if (els.box) els.box.classList.remove("show", "nofill-mode");
+ if (els.loader) els.loader.classList.remove("show");
+ if (els.tapBtn) els.tapBtn.classList.remove("show");
  if (els.vid) {
+  els.vid.oncanplay = null;
   els.vid.onplaying = null;
   els.vid.ontimeupdate = null;
   els.vid.onended = null;
@@ -8461,6 +8575,32 @@ function htvStopVastSlot(slotKey) {
   try { els.vid.pause(); } catch {}
   try { els.vid.removeAttribute("src"); els.vid.load(); } catch {}
  }
+}
+
+function htvHandleVastNoFill(slotKey) {
+ const st = htvVastSlots[slotKey];
+ if (st && st.meta && st.meta.errors && st.meta.errors.length) {
+  htvFirePixels(st.meta.errors);
+ }
+ if (slotKey === "player") {
+  clearTimeout(st.timer);
+  st.timer = null;
+  const els = htvGetSlotEls("player");
+  if (els.loader) els.loader.classList.remove("show");
+  if (els.tapBtn) els.tapBtn.classList.remove("show");
+  if (els.vid) { try { els.vid.pause(); els.vid.removeAttribute("src"); } catch {} }
+  if (els.cta) {
+   els.cta.href = (liveConfig && liveConfig.telegramUrl) || DEFAULT_CONFIG.telegramUrl;
+   els.cta.textContent = "Join Telegram ↗";
+   els.cta.style.display = "inline-flex";
+  }
+  if (els.box && document.getElementById("playerOverlay")?.classList.contains("open")) {
+   els.box.classList.add("show", "nofill-mode");
+   st.active = true;
+  }
+  return;
+ }
+ htvStopVastSlot("gate");
 }
 
 function htvToggleSlotMute(slotKey) {
@@ -8490,19 +8630,30 @@ async function htvPlayVastInSlot(slotKey) {
  htvStopVastSlot(slotKey);
  const runId = ++st.runId;
  st.abort = (typeof AbortController !== "undefined") ? new AbortController() : null;
+
+ // Show container BEFORE fetch & play so iOS WebKit lays out <video> cleanly!
+ els.box.classList.remove("nofill-mode");
+ els.box.classList.add("show");
+ if (els.loader) els.loader.classList.add("show");
+ if (els.tapBtn) els.tapBtn.classList.remove("show");
  if (els.prog) els.prog.style.width = "0%";
  if (els.mute) els.mute.innerHTML = "&#128263; Unmute";
+ if (els.time) els.time.textContent = "Ad";
+ if (slotKey === "player") st.active = true;
 
+ let startedPlaying = false;
  st.timer = setTimeout(() => {
-  if (runId === st.runId && !els.box.classList.contains("show")) htvStopVastSlot(slotKey);
- }, 5000);
+  if (runId === st.runId && !startedPlaying && !(els.tapBtn && els.tapBtn.classList.contains("show"))) {
+   htvHandleVastNoFill(slotKey);
+  }
+ }, 9500);
 
  try {
   const vast = await htvFetchVastChain(HTV_VAST_TAG_URL, 0, { impressions: [], errors: [], clickTrackings: [], trackings: {} }, st.abort ? st.abort.signal : undefined);
   if (runId !== st.runId) return;
-  if (slotKey === "gate" && !document.getElementById("adGate")?.classList.contains("open")) return;
-  if (slotKey === "player" && (!document.getElementById("playerOverlay")?.classList.contains("open") || document.getElementById("adGate")?.classList.contains("open"))) return;
-  if (!vast || !vast.mediaUrl) { htvStopVastSlot(slotKey); return; }
+  if (slotKey === "gate" && !document.getElementById("adGate")?.classList.contains("open")) { htvStopVastSlot("gate"); return; }
+  if (slotKey === "player" && (!document.getElementById("playerOverlay")?.classList.contains("open") || document.getElementById("adGate")?.classList.contains("open"))) { htvStopVastSlot("player"); return; }
+  if (!vast || !vast.mediaUrl) { htvHandleVastNoFill(slotKey); return; }
 
   st.meta = vast;
   let firedStart = false, firedQ1 = false, firedQ2 = false, firedQ3 = false;
@@ -8510,24 +8661,45 @@ async function htvPlayVastInSlot(slotKey) {
   if (els.cta) {
    if (vast.clickThrough) {
     els.cta.href = vast.clickThrough;
+    els.cta.textContent = "Visit Sponsor ↗";
     els.cta.style.display = "inline-flex";
    } else {
     els.cta.style.display = "none";
    }
   }
 
+  els.vid.defaultMuted = true;
   els.vid.muted = true;
+  els.vid.setAttribute("muted", "");
   els.vid.playsInline = true;
   els.vid.setAttribute("playsinline", "");
   els.vid.setAttribute("webkit-playsinline", "");
   els.vid.src = vast.mediaUrl;
-  els.box.classList.add("show");
-  if (slotKey === "player") st.active = true;
+  els.vid.load();
+
+  const attemptPlay = () => {
+   if (runId !== st.runId || startedPlaying) return;
+   const p = els.vid.play();
+   if (p && typeof p.catch === "function") {
+    p.catch(() => {
+     if (runId !== st.runId || startedPlaying) return;
+     clearTimeout(st.timer);
+     st.timer = null;
+     if (els.loader) els.loader.classList.remove("show");
+     if (els.tapBtn) els.tapBtn.classList.add("show");
+    });
+   }
+  };
+
+  els.vid.oncanplay = () => { attemptPlay(); };
 
   els.vid.onplaying = () => {
    if (runId !== st.runId) return;
+   startedPlaying = true;
    clearTimeout(st.timer);
    st.timer = null;
+   if (els.loader) els.loader.classList.remove("show");
+   if (els.tapBtn) els.tapBtn.classList.remove("show");
    if (!firedStart) {
     firedStart = true;
     htvFirePixels(vast.impressions);
@@ -8558,16 +8730,12 @@ async function htvPlayVastInSlot(slotKey) {
 
   els.vid.onerror = () => {
    if (runId !== st.runId) return;
-   if (vast.errors && vast.errors.length) htvFirePixels(vast.errors);
-   htvStopVastSlot(slotKey);
+   htvHandleVastNoFill(slotKey);
   };
 
-  const p = els.vid.play();
-  if (p && typeof p.catch === "function") {
-   p.catch(() => { if (runId === st.runId) htvStopVastSlot(slotKey); });
-  }
+  requestAnimationFrame(() => requestAnimationFrame(attemptPlay));
  } catch {
-  if (runId === st.runId) htvStopVastSlot(slotKey);
+  if (runId === st.runId) htvHandleVastNoFill(slotKey);
  }
 }
 
@@ -8587,27 +8755,33 @@ function htvSyncPlayerVastState() {
  const gateOpen = Boolean(document.getElementById("adGate")?.classList.contains("open"));
  const st = htvVastSlots.player;
  if (!plOpen) {
+  st.lastTitle = "";
   htvStopVastSlot("player");
   return;
  }
  if (gateOpen) return;
- if (st.active || st.delayTimer) return;
+ const curTitle = (document.getElementById("plTitle")?.textContent || "").trim();
+ if (st.active && st.lastTitle === curTitle) return;
+ if (st.delayTimer) return;
+ st.lastTitle = curTitle;
  st.delayTimer = setTimeout(() => {
   st.delayTimer = null;
   if (document.getElementById("playerOverlay")?.classList.contains("open") && !document.getElementById("adGate")?.classList.contains("open")) {
    htvPlayVastInSlot("player");
   }
- }, 2200);
+ }, 1800);
 }
 
 (function initHtvDualVastObservers() {
  const startObs = () => {
   const pl = document.getElementById("playerOverlay");
   const gt = document.getElementById("adGate");
+  const tl = document.getElementById("plTitle");
   if (typeof MutationObserver !== "undefined") {
    const mo = new MutationObserver(() => htvSyncPlayerVastState());
    if (pl) mo.observe(pl, { attributes: true, attributeFilter: ["class"] });
    if (gt) mo.observe(gt, { attributes: true, attributeFilter: ["class"] });
+   if (tl) mo.observe(tl, { childList: true, characterData: true, subtree: true });
   }
   document.addEventListener("visibilitychange", () => {
    const pv = document.getElementById("htvPlVastVideo");
