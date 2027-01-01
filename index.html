@@ -2839,9 +2839,7 @@
  background-position: center;
  }
  .player-stage iframe {
- transform: translateZ(0);
- -webkit-transform: translateZ(0);
- will-change: transform;
+ background: #000;
  }
  .hp-black-rescue {
  position: absolute;
@@ -3630,7 +3628,7 @@
  <button class="fs-exit-btn" onclick="exitPlayerFullscreen()">&#10005; Exit Fullscreen</button>
  <button class="hp-ios-exit-mini" id="hpIosExitMini" onclick="event.stopPropagation();exitPlayerFullscreen()">&#10005; Back</button>
  <iframe id="playerIframe" allow="autoplay; fullscreen; encrypted-media; picture-in-picture; accelerometer; gyroscope; clipboard-write; web-share" allowfullscreen webkitallowfullscreen mozallowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
- <video id="playerVideo" preload="auto" playsinline webkit-playsinline x-webkit-airplay="allow" style="display:none;"></video>
+ <video id="playerVideo" preload="none" playsinline webkit-playsinline x-webkit-airplay="allow" style="display:none;"></video>
  <div class="hp-iframe-shield" id="hpIframeShield" onclick="onHpStageTap(event)"></div>
  <div class="hp-mkv-card" id="hpMkvCard">
  <div style="font-size:13.5px;font-weight:900;color:#fff;" id="hpMkvTitle">Direct MKV File Ready</div>
@@ -3780,7 +3778,7 @@
    </div>
   </div>
   <div class="htv-pl-vast-stage">
-   <video id="htvPlVastVideo" playsinline webkit-playsinline muted preload="auto"></video>
+   <video id="htvPlVastVideo" playsinline webkit-playsinline muted preload="none"></video>
    <div class="htv-vast-top">
     <span class="htv-vast-badge"><b>Ad</b> <span id="htvPlVastTime">0:10</span></span>
     <button class="htv-vast-mute" id="htvPlVastMuteBtn" onclick="htvToggleSlotMute('player')">&#128263; Unmute</button>
@@ -3886,7 +3884,7 @@
  <!-- STRICT 10-SECOND CLICK TO CHECK SPONSOR CARD (OPENS DIRECTLY IN NEW TAB, ZERO AUTO-SKIP!) -->
   <!-- INLINE VAST VIDEO AD (PLAYS RIGHT ABOVE CHECK SPONSOR CARD) -->
  <div class="htv-gate-vast-box" id="htvGateVastBox">
-  <video id="htvGateVastVideo" playsinline webkit-playsinline muted preload="auto"></video>
+  <video id="htvGateVastVideo" playsinline webkit-playsinline muted preload="none"></video>
   <div class="htv-vast-top">
    <span class="htv-vast-badge"><b>Ad</b> <span id="htvGateVastTime">0:10</span></span>
    <button class="htv-vast-mute" id="htvGateVastMuteBtn" onclick="htvToggleSlotMute('gate')">&#128263; Unmute</button>
@@ -10181,25 +10179,11 @@ async function openTmdbPlayer(item, season, episode, opts) {
  loadSelectedServer();
  // Instantly clear stale lower sections (0 network calls!), then render fresh Cast/Related/Episodes after video has started!
  ["plDescCard", "plEpisodesWrap", "plCastWrap", "plRelatedWrap"].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = "none"; });
- setTimeout(() => {
+setTimeout(() => {
  if (!currentPlay || `${currentPlay.mediaType}:${currentPlay.tmdbId}:${currentPlay.season || 1}:${currentPlay.episode || 1}` !== _openPlayKey) return;
  renderPlayerDetailsSections();
- }, isSilentPreload ? 2800 : 1400);
+ }, isSilentPreload ? 6000 : 5000);
  startAmbientEngine(currentPlay, false);
- // v11.0 100% BANDWIDTH LOCK: Give ALL network sockets exclusively to the active video server for the first 6.5s!
- // Only warm Direct 0-Ad / #adPlayer silently AFTER the active server has already started playing.
- if (!isSilentPreload && typeof fetchClientDirectStreamsFallback === "function" && (!hpBgAnalyzed || hpBgAnalyzed.tmdbKey !== _openPlayKey || !(hpBgAnalyzed.streams || []).length)) {
- setTimeout(() => {
- if (!currentPlay || `${currentPlay.mediaType}:${currentPlay.tmdbId}:${currentPlay.season || 1}:${currentPlay.episode || 1}` !== _openPlayKey) return;
- if (!document.getElementById("playerOverlay")?.classList.contains("open")) return;
- fetchClientDirectStreamsFallback(currentPlay.mediaType, currentPlay.tmdbId, currentPlay.season || 1, currentPlay.episode || 1).then(fullList => {
- if (Array.isArray(fullList) && fullList.length && currentPlay && `${currentPlay.mediaType}:${currentPlay.tmdbId}:${currentPlay.season || 1}:${currentPlay.episode || 1}` === _openPlayKey) {
- hpBgAnalyzed = { tmdbKey: _openPlayKey, dubLanguages: [], dubCatalog: [], streams: fullList.slice() };
- if (typeof updateInstantDirectPill === "function") updateInstantDirectPill();
- }
- }).catch(() => {});
- }, 6500);
- }
  (function initLazyPlayerBanner() {
  const ap = document.getElementById("adPlayer");
  if (!ap) return;
