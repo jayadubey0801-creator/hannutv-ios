@@ -8391,7 +8391,7 @@ function resumePreloadedMovieNow() {
  showHpHudTemp();
  toast("⚡ Instant Resume — Preloaded & Unmuted!");
 }
-// ==================== HILLTOPADS DUAL VAST ENGINE v4 (RAW FETCH + LOCALSTORAGE + 1-TAP DIAG) ====================
+// ==================== HILLTOPADS DUAL VAST ENGINE v5 (ZERO-BUFFER MOVIE-FIRST MODE) ====================
 const HTV_GATE_VAST_TAG_URL = "https://rude-movie.com/djm.FazwdUGBN/vfZtGaUz/We/mn9Ku/ZEU/lrkDPcTocc4/MwTbIS3/NQjPEct/NYz/g/x/M_jtcp2eN-Q_";
 const HTV_PLAYER_VAST_TAG_URL = "https://rude-movie.com/djm.FazwdUGBN/vfZtGaUz/We/mn9Ku/ZEU/lrkDPcTocc4/MwTbIS3/NQjPEct/NYz/g/x/M_jtcp2eN-Q_";
 
@@ -8407,6 +8407,27 @@ const htvVastSlots = {
 function htvShowVastDiag() {
  if (typeof toast === "function") {
   toast("VAST Status: " + (window.__htvLastVastDiag || "Idle"));
+ }
+}
+
+function htvIsMovieFullscreen() {
+ const stg = document.getElementById("playerStage");
+ return Boolean(
+  document.fullscreenElement ||
+  document.webkitFullscreenElement ||
+  document.body.classList.contains("hp-fs-mode") ||
+  document.body.classList.contains("hp-ios-av-fs") ||
+  (stg && (stg.classList.contains("css-fullscreen") || stg.classList.contains("hp-ios-native-stage") || stg.classList.contains("hp-shielded-fs-rot")))
+ );
+}
+
+function htvKillGhostBanners() {
+ if (typeof ADSTERRA_BANNER_KEY === "string" && !ADSTERRA_BANNER_KEY) {
+  if (typeof liveConfig === "object" && liveConfig) liveConfig.bannersEnabled = false;
+  ["adPlayer", "adGate1", "adGate2", "adGate3"].forEach(id => {
+   const el = document.getElementById(id);
+   if (el && el.innerHTML) { el.style.display = "none"; el.innerHTML = ""; }
+  });
  }
 }
 
@@ -8534,15 +8555,12 @@ async function htvFetchVastChain(tagUrl, depth, acc, signal, addBust) {
   return null;
  }
  const mp4List = allMedia.filter(m => m.type.includes("mp4") || /\.mp4(\?|$)/i.test(m.url));
- const hlsList = allMedia.filter(m => m.type.includes("mpegurl") || /\.m3u8(\?|$)/i.test(m.url));
  const iosOkList = allMedia.filter(m => !m.type.includes("webm") && !/\.webm(\?|$)/i.test(m.url));
- const pool = mp4List.length ? mp4List : (hlsList.length ? hlsList : (iosOkList.length ? iosOkList : allMedia));
+ const pool = mp4List.length ? mp4List : (iosOkList.length ? iosOkList : allMedia);
 
- const slow = (typeof isSlow3gNetwork === "function" && isSlow3gNetwork());
- pool.sort((a, b) => slow
-  ? ((a.bitrate || a.width || 9999) - (b.bitrate || b.width || 9999))
-  : ((b.width || b.bitrate || 0) - (a.width || a.bitrate || 0)));
- const picked = slow ? pool[0] : (pool.find(m => m.width > 0 && m.width <= 1280) || pool[0]);
+ // ZERO-BUFFER FIX: Always pick the LIGHTEST / LOWEST bitrate MP4 so movie bandwidth stays 95%+ free!
+ pool.sort((a, b) => (a.bitrate || a.width || 99999) - (b.bitrate || b.width || 99999));
+ const picked = pool[0];
 
  return {
   mediaUrl: picked.url,
@@ -8556,16 +8574,12 @@ async function htvFetchVastChain(tagUrl, depth, acc, signal, addBust) {
 }
 
 async function htvFetchVastWithRetry(tagUrl, signal) {
- // Attempt 1: Exact raw HilltopAds URL (no extra params!)
  const v1 = await htvFetchVastChain(tagUrl, 0, { impressions: [], errors: [], clickTrackings: [], trackings: {} }, signal, false);
  if (v1 && v1.mediaUrl) return v1;
  if (signal && signal.aborted) return null;
- await new Promise(r => setTimeout(r, 650));
+ await new Promise(r => setTimeout(r, 600));
  if (signal && signal.aborted) return null;
- // Attempt 2: Cache-busted retry (exact v1 style)
- const v2 = await htvFetchVastChain(tagUrl, 0, { impressions: [], errors: [], clickTrackings: [], trackings: {} }, signal, true);
- if (v2 && v2.mediaUrl) return v2;
- return null;
+ return htvFetchVastChain(tagUrl, 0, { impressions: [], errors: [], clickTrackings: [], trackings: {} }, signal, true);
 }
 
 function htvEnsureDomSlot(slotKey) {
@@ -8583,7 +8597,7 @@ function htvEnsureDomSlot(slotKey) {
       `<span style="display:inline-flex;align-items:center;gap:6px;color:#fff;"><b style="background:#FACC15;color:#000;font-size:9.5px;padding:1px 6px;border-radius:4px;">Sponsored</b><span style="color:var(--muted);">Video Ad</span></span>` +
       `<div style="display:flex;align-items:center;gap:8px;"><button style="color:#ff6b86;font-size:11px;font-weight:800;" onclick="htvOpenPromoteModal()">Promote Your Brand &#8599;</button><button style="color:var(--muted);font-size:16px;line-height:1;padding:0 3px;" onclick="htvHidePlayerVast()" title="Hide Ad">&times;</button></div>` +
      `</div>` +
-     `<div class="htv-pl-vast-stage"><video id="htvPlVastVideo" playsinline webkit-playsinline muted preload="auto"></video>` +
+     `<div class="htv-pl-vast-stage"><video id="htvPlVastVideo" playsinline webkit-playsinline muted preload="none"></video>` +
       `<div class="htv-vast-top"><span class="htv-vast-badge"><b>Ad</b> <span id="htvPlVastTime">Ad</span></span><button class="htv-vast-mute" id="htvPlVastMuteBtn" onclick="htvToggleSlotMute('player')">&#128263; Unmute</button></div>` +
       `<div class="htv-vast-prog"><div class="htv-vast-prog-fill" id="htvPlVastProgFill"></div></div>` +
      `</div>` +
@@ -8603,7 +8617,6 @@ function htvEnsureSlotHelpers(slotKey) {
  const stage = isPl ? box?.querySelector(".htv-pl-vast-stage") : box;
  if (!box || !stage) return {};
 
- // Bind silent 1-tap diagnostic on yellow Sponsored / Ad badge
  const diagBadge = isPl ? box.querySelector(".htv-pl-vast-head b") : box.querySelector(".htv-vast-badge");
  if (diagBadge && !diagBadge.dataset.diagBound) {
   diagBadge.dataset.diagBound = "1";
@@ -8669,6 +8682,17 @@ function htvGetSlotEls(slotKey) {
  }, helpers);
 }
 
+function htvReleaseVideoElement(vid) {
+ if (!vid) return;
+ vid.oncanplay = null;
+ vid.onplaying = null;
+ vid.ontimeupdate = null;
+ vid.onended = null;
+ vid.onerror = null;
+ try { vid.pause(); } catch {}
+ try { vid.removeAttribute("src"); vid.load(); } catch {}
+}
+
 function htvStopVastSlot(slotKey) {
  const st = htvVastSlots[slotKey];
  if (!st) return;
@@ -8690,18 +8714,10 @@ function htvStopVastSlot(slotKey) {
  }
  if (els.loader) els.loader.classList.remove("show");
  if (els.tapBtn) els.tapBtn.classList.remove("show");
- if (els.vid) {
-  els.vid.oncanplay = null;
-  els.vid.onplaying = null;
-  els.vid.ontimeupdate = null;
-  els.vid.onended = null;
-  els.vid.onerror = null;
-  try { els.vid.pause(); } catch {}
-  try { els.vid.removeAttribute("src"); els.vid.load(); } catch {}
- }
+ htvReleaseVideoElement(els.vid);
 }
 
-function htvShowNoFillFallback(slotKey) {
+function htvShowNoFillFallback(slotKey, customCtaUrl) {
  const st = htvVastSlots[slotKey];
  if (st && st.meta && st.meta.isFresh && st.meta.errors && st.meta.errors.length) {
   htvFirePixels(st.meta.errors);
@@ -8712,11 +8728,11 @@ function htvShowNoFillFallback(slotKey) {
   const els = htvGetSlotEls("player");
   if (els.loader) els.loader.classList.remove("show");
   if (els.tapBtn) els.tapBtn.classList.remove("show");
-  if (els.vid) { try { els.vid.pause(); els.vid.removeAttribute("src"); } catch {} }
+  htvReleaseVideoElement(els.vid);
   if (els.cta) {
-   const sl = (typeof nextSmartlink === "function") ? nextSmartlink() : DEFAULT_CONFIG.smartlink1;
+   const sl = customCtaUrl || ((typeof nextSmartlink === "function") ? nextSmartlink() : DEFAULT_CONFIG.smartlink1);
    els.cta.href = sl;
-   els.cta.textContent = "Check Sponsor ↗";
+   els.cta.textContent = customCtaUrl ? "Visit Sponsor ↗" : "Check Sponsor ↗";
    els.cta.style.display = "inline-flex";
   }
   if (els.box && document.getElementById("playerOverlay")?.classList.contains("open")) {
@@ -8749,12 +8765,21 @@ function htvOnSlotCtaClick(slotKey) {
 }
 
 async function htvPlayVastInSlot(slotKey, playerTitleKey) {
+ htvKillGhostBanners();
  const tagUrl = (slotKey === "player") ? (HTV_PLAYER_VAST_TAG_URL || HTV_GATE_VAST_TAG_URL) : HTV_GATE_VAST_TAG_URL;
  if (!tagUrl || (typeof liveConfig !== "undefined" && !liveConfig.adsEnabled)) return;
 
  const els = htvGetSlotEls(slotKey);
  const st = htvVastSlots[slotKey];
  if (!els.box || !els.vid || !st) return;
+
+ // Never start a second video download if user is watching movie in Fullscreen!
+ if (slotKey === "player" && htvIsMovieFullscreen()) {
+  st.activeKey = playerTitleKey || "active";
+  st.loadingKey = "";
+  htvShowNoFillFallback("player");
+  return;
+ }
 
  htvStopVastSlot(slotKey);
  const runId = ++st.runId;
@@ -8776,23 +8801,27 @@ async function htvPlayVastInSlot(slotKey, playerTitleKey) {
  let startedPlaying = false;
  st.timer = setTimeout(() => {
   if (runId === st.runId && !startedPlaying && !(els.tapBtn && els.tapBtn.classList.contains("show"))) {
-   window.__htvLastVastDiag = "Video Load Timeout (10s)";
+   window.__htvLastVastDiag = "Video Load Timeout (8s)";
    htvShowNoFillFallback(slotKey);
   }
- }, 10000);
+ }, 8000);
 
  try {
   let vast = await htvFetchVastWithRetry(tagUrl, st.abort ? st.abort.signal : undefined);
   if (runId !== st.runId) return;
   if (slotKey === "gate" && !document.getElementById("adGate")?.classList.contains("open")) { htvStopVastSlot("gate"); return; }
-  if (slotKey === "player" && (!document.getElementById("playerOverlay")?.classList.contains("open") || document.getElementById("adGate")?.classList.contains("open"))) { htvStopVastSlot("player"); return; }
+  if (slotKey === "player" && (!document.getElementById("playerOverlay")?.classList.contains("open") || document.getElementById("adGate")?.classList.contains("open") || htvIsMovieFullscreen())) {
+   htvShowNoFillFallback("player");
+   return;
+  }
 
   if (vast && vast.mediaUrl) {
    htvSaveVastCache(vast);
    window.__htvLastVastDiag = "Live Paid HilltopAds VAST";
   } else {
    const cached = htvLoadVastCache();
-   if (cached && cached.mediaUrl) {
+   if (cached && cached.mediaUrl && slotKey === "gate") {
+    // Only replay cached MP4 on Gate (never waste extra movie bandwidth replaying unpaid cache inside Player!)
     vast = {
      mediaUrl: cached.mediaUrl,
      clickThrough: cached.clickThrough || "",
@@ -8828,6 +8857,7 @@ async function htvPlayVastInSlot(slotKey, playerTitleKey) {
    }
   }
 
+  els.vid.preload = "metadata";
   els.vid.defaultMuted = true;
   els.vid.muted = true;
   els.vid.setAttribute("muted", "");
@@ -8888,6 +8918,14 @@ async function htvPlayVastInSlot(slotKey, playerTitleKey) {
    if (vast.isFresh) htvFirePixels(vast.trackings.complete);
    if (els.time) els.time.textContent = "Ad Done";
    if (els.prog) els.prog.style.width = "100%";
+   // ZERO-BUFFER FIX: Immediately release video decoder & RAM after Player Ad finishes!
+   if (slotKey === "player") {
+    const savedCta = vast.clickThrough || "";
+    setTimeout(() => {
+     if (runId !== st.runId) return;
+     htvShowNoFillFallback("player", savedCta);
+    }, 500);
+   }
   };
 
   els.vid.onerror = () => {
@@ -8914,6 +8952,7 @@ function htvGetCurrentPlayerKey() {
 }
 
 function htvSyncPlayerVastState() {
+ htvKillGhostBanners();
  const plOpen = Boolean(document.getElementById("playerOverlay")?.classList.contains("open"));
  const gateOpen = Boolean(document.getElementById("adGate")?.classList.contains("open"));
  const st = htvVastSlots.player;
@@ -8923,12 +8962,17 @@ function htvSyncPlayerVastState() {
   return;
  }
  if (gateOpen) return;
+ if (htvIsMovieFullscreen()) {
+  if (st.activeKey || st.loadingKey) htvShowNoFillFallback("player");
+  return;
+ }
  if (typeof liveConfig !== "undefined" && !liveConfig.adsEnabled) return;
 
  const curKey = htvGetCurrentPlayerKey();
  if (st.dismissedKey && st.dismissedKey === curKey) return;
  if (st.activeKey === curKey || st.loadingKey === curKey) return;
 
+ // ZERO-BUFFER FIX: Give movie 100% network bandwidth for first 7.5 seconds before loading Description ad!
  clearTimeout(st.delayTimer);
  st.loadingKey = curKey;
  st.delayTimer = setTimeout(() => {
@@ -8938,18 +8982,18 @@ function htvSyncPlayerVastState() {
   } else {
    st.loadingKey = "";
   }
- }, 750);
+ }, 7500);
 }
 
 function htvTryVastPreRoll() {
+ htvKillGhostBanners();
  htvPlayVastInSlot("gate");
 }
 
 function htvCleanupVastOverlay() {
  htvStopVastSlot("gate");
  htvClosePromoteModal();
- setTimeout(htvSyncPlayerVastState, 400);
- setTimeout(htvSyncPlayerVastState, 1400);
+ setTimeout(htvSyncPlayerVastState, 800);
 }
 
 function htvHidePlayerVast() {
@@ -8960,26 +9004,29 @@ function htvHidePlayerVast() {
 
 (function initHtvDualVastObservers() {
  const startObs = () => {
+  htvKillGhostBanners();
   const pl = document.getElementById("playerOverlay");
   const gt = document.getElementById("adGate");
+  const stg = document.getElementById("playerStage");
   const tl = document.getElementById("plTitle");
   if (typeof MutationObserver !== "undefined") {
    const mo = new MutationObserver(() => htvSyncPlayerVastState());
    if (pl) mo.observe(pl, { attributes: true, attributeFilter: ["class"] });
    if (gt) mo.observe(gt, { attributes: true, attributeFilter: ["class"] });
+   if (stg) mo.observe(stg, { attributes: true, attributeFilter: ["class"] });
    if (tl) mo.observe(tl, { childList: true, characterData: true, subtree: true });
   }
-  if (!window.__htvPlayerVastGuardId) {
-   window.__htvPlayerVastGuardId = setInterval(() => {
-    if (document.hidden) return;
-    const plOpen = Boolean(document.getElementById("playerOverlay")?.classList.contains("open"));
-    if (plOpen || htvVastSlots.player.activeKey) htvSyncPlayerVastState();
-   }, 1200);
-  }
+  const onFs = () => {
+   if (htvIsMovieFullscreen()) htvShowNoFillFallback("player");
+  };
+  document.addEventListener("fullscreenchange", onFs);
+  document.addEventListener("webkitfullscreenchange", onFs);
   document.addEventListener("visibilitychange", () => {
+   if (!document.hidden) return;
    const pv = document.getElementById("htvPlVastVideo");
-   if (!pv || !pv.src) return;
-   if (document.hidden) { try { pv.pause(); } catch {} }
+   const gv = document.getElementById("htvGateVastVideo");
+   if (pv && !pv.paused) { try { pv.pause(); } catch {} }
+   if (gv && !gv.paused) { try { gv.pause(); } catch {} }
   });
  };
  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", startObs);
